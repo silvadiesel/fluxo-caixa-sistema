@@ -8,6 +8,8 @@ Cadastre receitas e despesas, acompanhe o caixa no calendário, gere o DRE do pe
 
 🌐 **Produção:** [fluxocaixa.silvadiesel.com](https://fluxocaixa.silvadiesel.com/)
 
+<img src="docs/capa.webp" alt="Dashboard do Fluxo de Caixa com o gráfico de evolução financeira" width="100%" />
+
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
