@@ -1,0 +1,130 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Celular · login · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,sans-serif;background:#d9dee6;color:#2b3648;min-height:100vh}
+.mbar{background:#17181c;padding:8px 14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mbar button{font:700 13px Figtree;color:#aeb4c0;background:none;border:0;padding:8px 12px;border-radius:9px;cursor:pointer}
+.mbar button.on{background:#fff;color:#17181c}
+.mbar .md{display:flex;border:1px solid #3a3d45;border-radius:11px;padding:2px;margin-left:8px}
+.mbar .md button.on{background:#d9f99d}
+.mdesc{color:#d5d9e0;font-size:13px;margin-left:10px}
+.mstage{display:flex;justify-content:center;gap:40px;padding:22px 20px 30px;align-items:flex-start}
+.mnote{width:300px;background:#f4f7fa;border-radius:22px;padding:18px 20px;font-size:13.5px;line-height:1.5;box-shadow:0 0 0 1px #cfd6df}
+.mnote h4{font:800 17px 'Bricolage Grotesque';margin-bottom:8px}.mnote li{margin:0 0 7px 16px}
+.ph{width:390px;height:800px;border-radius:44px;background:#eaeef3;background-image:radial-gradient(#c3ccd8 1.1px,transparent 1.1px);background-size:22px 22px;box-shadow:0 0 0 10px #17181c,0 30px 60px rgba(0,0,0,.3);position:relative;overflow:hidden;display:flex;flex-direction:column;flex:none}
+.sbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 30px 0;font-size:13px;font-weight:800;position:relative;z-index:3}
+.sbar i{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:104px;height:28px;border-radius:99px;background:#17181c}
+.sbar span{font-size:11px}
+.lsc{flex:1;overflow-y:auto;scrollbar-width:none;position:relative;display:flex;flex-direction:column}
+.lsc::-webkit-scrollbar{display:none}
+.lgo{display:flex;align-items:center;gap:8px;font:800 21px 'Bricolage Grotesque';letter-spacing:-.035em}
+.lgo img{height:30px}.lgo span{font-weight:700;color:#6b7688}
+.lph{font:800 32px/1.14 'Bricolage Grotesque';letter-spacing:-.04em}
+.lph mark{color:inherit;border-radius:11px;padding:0 9px 2px}
+.lfc{background:#f4f7fa;border-radius:28px;padding:22px 20px 18px;box-shadow:0 0 0 1px #dbe2ea}
+.lfc h3{font:800 24px 'Bricolage Grotesque';letter-spacing:-.02em;text-align:center;margin-bottom:16px}
+.lfc .ds{font-size:13px;color:#6b7688;font-weight:500;margin:3px 0 16px}
+.lf{margin-bottom:12px}
+.lf label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#55607a;margin-bottom:6px}
+.lf input{width:100%;border:0;outline:0;background:#eaeef3;border-radius:14px;padding:14px;font:600 15.5px Figtree;color:#2b3648}
+.lf input:focus{box-shadow:0 0 0 2px #9fd43c}
+.pw{position:relative}.pw span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:800;color:#6b7688;cursor:pointer}
+.fgt{display:block;text-align:right;font-size:13px;font-weight:700;color:#55607a;margin:-2px 0 14px;text-decoration:underline}
+.lgo2{display:flex;justify-content:center;font:800 16px Figtree;padding:16px;border-radius:99px;background:#2b3648;color:#fff;cursor:pointer}
+.lsw{text-align:center;font-size:14px;font-weight:600;color:#6b7688;margin-top:14px}
+.lsw b{color:#2b3648;font-weight:800;text-decoration:underline;cursor:pointer}
+.ltm{text-align:center;font-size:11.5px;color:#8a94a6;font-weight:500;margin-top:10px;line-height:1.4}
+.ltm u{color:#55607a}
+/* 1 */
+.o1 .sbar{background:#d2f89e}
+.o1 .hero{background:#d2f89e;border-radius:0 0 36px 36px;padding:6px 22px 0;display:flex;flex-direction:column;flex:none}
+.o1 .hero img.pl{height:176px;align-self:center;margin-top:-8px;display:block}
+.o1.up .hero img.pl{display:none}.o1.up .hero{padding-bottom:16px}
+.o1 .lph{padding:18px 22px 14px;font-size:29px;text-align:center}
+.o1 .lfc{margin:0 16px 22px}
+/* 2 */
+.o2 .top{padding:8px 22px 0;position:relative;flex:1;min-height:250px}
+.o2.up .top{min-height:150px}
+.o2 .lph{margin-top:22px;max-width:230px}
+.o2.up .lph{font-size:24px;max-width:none;margin-top:14px}
+.o2 .arc{position:absolute;right:14px;bottom:0;width:130px;height:200px;background:#d2f89e;border-radius:99px 99px 0 0;overflow:hidden;display:flex;align-items:flex-end}
+.o2 .arc img{width:100%;display:block;margin-bottom:6px}
+.o2.up .arc{display:none}
+.o2 .lfc{border-radius:32px 32px 0 0;box-shadow:0 -10px 30px rgba(43,54,72,.14);padding:26px 22px 26px;flex:none;position:relative;z-index:2}
+/* 3 */
+.o3 .top{padding:14px 22px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;flex:none}
+.o3 .lgo{flex-direction:column;gap:6px;font-size:24px}.o3 .lgo img{height:62px}
+.o3 .lph{font-size:22px;max-width:300px}
+.o3.up .lgo img{height:40px}.o3.up .lph{display:none}
+.o3 .lfc{margin:0 16px;position:relative;z-index:2;box-shadow:0 0 0 1px #dbe2ea,0 18px 40px rgba(43,54,72,.14)}
+.o3 .arc{width:210px;height:150px;background:#d2f89e;border-radius:999px 999px 0 0;overflow:hidden;margin:-24px auto 0;flex:none;display:flex;align-items:flex-start;justify-content:center}
+.o3 .arc img{width:150px;margin-top:22px}
+.o3 .sp{flex:1}
+.o3.up .arc{display:none}.o3.up .lfc{margin-bottom:22px}
+
+.plw svg{width:100%;height:100%;display:block;overflow:visible}
+.plw .lf{transform-box:fill-box;transform-origin:center}
+.plw .top{transform-box:view-box;transform-origin:112px 211px}
+.plw .stm{fill:none;stroke:#2b3648;stroke-width:8;stroke-linecap:round;stroke-dasharray:140;stroke-dashoffset:0}
+.plw.a1 .pot,.plw.a4 .pot{animation:plPot .5s cubic-bezier(.2,.9,.3,1.2) both}
+.plw.a1 .stm,.plw.a4 .stm{animation:plDraw .55s ease-out both;animation-delay:calc(.35s + var(--i)*.07s)}
+.plw.a1 .lf{animation:plPop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.75s + var(--i)*.11s)}
+.plw.a4 .lf{animation:plPop .5s cubic-bezier(.2,1.4,.4,1) both,plBob 2.8s ease-in-out infinite;animation-delay:calc(.75s + var(--i)*.11s),calc(2.2s + var(--i)*.3s)}
+.plw.a4 .top{animation:plSway 3.2s ease-in-out 2.1s infinite}
+.plw.a2 .pot{animation:plFade .3s both}
+.plw.a2 .stm{animation:plDraw .5s ease-out both;animation-delay:calc(.15s + var(--i)*.05s)}
+.plw.a2 .lf{animation:plDrop .65s cubic-bezier(.3,.7,.3,1) both;animation-delay:calc(.55s + var(--i)*.13s)}
+@keyframes plPot{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+@keyframes plDraw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+@keyframes plPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes plDrop{0%{transform:translateY(-300px) scale(.9);opacity:0}15%{opacity:1}70%{transform:translateY(0) scale(1.06,.92)}85%{transform:translateY(-7px) scale(1)}100%{transform:none}}
+@keyframes plFade{from{opacity:0}to{opacity:1}}
+@keyframes plSway{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.8deg)}75%{transform:rotate(1.8deg)}}
+@keyframes plBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.5px) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.plw *{animation:none!important}}
+.pl2{width:118px;height:154px;align-self:center;margin:0 0 14px}.o1.up .hero .pl2{display:none}
+</style></head><body>
+<div class="mbar"><span class="md" style="margin-left:0"><button data-m="in">Entrar</button><button data-m="up">Criar conta</button></span><span class="mdesc">Login e cadastro no celular: use os botões ao lado para alternar.</span></div>
+<div class="mstage"><div class="ph" id="ph"><div class="sbar"><b>9:41</b><i></i><span>5G ▮▮▮</span></div><div class="lsc" id="lsc"></div></div><div class="mnote" id="note"></div></div>
+<script>const PLANT=`<svg viewBox="0 0 230 300"><defs><filter id="pp" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="8" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0" result="g2"/><feComposite in="g2" in2="d" operator="in" result="g3"/><feMerge><feMergeNode in="d"/><feMergeNode in="g3"/></feMerge></filter></defs>
+<g filter="url(#pp)"><g class="top">
+<path class="stm" style="--i:0" d="M112 213 C110 172 122 132 132 98"/>
+<path class="stm" style="--i:1" d="M106 213 C100 184 84 164 60 152"/>
+<path class="stm" style="--i:2" d="M118 213 C120 194 140 184 160 178"/>
+<path class="stm" style="--i:3" d="M108 202 C104 172 96 142 86 112"/>
+<path class="stm" style="--i:4" d="M118 198 C128 172 150 152 168 130"/>
+<circle class="lf" style="--i:2" cx="70" cy="77" r="37" fill="#ffe27a"/>
+<circle class="lf" style="--i:0" cx="35" cy="134" r="33" fill="#9fd43c"/>
+<circle class="lf" style="--i:4" cx="186" cy="109" r="29" fill="#ffe27a"/>
+<circle class="lf" style="--i:3" cx="136" cy="51" r="46" fill="#9fd43c"/>
+<circle class="lf" style="--i:5" cx="186" cy="173" r="30" fill="#9fd43c"/>
+<circle class="lf" style="--i:1" cx="125" cy="146" r="26" fill="#9fd43c"/>
+</g>
+<path class="pot" d="M52 208 L176 208 L159 284 Q157 292 148 292 L80 292 Q71 292 69 284 Z" fill="#ff8f73"/><circle class="lf" style="--i:6" cx="68" cy="188" r="27" fill="#ffe27a"/></g></svg>`;window.PA=window.PA||1;window.playPlant=a=>{if(a)window.PA=a;document.querySelectorAll('.plw').forEach(w=>{const k=w.className.replace(/ a\d/,'');w.className=k;w.innerHTML='';void w.offsetWidth;w.className=k+' a'+window.PA;w.innerHTML=PLANT})};addEventListener('message',e=>{if(typeof e.data=='number')playPlant(e.data)});</script><script>
+const PL="",IC="data:image/webp;base64,UklGRhIQAABXRUJQVlA4WAoAAAAQAAAAnwAApgAAQUxQSOAEAAABoEZr2/HGeqIaY9u2PdOxbdu27Xypjo2xs8a286UdqxjUzGkmX9KmeQ6q90veZ835FxETAC6/ePtVt6WHNYGkyiLN+guGVAcirqKHT9Wuyw6KaVmY8zVvWvi2WX/zo4R5jqtNCO8m62+ZMP8zaKDwrz1CuJGIBXpCw78SHffsexhnx4KOrcu54gN+CDcj21Ucc6855vtwKzI/684nZcke687E2lGOURX541a+yZx9zySUa+ZQvnhV6b5WH5GGsv5RwQ+/1kuvfpRQ9pFVOeFeb/FtEzpl9kjXp/avHLDydDw67VbXpqo8do/+3kcLOvPtASs2rF+/YUnvHvV9XY2qzvg/o7LR6R1ZmGNmZuLNdd0rqV2Gf8tZf8Y40OVaI/QbGiidTlWixcyf76ajy475oaFT+TSYue9FOrr4GG1lZyncfeutROTi8yUlZKcq02xkiGhGfp6vI6/q0/a9MtmRry87yadEp+AI5HHsFHmoAkKempHTpmmyCEhBjpumKWQwBbluGiyD7hLXMKwiu/Lv+IbfujPTnOKcbSYzWMM5jGnJrJuFc3jAjVXxp7wzdWal3Mc73K9hBNu5l9CQ1Xju4TpWPSTu3fRlVCGCe+mtGXlc4R6uYwTr+Hdaw6h+AvfeVmTkrueerScjGGvnHS5hVSOWe5tYeZymDuzm3iJm4+2cy+zNrEYs73ox8zhHHVjLOXNHdj0kvn2oyK5CBN/u+LFzv8C3w0p2oOPbCpDhZK6Z2sihURLPjEXl4HmRZ0EgyyUcs/aWR+NkfoWVkIfnRX4tAZku5FbGvJrFNcxUpWoO/tXOK4ct/ulpYVINFQPPXj+/ic1Czjs+fd9CWUCeffSfkYZJ31crCEVn/Wek451m+XNfnIKkjB6vyod3qA2JmTEub+rddiRnTM88zbIgQT+0z0PNd0jSO+Vy8duHRBUUOSg2OKiS3DGH+vFI1pOeAKDYjHT9qz0A1IsjDAYBwGA7ZZ6XBtV3SFlLRyj/mjTWAOicTprsMbDGQRoMgUCkrV6tI85pt7PEeV7GSJyPtUXiWPpSJ3sZdTD4MXWu/Uod42XqiEbyiF980smD1DWS5zp5gsgjWKijCyfPI/L8RJ09AnGyl1AHtb9TR2cgj/ilRyDPUfIYySOSx0CeD0bq4BnynKaOFEad8MPUMQrUuaijjkCeE4HUCVvvIE76QIk4ONdOHR3+3yWQ53vyPCSPSJ2P5DEYqCPGkwe/+GSSJ4o8YeS5Rp5g8izPpk77FOIYyzwnzlm308TRqU8QZyvsoI11KIx1kOZFFaj9iTRaAMXXlJECAKBzKmGelgQAZRBhVsF/q74iS3TVHGBmFlVClTn5XyTKi+qQ60CJJObRkLv73kyCmOcq8wCem8302K2EPCu324khhfhDPr0WZZAica4G8q2YGk2IqB5QoPV/MhPBfLwtFLBb92MZBLDf6e8OBe/eLfSZxDXLuwNjigDjUgErD92JTLVKkiTZZGS1ZqJNkiSrc9gky8eIiMi7vy7pWk4NclQVrtRx4MCBAweM3qXTnjSKhpgcog0HtYIgBF4Rn9oQs54bRFEUD2kFQdDtGD500oZRAwYOGLJZJwjf3hdF0XhCKwiCoNu9WdhnSEC0PTWIORuic4gxiMYrgYKg2z1mQL86FStWKqyAggRWUDggDAsAADA8AJ0BKqAApwA+MRiKQ6IhoRQalKAgAwSmxEWzUe5/fc/yA6VThnvb0Tpm+sX9z9yXzk9KH5i9gf9Hv8r/a/xk7ofmA/nP9r/YD3hfRF/g/UA/pX9o6070CP2u9NT2Qv2//cL2jP/r1gHAvfRX6ve5v47z9yrDeRDQOh/6l9gjo0+gf+tJRWwIpHrZVbdkcapnRCn+FnToDmA2pcbXg5PKLz+4cYEuSE8df2ZF84L+FKuCvErOkqbL5ur+M41oQWi6iiqezsiwlKvj1bmUdeD87XKbSxmck0m4JTQ7LkjA258lB+weFlmbZfjjBRCRxPXLwxNL/lrtaErcYcCkXurfoC/JNQxAKbPQAO+MWY204DG18nvniO8mTSx7w+gpDqvkcotlVQUxkGqbqIiZMpy5dz9h+YKq4k0OIhvRu/TrOp9bGE9HJ0lWUIcqNR56JCL1ZHs3E6RMGxKMQy/D2oXf3TiIQMDCwIzFZeL05qafO5snq1tRxNU5EAhcKh2b9zoqTd0yXSSPZiCo7ZvSg2NNlt0VKJ22UmHvI9zmTeRGTqH0G46x1JHcJ8HuHhoje4Zf9ivNsY8tAh/q6GwrSFWLo9uf+kzEJPv3m7qiSJcMkvnmmNM7qBWTPbIav1kN0pCfXRMpjz6/FAAA/v7QHAJn/xUwayzcA/dHoUhCFiSXjTkla9uoPSwgxpCcyY69/uMYk7RlzDy/VUmyIXx5Rznb+uuCq8z7MCl/UIsZciIc2NdPdox4n/D1yOUWIfXbevgyB5P6XjDuMVoX7UQBBxvUoGs7ZD//HA1kJDwHgvA6Y29EF2JXreFMMyEicvC5Wb5jy5L2Vc529wQbG7DR8LdpLYb09BAbvkugPCASkcE+X/C94HiR55B78yfW1Ew21DXp6MABYYZixcIoPTsPwZjgDFG/zBvKAid2WhyB5w8Zw33SR2WexmOcwnLx+BtgvYHkeYDAbuaXuuFC2eWFb+Cm1eEX/4Yuk7VHkbk/knNs/hTuw05xzyAcP+pt4ELQqGpYv+O2dF8ZupBsYpV/t88mZPjv+NcDDVl8H00vghGEdmAkGnnEXHPljaCHsR+r5N0/SH3MCMvXUr0XveA8Cwvmgwl58h//XyQRPCGsSXHJFSSTIKgyOp311LroFdgeKdUdoclBuo8/GCrJDj/blYJnLfSkLiKHfPAso6Fhp7eAyM935JHOLZkQU7VJprYGIHtCyW1pNUJQU8x3/waAISl6V4R2Qw2gtIPZ/c0wuRCyRnjpax+AdW7hyM4VT06pcM+c5oFbEv0q//yU2V/2sYYC0RdSF3A1znpNwc4uNb45Z7y8pmmT6qCbmEQNTvXfBDZPrJvI5PpO28DFxUt1L7yId2N/H9ZzjYulsBoAAu47ji6hHi8AWGDY7J3o4dnyQLWgoZOY2aPzNfyOdMwoeC5ovkS7IrN7muFIDeVFVuAyV4reDaAYLjyEEMs8qrh/svq5y8/h8G7qsCA2a+TyF7TQ8SvY+Dju5vTIGwsnzxtqDKuhpBGYWv2AF2cBD1MGSNROYSI9FoTBaBw+/KXPCVwYb3kDoAekibmV9TDh5iH53KE6/ojrht1iE8xEWuOMZfIy2ykoUjp0HusKLJIu3AsbNVb9XtYVlv9XK3WDO+cRcyRj9m6yY+GcU5YfR8f/hr4FJQM9Pwu5ChGrqCQqA1KbbaQZoKza6Qd1FZ6GEhwhX3DJjtz4GG/Kl1G+YGGiYVT7WND3qXSyRQAlOpMyWYB0Bhm/n0UWwT0iQgsb+n7xCE37z0w+X/Z5hwNjHZr9d26ZDVL2ez1JyAf9OX3Y+aj1M3kGJuSlMMh5CYjxT/WyRQNbspLMMawaRQRR9jxeCBwtyuHt27GNjvY/hlDXUl//SNoClyowuZR8qgvGUvkSGVCD2R4WLY+oIN2IcK6/9NNuLR7pgtfvqwChLBLPY/kL9jTC0W3MsVkNX4tnxqc5Abla/CT2bCF4ntFqlAC8f0hzJpYXK5q345TX28DxLH/QNfMqleDlALJ8X8oaolaJijp3nXK3kK9KcEDrK42T0gigDTKn6Js51RQ3Y6Yqmjo0xvI7byt3A8zBIksnZJy4dRzw7PyQ9eFSBW78KjFdERCTcqL5HejIQLtmpyq/ePPcRdNwwRfOhFSEX6IsKp9FyT0pUxi/JReB///BfKUP8uXad25e8Kp9jMhlZNGwHmcaeyvLTAQeVe+Fzsanq6BIznevY18fnazoxhozYJufXr2TbdRCctUFvsHPoua0coq64ZkMblXwkefiok4dNAedJGfnvUhPFAnHVpW71clii2pNKESwi3Bz3fkitPM0D9fen4OGpnIvCyu+lma4lO0zqmPVcIuNHX1p7Aa7npRoiBHPDlj1gkXekmXH3ZWQZElP308rQPEwu3Rec5fZNe5Irhq9vGnQUQY/cuAt9/k+/jRdFTfN9Wf6Ozt5bSQ8I28lBG/d6evTuQYzl6VwCpxDECtSwIlyPgiO8Ja5H6ra1fqxG6NRn8k7f2muPnmGLyE89lcGMNmDsb1fk2B54Jmvgmb2xi/Y4BfJIh8zq6kWm0FUKgtlqo/6DVc5AiH/G1C4NVOs3ae5PrvmJGJrWXwWCa+Hz8uy96bmi+sQh/8KFIYZR9/XCdWSvDketu/Q3ohKG5Nzp+QqcJMVwv2QasZi+IuyifU5NjyDVZqbpmufImF32FVp25bT4qB8aD3wbH6UKusaWJQG0nIA0mtUJZQfrstkh9WkeOYUeaJviHdazkqGufYK94Gh9NvySY0LKc2Wg9Wz/xvzxPdafwSu3958YvM2d9R5GITPhvm5/1D8QO4sZZIb1E+INHYh8SM79WeaDAXfz8ORXHA7Sgd+SoUAFDpEERK0VJddCcMr0/onlnPeQp+WC0JTbd/36CcgIrZLeaBwI1i3PlBg1yqaxB0ODW+4l3CTTXrbKiD9F3NQms3WdrniVdvU0v+V6W3h33IAemVfw0qXxGO7myFMvX40Lc5ZhaKDPkPZi5Pt6Ye8jZbYQgQJrWAOp2qfVd9Y2L1TGDtUEleCzjGdKQmhADwzGQq0pO93kxljLPgJRwM02643uKuBxaeHQMEYh8D8XnSDsnIVoF2nP0lncvbt/JRceNnOyh0cYvhDH913o/fJhMahJkL5f2zg2cjHmJoPo6rlQSPMEyiu27bXOWKsAddjW6ePyNoLpSwhjwL36AHrkFtgkCT93Xt3QDZhWUJ8lhvLO3jw8R5daEA0WhGjAXtlBzzdmWe5lLUsw6adfWb4Bpv8U5WSLSlNVTW+6hFwOgpjZnEqcd53H42+x//jS+85kf0v88fy6l+Xf9whCIfAkjBEGjDELYKczDmgpjAzi25fRoA9Kle2ZJCp3q4cO8xIlGc7eBp8QFotmOdVBQQE4RYkNQvvWb/AXdS/EJh7CKbd6OvlfMoPQpmMfN1XgV81URbtKRXOFQRBbnQaXxZh+O6Mvj9o4hqwWEWziEK3LPrwQKCB6qSGtJTGF35ljpM2Hp6LiUPkRw/q7Wta9CjDuDxVZEtkL2vXLZqAbwY42OnaLdO/AbF6mt/u85aBpbhxbZF86QFVk4IYUkv0HOPJY5A351oQ/CAmj4ERRZqtb949fqpQi+A1luNfeu24CMOHUFmpjACzWumWH5SG26AxBN6txvsxUAujsJ1gxzYfipGDlxt62sOv1XtQv++eJf3/oQHlcRdNoyjkjqQv4bf6/ZpJIt2SUCWvcxW80NOwzlkUl4iqv4ugkozx1D6rOILb9EHpoE7OhRvAoAAA";
+let o=1,mode='in';
+const LOGO='<div class="lgo"><img src="'+IC+'"><div>mabi <span>finanças</span></div></div>';
+const PH='<div class="lph">Cuidar do <mark style="background:#d9f99d">caixa</mark> não precisa ser <mark style="background:#ffd3c4">chato</mark>.</div>';
+const form=()=>`<div class="lfc">`+(mode=='in'?`<h3>Bem-vindo</h3>
+<div class="lf"><label>Email</label><input type="email" placeholder="seu@email.com"></div>
+<div class="lf"><label>Senha</label><div class="pw"><input type="password" placeholder="Sua senha"><span>mostrar</span></div></div>
+<a class="fgt">Esqueceu sua senha?</a><span class="lgo2">Entrar</span><div class="lsw">Não tem uma conta? <b data-m="up">Criar conta</b></div>`
+:`<h3>Criar conta</h3>
+<div class="lf"><label>Nome completo</label><input placeholder="Seu nome completo"></div>
+<div class="lf"><label>Email</label><input type="email" placeholder="seu@email.com"></div>
+<div class="lf"><label>Senha</label><div class="pw"><input type="password" placeholder="Sua senha"><span>mostrar</span></div></div>
+<div class="lf"><label>Confirmar senha</label><input type="password" placeholder="Confirme sua senha"></div>
+<span class="lgo2" style="margin-top:4px">Criar conta</span><div class="lsw">Já tem uma conta? <b data-m="in">Fazer login</b></div>`)+`<div class="ltm">Ao continuar, você concorda com nossos <u>Termos de Uso</u> e <u>Política de Privacidade</u></div></div>`;
+const V={1:()=>`<div class="hero">${LOGO}<div class="plw pl2"></div></div>${PH}${form()}`,
+2:()=>`<div class="top">${LOGO}${PH}<div class="arc"><img src="${PL}"></div></div>${form()}`,
+3:()=>`<div class="top">${LOGO}${PH}</div>${form()}<div class="sp"></div><div class="arc"><img src="${PL}"></div>`};
+const N={1:['Login no celular','<li>Faixa verde até a borda do aparelho, com o logo e a planta.</li><li>A frase centralizada e o formulário num bloco, com o título centralizado e sem subtítulo.</li><li>Em "Criar conta", a planta some para os quatro campos caberem.</li>'],2:['Formulário em folha','<li>A frase grande em cima, com a planta num arco ao lado, como no computador.</li><li>O formulário é uma folha que sobe do pé da tela, com os botões perto do polegar.</li><li>Em "Criar conta", a folha cresce e a planta some.</li>'],3:['Logo no centro','<li>O logo empilhado no centro, a frase pequena e o formulário logo abaixo.</li><li>A planta aparece num arco no pé da tela, saindo por trás do formulário.</li><li>É a mais direta: o formulário fica no meio da tela.</li>']};
+function draw(){const p=document.getElementById('ph');p.className='ph o'+o+(mode=='up'?' up':'');document.getElementById('lsc').innerHTML=V[o]();document.getElementById('lsc').scrollTop=0;
+document.querySelectorAll('.mbar [data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o==o));document.querySelectorAll('.mbar [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
+document.getElementById('note').innerHTML=`<h4>${N[o][0]}</h4><ul>${N[o][1]}</ul>`;playPlant()}
+document.addEventListener('click',e=>{let x;if(x=e.target.closest('[data-o]')){o=+x.dataset.o;draw();return}
+if(x=e.target.closest('[data-m]')){mode=x.dataset.m;draw();return}
+if(x=e.target.closest('.pw span')){const s=x.previousElementSibling.type=='password';document.querySelectorAll('#lsc input[placeholder*="enha"]').forEach(i=>i.type=s?'text':'password');x.textContent=s?'ocultar':'mostrar'}});
+draw();
+</script></body></html>

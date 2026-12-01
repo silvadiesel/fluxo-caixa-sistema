@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Despesas · mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Figtree,system-ui,sans-serif;background:#cfd5dd;display:flex;flex-direction:column}
+svg{display:block}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:4px;padding:8px 14px;background:#18181b;color:#fff;flex:none}
+.bar button{font:600 13px Figtree,sans-serif;color:#a1a1aa;background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.bar button:hover{color:#fff}
+.bar button.on{background:#fff;color:#18181b}
+.bar .desc{margin-left:12px;font-size:13px;color:#d4d4d8;flex:1}
+.novo{display:inline-block;font:700 9.5px/1 Figtree,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:3px 6px;border-radius:99px;background:#fde68a;color:#713f12;vertical-align:middle}
+.stage{flex:1;min-height:0;padding:14px}
+
+.app{--bg:#eaeef3;--ink:#2b3648;--soft:#f4f7fa;--a:#d9f99d;--b:#ffd3c4;--a2:#9fd43c;--b2:#ff9f85;--line:#dfe4ea;
+  display:none;height:100%;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.16);
+  background:var(--bg);color:var(--ink);padding:14px;gap:14px}
+.app.on{display:flex}
+.app.dots{background-image:radial-gradient(#c3ccd8 1.1px,transparent 1.1px);background-size:22px 22px}
+.sb{width:200px;flex:none;background:var(--soft);border-radius:26px;padding:22px 12px 14px;display:flex;flex-direction:column;gap:3px}
+.dots .sb{box-shadow:0 0 0 1px #dbe2ea}
+.sb .logo{font:800 19px 'Bricolage Grotesque';letter-spacing:-.02em;padding:0 12px 22px}
+.sb a{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:99px;font-size:13.5px;font-weight:700;color:#6b7688}
+.sb a.on{background:var(--a);color:var(--ink)}
+.sb .user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;font-size:13px;font-weight:700}
+.sb .user small{display:block;color:#6b7688;font-weight:500}
+.sb .av{width:36px;height:36px;border-radius:50%;background:var(--a);display:grid;place-items:center;font-weight:800}
+main{flex:1;min-width:0;overflow:auto;display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:min-content;gap:14px;align-content:start}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.bk{border-radius:26px;padding:20px 22px;background:var(--soft);position:relative}
+.dots .bk{box-shadow:0 0 0 1px #dbe2ea}
+.fa{background:var(--a);--line:rgba(43,54,72,.14)}.fb{background:var(--b);--line:rgba(43,54,72,.14)}
+.dots .fa,.dots .fb{box-shadow:none}
+.lab{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;display:flex;gap:8px;align-items:center;opacity:.7}
+.n{font:800 44px/1 'Bricolage Grotesque';letter-spacing:-.045em}
+.n small{font-size:.45em;letter-spacing:-.02em}
+.v{font:800 24px 'Bricolage Grotesque';letter-spacing:-.03em}
+.p{font-size:12.5px;font-weight:600;opacity:.68}
+.btn{font:800 13.5px Figtree;padding:11px 17px;border-radius:99px;background:var(--ink);color:#fff;display:inline-flex;gap:7px;align-items:center}
+.hd{display:flex;align-items:baseline;gap:14px;padding:2px 6px 0}
+.hd h1{font:800 24px 'Bricolage Grotesque';letter-spacing:-.02em}
+.r{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:2px dashed var(--line)}
+.r:first-of-type{border-top:0}
+.sq{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.62)}
+.r b{display:block;font-size:13.5px;font-weight:700}
+.r small{font-size:12px;opacity:.62;font-weight:500}
+.r .rv{margin-left:auto;font:800 15px 'Bricolage Grotesque';white-space:nowrap}
+
+/* par balança */
+.pair{grid-column:span 12;display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+.side{display:flex;flex-direction:column}
+.side .n{margin:8px 0 2px}
+.side .list{margin-top:10px}
+.side .acts{margin-top:auto;padding-top:12px;display:flex}
+.side.r2{text-align:right}
+.side.r2 .lab,.side.r2 .acts{justify-content:flex-end}
+.side.r2 .list,.side.r2 .cats{text-align:left}
+.hub{position:absolute;left:50%;top:66px;transform:translate(-50%,-50%);background:var(--soft);border-radius:99px;padding:12px 26px;text-align:center;border:6px solid var(--bg);z-index:2;box-shadow:0 6px 18px rgba(43,54,72,.12)}
+.hub small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4d7c0f}
+.hub b{font:800 22px 'Bricolage Grotesque';white-space:nowrap}
+
+/* peças novas */
+.tile .v{margin:8px 0 2px}
+.chipd{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px}
+.chipd.g{background:#d9f99d;color:#3f6212}.chipd.r{background:#ffd3c4;color:#9a3412}
+.cmp{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;padding:5px 0}
+.strip{display:flex;align-items:center;gap:10px}
+.tk{flex:1;background:var(--bg);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;min-width:0}
+.tk em{margin-left:auto;font:800 14px 'Bricolage Grotesque';font-style:normal;white-space:nowrap}
+.dt{width:40px;height:40px;border-radius:13px;background:rgba(127,133,150,.2);display:grid;place-items:center;align-content:center;text-align:center;font:800 15px/1 'Bricolage Grotesque';flex:none}
+.dt small{display:block;font:700 8.5px Figtree;text-transform:uppercase;opacity:.7;margin-top:2px}
+.dt.late{background:#ff8f73}
+h2{font:800 17px 'Bricolage Grotesque';letter-spacing:-.02em;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.six{display:flex;align-items:flex-end;gap:14px;height:86px}
+.six div{flex:1;display:flex;gap:4px;align-items:flex-end;height:100%}
+.six i{flex:1;border-radius:6px 6px 2px 2px}
+.six .e{background:var(--a2)}.six .x{background:var(--b2)}
+.sixl{display:flex;gap:14px;font-size:11px;font-weight:700;opacity:.6;margin-top:5px}
+.sixl span{flex:1;text-align:center}
+.cats{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.cat{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:10px;font-size:12.5px;font-weight:700;padding:3px 0}
+.cat u{height:9px;border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden;display:block}
+.cat u b{display:block;height:100%;border-radius:99px;background:var(--ink);opacity:.8}
+.cat span{text-align:right}
+.rule{display:flex;gap:3px;height:112px}
+.dy{flex:1;display:flex;flex-direction:column;align-items:center;border-radius:8px;position:relative}
+.dy .h{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.dy .dnum+.h{align-items:flex-start}
+.dy i{width:72%;border-radius:4px;display:block}
+.dy .e{background:var(--a2)}.dy .x{background:var(--b2)}
+.dnum{font:700 10px Figtree;padding:3px 0;opacity:.5}
+.dy.t{background:#fff3b8}.dy.t .dnum{opacity:1}
+.dy.f{background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(43,54,72,.035) 5px 10px)}
+.flag{position:absolute;top:6px;width:11px;height:11px;border-radius:50%;background:var(--ink)}
+.flag.l{background:#e2543a}
+.ins{display:flex;gap:11px;align-items:flex-start;padding:8px 0;border-top:2px dashed var(--line);font-size:13.5px;font-weight:600;line-height:1.35}
+.ins:first-of-type{border-top:0}
+.ins i{width:26px;height:26px;border-radius:9px;flex:none;display:grid;place-items:center;font:800 13px 'Bricolage Grotesque';font-style:normal}
+
+/* 4 · carteira */
+.w3{grid-column:span 12;display:grid;grid-template-columns:1fr 330px 1fr;gap:14px}
+.wal{position:relative;height:292px;margin-top:4px}
+.cc{position:absolute;left:10px;right:10px;height:150px;border-radius:20px;padding:15px 18px;box-shadow:0 12px 24px rgba(43,54,72,.15);display:flex;justify-content:space-between;align-items:baseline}
+.cc small{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.75}
+.cc b{font:800 19px 'Bricolage Grotesque';letter-spacing:-.02em}
+.c1{top:0;background:#fff1a8;transform:rotate(-4deg)}
+.c2{top:50px;background:#d7e3ff;transform:rotate(3deg)}
+.c3{top:104px;height:188px;left:0;right:0;background:linear-gradient(125deg,#5b7cfa,#8ea2ff 55%,#b7e3ff);color:#fff;display:block;padding:20px 22px}
+.c3 b{display:block;font-size:38px;letter-spacing:-.04em;margin-top:8px}
+.c3 p{font-size:12.5px;opacity:.92;margin-top:4px;font-weight:600}
+.chp{position:absolute;right:20px;top:18px;width:38px;height:28px;border-radius:8px;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.6)}
+.posts{display:flex;gap:16px;padding:6px 8px 0}
+.pi{flex:1;background:#fff1a8;padding:13px 14px 15px;box-shadow:0 8px 14px rgba(43,54,72,.12);font-size:13.5px;font-weight:600;border-radius:2px 2px 14px 2px;transform:rotate(-1.5deg)}
+.pi:nth-child(2){background:#d7f0ff;transform:rotate(1.5deg)}
+.pi.late{background:#ffcfd4}
+.pi small{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.pi b{display:block;font:800 17px 'Bricolage Grotesque';margin-top:4px}
+
+/* 5 · gangorra */
+.see{text-align:center;padding-bottom:18px}
+.see .lab{justify-content:center}
+.see .n{font-size:52px;margin:6px 0 14px}
+.sbar{display:flex;gap:5px;height:38px}
+.sbar div{border-radius:14px;display:flex;align-items:center;padding:0 16px;font:800 15px 'Bricolage Grotesque';white-space:nowrap}
+.sbar .e{background:var(--a);flex:84.3}.sbar .x{background:var(--b);flex:61.7;justify-content:flex-end}
+.sleg{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.65;margin-top:7px}
+.facts{grid-column:span 12;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.fact .v{font-size:20px;margin:6px 0 1px}
+.bar .nm{font-size:12px;color:#a1a1aa;margin-left:14px}
+.bar #names button{padding:6px 10px;border:1px solid #3f3f46;margin-left:4px}
+.bar #names button.on{background:#d9f99d;color:#18181b;border-color:#d9f99d}
+.app{position:relative}
+.hd{align-items:center}
+.srch{margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--soft);box-shadow:0 0 0 1px #dbe2ea;border-radius:99px;padding:9px 12px 9px 14px;font-size:13.5px;font-weight:600;color:#6b7688;min-width:290px}
+kbd{margin-left:auto;font:700 11px Figtree;background:var(--bg);border-radius:7px;padding:4px 7px;color:#6b7688}
+.tk{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:1px}.tk .dt{grid-row:span 2}.tk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk em{margin:0}
+.ov{position:absolute;inset:0;background:rgba(43,54,72,.3);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5;display:flex;justify-content:center;align-items:flex-start;padding-top:96px}
+.pal{width:640px;background:var(--soft);border-radius:26px;box-shadow:0 30px 70px rgba(43,54,72,.35);overflow:hidden}
+.pin{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:2px dashed var(--line);font:700 19px 'Bricolage Grotesque'}
+.pin .ico{width:22px;height:22px;color:#6b7688}
+.pin i{width:2px;height:22px;background:var(--ink);margin-left:-9px}
+.pg{padding:10px 12px 4px}
+.pg .lab{padding:6px 10px}
+.pr{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:16px;font-size:14px;font-weight:700}
+.pr small{display:block;font-size:12px;font-weight:500;opacity:.62}
+.pr mark{background:#fde68a;color:inherit;border-radius:4px;padding:0 2px}
+.pr em{margin-left:auto;font:800 15px 'Bricolage Grotesque';font-style:normal;white-space:nowrap}
+.pr.sel{background:var(--a)}
+.pr .sq{background:var(--bg)}.pr.sel .sq{background:rgba(255,255,255,.62)}
+.pr .sq.o{background:var(--b)}.pr .sq.i{background:var(--a)}
+.pf{display:flex;gap:16px;padding:12px 22px;border-top:2px dashed var(--line);font-size:12px;font-weight:600;color:#6b7688;margin-top:6px}
+.pf kbd{margin:0 4px 0 0}
+.srch{cursor:pointer}
+.ov{display:none}.ov.open{display:flex}
+.pin input{flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;outline:0}
+.pin input::placeholder{color:#9aa4b3}
+.pal{max-height:calc(100% - 130px);display:flex;flex-direction:column}
+.res{overflow:auto}
+.pr{cursor:pointer}
+.empty{padding:34px 22px;text-align:center;font-size:14px;font-weight:600;color:#6b7688}
+.toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:99px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+.app{position:relative}
+.hd{align-items:center}
+.hd .btn{margin-left:10px;cursor:pointer}
+.srch{margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--soft);box-shadow:0 0 0 1px #dbe2ea;border-radius:99px;padding:9px 12px 9px 14px;font-size:13.5px;font-weight:600;color:#6b7688;min-width:250px}
+kbd{margin-left:auto;font:700 11px Figtree;background:var(--bg);border-radius:7px;padding:4px 7px;color:#6b7688}
+.ib{width:32px;height:32px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:#55607a;flex:none;cursor:pointer}
+.ib .ico{width:15px;height:15px}
+.ib.ok{background:var(--a);color:#3f6212;width:auto;padding:0 12px 0 9px;display:flex;gap:5px;font-size:12px;font-weight:800}
+/* topo */
+.tot .mon{position:absolute;right:20px;top:18px;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800}
+.tot .mon .ib{background:rgba(255,255,255,.6);width:28px;height:28px}
+.tot .n{margin:10px 0 12px}
+.prog{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:3px}
+.prog b{background:var(--ink);opacity:.85;border-radius:99px}.prog i{background:rgba(255,255,255,.75);border-radius:99px}
+.prl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:7px}
+.prl span b{font:800 15px 'Bricolage Grotesque';display:block}
+.prl span:last-child{text-align:right}
+.mini{display:flex;gap:18px;margin-top:12px;padding-top:10px;border-top:2px dashed var(--line);font-size:12.5px;font-weight:700}
+.mini b{font:800 14px 'Bricolage Grotesque'}
+.cat{display:grid;grid-template-columns:112px 1fr 84px;align-items:center;gap:10px;font-size:12.5px;font-weight:700;padding:5px 8px;border-radius:10px;cursor:pointer}
+.cat:hover{background:var(--bg)}
+.cat u{height:9px;border-radius:99px;background:var(--bg);overflow:hidden;display:block}
+.cat u b{display:block;height:100%;border-radius:99px;background:var(--a2)}
+.cat span{text-align:right;font-family:'Bricolage Grotesque';font-weight:800}
+.warn{background:#fff1a8}
+.dots .warn{box-shadow:none}
+.warn .v{margin:8px 0 2px}
+.warn .btn{margin-top:12px;padding:8px 14px;font-size:12.5px}
+/* lista */
+.tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.fld{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:99px;padding:9px 14px;font-size:13px;font-weight:600;color:#6b7688}
+.fld.s{min-width:250px}
+.chips{display:flex;gap:4px;background:var(--bg);border-radius:99px;padding:4px}
+.chips span{padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:800;color:#6b7688;cursor:pointer;white-space:nowrap}
+.chips span.on{background:var(--ink);color:#fff}
+.chips span em{font-style:normal;opacity:.6;margin-left:4px}
+.tb .sp{margin-left:auto}
+.gh{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#6b7688;padding:12px 4px 2px}
+.gh b{font:800 13px 'Bricolage Grotesque';letter-spacing:0;color:var(--ink)}
+.rw{display:flex;align-items:center;gap:12px;padding:8px 4px;border-top:2px dashed var(--line)}
+.gh+.rw{border-top:0}
+.rw .sq{background:var(--a)}
+.rw .tx{min-width:0;flex:1}
+.rw .tx b{font-size:14px;font-weight:700}
+.rw .tx small{display:block;font-size:12px;color:#6b7688;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--bg);color:#55607a;margin-left:6px;vertical-align:1px}
+.st{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.st.r{background:var(--a);color:#3f6212}.st.p{background:#fff1a8;color:#7a5a00}.st.a{background:var(--b);color:#9a3412}
+.rw .rv{font:800 15.5px 'Bricolage Grotesque';white-space:nowrap;width:118px;text-align:right}
+.rw .ac{display:flex;gap:5px;width:160px;justify-content:flex-end}
+.pgn{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600;color:#6b7688}
+.pgn .btn{background:var(--bg);color:var(--ink);padding:8px 14px;font-size:12.5px}
+/* modal */
+.ov{position:absolute;inset:0;background:rgba(43,54,72,.3);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5;display:none;justify-content:center;align-items:center;padding:20px}
+.ov.open{display:flex}
+.md{width:900px;max-height:100%;overflow:auto;background:var(--soft);border-radius:28px;box-shadow:0 30px 70px rgba(43,54,72,.35);padding:24px 26px 20px}
+.md h3{font:800 24px 'Bricolage Grotesque';letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.md h3 .ib{margin-left:auto}
+.md .ds{font-size:13px;color:#6b7688;font-weight:500;margin:2px 0 16px}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:20px 26px}
+.f{margin-bottom:14px}
+.f label{display:flex;gap:8px;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#55607a;margin-bottom:6px}
+.inp{width:100%;border:0;outline:0;background:var(--bg);border-radius:14px;padding:12px 14px;font:600 14.5px Figtree;color:var(--ink)}
+.inp:focus{box-shadow:0 0 0 2px var(--a2)}
+textarea.inp{resize:none;height:66px}
+.val{background:var(--a);border-radius:20px;padding:14px 18px;display:flex;align-items:baseline;gap:8px}
+.val span{font:800 22px 'Bricolage Grotesque'}
+.val input{flex:1;min-width:0;border:0;outline:0;background:none;font:800 42px 'Bricolage Grotesque';letter-spacing:-.04em;color:var(--ink)}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:12px;font-weight:700;color:#6b7688;align-items:center}
+.ck{padding:7px 13px;border-radius:99px;background:var(--bg);font-size:13px;font-weight:700;cursor:pointer;display:inline-block;color:#55607a}
+.ck.on{background:var(--ink);color:#fff}
+.sug .ck{font-size:12px;padding:5px 10px}
+.cks{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.seg span{flex:1;text-align:center;padding:9px 0;border-radius:11px;font-size:13px;font-weight:800;color:#6b7688;cursor:pointer}
+.seg span.on{background:var(--soft);color:var(--ink);box-shadow:0 2px 6px rgba(43,54,72,.12)}
+.sw{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:12px 14px;font-size:13.5px;font-weight:700}
+.sw small{display:block;font-weight:500;color:#6b7688;font-size:12px}
+.tg{margin-left:auto;width:44px;height:26px;border-radius:99px;background:#c9d1dc;position:relative;cursor:pointer;flex:none;transition:.15s}
+.tg:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.tg.on{background:var(--a2)}.tg.on:after{left:21px}
+.pc{display:none;margin-top:8px}
+.pc.on{display:block}
+.pcn{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;margin-bottom:6px}
+.pcn .inp{width:74px;padding:8px 12px}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 4px;border-top:2px dashed var(--line);font-size:13px;font-weight:600}
+.pl b{width:36px;font:800 13px 'Bricolage Grotesque'}
+.pl em{margin-left:auto;font:800 14px 'Bricolage Grotesque';font-style:normal}
+.live{background:var(--a);border-radius:16px;padding:11px 16px;font-size:13.5px;font-weight:600;margin-top:4px;display:flex;gap:10px;align-items:center}
+.live b{font-family:'Bricolage Grotesque';font-weight:800}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;align-items:center}
+.mf .btn{cursor:pointer}
+.mf .btn.g{background:var(--bg);color:var(--ink)}
+.mf .btn.t{background:none;color:#6b7688;margin-right:auto}
+.ib.ok{border-radius:99px;height:32px;padding:0 13px 0 10px}
+#list{display:flex;flex-direction:column;gap:14px}
+.grp{background:var(--soft);border-radius:24px;padding:16px 22px 10px;box-shadow:0 0 0 1px #dbe2ea}
+.gh{padding:0 0 8px;font:800 17px 'Bricolage Grotesque';letter-spacing:-.02em;text-transform:none;color:var(--ink);align-items:baseline}
+.gh small{font:600 12.5px Figtree;color:#6b7688;margin-left:8px;letter-spacing:0}
+.gh b{font-size:14px;color:#6b7688}
+.rw{padding:13px 0}
+.rw .tx b{font-size:14.5px}
+.tbk{padding:14px 18px}
+.tbk .tb{margin:0}
+.pgn{margin:0;padding:0 6px 8px}
+.md{width:540px;padding:26px 28px 22px}
+.mg{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.f{margin-bottom:18px}
+.more{display:flex;gap:8px;margin:-2px 0 4px}
+.more .ck{background:none;box-shadow:inset 0 0 0 1.5px #cfd7e2;color:#55607a}
+.more .ck.on{background:var(--ink);box-shadow:none;color:#fff}
+.xt{display:none;margin-top:14px}.xt.on{display:block}
+.mf{margin-top:20px}
+.fut{display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:99px;background:var(--soft);box-shadow:0 0 0 1px #dbe2ea;font-size:13.5px;font-weight:700;cursor:pointer}
+.fut b{font-family:'Bricolage Grotesque';font-weight:800}
+.fut .ico{margin-left:auto;color:#6b7688}
+.futl{display:none}.futl.on{display:block}
+.sel{position:relative}
+.sel .inp{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.dd{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--soft);border-radius:16px;box-shadow:0 14px 34px rgba(43,54,72,.25),0 0 0 1px #dbe2ea;z-index:3;padding:8px}
+.dd.on{display:block}
+.dd input{width:100%;border:0;outline:0;background:var(--bg);border-radius:10px;padding:9px 12px;font:600 13.5px Figtree;color:var(--ink);margin-bottom:6px}
+.dd .ls{max-height:176px;overflow:auto}
+.dd .op{padding:8px 12px;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer}
+.dd .op:hover{background:var(--bg)}.dd .op.on{background:var(--a);font-weight:800}
+.dd .no{padding:10px 12px;font-size:13px;color:#6b7688}
+input[type=date].inp{font-family:Figtree}
+.pcn{flex-wrap:wrap}
+.pcn .cks{margin-left:auto}
+.pcn .ck{font-size:12px;padding:6px 11px}
+.pl{gap:8px;padding:6px 0}
+.pl b{width:34px}
+.pl .inp{padding:8px 10px;font-size:13.5px}
+.pl .inp.d{flex:1.2}.pl .inp.v{flex:1;text-align:right;font-family:'Bricolage Grotesque';font-weight:800}
+.plh{display:flex;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7688;padding:6px 0 2px}
+.plh span:first-child{width:34px}.plh span:nth-child(2){flex:1.2}.plh span:nth-child(3){flex:1;text-align:right}
+#pls{max-height:190px;overflow:auto}
+.late{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-radius:99px;background:#fff1a8;font-size:13.5px;font-weight:700}
+.late b{font-family:'Bricolage Grotesque';font-weight:800}
+.late .wi{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff1a8;display:grid;place-items:center;font:800 14px 'Bricolage Grotesque'}
+.late .btn{margin-left:auto;padding:8px 14px;font-size:12.5px}
+.ev{display:flex;align-items:flex-end;gap:10px;height:74px;margin-top:10px}
+.ev div{flex:1;border-radius:8px 8px 3px 3px;background:#dfe6c8}
+.ev div.c{background:var(--a2)}
+.evl{display:flex;gap:10px;font-size:11px;font-weight:700;color:#6b7688;margin-top:5px}
+.evl span{flex:1;text-align:center}
+.evt{display:flex;align-items:baseline;gap:10px}
+.evt .v{font-size:22px}
+.mp{position:relative;display:flex;align-items:center;gap:2px;background:var(--soft);box-shadow:0 0 0 1px #dbe2ea;border-radius:99px;padding:4px;margin-left:6px}
+.mp .ib{width:30px;height:30px;background:none}
+.mp .cur{padding:6px 10px;font:800 15px 'Bricolage Grotesque';cursor:pointer;display:flex;gap:6px;align-items:center}
+.pop{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:var(--soft);border-radius:16px;box-shadow:0 14px 34px rgba(43,54,72,.25),0 0 0 1px #dbe2ea;z-index:4;padding:8px}
+.pop.on{display:block}
+.pop .op{padding:8px 12px;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pop .op:hover{background:var(--bg)}.pop .op.on{background:var(--a);font-weight:800}
+.pop .op.all{border-bottom:2px dashed var(--line);border-radius:9px 9px 0 0;margin-bottom:4px}
+.fld{position:relative;cursor:pointer;white-space:nowrap}
+.fld.s{min-width:190px;flex:1;overflow:hidden}.fld.s span{overflow:hidden;text-overflow:ellipsis}.chips span{padding:6px 10px}
+.fld .pop{left:auto;right:0}
+.sec{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7688;padding:8px 6px 0}
+.sec:after{content:"";flex:1;border-top:2px dashed #cfd7e2}
+.sec b{color:var(--ink)}
+.sec em{font-style:normal;letter-spacing:0;text-transform:none;font:800 13px 'Bricolage Grotesque';order:2}
+#mpop{width:292px;padding:14px}
+.yr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.yr b{font:800 20px 'Bricolage Grotesque'}
+.yr .ib{background:var(--bg);width:32px;height:32px}
+.mg12{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mg12 span{padding:10px 0;text-align:center;border-radius:12px;font-size:13.5px;font-weight:700;cursor:pointer;background:var(--bg)}
+.mg12 span:hover{box-shadow:inset 0 0 0 2px var(--a2)}
+.mg12 span.on{background:var(--a);font-weight:800}
+.mall{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:2px dashed var(--line)}
+.mall span{flex:1;text-align:center;padding:9px 0;border-radius:12px;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:inset 0 0 0 1.5px #cfd7e2}
+.mall span:hover{background:var(--bg)}
+.mg12 span.in{background:#ecfbcf}
+.mall span.on{background:var(--ink);color:#fff;box-shadow:none}
+.mhint{display:none;font-size:12px;font-weight:600;color:#6b7688;text-align:center;margin-top:8px}
+.mhint.on{display:block}
+.rw .sq{background:var(--b)}
+.cat u b{background:var(--b2)}
+.cat{grid-template-columns:108px 1fr 70px 52px}
+.cat .dl{font:800 11px Figtree;text-align:center;padding:2px 0;border-radius:99px}
+.cat .dl.u{background:var(--b);color:#9a3412}.cat .dl.d{background:var(--a);color:#3f6212}.cat .dl.z{color:#6b7688}
+.ev div{background:#f3ddd5}.ev div.c{background:var(--b2)}
+.val{background:var(--b)}
+.inp:focus{box-shadow:0 0 0 2px var(--b2)}
+.share{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line);font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.late em{font-style:normal;font-weight:600;opacity:.8}
+.miss{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-radius:99px;background:var(--soft);box-shadow:0 0 0 1px #dbe2ea;font-size:13.5px;font-weight:600}
+.miss b{font-weight:800}
+.miss .btn{margin-left:auto;padding:8px 14px;font-size:12.5px;background:var(--bg);color:var(--ink)}
+.miss .x{color:#6b7688;cursor:pointer;font-weight:800;padding:0 6px}
+.srch{min-width:220px}
+.tipb{position:relative;margin-left:10px;display:flex;align-items:center;gap:8px;background:#fff1a8;border-radius:99px;padding:10px 14px;font-size:13.5px;font-weight:800;cursor:pointer}
+.tipb .ct{background:var(--ink);color:#fff;border-radius:99px;font-size:11px;padding:2px 7px}
+.tips{display:none;position:absolute;right:0;top:calc(100% + 10px);width:400px;background:var(--soft);border-radius:24px;box-shadow:0 24px 60px rgba(43,54,72,.3),0 0 0 1px #dbe2ea;z-index:6;padding:18px;cursor:default;text-align:left}
+.tips.on{display:block}
+.tips h4{font:800 19px 'Bricolage Grotesque';letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.tips h4 span{margin-left:auto}
+.tips .sb2{font-size:12.5px;font-weight:500;color:#6b7688;margin:2px 0 12px}
+.tip{background:var(--bg);border-radius:16px;padding:12px 14px;margin-top:8px;display:flex;gap:11px;font-size:13.5px;font-weight:600;line-height:1.4}
+.tip i{width:28px;height:28px;border-radius:10px;flex:none;display:grid;place-items:center;font:800 14px 'Bricolage Grotesque';font-style:normal}
+.tip b{font-weight:800}
+.tip .go{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tip .go span{background:var(--soft);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 0 0 1px #dbe2ea}
+.tip .lk{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer}
+.tnote{display:flex;gap:9px;align-items:center;background:#fff1a8;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.35}
+.tnote .ico{width:16px;height:16px}
+.tnote b{font-weight:800}
+.sb .logo.mlg2{display:flex;align-items:center;gap:8px;font-size:18px;letter-spacing:-.035em;white-space:nowrap}.mlg2 img{height:26px;display:block}.mlg2 span{font-weight:700;color:#6b7688;margin-left:-3px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="chl" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="chr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
+<div class="bar"><button data-t="1">Despesas</button><button data-t="2">Nova despesa (modal)</button><span class="desc" id="desc0"></span><span class="novo">novo</span></div>
+<div class="stage">
+<div class="app dots on" data-a="1"><div class="sb"></div><main>
+  <div class="s12 hd"><h1>Despesas</h1>
+    <div class="mp"><span class="ib"><svg class="ico"><use href="#chl"/></svg></span><span class="cur" id="mcur"><span id="mval">Dezembro 2026</span><svg class="ico" style="width:14px;height:14px;transform:rotate(90deg)"><use href="#chr"/></svg></span><span class="ib"><svg class="ico"><use href="#chr"/></svg></span>
+      <div class="pop" id="mpop">
+        <div class="yr"><span class="ib" id="yp"><svg class="ico"><use href="#chl"/></svg></span><b id="yv">2026</b><span class="ib" id="yn"><svg class="ico"><use href="#chr"/></svg></span></div>
+        <div class="mg12" id="mg12"></div>
+        <div class="mall"><span id="mY">Ano inteiro</span><span id="mR">Selecionar período</span></div><div class="mhint" id="mh"></div>
+      </div></div>
+    <span class="srch"><svg class="ico"><use href="#search"/></svg>Buscar em tudo…<kbd>Ctrl K</kbd></span>
+    <div class="tipb" id="tipb"><svg class="ico"><use href="#bulb"/></svg>Dicas<span class="ct">4</span> <span class="novo">novo</span>
+      <div class="tips" id="tips">
+        <h4>Dicas do mês atual (dezembro)<span class="ib" id="tipx">✕</span></h4>
+        <div class="sb2">O que o sistema percebeu olhando suas despesas.</div>
+        <div class="tip"><i style="background:#fff1a8">?</i><div>Em novembro você lançou <b>Contador</b>, <b>Seguro do galpão</b> e <b>Água</b>, que ainda não aparecem em dezembro.<div class="go"><span>+ Contador</span><span>+ Seguro do galpão</span><span>+ Água</span></div></div></div>
+        <div class="tip"><i style="background:var(--b)">▲</i><div><b>Peças e insumos</b> subiu 18% contra novembro: de R$ 19.900 para R$ 23.480.<br><span class="lk">Ver essas despesas</span></div></div>
+        <div class="tip"><i style="background:var(--b)">%</i><div>As despesas já consomem <b>73% das entradas</b> de dezembro. Em novembro, nesta altura do mês, eram 68%.</div></div>
+        <div class="tip"><i style="background:var(--a)">★</i><div>Seu maior gasto do mês foi a <b>Folha de pagamento</b>, R$ 18.600,00 no dia 10.</div></div>
+      </div></div>
+    <span class="btn" id="novaBtn"><svg class="ico"><use href="#plus"/></svg>Nova despesa</span></div>
+
+  <div class="bk fb s5 tot">
+    <div class="lab">Despesas do mês</div>
+    <div class="n num"><small>R$</small> 61.745<small>,50</small></div>
+    <div class="prog"><b style="flex:51.87"></b><i style="flex:9.87"></i></div>
+    <div class="prl"><span>Já pago <span class="novo">novo</span><b class="num">R$ 51.875,50</b></span><span>Ainda a pagar<b class="num">R$ 9.870,00</b></span></div>
+    <div class="mini"><span>41 despesas</span><span>Média por despesa <b class="num">R$ 1.505,99</b></span></div>
+  </div>
+  <div class="bk s4">
+    <h2>Para onde vai <span class="novo">novo</span></h2>
+    <div class="cat">Peças e insumos<u><b style="width:100%"></b></u><span class="num">R$ 23.480</span><i class="dl u">▲ 18%</i></div>
+    <div class="cat">Pessoal<u><b style="width:79%"></b></u><span class="num">R$ 18.600</span><i class="dl z">igual</i></div>
+    <div class="cat">Contas fixas<u><b style="width:42%"></b></u><span class="num">R$ 9.870</span><i class="dl d">▼ 3%</i></div>
+    <div class="cat">Impostos<u><b style="width:27%"></b></u><span class="num">R$ 6.410</span><i class="dl u">▲ 2%</i></div>
+    <div class="p" style="margin-top:6px;padding:0 8px">A seta compara com novembro. Clicar numa categoria filtra a lista.</div>
+  </div>
+  <div class="bk s3">
+    <div class="lab">Contra novembro <span class="novo">novo</span></div>
+    <div class="evt"><div class="v num">+ R$ 2.380</div><span class="chipd r">▲ 4%</span></div>
+    <div class="ev"><div style="height:74%"></div><div style="height:100%"></div><div style="height:91%"></div><div style="height:83%"></div><div style="height:86%"></div><div class="c" style="height:89%"></div></div>
+    <div class="evl"><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div>
+  </div>
+
+  <div class="bk s12 tbk">
+    <div class="tb">
+      <div class="fld s"><svg class="ico"><use href="#search"/></svg><span>Buscar por descrição ou observação…</span></div>
+      <div class="chips"><span class="on">Todos<em>41</em></span><span>Pago<em>33</em></span><span>Pendente<em>7</em></span><span>Cancelado<em>1</em></span></div>
+      <div class="fld">Todas as categorias ▾</div>
+      <div class="fld" id="ordb"><span>Ordem: <b id="ordv">Hoje primeiro</b> ▾</span> <span class="novo">novo</span>
+        <div class="pop" id="ordp"><div class="op on" data-o="hoje">Hoje primeiro</div><div class="op" data-o="novas">Mais novas primeiro</div><div class="op" data-o="antigas">Mais antigas primeiro</div></div></div>
+      <div class="fld">10 por página ▾</div>
+    </div>
+  </div>
+  <div id="list" class="s12"></div>
+  <div class="s12"><div class="pgn"><span>41 despesa(s) encontrada(s) · Página 1 de 5</span><span class="btn" style="margin-left:auto">Anterior</span><span class="btn">Próxima</span></div></div>
+</main>
+
+<div class="ov" id="ov"><div class="md">
+  <h3>Nova despesa<span class="ib" id="x">✕</span></h3>
+  <div class="ds">Preencha as informações para adicionar uma nova despesa.</div>
+  <div class="f"><label>Valor *</label><div class="val"><span>R$</span><input id="valor" value="1.280,00" inputmode="decimal"></div></div>
+  <div class="f"><label>Descrição *</label><input class="inp" id="desc" value="Fornecedor Mahle · jogo de filtros" placeholder="Ex: Venda de produto, Prestação de serviço..."></div>
+  <div class="two">
+    <div class="f"><label>Categoria *</label><div class="sel"><div class="inp" id="catb"><span id="catv">Peças e insumos</span><svg class="ico" style="color:#6b7688;transform:rotate(90deg)"><use href="#chr"/></svg></div>
+      <div class="dd" id="dd"><input id="catq" placeholder="Buscar categoria…"><div class="ls" id="catl"></div></div></div></div>
+    <div class="f"><label>Data *</label><input class="inp" type="date" id="dt" value="2026-12-15"></div>
+  </div>
+  <div class="f"><label>Status</label><div class="seg" data-one><span>Pago</span><span class="on">Pendente</span><span>Cancelado</span></div></div>
+  <div class="more"><span class="ck" data-x="obs">+ Observação</span><span class="ck" data-x="par">+ Parcelar</span></div>
+  <div class="xt" id="obs"><div class="f" style="margin:0"><label>Observações</label><textarea class="inp" placeholder="Informações adicionais sobre a despesa..."></textarea></div></div>
+  <div class="xt" id="par"><div class="pcn">Número de parcelas *<input class="inp" id="np" type="number" min="1" max="60" value="4"></div>
+    <div class="plh"><span></span><span>Data (editável)</span><span>Valor (editável)</span></div><div id="pls"></div></div>
+  <div class="mf"><span class="btn t" id="cancel">Cancelar</span><span class="btn">Adicionar despesa</span></div>
+</div></div>
+</div>
+</div>
+<script>
+const u=(i)=>`<svg class="ico"><use href="#${i}"/></svg>`;
+document.querySelector('.sb').innerHTML=`<div class="logo mlg2"><img src="data:image/webp;base64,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" alt="">mabi <span>finanças</span></div><a>${u('home')}Início</a><a>${u('up')}Receitas</a><a class="on">${u('down')}Despesas</a><a>${u('chart')}Relatórios</a><a>${u('cal')}Calendário</a><div class="user"><div class="av">L</div><div>Larissa<small>Configurações</small></div></div>`;
+const R=(d,p,c,o,k,v)=>[d,p,c,o,k,{r:'Pago',p:'Pendente',a:'Vencida'}[k],v];
+const G=[[5,'20 dez · em 5 dias','− R$ 6.410,00',[R('Simples Nacional','','Impostos','','p','− R$ 6.410,00')]],
+[4,'19 dez · em 4 dias','− R$ 1.850,00',[R('Elevador automotivo','3/6','Equipamentos','','p','− R$ 1.850,00')]],
+[2,'17 dez · em 2 dias','− R$ 4.200,00',[R('Aluguel do galpão','','Contas fixas','','p','− R$ 4.200,00')]],
+[0,'Hoje · 15 dez · 4 despesas','− R$ 8.136,50',[R('Fornecedor Bosch · bicos injetores','','Peças e insumos','','r','− R$ 7.320,00'),
+R('Combustível · caminhonete','','Veículos','','r','− R$ 280,00'),
+R('Almoço da equipe','','Alimentação','Observação: fechamento do motor da Scania','r','− R$ 196,50'),
+R('Frete de peças · transportadora','','Peças e insumos','Observação: vence hoje','p','− R$ 340,00')]],
+[-1,'Ontem · 14 dez','− R$ 189,90',[R('Internet','','Contas fixas','','a','− R$ 189,90')]],
+[-3,'12 dez','− R$ 1.184,37',[R('Energia elétrica','','Contas fixas','','r','− R$ 1.184,37')]],
+[-5,'10 dez','− R$ 18.600,00',[R('Folha de pagamento','','Pessoal','','r','− R$ 18.600,00')]],
+[-7,'08 dez','− R$ 2.150,00',[R('Fornecedor Mahle · filtros','2/3','Peças e insumos','','r','− R$ 2.150,00')]]].map(g=>({k:g[0],g:g.slice(1)}));
+const grpH=G0=>G0.map(g=>`<div class="grp"><div class="gh"><span>${g[0].split(' · ')[0]}<small>${g[0].split(' · ').slice(1).join(' · ')}</small></span><b class="num">${g[1]}</b></div>`+g[2].map(x=>`<div class="rw"><div class="sq">${u('down')}</div><div class="tx"><b>${x[0]}</b>${x[1]?`<span class="tag">parcela ${x[1]}</span>`:''}<span class="tag">${x[2]}</span>${x[3]?`<small>${x[3]}</small>`:''}</div><span class="st ${x[4]}">${x[5]}</span><span class="rv num">${x[6]}</span><div class="ac">${x[4]!='r'?`<span class="ib ok" title="Marcar como pago">${u('check')}Paguei</span>`:''}<span class="ib" title="Editar">${u('edit')}</span><span class="ib" title="Excluir">${u('trash')}</span></div></div>`).join('')+'</div>').join('');
+const LATE=`<div class="late"><span class="wi">!</span><span><b>1 despesa vencida</b> · <b class="num">R$ 189,90</b> <em>· e 4 vencem nos próximos 7 dias · R$ 12.800,00</em></span><span class="btn">Ver vencidas</span></div>`;
+const sec=(t,n,v)=>`<div class="sec"><b>${t}</b>${n}<em class="num">${v}</em></div>`;
+function list(o){const by=(f,d)=>G.filter(f).sort((a,b)=>d*(a.k-b.k)).map(x=>x.g);let h=LATE;
+if(o=='hoje')h+=sec('Hoje','4 despesas','− R$ 8.136,50')+grpH(by(x=>x.k==0,1))+sec('Próximas','3 despesas','− R$ 12.460,00')+grpH(by(x=>x.k>0,1))+sec('Anteriores','4 despesas','− R$ 22.124,27')+grpH(by(x=>x.k<0,-1));
+else h+=grpH(by(x=>true,o=='novas'?-1:1));
+document.getElementById('list').innerHTML=h;}
+list('hoje');
+const pops=[['ordb','ordp'],['mcur','mpop']];pops.forEach(([b,p])=>document.getElementById(b).addEventListener('click',e=>{if(e.target.closest('.pop'))return;pops.forEach(([_,q])=>q!=p&&document.getElementById(q).classList.remove('on'));document.getElementById(p).classList.toggle('on');}));
+const pick=(p,v,cb)=>document.getElementById(p).onclick=e=>{const o=e.target.closest('.op');if(!o)return;document.querySelectorAll('#'+p+' .op').forEach(x=>x.classList.toggle('on',x==o));document.getElementById(v).textContent=o.textContent;document.getElementById(p).classList.remove('on');cb&&cb(o);};
+pick('ordp','ordv',o=>list(o.dataset.o));
+const MS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let yr=2026,rs=2026*12+11,re=rs,rng=false,pend=false;
+const mg=document.getElementById('mg12'),mv=document.getElementById('mval'),mpop=document.getElementById('mpop'),mR=document.getElementById('mR'),mh=document.getElementById('mh');
+const sh=a=>MS[a%12].slice(0,3),lab=()=>rs==re?MS[rs%12]+' '+Math.floor(rs/12):Math.floor(rs/12)==Math.floor(re/12)?`${sh(rs)} – ${sh(re)} ${Math.floor(re/12)}`:`${sh(rs)} ${Math.floor(rs/12)} – ${sh(re)} ${Math.floor(re/12)}`;
+function months(){document.getElementById('yv').textContent=yr;mg.innerHTML=MS.map((m,i)=>{const a=yr*12+i;return `<span data-a="${a}" class="${a==rs||a==re?'on':a>rs&&a<re?'in':''}">${m.slice(0,3)}</span>`}).join('');
+mR.classList.toggle('on',rng);mh.classList.toggle('on',rng);mh.textContent=pend?'Agora clique no mês final':'Clique no mês inicial e depois no final';}
+months();
+document.getElementById('yp').onclick=()=>{yr--;months();};document.getElementById('yn').onclick=()=>{yr++;months();};
+mR.onclick=()=>{rng=!rng;pend=false;months();};
+document.getElementById('mY').onclick=()=>{rng=false;pend=false;rs=yr*12;re=yr*12+11;mv.textContent='Ano de '+yr;months();mpop.classList.remove('on');};
+mg.onclick=e=>{const t=e.target.closest('span');if(!t)return;const a=+t.dataset.a;
+if(!rng){rs=re=a;mv.textContent=lab();months();mpop.classList.remove('on');return;}
+if(!pend){rs=re=a;pend=true;months();return;}
+if(a<rs){re=rs;rs=a;}else re=a;pend=false;mv.textContent=lab();months();mpop.classList.remove('on');};
+
+const tipb=document.getElementById('tipb'),tips=document.getElementById('tips');tipb.addEventListener('click',e=>{if(e.target.closest('#tipx')){tips.classList.remove('on');return;}if(e.target.closest('.tips'))return;tips.classList.toggle('on');});document.addEventListener('click',e=>{if(!e.target.closest('#tipb'))tips.classList.remove('on');});
+const ov=document.getElementById('ov');const brl=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const val=()=>parseFloat(document.getElementById('valor').value.replace(/\./g,'').replace(',','.'))||0;
+function upd(){const v=val();
+const n=Math.max(1,Math.min(60,+document.getElementById('np').value||1));const iv='m';const base=new Date(document.getElementById('dt').value+'T12:00:00');
+document.getElementById('pls').innerHTML=Array.from({length:n},(_,i)=>{const d=new Date(base);if(iv=='m')d.setMonth(d.getMonth()+i);else d.setDate(d.getDate()+30*i);
+return `<div class="pl"><b>${i+1}/${n}</b><input class="inp d" type="date" value="${d.toISOString().slice(0,10)}"><input class="inp v" value="${brl(v/n)}"></div>`}).join('');}
+document.getElementById('valor').oninput=upd;document.getElementById('dt').oninput=upd;document.getElementById('np').oninput=upd;
+document.querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>{c.classList.toggle('on');document.getElementById(c.dataset.x).classList.toggle('on');});
+document.querySelectorAll('[data-one]').forEach(g=>g.onclick=e=>{const t=e.target.closest('[data-one]>span');if(!t)return;g.querySelectorAll(':scope>span').forEach(s=>s.classList.toggle('on',s==t));if(g.id=='iv')upd();});
+const CATS=['Peças e insumos','Pessoal','Contas fixas','Impostos','Equipamentos','Veículos','Alimentação','Aluguel','Energia elétrica','Água','Internet e telefone','Contador','Seguros','Combustível','Manutenção do galpão','Ferramentas','EPIs e uniformes','Material de limpeza','Material de escritório','Fretes','Terceirizados','Retífica externa','Taxas bancárias','Juros e multas','Tarifas de cartão','Marketing','Software e sistemas','Treinamentos','Pró-labore','13º e férias','Outras despesas'];
+const nz=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const dd=document.getElementById('dd'),cq=document.getElementById('catq'),cv=document.getElementById('catv');
+function cats(){const q=nz(cq.value);const l=CATS.filter(c=>nz(c).includes(q));document.getElementById('catl').innerHTML=l.length?l.map(c=>`<div class="op ${c==cv.textContent?'on':''}">${c}</div>`).join(''):'<div class="no">Nenhuma categoria encontrada</div>';}
+document.getElementById('catb').onclick=()=>{dd.classList.toggle('on');cq.value='';cats();cq.focus();};cq.oninput=cats;
+document.getElementById('catl').onclick=e=>{const o=e.target.closest('.op');if(o){cv.textContent=o.textContent;dd.classList.remove('on');}};
+
+const D={1:'Teste o seletor de período, o “Ordem” nos filtros, o botão “Dicas” e o “Nova despesa”.',2:'Mesmo modal de Receitas, em coral: categoria em seleção com busca, três status e parcelas editáveis.'};
+function show(t){document.querySelectorAll('.bar>button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));ov.classList.toggle('open',t==2);document.getElementById('desc0').textContent=D[t];}
+document.querySelectorAll('.bar>button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+document.getElementById('novaBtn').onclick=()=>show(2);document.getElementById('x').onclick=document.getElementById('cancel').onclick=()=>show(1);
+ov.onclick=e=>{if(e.target==ov)show(1)};document.addEventListener('keydown',e=>{if(e.key=='Escape')show(1)});
+upd();show(1);
+</script>
+</body>
+</html>
