@@ -14,8 +14,12 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Configurações (categorias, grupos do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aprovada em mockup |
 | Modal de exclusão (um só para o sistema todo) | [`modais-de-exclusao.html`](modais-de-exclusao.html) | Aprovado em mockup |
 | Login e cadastro | [`login.html`](login.html) | Aprovada em mockup |
+| Celular: navegação, Tela inicial, Lançamentos, formulário, Agenda, Relatórios, Configurações, sair, busca e dar baixa | [`celular.html`](celular.html) | Aprovada em mockup |
+| Modal de sair | [`modal-de-sair.html`](modal-de-sair.html) | Aprovado em mockup |
+| Celular: login e cadastro | [`celular-login.html`](celular-login.html) | Aprovada em mockup |
+| Marca (nome, ícone e logo) | [`marca.html`](marca.html) | Ícone e as três versões do logo aprovados |
 
-O que ficou em aberto está em [`PENDENCIAS.md`](PENDENCIAS.md).
+O que ficou em aberto está em [`PENDENCIAS.md`](PENDENCIAS.md). O estilo de desenho da planta do login e do ícone está em [`ILUSTRACAO.md`](ILUSTRACAO.md).
 
 Para ver um mockup, abra o arquivo `.html` no navegador. A barra preta no topo é só do mockup: traz as abas e uma dica do que testar. Os dados são fictícios e as fontes vêm do Google Fonts (precisa de internet).
 
@@ -688,20 +692,35 @@ Tela inteira sobre o fundo pontilhado do sistema, com quatro elementos soltos (s
 
 | Elemento | Posição | Detalhes |
 |---|---|---|
-| Logo | Canto superior esquerdo, `44px` da esquerda e `36px` do topo | "fluxo.caixa", Bricolage Grotesque 800, `22px` |
+| Logo | Canto superior esquerdo, `44px` da esquerda e `36px` do topo | O logo de uma linha da Mabi Finanças: ícone da carteira com `36px` de altura e "mabi finanças" em Bricolage Grotesque, `25px` ("mabi" peso 800, "finanças" peso 700 em `#6b7688`) |
 | Frase | À esquerda, centralizada na altura, coluna de `420px` | "Cuidar do caixa não precisa ser chato.", Bricolage Grotesque 800, `56px`, entrelinha 1,14, espaçamento `-0.045em`. "caixa" marcada em lima (`#d9f99d`) e "chato" em coral (`#ffd3c4`): fundo da cor, raio `16px`, respiro lateral `12px` |
 | Texto de apoio | `18px` abaixo da frase | "Controle total do seu fluxo de caixa em uma plataforma simples e intuitiva." (o texto de hoje), Figtree 600, `15px`, cor `#55607a` |
 | Planta | No centro horizontal da tela, encostada na borda de baixo | Arco de `400px` de largura e 80% da altura, topo totalmente arredondado, base reta que sai pela borda, cor `#d2f89e`. A planta fica na base do arco, com `20px` de folga embaixo |
 | Formulário | À direita, a `56px` da borda, centralizado na altura | Cartão de `400px`, fundo `#f4f7fa`, raio `28px`, respiro `30px`, sombra `0 30px 70px rgba(43,54,72,.28)`, sem contorno |
 
-A ilustração é [`login-planta.webp`](login-planta.webp): uma planta em vaso coral com folhas redondas verdes e amarelas, em estilo de colagem de papel. O fundo da imagem é o mesmo verde do arco, para a emenda não aparecer.
+A planta é um desenho em vetor (SVG), feito peça por peça a partir de [`login-planta.webp`](login-planta.webp): vaso coral, cinco caules escuros e sete folhas redondas, verdes e amarelas. A folha amarela de baixo fica **na frente** do canto do vaso. Um filtro imita a borda de tesoura e o grão do papel. No arco, o desenho tem `236px` de largura e fica a `62px` da base.
+
+### Animação da planta
+
+Quando a tela abre, a planta **cresce**, uma vez só:
+
+| Passo | O que acontece | Quando |
+|---|---|---|
+| 1 | O vaso sobe `46px` e aparece | 0 a 0,5 s |
+| 2 | Os cinco caules se desenham de baixo para cima, um depois do outro | a partir de 0,35 s, com 0,07 s entre eles; 0,55 s cada |
+| 3 | As sete folhas brotam, crescendo do centro com um leve exagero no fim | a partir de 0,75 s, com 0,11 s entre elas; 0,5 s cada |
+
+- Termina perto de 1,9 s e a planta fica parada. Não repete nem fica balançando.
+- Só a planta se mexe; a frase, o logo e o formulário já estão na tela.
+- Para quem desliga animações no aparelho, a planta aparece pronta, sem movimento.
+- Vale igual no computador e no celular. No celular, ao voltar de "Criar conta" para "Entrar", a planta reaparece crescendo de novo.
+- O código da animação (as curvas e os tempos exatos) está no CSS de `login.html`, nas regras que começam com `.plw`.
 
 ### Formulário
 
 | Parte | Entrar | Criar conta |
 |---|---|---|
-| Título | "Bem-vindo de volta" | "Criar conta" |
-| Subtítulo | "Entre com suas credenciais para acessar sua conta" | "Crie sua conta para começar a usar o sistema" |
+| Título | "Bem-vindo" | "Criar conta" |
 | Campos | Email, Senha | Nome completo, Email, Senha, Confirmar senha |
 | Link | "Esqueceu sua senha?", alinhado à direita | — |
 | Botão | "Entrar" | "Criar conta" |
@@ -722,6 +741,7 @@ A ilustração é [`login-planta.webp`](login-planta.webp): uma planta em vaso c
 
 ### O que muda
 
+- O título do login passa de "Bem-vindo de volta" para "Bem-vindo", e os subtítulos ("Entre com suas credenciais…" e "Crie sua conta…") saem.
 - A lista de três recursos do painel lateral de hoje ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados") sai; no lugar entram a frase e a planta. **É a única coisa removida; confirmar** (está nas pendências).
 - A frase "Cuidar do caixa não precisa ser chato." é nova.
 
@@ -736,6 +756,356 @@ A ilustração é [`login-planta.webp`](login-planta.webp): uma planta em vaso c
 | Colagem de formas na tela inteira (Colagem) | Serviu de base (formulário flutuando), mas com a planta junto ficou carregada |
 | Planta num círculo com a frase centralizada embaixo | Preferência pela planta no centro da tela |
 | Frase "Não precisa ser chato cuidar do seu caixa." | Testada; ficou a original |
+
+## Celular
+
+Mockup: [`celular.html`](celular.html). O celular do mockup funciona: dá para rolar a tela e tocar na lupa, em "Paguei", em "Recebi", no **+** e nos itens da barra.
+
+**O celular não é o computador encolhido.** As telas podem mudar de estrutura para ficarem fáceis de usar com uma mão; nenhuma função some do sistema, mas nem tudo precisa estar na primeira tela.
+
+Todas as telas do celular estão aprovadas: navegação, Tela inicial, Lançamentos, formulário de lançamento, Agenda, Relatórios, Configurações, sair da conta, Login, busca e confirmação de baixa. Os atalhos da barra preta do mockup ("Nova despesa", "Com parcelas", "Editar", "Sair") abrem cada caso direto.
+
+### Base
+
+- Largura de referência do mockup: `390px`. Margem lateral de `16px`.
+- Mesmo fundo pontilhado, mesmos blocos (`#f4f7fa`, contorno `#dbe2ea`, raio `24px`, respiro `16px`) e mesmas fontes do computador.
+- O conteúdo começa abaixo da barra do aparelho (hora, câmera, sinal) e termina com `120px` de folga, para a última linha não ficar atrás da barra de navegação.
+
+### Navegação: barra em ilha
+
+A barra lateral do computador vira uma ilha flutuante no pé da tela, solta das bordas; o conteúdo rola por trás dela.
+
+| Parte | Detalhes |
+|---|---|
+| Posição | `14px` das laterais e `18px` do pé da tela |
+| Ilha | Pílula `#f4f7fa`, contorno `#dbe2ea`, sombra `0 14px 30px rgba(43,54,72,.22)`, respiro interno `7px` |
+| Itens | Início, Lançamentos, Agenda, Relatórios, nessa ordem. Cada um é um ícone num espaço de `48px`, em cinza `#6b7688` |
+| Item ativo | Pílula escura (`#2b3648`) com o ícone em lima (`#d9f99d`) e o nome em branco ao lado (Figtree 800, `12px`). Só o item ativo mostra o nome |
+| Botão **+** | Círculo lima de `62px` à direita da ilha, a `10px` dela, com o **+** escuro |
+
+- **Receitas e Despesas viram uma tela só**, "Lançamentos", com um seletor Despesas / Receitas no topo.
+- **Configurações e sair** ficam no círculo escuro com as iniciais, no topo da Tela inicial.
+- **O +** abre uma folha de baixo, "O que você quer lançar?", com "Nova despesa" (coral) e "Nova receita" (lima).
+
+### Tela inicial
+
+De cima para baixo:
+
+| Bloco | Conteúdo |
+|---|---|
+| Topo verde | **Muda de cor quando o saldo do mês é negativo** (tom ainda não desenhado; ver pendências). Faixa lima (`#d9f99d`) que vai até a borda do aparelho, com os cantos de baixo arredondados (`32px`). Dentro: círculo com as iniciais, "Olá, Larissa" e "Seu caixa em dezembro", a lupa à direita; depois "Saldo do mês", o valor em `40px` e a comparação ("▲ R$ 6.310 a mais que em novembro") |
+| Entrou e Saiu | Um bloco com duas linhas: ícone na cor do tipo, nome, quantidade e variação ("23 receitas · ▲ 12%") e o valor inteiro, com centavos, à direita |
+| Fileira | A receber, A pagar e Saldo previsto, em cartões de `158px` que deslizam para o lado |
+| Próximos vencimentos | Despesas e receitas pendentes juntas, em ordem de data. Cada linha: ícone do tipo, nome, "categoria · quando" (em vermelho quando venceu), valor e o botão "Paguei" ou "Recebi". Link "ver agenda" |
+| Últimas atividades | Uma lista só, com receitas e despesas misturadas. Link "ver todas" |
+
+**O que a Tela inicial do computador tem e a do celular não mostra:**
+
+| Item | Onde fica no celular |
+|---|---|
+| Últimos 6 meses | Relatórios |
+| Maior impacto nas saídas | Lançamentos, na parte de despesas |
+| Bloco "Contra novembro" | Dentro do topo verde (saldo) e das linhas de Entrou e Saiu |
+| Botões "Nova receita" e "Nova despesa" | No **+** da barra |
+| Atividades em duas listas | Uma lista só |
+
+### Lançamentos
+
+Receitas e Despesas numa tela só. De cima para baixo:
+
+| Parte | Conteúdo |
+|---|---|
+| Título | "Lançamentos", a lupa (busca global) e o botão de filtro |
+| Seletor | Despesas / Receitas, em pílula; o lado ativo fica escuro |
+| Linha do período | À esquerda o botão do período ("Dezembro 2026"); à direita "Dicas · 3" |
+| Bloco do total | "Saídas do mês" (ou "Entradas do mês"; "do período" quando são vários meses), o valor em `28px`, a barra de pago × a pagar e os dois valores embaixo. Nas despesas, uma última linha: "Maior impacto: Peças e insumos · R$ 23.480,00" |
+| Status | Fileira com Todos, Pendente e Pago (ou Recebido), cada um com a contagem. A categoria filtrada aparece aqui com um ✕ |
+| Lista | Um bloco por dia, com o título do dia ("Hoje, 01/12", "Qui, 03/12") e a quantidade de lançamentos |
+
+**Linha da lista:** um círculo à esquerda, o nome, a categoria e o valor à direita.
+
+| Círculo | Significa |
+|---|---|
+| Vazio, contorno cinza | Pendente. Tocar dá baixa |
+| Verde com o visto | Pago ou recebido |
+| Fundo coral claro, contorno coral forte | Vencida ou atrasada; a categoria ganha " · vencida" em vermelho |
+
+- **Tocar no círculo** abre a confirmação de baixa (a mesma da Tela inicial).
+- **Tocar no resto da linha** abre a conta numa folha de baixo: tipo, nome, valor grande, categoria, vencimento, status e observação. Botões: excluir (lixeira), "Editar" e "Paguei" ou "Recebi" (só se ainda não tiver baixa).
+
+**Período** (toque no botão do período): folha com o seletor "Um mês" / "Vários meses", o ano com setas, a grade dos 12 meses, o botão "Ano inteiro" e "Cancelar" / "Aplicar". Em "Vários meses", toca-se no primeiro mês e depois no último; os meses do meio ficam em lima. O botão passa a mostrar "Jan – Mar 2026" ou "2026 inteiro".
+
+**Filtrar e ordenar** (botão ao lado da lupa): folha com a Ordem (Hoje primeiro, Mais novas, Mais antigas) e a Categoria, com um campo de busca e as categorias em pílulas. Botões "Limpar" e "Ver lançamentos". Com filtro ligado, o botão mostra um número.
+
+**Dicas:** folha com o título "Dicas do mês atual (dezembro)" e uma dica por cartão, com os botões de ação de cada uma.
+
+**Sem resultado:** "Nenhum lançamento com esses filtros." e o botão "Limpar filtros".
+
+**O que muda em relação ao computador:**
+
+| No computador | No celular |
+|---|---|
+| Duas telas, Receitas e Despesas | Uma tela com seletor |
+| Lista em três blocos (Hoje, Próximas, Anteriores) | Um bloco por dia; a ordem "Hoje primeiro" continua sendo a padrão |
+| Filtro de status com "Vencida" | "Vencida" fica dentro de "Pendente"; o destaque é na linha |
+| Período pode atravessar anos | Intervalo sempre dentro de um ano |
+| Campo de busca na tela | A lupa abre a busca global |
+| Botões "Recebi" / "Paguei", editar e excluir na linha | Círculo para a baixa; editar e excluir ficam dentro da conta |
+
+### Agenda
+
+No celular a Agenda tem **só a visão do mês**. As visões Semana, Dia e Lista do computador não existem aqui: o dia é visto na folha que abre ao tocar, e a lista corrida é a tela de Lançamentos.
+
+| Parte | Conteúdo |
+|---|---|
+| Título | "Agenda" e a lupa |
+| Mês | "Dezembro 2026" centralizado, com uma seta de cada lado |
+| Totais | Três blocos lado a lado, com valores sem centavos: "A pagar" (coral claro), "A receber" (lima) e "Em atraso · 2" (neutro, só aparece se houver atraso) |
+| Grade | Sete colunas (Dom a Sáb), dias com `72px` de altura. Dentro do dia: o número e, embaixo, uma etiqueta com o total a pagar (coral claro) e outra com o total a receber (lima) |
+| Legenda | A pagar, A receber, Vencida, Atrasada |
+
+- **Valor abreviado na etiqueta:** a partir de mil, "2,9 mil", "18,6 mil"; abaixo disso, o número inteiro ("980").
+- **Hoje:** o número do dia num círculo escuro.
+- **Dias de outro mês:** número em cinza claro, mas as etiquetas aparecem normalmente.
+- **Atraso:** o dia não ganha fundo nem contorno. Só a etiqueta muda de cor: coral forte (`#ff8f73`) para despesa vencida e âmbar (`#ffd75e`) para receita atrasada.
+
+**Tocar num dia** abre uma folha por cima da tela: quantidade de contas, o dia no título ("Ter, 15/12"), os totais a pagar e a receber do dia e as contas, cada uma com o círculo de baixa (contorno coral para despesa, verde para receita; preenchido em coral forte ou âmbar quando está em atraso). Botões "Fechar" e "+ Lançar neste dia". Dia sem conta mostra "Nenhuma conta a pagar ou a receber neste dia."
+
+**Tocar em "Em atraso"** abre a lista das atrasadas, cada uma com o botão "Paguei" ou "Recebi".
+
+Dar baixa e abrir uma conta funcionam como em Lançamentos. Depois da baixa, a conta some da Agenda e os totais e as etiquetas se atualizam.
+
+### Relatórios
+
+O conteúdo é o mesmo do computador, dividido em três abas para não virar uma rolagem longa.
+
+| Parte | Conteúdo |
+|---|---|
+| Título | "Relatórios", com o subtítulo "DRE · dezembro de 2026" (acompanha o período), a lupa e o botão de exportar PDF (seta para baixo) |
+| Período | Fileira com Mês atual, Trimestre, Ano e Personalizado |
+| Abas | Resumo, DRE e Evolução |
+
+| Aba | O que tem |
+|---|---|
+| Resumo | Os quatro totais numa grade de dois por dois (Receita líquida com a comparação, Lucro bruto, Resultado operacional e Lucro em lima, estes com a margem); "De cada R$ 100 que entraram" (barra e legenda com os valores); Indicadores de Performance |
+| DRE | A tabela sozinha na tela: descrição, valor e "% rec. líq.". Totais em faixa cinza-gelo, Lucro em faixa lima. Os três grupos começam fechados e abrem com um toque, mostrando a quantidade de linhas |
+| Evolução | Gráfico "Evolução Financeira" dos últimos 6 meses e "Evolução Mensal" dos últimos 3 (receitas, despesas, lucro e margem) |
+
+- **Gráfico sem mouse:** tocar num mês destaca a coluna e mostra, num quadro embaixo do gráfico, o mês, Receitas, Despesas e, separado por uma linha, Lucro. Começa no mês atual.
+- **Valores dos totais** sem centavos, para caberem lado a lado.
+
+**Período personalizado:** folha de baixo com o mesmo calendário do computador, com um mês por vez.
+
+- **Topo:** "Data inicial" e "Data final"; o campo que está sendo escolhido fica com contorno lima.
+- **Mês:** nome e ano no centro, com uma seta de cada lado.
+- **Seleção:** igual à do computador (primeiro toque é a inicial, segundo a final; data anterior troca a inicial; com as duas marcadas, um novo toque recomeça). O intervalo pode atravessar meses.
+- **Visual:** pontas em círculo escuro, intervalo em lima claro, hoje com contorno.
+- **Rodapé:** "Toque na data inicial", "Agora toque na data final" ou "8 dias selecionados"; "Cancelar" e "Gerar relatório", apagado até as duas datas estarem marcadas.
+- **Depois de gerar:** o botão "Personalizado" mostra o intervalo ("05/12 a 12/12/2026") e o subtítulo também. Com o intervalo escrito, a fileira de períodos passa a deslizar para o lado.
+
+### Configurações
+
+Abre pelo círculo com as iniciais, no topo da Tela inicial. **Dentro de Configurações a barra de navegação some**, e com ela o **+** verde: assim o botão de adicionar da seção não se confunde com o de lançar. Para sair, a seta de voltar.
+
+**Primeira tela:** seta de voltar, "Configurações" e a lupa; o cartão da pessoa (iniciais, nome e e-mail); a lista de seções, cada uma com ícone, nome, quantidade e uma seta; e "Sair da conta" em vermelho.
+
+| Seção | Ícone | Conteúdo |
+|---|---|---|
+| Categorias de despesa | seta de saída, fundo coral | Lista de categorias |
+| Categorias de receita | seta de entrada, fundo lima | Lista de categorias |
+| Grupos do relatório | gráfico, fundo amarelo | Grupos do DRE |
+| Segurança | cadeado, fundo neutro | Troca de senha |
+
+Cada seção é uma tela própria, com a seta para voltar à lista e o nome da seção no título.
+
+**Categorias:**
+
+- **Topo:** busca por nome e o filtro Todas / Ativas / Inativas, com contagem.
+- **Linha:** o nome; embaixo, o grupo do relatório e o uso ("Custo dos serviços · 86 lançamentos" ou "sem uso"); à direita o interruptor de ativa. A linha inativa fica esmaecida.
+- **Tocar no interruptor** ativa ou desativa na hora, com um aviso ("✓ Marketing desativada").
+- **Tocar no resto da linha** abre "Editar categoria" numa folha: o campo Nome, "Onde aparece no relatório" (os grupos em pílulas; nas receitas, a nota "Categorias de receita entram sempre em Receita bruta."), o interruptor Ativa, a linha "Em uso" e os botões de excluir (lixeira), "Cancelar" e "Salvar".
+- **Botão fixo no pé da tela:** "+ Nova categoria", largo, escuro, a `16px` das laterais e `22px` do pé. Abre a folha "Nova categoria" com Tipo (Despesa / Receita), Nome e "Onde aparece no relatório", iguais ao modal do computador.
+- **Sem resultado:** "Nenhuma categoria encontrada."
+
+**Excluir** abre o modal de exclusão do sistema em forma de folha: título, "Esta ação é permanente e não pode ser desfeita.", o cartão do item, a nota (com a quantidade de lançamentos em uso), o botão "Desativar" quando a categoria está em uso e ativa, e "Cancelar" / "Excluir" em vermelho-coral.
+
+**Grupos do relatório:** a dica no topo e o DRE na ordem em que é montado, como no computador: totais em faixa cinza-gelo, Lucro em lima, cada grupo com a quantidade de categorias e "padrão" ou "criado por você". O grupo criado pela pessoa fica em lima claro, com um lápis; tocar nele abre a edição, que também tem a lixeira. O botão fixo do pé é "+ Novo grupo", que abre a folha com o Nome e as três posições em cartões.
+
+**Segurança:** Senha atual, Nova senha, Confirmar nova senha, a dica "A nova senha deve ter pelo menos 6 caracteres." e o botão "Alterar senha". Sem botão fixo no pé.
+
+**O que muda em relação ao computador:**
+
+| No computador | No celular |
+|---|---|
+| Menu interno à esquerda | Lista de seções, e cada seção numa tela |
+| Tabela com as colunas grupo, uso, ativa e ações | Lista; o grupo e o uso viram a segunda linha, e editar e excluir ficam dentro da categoria |
+| O lápis transforma o nome em campo na própria linha | Tocar na linha abre a folha de edição |
+| Seleção de grupo direto na tabela | Dentro da folha de edição |
+| Botão "Nova categoria" acima da tabela | Botão fixo no pé |
+
+### Login e cadastro
+
+Mockup: [`celular-login.html`](celular-login.html). Os botões "Entrar" e "Criar conta" da barra preta alternam os dois estados.
+
+De cima para baixo:
+
+| Parte | Conteúdo |
+|---|---|
+| Faixa verde | Vai até a borda do aparelho, na cor do fundo da planta (`#d2f89e`), com os cantos de baixo arredondados (`36px`). Dentro: o logo de uma linha (ícone da carteira com `30px` e "mabi finanças" em `21px`) à esquerda e, embaixo, a planta centralizada (o mesmo desenho em vetor do computador, com `118px` de largura), que cresce ao abrir a tela |
+| Frase | "Cuidar do caixa não precisa ser chato.", **centralizada**, Bricolage Grotesque 800, `29px`, com "caixa" marcada em lima e "chato" em coral |
+| Formulário | Bloco `#f4f7fa` com contorno, raio `28px`, a `16px` das laterais |
+
+**Formulário:**
+
+- **Título centralizado, sem subtítulo:** "Bem-vindo" no login e "Criar conta" no cadastro.
+- **Campos:** os mesmos do computador (Email e Senha; no cadastro, Nome completo, Email, Senha e Confirmar senha), com `14px` de respiro e texto de `15.5px`.
+- **"Esqueceu sua senha?"**, o botão principal, a troca entre login e cadastro e o texto dos termos continuam.
+
+**Em "Criar conta"** a planta some e a faixa verde fica só com o logo, para os quatro campos caberem sem rolar.
+
+**O que muda em relação ao computador:** a frase e o título ficam centralizados e o texto de apoio "Controle total do seu fluxo de caixa…" não aparece. O título "Bem-vindo", sem subtítulo, e o logo da Mabi Finanças valem para os dois.
+
+### Formulário de lançamento
+
+Vale para nova despesa, nova receita e edição. Abre em **tela cheia** (cobre a barra de navegação) depois de escolher o tipo na folha do **+**.
+
+| Parte | Conteúdo |
+|---|---|
+| Topo | Bloco na cor do tipo (coral `#ffd3c4` para despesa, lima `#d9f99d` para receita), até a borda do aparelho, com os cantos de baixo arredondados (`32px`). Dentro: o ✕ para fechar, o título centralizado ("Nova despesa", "Nova receita", "Editar despesa"…) e o campo **Valor ***, com "R$" e o número em `42px` |
+| Descrição * | Campo de texto. Exemplo na despesa: "Ex: Conta de luz, Compra de peças..."; na receita: "Ex: Venda de produto, Prestação de serviço..." |
+| Categoria * | Linha que abre uma folha com busca e a lista das categorias ativas do tipo; a escolhida fica com o visto verde |
+| Data * | Linha que abre uma folha com o calendário de data única (mês com setas, hoje com contorno, o dia escolhido em círculo escuro, botão "Hoje"). Começa em "Hoje, 01/12/2026" |
+| Status | Três botões lado a lado: Pago (ou Recebido), Pendente, Cancelado. Começa em Pendente |
+| "+ Observação" | Abre o campo Observações |
+| "+ Parcelar" | Abre o bloco Parcelas |
+| Pé fixo | "Cancelar" e "Adicionar despesa" (ou "Adicionar receita", "Salvar"). Fica sempre visível; só o meio da tela rola |
+
+**Parcelas:**
+
+- "Número de parcelas" com botões de menos e mais, de 1 a 60, e o botão "Remover".
+- Uma linha por parcela: "1/3", a data e o valor, **os dois editáveis**. Tocar na data abre o calendário ("Data da parcela 2").
+- O valor é dividido igualmente e as datas caem uma por mês a partir da Data; mudar o número ou a Data refaz a lista.
+- Sem valor, descrição e categoria, "+ Parcelar" não abre e avisa: "Preencha valor, descrição e categoria antes de parcelar".
+- Nota embaixo: cada parcela vira uma despesa (ou receita) com "(n/N)" no fim da descrição.
+
+**Salvar:** sem os campos obrigatórios, aparece o aviso "Preencha valor, descrição e categoria". Ao salvar, o formulário fecha e aparece "✓ Despesa adicionada", "✓ 4 parcelas adicionadas" ou "✓ Alterações salvas".
+
+**Editar:** o mesmo formulário, com os campos preenchidos e uma lixeira no topo, à direita. A lixeira abre a exclusão em forma de folha ("Excluir despesa?", o cartão do lançamento, "Cancelar" e "Excluir"). Abre pelo botão "Editar" da conta, em Lançamentos e na Agenda.
+
+**Botão "Excluir" das folhas:** vermelho-coral, com a lixeira e o texto **centralizados**.
+
+As regras são as do modal do computador. O que muda: tela cheia em vez de modal, categoria e data em folhas, número de parcelas com menos e mais.
+
+### Sair da conta
+
+"Sair da conta", na primeira tela de Configurações, abre uma folha de confirmação: "Sair da conta?", a frase "Você vai precisar entrar de novo com seu email e senha.", o cartão da pessoa (iniciais, nome e e-mail) e os botões "Cancelar" e "Sair" (escuro). Ao confirmar, o sistema volta para o login. No computador é o [modal de sair](#modal-de-sair).
+
+### Busca
+
+A lupa abre a busca em tela cheia, com o campo em foco e uma seta para voltar.
+
+- **Campo:** pílula com contorno lima de `2px`, texto "Buscar em tudo…" e um ✕ para limpar.
+- **Antes de digitar:** "Buscas rápidas" (Vencidas, Pendentes, Aluguel, Fornecedor, Serviços) e "Ir para", com as cinco telas.
+- **Digitando:** resultado na hora, em grupos (Telas, Despesas, Receitas) com a contagem; o trecho encontrado fica marcado em amarelo. Procura no nome, na categoria e no status, sem depender de acento.
+- **Sem resultado:** "Nada encontrado para «termo»."
+
+É a mesma busca global do computador, com outro formato.
+
+### Dar baixa: "Paguei" e "Recebi"
+
+1. O botão abre uma folha que sobe de baixo, sobre o fundo escurecido e desfocado.
+2. A folha traz o título ("Marcar como paga?" ou "Marcar como recebida?"), o cartão da conta (ícone, nome, "categoria · quando", valor), a linha "Paga em" com a data ("Hoje, 01/12", que pode ser trocada) e os botões "Cancelar" e "Sim, paguei" / "Sim, recebi".
+3. Ao confirmar, a folha fecha, a conta sai da lista sem a tela voltar ao topo e aparece por cerca de 4 segundos um aviso escuro acima da barra: "✓ Aluguel do galpão marcada como paga", com "Desfazer".
+
+**A data escolhida na confirmação é a que fica gravada** como data do pagamento ou do recebimento. Ela vem preenchida com o dia de hoje.
+
+A data na confirmação e o "Desfazer" não existem no computador; são acréscimos do celular.
+
+### Ideias descartadas no Celular
+
+| Ideia | Por que saiu |
+|---|---|
+| Barra com cinco itens e "Mais" | Preferência pela barra com o **+** |
+| Menu lateral, como hoje | Idem |
+| Barra presa no pé com o **+** no meio e bloco verde no item ativo | "Lançamentos" não cabia no bloco |
+| Destaque só pela cor do ícone e do texto, ícone preenchido, pontinho | Destaque fraco demais |
+| Bloco com folga, bloco que abre, nome curto ("Contas"), aba | Preferência pela ilha |
+| Bolhas soltas | Idem |
+| Topo simples, com o saldo num bloco | Preferência pelo topo verde |
+| Tela inicial completa, com 6 meses e maior impacto | Rolagem longa demais |
+| Lançamentos em blocos de tempo (Hoje, Próximas, Anteriores) | Preferência pela lista dia a dia; o topo dessa versão foi mantido |
+| Lançamentos abrindo só no que falta pagar | Idem |
+| Agenda com bolinhas e a lista do dia embaixo da grade | Não ficava claro que a lista era do dia tocado |
+| Agenda em tira semanal e em lista | Semana ficou pequena; no celular fica só o mês |
+| Agenda com o mês em linhas e em bolhas | Preferência pelos valores dentro do dia |
+| Dia atrasado com fundo e contorno coral, e faixa coral de aviso | Agressivo demais |
+| Aviso de atraso em faixa neutra ou em link de texto | Preferência pelo bloco junto dos totais |
+| Relatórios numa rolagem só | Preferência pelas três abas |
+| DRE em cascata, com uma barra por passo | Idem |
+| Configurações com as seções em abas no topo | Preferência pela lista de seções |
+| Login com o formulário em folha e a planta num arco ao lado | Preferência pela planta no topo |
+| Login com o logo no centro e a planta no pé | Idem |
+| "Nova categoria" no fim da lista, no topo ou como primeira linha, com a barra de navegação na tela | O **+** verde da barra parecia adicionar categoria |
+| Total do mês numa faixa fina | Preferência pelo bloco com o valor grande |
+
+## Marca
+
+Mockup: [`marca.html`](marca.html). Mostra o ícone grande, na aba do navegador, em 96, 64, 32 e 16 px, as três versões do logo e um exemplo no canto do login.
+
+**O sistema se chama Mabi Finanças.** Os mockups das telas ainda mostram "fluxo.caixa", porque foram desenhados antes da escolha do nome.
+
+### Ícone
+
+Uma carteira em colagem de papel, no mesmo estilo da planta do login: carteira coral com um fecho redondo escuro, uma nota verde e uma moeda amarela aparecendo por cima.
+
+| Arquivo | O que é |
+|---|---|
+| [`marca/icone.png`](marca/icone.png) | 1024 × 1024, sobre o fundo gelo (`#eaeef3`) |
+| [`marca/icone-transparente.png`](marca/icone-transparente.png) | Só a carteira, recortada, com fundo transparente (631 × 657). É a que entra nos logos |
+
+- **Na aba do navegador:** o ícone sobre o fundo gelo, com os cantos arredondados (22% do lado).
+- As imagens vieram de um gerador de imagens e têm a textura de papel. Para os arquivos finais (favicon, ícone de aplicativo), o ícone precisa ser redesenhado em vetor a partir delas (ver pendências).
+
+### Logo
+
+O logo é o ícone de fundo transparente mais o nome escrito em Bricolage Grotesque, a fonte dos títulos do sistema. O nome é texto, não imagem. As três versões foram aprovadas:
+
+| Versão | Como é | Medidas no mockup |
+|---|---|---|
+| Duas linhas | Ícone à esquerda; "Mabi" grande e "FINANÇAS" pequeno embaixo | Ícone `58px` de altura, `14px` de distância. "Mabi": peso 800, `34px`, espaçamento `-0.03em`. "FINANÇAS": Figtree 700, `12px`, maiúsculas, espaçamento `.2em`, cor `#6b7688`, `4px` abaixo |
+| Uma linha | Ícone à esquerda; "mabi finanças" em minúsculas | Ícone `58px`. Peso 800, `32px`, espaçamento `-0.035em`. "finanças" em peso 700 e cor `#6b7688`, a `7px` de "mabi" |
+| Empilhada | Ícone em cima, "Mabi Finanças" centralizado embaixo | Ícone `84px`, `8px` de distância. Peso 800, `26px`, espaçamento `-0.03em`. "Finanças" em peso 700 e cor `#6b7688` |
+
+"Mabi" e "mabi" usam a cor de tinta do sistema (`#2b3648`).
+
+Onde cada versão entra ainda não foi decidido (ver pendências). O mockup usa a de uma linha, reduzida (ícone `30px`, texto `20px`), no canto do login.
+
+### Ideias descartadas na Marca
+
+| Ideia | Por que saiu |
+|---|---|
+| Letra M em arcos, broto, sol com colinas, mascote, moedas em trevo, barras | Bonitas, mas não lembravam finanças |
+| Moeda com broto, cofrinho, pilha de moedas, moeda com setas, gráfico com moeda | Preferência pela carteira |
+
+## Modal de sair
+
+Mockup: [`modal-de-sair.html`](modal-de-sair.html). **Novidade:** hoje o sistema sai direto, sem perguntar.
+
+É o mesmo componente do modal de exclusão (largura `440px`, fundo escurecido e desfocado), com outro conteúdo:
+
+| Parte | Conteúdo |
+|---|---|
+| Título | "Sair da conta?" |
+| Subtítulo | "Você vai precisar entrar de novo com seu email e senha." |
+| Cartão | Círculo escuro com as iniciais, o nome e o e-mail |
+| Rodapé | "Cancelar" à esquerda e "Sair" à direita |
+
+- O botão "Sair" é escuro, como os outros botões principais, e não vermelho: sair não apaga nada.
+- **Onde abre:** um botão redondo com o ícone de sair, no rodapé da barra lateral, à direita do nome. Os mockups das outras telas não mostram esse botão; ele vale para todas.
+- **Fechar sem sair:** ✕, "Cancelar", `Esc` ou clique fora.
+- **Ao confirmar:** o sistema volta para a tela de login.
+
+No celular, a mesma confirmação aparece como folha (ver [Celular](#celular)).
 
 ## Dicas
 

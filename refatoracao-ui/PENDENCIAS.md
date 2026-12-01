@@ -9,14 +9,23 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **Configurações** (categorias, grupos do relatório e segurança). Desenhada em `configuracoes.html`.
 - [x] **Login** e cadastro. Desenhados em `login.html`.
 - [x] **Modal de exclusão**, um só para o sistema todo. Desenhado em `modais-de-exclusao.html`.
-- [ ] **Versão para celular** de todas as telas. Hoje existe um menu próprio para telas pequenas (`src/components/menuMobile.tsx`); nenhum mockup foi pensado para celular.
+- [x] **Versão para celular.** Todas as telas estão em `celular.html` e `celular-login.html`:
+  - [x] Lançamentos (lista, filtros, período, Dicas).
+  - [x] Formulário de nova despesa e nova receita, com parcelas.
+  - [x] Visualizar, editar e excluir um lançamento.
+  - [x] Agenda (só a visão do mês).
+  - [x] Relatórios (três abas e calendário de período).
+  - [ ] PDF e tela de carregamento do relatório no celular: não foram desenhados; a princípio são os mesmos do computador.
+  - [x] Configurações.
+  - [x] Login e cadastro, em `celular-login.html`.
 - [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada.
 
 ## 2. Decisões que dependem de você
 
 ### Geral
 
-- [ ] **Nome do sistema.** Adiado. Os mockups usam "fluxo.caixa". Candidatos: Giro, Balanço, Entra & Sai, Caixa Clara, Trocado.
+- [x] **Nome do sistema.** Decidido: **Mabi Finanças**. Ícone e logo em `marca.html`.
+- [ ] **Qual versão do logo vai em cada lugar** (barra lateral, login, PDF do relatório). As três foram aprovadas; falta distribuir.
 - [ ] **Lançamentos cancelados** ficam fora de todos os totais novos (a receber, a pagar, saldo previsto, dicas)?
 
 ### Tela inicial
@@ -62,10 +71,27 @@ Marque com `[x]` conforme cada item for resolvido.
 - [ ] **Grupos do relatório**: só três posições possíveis e só para despesa. Confirmar que basta.
 - [ ] **Categorias "sem grupo definido"** (as inativas do mockup): onde aparecem no relatório?
 
+### Celular
+
+- [x] **Topo verde com saldo negativo**: decidido, a faixa muda de cor quando o saldo do mês é negativo. O tom exato (coral `#ffd3c4` é a sugestão) ainda não foi desenhado.
+- [x] **Data na confirmação de baixa**: decidido, a data escolhida na confirmação é a que fica gravada como data do pagamento ou do recebimento.
+- [ ] **"Desfazer" e a data na confirmação**: existem só no celular. Levar para o computador também?
+- [ ] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador a pergunta continua aberta (ver Tela inicial).
+- [ ] **Lançamentos no celular**: três simplificações a confirmar com o uso: "Vencida" dentro de "Pendente", período sem atravessar anos e a busca só pela lupa global.
+- [ ] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal).
+- [ ] **E-mail no cartão da pessoa**, em Configurações: o mockup mostra nome e e-mail; hoje a tela não mostra o e-mail. Confirmar.
+- [x] **Login do computador**: decidido, passa a ter "Bem-vindo" sem subtítulo e o logo da Mabi Finanças, como o celular.
+- [ ] **Subtítulo do cadastro**: tirei também "Crie sua conta para começar a usar o sistema", no celular e no computador, para os dois estados ficarem iguais. Confirmar.
+- [ ] **Botão de sair no computador**: ficou no rodapé da barra lateral, ao lado do nome (decisão minha; os mockups aprovados não tinham esse botão). Confirmar o lugar.
+- [ ] **Exemplo do campo Descrição na despesa**: "Ex: Conta de luz, Compra de peças...". Confirmar o texto, que vale também para o computador.
+- [ ] **Buscas rápidas**: os cinco atalhos do mockup são exemplos. Definir quais são (fixos ou as últimas buscas da pessoa).
+- [ ] **A partir de que largura** o sistema troca a barra lateral pela ilha.
+
 ### Login e cadastro
 
 - [ ] **Lista de recursos** ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados"): existe no painel de hoje e não está no mockup aprovado. Confirmar que pode sair.
-- [ ] **Ilustração da planta**: a imagem do mockup (`login-planta.webp`) foi feita por gerador de imagens e serve como rascunho. Decidir se fica assim ou se é redesenhada em vetor para a versão final.
+- [x] **Ilustração da planta**: redesenhada em vetor, dentro de `login.html` e `celular-login.html`, para poder ser animada. `login-planta.webp` fica só como referência do desenho original.
+- [ ] **Planta em vetor**: os caules ficaram mais finos e a textura de papel mais lisa que na imagem original. Avaliar se precisa de retoque.
 - [ ] **Erros e carregando**: senha errada, email já cadastrado, senhas diferentes e botão em espera não foram desenhados.
 - [ ] **Tela estreita**: frase, planta e formulário lado a lado pedem cerca de 1400px de largura (abaixo disso a frase encosta no arco). Falta definir o que acontece abaixo disso (por exemplo, a planta some primeiro).
 
@@ -88,6 +114,17 @@ Marque com `[x]` conforme cada item for resolvido.
 - [ ] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento.
 - [ ] **Calendário**: hoje ele baixa todas as páginas de receitas e de despesas no navegador para filtrar as pendentes (`useCalendarData.tsx`). Com o volume crescendo, vale consultar só as pendentes do período.
 
+### Marca
+
+- [ ] **Trocar "fluxo.caixa" por Mabi Finanças** em todas as telas. O login já foi trocado; os outros mockups do computador ainda mostram o nome antigo na barra lateral.
+- [ ] **Redesenhar o ícone em vetor** a partir de `marca/icone.png`. A imagem veio de um gerador e serve de referência; o arquivo final precisa ser SVG.
+- [ ] **Gerar os arquivos do ícone** a partir do vetor: favicon da aba do navegador e ícone de aplicativo. Em 16 px a nota e a moeda quase somem; avaliar uma versão simplificada só para esse tamanho.
+- [ ] **Título da aba do navegador**: hoje é "FluxoCaixa" (`src/app/layout.tsx`).
+
+### Data do pagamento
+
+- [ ] **Não existe campo para a data em que a conta foi paga ou recebida.** As tabelas de despesa e de receita só têm `data` e `status` (`src/db/schema/despesa.ts`, `src/db/schema/receita.ts`). Para gravar a data escolhida na confirmação de baixa, falta criar esse campo, ou decidir que a baixa altera a própria `data` do lançamento.
+
 ### Regras a definir
 
 - [ ] **Dica "ainda não lançadas"**: como reconhecer que um lançamento do mês passado é "o mesmo" deste mês. Comparar a descrição falha quando o nome é escrito diferente a cada vez. Parcelados ("(2/6)") não devem contar como faltando.
@@ -98,7 +135,7 @@ Marque com `[x]` conforme cada item for resolvido.
 ### Componentes
 
 - [ ] **Rodapé fixo nos modais**: com muitas parcelas, só a lista de parcelas rola. Nos mockups o modal inteiro rola e os botões saem da tela.
-- [ ] **Calendário de data única** no visual do sistema para os campos de data dos modais e das parcelas. Os mockups usam o campo de data do navegador só por simplificação; o calendário de período de Relatórios é o modelo.
+- [ ] **Calendário de data única** no visual do sistema para os campos de data dos modais e das parcelas. Os mockups do computador usam o campo de data do navegador só por simplificação; o modelo é o calendário de data única do formulário do celular (`celular.html`, atalho "Nova despesa", campo Data).
 - [ ] **Seleção de categoria com busca** (há usuários com mais de 30 categorias).
 - [ ] **Fontes** Bricolage Grotesque e Figtree: carregar no sistema e registrar no gerador de PDF (`@react-pdf/renderer`).
 - [ ] **"De cada R$ 100"**: a fatia de despesas financeiras é estreita demais para ter rótulo; hoje aparece só na legenda.
@@ -112,6 +149,7 @@ Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmen
 - [ ] **Calendário**: selecionar uma data abre um `alert` do navegador com "Data selecionada" e a caixa de detalhes da conta é montada à mão, fora do visual do sistema (`src/components/calendar.tsx`).
 - [ ] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`).
 - [ ] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`).
+- [ ] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`).
 - [ ] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`).
 - [ ] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`).
 
