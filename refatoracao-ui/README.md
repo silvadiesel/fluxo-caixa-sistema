@@ -1052,7 +1052,9 @@ A data na confirmação e o "Desfazer" não existem no computador; são acrésci
 
 Mockup: [`marca.html`](marca.html). Mostra o ícone grande, na aba do navegador, em 96, 64, 32 e 16 px, as três versões do logo e um exemplo no canto do login.
 
-**O sistema se chama Mabi Finanças.** Os mockups das telas ainda mostram "fluxo.caixa", porque foram desenhados antes da escolha do nome.
+**O sistema se chama Mabi Finanças.** Todos os mockups já mostram o nome novo.
+
+**Na barra lateral do computador:** o logo de uma linha no topo, com o ícone da carteira em `26px` de altura e "mabi finanças" em `18px` ("mabi" peso 800, "finanças" peso 700 em `#6b7688`). **No PDF do relatório:** o mesmo logo, pequeno, no canto superior esquerdo da página.
 
 ### Ícone
 

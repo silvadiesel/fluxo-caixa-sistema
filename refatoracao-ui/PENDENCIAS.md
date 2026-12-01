@@ -116,7 +116,7 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Marca
 
-- [ ] **Trocar "fluxo.caixa" por Mabi Finanças** em todas as telas. O login já foi trocado; os outros mockups do computador ainda mostram o nome antigo na barra lateral.
+- [x] **Trocar o nome antigo por Mabi Finanças** nos mockups: feito na barra lateral de todas as telas, no login e no cabeçalho do PDF. Falta só no sistema (ver "Nome inconsistente", na parte 4).
 - [ ] **Redesenhar o ícone em vetor** a partir de `marca/icone.png`. A imagem veio de um gerador e serve de referência; o arquivo final precisa ser SVG.
 - [ ] **Gerar os arquivos do ícone** a partir do vetor: favicon da aba do navegador e ícone de aplicativo. Em 16 px a nota e a moeda quase somem; avaliar uma versão simplificada só para esse tamanho.
 - [ ] **Título da aba do navegador**: hoje é "FluxoCaixa" (`src/app/layout.tsx`).
