@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { usePathname } from "next/navigation";
-import { Sidebar } from "@/components/sidebar";
+import { Sidebar } from "@/components/navegacao/sidebar";
 import { IlhaNavegacao } from "@/components/navegacao/IlhaNavegacao";
 
 export function LayoutContent({ children }: { children: React.ReactNode }) {
