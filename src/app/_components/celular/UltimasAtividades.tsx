@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ItemResumo } from "@/lib/types/resumo.types";
-import { moeda, rotuloQuando } from "@/lib/utils/resumoUtils";
+import { dinheiroDoItem, rotuloQuando } from "@/lib/utils/resumoUtils";
 import { IconeTipo } from "./IconeTipo";
 
 type Props = {
@@ -24,7 +24,7 @@ function Atividade({ item, hoje }: { item: ItemResumo; hoje: string }) {
                 </span>
             </span>
             <span className="font-titulo text-[14.5px] font-extrabold whitespace-nowrap tabular-nums">
-                {item.tipo === "receita" ? "+" : "−"} {moeda(item.valor)}
+                {dinheiroDoItem(item)}
             </span>
         </li>
     );

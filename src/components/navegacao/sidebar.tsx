@@ -8,12 +8,9 @@ import { LogOut } from "lucide-react";
 import { ModalSair } from "@/components/ModalSair";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { CONFIGURACOES, TELAS } from "@/lib/utils/telas";
+import { iniciais } from "@/lib/utils/resumoUtils";
+import { CONFIGURACOES, TELAS, estaEm } from "@/lib/utils/telas";
 import { ICONES_TELA } from "./iconesTela";
-
-function estaEm(pathname: string, href: string) {
-    return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export const Sidebar = () => {
     const pathname = usePathname();
@@ -71,7 +68,7 @@ export const Sidebar = () => {
                             emConfiguracao ? "bg-white/70" : "bg-lima",
                         )}
                     >
-                        {nome.charAt(0).toUpperCase()}
+                        {iniciais(nome, 1)}
                     </span>
                     <span className="min-w-0">
                         <span className="block truncate" title={nome}>

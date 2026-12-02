@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { ItemResumo } from "@/lib/types/resumo.types";
-import { diasAte, mesCurto, moeda } from "@/lib/utils/resumoUtils";
+import { diasAte, dinheiroDoItem, mesCurto } from "@/lib/utils/resumoUtils";
 
 type Props = {
     itens: ItemResumo[] | undefined;
@@ -35,7 +35,7 @@ function Vencimento({ item, hoje }: { item: ItemResumo; hoje: string }) {
                 {situacao && <span className="shrink-0 whitespace-pre"> · {situacao}</span>}
             </span>
             <em className="font-titulo text-sm font-extrabold whitespace-nowrap not-italic tabular-nums">
-                {despesa ? "−" : "+"} {moeda(item.valor)}
+                {dinheiroDoItem(item)}
             </em>
         </li>
     );

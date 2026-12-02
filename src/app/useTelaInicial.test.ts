@@ -20,6 +20,9 @@ const auth = vi.hoisted(() => ({
 
 vi.mock("@/lib/hooks/useAuth", () => ({ useAuth: () => auth }));
 
+const abrirBusca = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/hooks/useBusca", () => ({ useBusca: () => ({ abrir: abrirBusca }) }));
+
 const toastErro = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: { error: toastErro, success: vi.fn() } }));
 
@@ -110,6 +113,37 @@ describe("useTelaInicial", () => {
         expect(fetchMock).not.toHaveBeenCalled();
         expect(toastErro).not.toHaveBeenCalled();
         expect(result.current.erro).toBe(false);
+    });
+
+    it("entrega os totais já formatados para a page", async () => {
+        const { result } = renderHook(() => useTelaInicial());
+
+        expect(result.current.totais.aReceber).toEqual({ valor: "—", texto: "" });
+        await waitFor(() => expect(result.current.resumo).not.toBeNull());
+        expect(result.current.totais).toEqual({
+            aReceber: { valor: "R$\u00a012.400,00", texto: "5 receitas pendentes" },
+            aPagar: { valor: "R$\u00a09.870,00", texto: "7 despesas pendentes · 1 vencida" },
+            saldoPrevisto: { valor: "R$\u00a025.104,50", texto: "se tudo que está pendente for pago e recebido" },
+        });
+    });
+
+    it("com erro, os totais dizem que não foi possível carregar", async () => {
+        fetchMock.mockImplementationOnce(async () => ({ ok: false, json: async () => ({ data: resposta }) }));
+        const { result } = renderHook(() => useTelaInicial());
+
+        await waitFor(() => expect(result.current.erro).toBe(true));
+        expect(result.current.totais).toEqual({
+            aReceber: { valor: "—", texto: "Não foi possível carregar" },
+            aPagar: { valor: "—", texto: "Não foi possível carregar" },
+            saldoPrevisto: { valor: "—", texto: "Não foi possível carregar" },
+        });
+    });
+
+    it("abrirBusca abre a busca global", () => {
+        const { result } = renderHook(() => useTelaInicial());
+
+        result.current.abrirBusca();
+        expect(abrirBusca).toHaveBeenCalledTimes(1);
     });
 
     it("busca o resumo de novo quando um lançamento é salvo", async () => {

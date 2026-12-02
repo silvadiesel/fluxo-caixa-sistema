@@ -3,14 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { useAuth } from "@/lib/hooks/useAuth";
-
-function iniciais(nome: string) {
-    const partes = nome.trim().split(/\s+/).filter(Boolean);
-    if (partes.length === 0) return "U";
-    const primeira = partes[0][0];
-    const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
-    return (primeira + ultima).toUpperCase();
-}
+import { iniciais } from "@/lib/utils/resumoUtils";
 
 export function ModalSair({
     open,

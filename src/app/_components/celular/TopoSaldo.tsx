@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { moeda, moedaInteira } from "@/lib/utils/resumoUtils";
+import { iniciais, moeda, moedaInteira } from "@/lib/utils/resumoUtils";
 
 type Props = {
     nome: string;
@@ -13,12 +13,6 @@ type Props = {
     erro: boolean;
     onAbrirBusca?: () => void;
 };
-
-function iniciais(nome: string) {
-    const partes = nome.trim().split(/\s+/);
-    const letras = partes.length > 1 ? [partes[0], partes[partes.length - 1]] : partes;
-    return letras.map((p) => p.charAt(0).toUpperCase()).join("");
-}
 
 function comparacao(diferenca: number | null, mesAnterior: string) {
     if (diferenca === null) return null;

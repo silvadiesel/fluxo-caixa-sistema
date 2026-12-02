@@ -1,10 +1,9 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import type { ItemResumo } from "@/lib/types/resumo.types";
-import { moeda, rotuloQuando } from "@/lib/utils/resumoUtils";
+import { dinheiroDoItem, rotuloQuando } from "@/lib/utils/resumoUtils";
 
 export function LinhaLancamento({ item, hoje }: { item: ItemResumo; hoje: string }) {
     const Icone = item.tipo === "receita" ? ArrowUpRight : ArrowDownRight;
-    const sinal = item.tipo === "receita" ? "+" : "−";
     const quando = `${rotuloQuando(item.data, hoje)} · ${item.categoria}`;
 
     return (
@@ -21,7 +20,7 @@ export function LinhaLancamento({ item, hoje }: { item: ItemResumo; hoje: string
                 </small>
             </span>
             <span className="font-titulo text-[15px] font-extrabold whitespace-nowrap tabular-nums">
-                {sinal} {moeda(item.valor)}
+                {dinheiroDoItem(item)}
             </span>
         </li>
     );

@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useBusca } from "@/lib/hooks/useBusca";
 import { useLancamento } from "@/lib/hooks/useLancamento";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ResumoTelaInicial } from "@/lib/types/resumo.types";
-import { centavos, mesesAnteriores, nomeDoMes, variacaoPercentual } from "@/lib/utils/resumoUtils";
+import { centavos, mesesAnteriores, moeda, nomeDoMes, textoPendentes, variacaoPercentual } from "@/lib/utils/resumoUtils";
 
 export function useTelaInicial() {
     const { user, isLoading } = useAuth();
     const { abrirNovo, versao } = useLancamento();
+    const { abrir: abrirBusca } = useBusca();
     const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
     const [resumo, setResumo] = useState<ResumoTelaInicial | null>(null);
     const [erro, setErro] = useState(false);
@@ -50,11 +52,13 @@ export function useTelaInicial() {
         : 0;
     const anterior = resumo?.mesAnterior;
     const semMesAnterior = !anterior || (anterior.entradas === 0 && anterior.saidas === 0);
+    const erroNaTela = erro && !resumo;
+    const semDados = erroNaTela ? "Não foi possível carregar" : "";
 
     return {
         carregando: !resumo && !erro,
         // Se só a recarga falhar, os números anteriores continuam na tela e o aviso fica no toast.
-        erro: erro && !resumo,
+        erro: erroNaTela,
         resumo,
         nome: user?.nome || "Usuário",
         hoje,
@@ -67,6 +71,21 @@ export function useTelaInicial() {
         diferencaSaldo: semMesAnterior
             ? null
             : centavos(saldoMes - (anterior.entradas - anterior.saidas)),
+        totais: {
+            aReceber: {
+                valor: resumo ? moeda(resumo.aReceber.valor) : "—",
+                texto: resumo ? textoPendentes("receita", resumo.aReceber) : semDados,
+            },
+            aPagar: {
+                valor: resumo ? moeda(resumo.aPagar.valor) : "—",
+                texto: resumo ? textoPendentes("despesa", resumo.aPagar) : semDados,
+            },
+            saldoPrevisto: {
+                valor: resumo ? moeda(saldoPrevisto) : "—",
+                texto: erroNaTela ? semDados : "se tudo que está pendente for pago e recebido",
+            },
+        },
         abrirNovo: (tipo: TipoLancamento) => abrirNovo(tipo),
+        abrirBusca,
     };
 }

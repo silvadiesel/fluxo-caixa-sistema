@@ -5,18 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CONFIGURACOES, TELAS_CELULAR } from "@/lib/utils/telas";
+import { CONFIGURACOES, TELAS_CELULAR, estaEm } from "@/lib/utils/telas";
 import { FolhaNovoLancamento } from "./FolhaNovoLancamento";
 import { ICONES_TELA } from "./iconesTela";
 
 // Configurações abre pelas iniciais do topo, não pela ilha.
 const itens = TELAS_CELULAR.filter((t) => t.href !== CONFIGURACOES.href);
-
-function estaEm(pathname: string, rotas: string[]) {
-    return rotas.some((rota) =>
-        rota === "/" ? pathname === "/" : pathname === rota || pathname.startsWith(`${rota}/`),
-    );
-}
 
 export function IlhaNavegacao() {
     const pathname = usePathname();

@@ -50,7 +50,7 @@ export function ContraMesAnterior({
     const reais = (v: number | null) =>
         v === null
             ? "—"
-            : `${seta(v)}R$ ${Math.abs(Math.round(v)).toLocaleString("pt-BR")}`;
+            : `${seta(v)}R$ ${Math.abs(Math.round(v)).toLocaleString("pt-BR")}`;
 
     const linhas = [
         { nome: "Entradas", texto: pct(variacaoEntradas), tom: tom(variacaoEntradas, true) },

@@ -2,8 +2,6 @@
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { CampoBusca } from "@/components/busca-global/CampoBusca";
-import { useBusca } from "@/lib/hooks/useBusca";
-import { moeda, textoPendentes } from "@/lib/utils/resumoUtils";
 import { Balanca } from "./_components/Balanca";
 import { BlocoTotal } from "./_components/BlocoTotal";
 import { ContraMesAnterior } from "./_components/ContraMesAnterior";
@@ -18,9 +16,7 @@ import { useTelaInicial } from "./useTelaInicial";
 
 export default function HomePage() {
     const t = useTelaInicial();
-    const { abrir: abrirBusca } = useBusca();
-    const { resumo, erro } = t;
-    const semDados = erro ? "Não foi possível carregar" : "";
+    const { resumo, erro, totais } = t;
 
     return (
         <ProtectedRoute>
@@ -36,21 +32,9 @@ export default function HomePage() {
 
                     <Balanca resumo={resumo} erro={erro} saldoMes={t.saldoMes} hoje={t.hoje} onNovo={t.abrirNovo} />
 
-                    <BlocoTotal
-                        rotulo="A receber"
-                        valor={resumo ? moeda(resumo.aReceber.valor) : "—"}
-                        texto={resumo ? textoPendentes("receita", resumo.aReceber) : semDados}
-                    />
-                    <BlocoTotal
-                        rotulo="A pagar"
-                        valor={resumo ? moeda(resumo.aPagar.valor) : "—"}
-                        texto={resumo ? textoPendentes("despesa", resumo.aPagar) : semDados}
-                    />
-                    <BlocoTotal
-                        rotulo="Saldo previsto"
-                        valor={resumo ? moeda(t.saldoPrevisto) : "—"}
-                        texto={erro ? semDados : "se tudo que está pendente for pago e recebido"}
-                    />
+                    <BlocoTotal rotulo="A receber" {...totais.aReceber} />
+                    <BlocoTotal rotulo="A pagar" {...totais.aPagar} />
+                    <BlocoTotal rotulo="Saldo previsto" {...totais.saldoPrevisto} />
                     <ContraMesAnterior
                         mesAnteriorNome={t.mesAnteriorNome}
                         variacaoEntradas={t.variacaoEntradas}
@@ -71,7 +55,7 @@ export default function HomePage() {
                         saldoMes={resumo ? t.saldoMes : null}
                         diferencaSaldo={t.diferencaSaldo}
                         erro={erro}
-                        onAbrirBusca={abrirBusca}
+                        onAbrirBusca={t.abrirBusca}
                     />
                     <div className="mx-auto flex max-w-160 flex-col gap-3">
                         <EntrouSaiu

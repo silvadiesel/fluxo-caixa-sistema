@@ -27,3 +27,10 @@ export const TELAS_CELULAR: Tela[] = [
     { href: "/relatorio", nome: "Relatórios", icone: "relatorio" },
     CONFIGURACOES,
 ];
+
+/** A tela de `rotas` está aberta em `pathname`, incluindo subrotas; "/" só casa com a raiz. */
+export function estaEm(pathname: string, rotas: string | string[]): boolean {
+    return (Array.isArray(rotas) ? rotas : [rotas]).some((rota) =>
+        rota === "/" ? pathname === "/" : pathname === rota || pathname.startsWith(`${rota}/`),
+    );
+}

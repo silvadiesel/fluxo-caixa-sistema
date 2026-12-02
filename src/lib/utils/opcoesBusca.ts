@@ -2,7 +2,7 @@ import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemResumo } from "@/lib/types/resumo.types";
 import { destinoDoItem, destinoVerTodas } from "@/lib/utils/filtrosUrl";
 import { semAcento, textosDoTipo } from "@/lib/utils/lancamento";
-import { mesCurto, moeda } from "@/lib/utils/resumoUtils";
+import { dinheiroDoItem, mesCurto } from "@/lib/utils/resumoUtils";
 import type { IconeTela, Tela } from "@/lib/utils/telas";
 
 export type IconeOpcao = IconeTela | "novo";
@@ -44,8 +44,6 @@ function rotuloStatus(item: ItemResumo) {
 /** "14 dez · Contas fixas · pendente"; o ano só aparece fora do ano corrente. */
 export const detalheDoItem = (item: ItemResumo, anoAtual: number) =>
     `${dataCurta(item.data, anoAtual)} · ${item.categoria} · ${rotuloStatus(item)}`;
-
-export const dinheiroDoItem = (item: ItemResumo) => `${item.tipo === "receita" ? "+" : "−"} ${moeda(item.valor)}`;
 
 const nomeDaLista = (tipo: TipoLancamento) => (tipo === "receita" ? "Receitas" : "Despesas");
 

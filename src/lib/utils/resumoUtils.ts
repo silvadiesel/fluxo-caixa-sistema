@@ -1,5 +1,5 @@
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import type { Pendentes } from "@/lib/types/resumo.types";
+import type { ItemResumo, Pendentes } from "@/lib/types/resumo.types";
 import { formatarValor } from "@/lib/utils/lancamento";
 
 const MESES = [
@@ -78,6 +78,17 @@ export function moedaInteira(valor: number | undefined): string {
     if (valor === undefined || Number.isNaN(valor)) return "—";
     const reais = Math.round(Math.abs(valor));
     return `${valor < 0 && reais > 0 ? "−" : ""}R$ ${reais.toLocaleString("pt-BR")}`;
+}
+
+/** "+ R$ 1.500,00" na receita e "− R$ 1.500,00" na despesa. */
+export const dinheiroDoItem = (item: ItemResumo) => `${item.tipo === "receita" ? "+" : "−"} ${moeda(item.valor)}`;
+
+/** Iniciais do círculo do usuário: a primeira e a última palavra ("Ana Paula Lima" → "AL"), ou só a primeira com `quantidade` 1. */
+export function iniciais(nome: string, quantidade: 1 | 2 = 2): string {
+    const palavras = nome.trim().split(/\s+/).filter(Boolean);
+    if (palavras.length === 0) return "U";
+    const escolhidas = quantidade === 1 || palavras.length === 1 ? [palavras[0]] : [palavras[0], palavras[palavras.length - 1]];
+    return escolhidas.map((p) => p.charAt(0).toUpperCase()).join("");
 }
 
 export function plural(quantidade: number, singular: string, varios: string): string {
