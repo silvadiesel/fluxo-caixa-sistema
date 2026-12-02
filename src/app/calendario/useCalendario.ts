@@ -1,9 +1,11 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useFinancialData } from "@/lib/hooks/useFinancialData";
+import { useLancamento } from "@/lib/hooks/useLancamento";
 
 export function useCalendario() {
   const { user } = useAuth();
+  const { versao } = useLancamento();
   const [filtroStatus, setFiltroStatus] = useState("todas");
   const [page, setPage] = useState(1);
   const pageSize = 5;
@@ -11,6 +13,14 @@ export function useCalendario() {
   const { despesasReceitas, loading, error, refreshData } = useFinancialData(
     user?.id || 0
   );
+
+  // A montagem já busca pelo useFinancialData; só recarrega quando um lançamento é salvo depois.
+  const versaoCarregada = useRef(versao);
+  useEffect(() => {
+    if (versaoCarregada.current === versao) return;
+    versaoCarregada.current = versao;
+    refreshData();
+  }, [versao, refreshData]);
 
   const dadosProcessados = useMemo(() => {
     const hoje = new Date();

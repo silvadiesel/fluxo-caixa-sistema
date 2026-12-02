@@ -1,12 +1,16 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useRelatorio as useRelatorioHook } from "@/lib/hooks/useRelatorio";
 import { gerarPDFRelatorio } from "@/components/createPDF";
 import { toast } from "sonner";
 import type { DREDetalhado } from "@/lib/types/relatorio.types";
 
+type ArgsRelatorio = Parameters<ReturnType<typeof useRelatorioHook>["gerarRelatorio"]>;
+
 export function useRelatorio() {
   const { user } = useAuth();
+  const { versao } = useLancamento();
   const { loading, dados, error, gerarRelatorio } = useRelatorioHook();
 
   const [periodo, setPeriodo] = useState<
@@ -16,6 +20,13 @@ export function useRelatorio() {
   const [modalOpen, setModalOpen] = useState(false);
   const lastPeriodoRef = useRef<string | null>(null);
   const lastUserIdRef = useRef<number | undefined>(undefined);
+  const ultimaGeracaoRef = useRef<ArgsRelatorio | null>(null);
+  const versaoCarregadaRef = useRef(versao);
+
+  const gerar = (...args: ArgsRelatorio) => {
+    ultimaGeracaoRef.current = args;
+    gerarRelatorio(...args);
+  };
 
   useEffect(() => {
     if (
@@ -25,10 +36,17 @@ export function useRelatorio() {
     ) {
       lastPeriodoRef.current = periodo;
       lastUserIdRef.current = user.id;
-      gerarRelatorio(user.id, periodo);
+      gerar(user.id, periodo);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, periodo]);
+
+  // Lançamento salvo pelo + ou pelo Ctrl K: refaz o último relatório gerado, com o mesmo período.
+  useEffect(() => {
+    if (versaoCarregadaRef.current === versao) return;
+    versaoCarregadaRef.current = versao;
+    if (ultimaGeracaoRef.current) gerarRelatorio(...ultimaGeracaoRef.current);
+  }, [versao, gerarRelatorio]);
 
   const handlePeriodoChange = (value: string) => {
     const novoPeriodo = value as typeof periodo;
@@ -44,7 +62,7 @@ export function useRelatorio() {
     dataFinal: string
   ) => {
     if (user?.id) {
-      gerarRelatorio(user.id, "personalizado", dataInicial, dataFinal);
+      gerar(user.id, "personalizado", dataInicial, dataFinal);
     }
     setModalOpen(false);
   };
