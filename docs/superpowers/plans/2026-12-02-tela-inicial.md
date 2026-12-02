@@ -80,7 +80,7 @@ Também decidido: os totais são calculados no banco (SQL com `sum`/`count`), n�
 
 ### 3. Casca
 
-- **Barra lateral** (`src/components/sidebar.tsx`, reescrita): `200px`, bloco `#f4f7fa` com raio `26px` e contorno, sempre aberta (o botão de recolher sai, conforme README). No topo, o logo de uma linha: `refatoracao-ui/marca/icone-transparente.png` copiado para `public/` com `26px` de altura, mais "mabi" (800) e "finanças" (700, `#6b7688`), em `18px`. Itens: Início, Receitas, Despesas, Relatórios, Calendário, com os ícones do mockup em lucide; o item ativo fica em pílula lima. No rodapé, o bloco do usuário: círculo com a inicial, o nome e "Configurações" (link para `/configuracao`), mais o botão redondo de sair à direita. Em `/configuracao` o bloco inteiro fica lima.
+- **Barra lateral** (`src/components/navegacao/sidebar.tsx`, reescrita): `200px`, bloco `#f4f7fa` com raio `26px` e contorno, sempre aberta (o botão de recolher sai, conforme README). No topo, o logo de uma linha: `refatoracao-ui/marca/icone-transparente.png` copiado para `public/` com `26px` de altura, mais "mabi" (800) e "finanças" (700, `#6b7688`), em `18px`. Itens: Início, Receitas, Despesas, Relatórios, Calendário, com os ícones do mockup em lucide; o item ativo fica em pílula lima. No rodapé, o bloco do usuário: círculo com a inicial, o nome e "Configurações" (link para `/configuracao`), mais o botão redondo de sair à direita. Em `/configuracao` o bloco inteiro fica lima.
 - **Modal de sair**: componente de confirmação genérico em `src/components/`, para o modal de exclusão reaproveitar depois. Conteúdo conforme README "Modal de sair": `440px`, "Sair da conta?", subtítulo, cartão com iniciais, nome e e-mail, "Cancelar" e "Sair" (escuro). Ao confirmar, chama `logout()` e vai para `/login`. Fecha com ✕, Cancelar, Esc ou clique fora (comportamento do `Dialog`).
 - **Ilha de navegação** (abaixo de 1024px; substitui `src/components/menuMobile.tsx`, que é apagado): conforme README "Celular › Navegação: barra em ilha" (posição, sombra, itens Início, Lançamentos, Agenda e Relatórios, item ativo em pílula escura com ícone lima e nome, **+** lima de `62px`). Lançamentos leva para `/despesa` e Agenda para `/calendario` até as telas novas existirem; Lançamentos fica ativo em `/receita` e `/despesa`. O **+** abre a folha "O que você quer lançar?" com "Nova despesa" (coral) e "Nova receita" (lima), que abrem o formulário de tela cheia. O conteúdo de todas as telas ganha `120px` de folga no pé para não ficar atrás da ilha.
 - **Layout** (`src/app/layout.tsx`): fundo pontilhado, `14px` de respiro e de espaço entre a barra e o conteúdo. Título da aba "Mabi Finanças". A busca global e os modais de lançamento disparados por ela ficam montados aqui, para o Ctrl K funcionar em todas as telas.
@@ -249,9 +249,9 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
 
 **Arquivos:**
 - Criar: `vitest.config.ts`, `vitest.setup.ts`, `.github/workflows/test.yml`, `src/lib/hooks/useTelaLarga.ts`, `src/components/ConfirmModal.tsx`, `src/components/ModalSair.tsx`.
-- Reescrever: `src/components/sidebar.tsx`.
+- Reescrever: `src/components/navegacao/sidebar.tsx` (movida para `navegacao/` depois da Task 6).
 - Modificar: `src/app/layout.tsx`, `package.json`.
-- Testes: `src/components/sidebar.test.tsx`, `src/components/ModalSair.test.tsx`, `src/lib/hooks/useTelaLarga.test.ts`.
+- Testes: `src/components/navegacao/sidebar.test.tsx`, `src/components/ModalSair.test.tsx`, `src/lib/hooks/useTelaLarga.test.ts`.
 
 **Interfaces:**
 - Produz:
@@ -289,10 +289,10 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
 ### Task 4: Hook de formulário e modal de lançamento (computador)
 
 **Arquivos:**
-- Criar: `src/lib/types/lancamento.types.ts`, `src/lib/utils/lancamento.ts`, `src/components/lancamento/useLancamentoForm.ts`, `src/components/lancamento/LancamentoModal.tsx`, `src/components/lancamento/CategoriaCombobox.tsx`, `src/components/lancamento/CampoData.tsx`, `src/components/lancamento/LancamentoProvider.tsx`.
+- Criar: `src/lib/types/lancamento.types.ts`, `src/lib/utils/lancamento.ts`, `src/lib/hooks/useLancamentoForm.ts`, `src/lib/hooks/useLancamento.ts`, `src/components/lancamento/LancamentoModal.tsx`, `src/components/lancamento/CategoriaCombobox.tsx`, `src/components/lancamento/CampoData.tsx`, `src/components/lancamento/LancamentoProvider.tsx`.
 - Modificar: `src/app/layout.tsx`, `src/app/page.tsx` (só os dois botões, por ora), `src/app/receita/page.tsx`, `src/app/despesa/page.tsx`, `src/app/receita/useReceita.ts`, `src/app/despesa/useDespesa.ts`.
 - Apagar (depois do `rg`): `src/components/receitaModal.tsx`, `src/components/despesaModal.tsx`, `src/components/parcelasSection.tsx`.
-- Testes: `src/components/lancamento/useLancamentoForm.test.ts`, `src/components/lancamento/LancamentoModal.test.tsx`.
+- Testes: `src/lib/hooks/useLancamentoForm.test.ts`, `src/components/lancamento/LancamentoModal.test.tsx`.
 
 **Interfaces:**
 - Produz:
@@ -309,10 +309,10 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
   - `LancamentoModal({ tipo, lancamento?, dataInicial?, open, onOpenChange, onSalvo })`.
   - `CategoriaCombobox({ tipo, value, onChange })`.
   - `CampoData({ value: string; onChange(v: string): void; rotulo: string })`.
-  - `LancamentoProvider` e `useLancamento()`, que devolve `{ abrirNovo(tipo: TipoLancamento, dataInicial?: string): void; abrirEdicao(l: Lancamento): void; versao: number }`. `versao` sobe a cada salvamento; as telas a colocam nas dependências do fetch.
+  - `LancamentoProvider` (em `components/lancamento/`) e `useLancamento()` (em `src/lib/hooks/useLancamento.ts`, com o contexto), que devolve `{ abrirNovo(tipo: TipoLancamento, dataInicial?: string): void; abrirEdicao(l: Lancamento): void; versao: number }`. `versao` sobe a cada salvamento; as telas a colocam nas dependências do fetch.
 
-- [ ] **Passo 1:** ler `receitaModal.tsx`, `despesaModal.tsx`, `parcelasSection.tsx` e `useParcelas.tsx` e listar aqui, como checklist, cada regra, mensagem de toast e chamada de API de hoje. A lista vira asserção nos testes abaixo.
-- [ ] **Passo 2:** escrever os testes que falham:
+- [x] **Passo 1:** ler `receitaModal.tsx`, `despesaModal.tsx`, `parcelasSection.tsx` e `useParcelas.tsx` e listar aqui, como checklist, cada regra, mensagem de toast e chamada de API de hoje. A lista vira asserção nos testes abaixo.
+- [x] **Passo 2:** escrever os testes que falham:
   - `useLancamentoForm.test.ts`:
     - status inicial `"pendente"` e data inicial = `dataInicial` ou hoje;
     - `salvar()` com valor vazio, `"0"` ou descrição vazia devolve `false` e preenche `erros`, sem `fetch`;
@@ -328,10 +328,23 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
     - a busca "pecas" na categoria mostra "Peças e insumos";
     - com dois cliques rápidos em "Adicionar despesa", o `fetch` é chamado uma vez (Foco 5);
     - `Esc` fecha.
-- [ ] **Passo 3:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 4:** implementar conforme "Design › 6". O rodapé fica fixo: só a lista de parcelas rola (`max-h` + `overflow-auto`). `CategoriaCombobox` usa `Popover` + `Command` com `filter` que compara texto normalizado sem acento e lista só categorias ativas da natureza (`useCategorias`). `CampoData` usa `Popover` + `Calendar` (`mode="single"`, `locale` pt-BR) com o visual por `classNames`. O provider renderiza o `LancamentoModal`; a versão celular entra na Task 5.
-- [ ] **Passo 5:** trocar `ModalReceita`/`ModalDespesa` em `receita/page.tsx` e `despesa/page.tsx`: o botão do cabeçalho chama `abrirNovo`; o lápis da linha chama `abrirEdicao`, convertendo o item da lista para `Lancamento`. `useReceita`/`useDespesa` acrescentam `versao` às dependências do carregamento. `rg "receitaModal|despesaModal|parcelasSection|ModalReceita|ModalDespesa" src` deve voltar vazio, e aí os três arquivos são apagados.
-- [ ] **Passo 6:** `bun run test && bun run check-types && bun run lint`. Esperado: PASS. No agent-browser, criar uma receita parcelada em 3 e editar uma despesa em `/receita` e `/despesa`. Esperado: as linhas aparecem e a lista recarrega.
+- [x] **Passo 3:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 4:** implementar conforme "Design › 6". O rodapé fica fixo: só a lista de parcelas rola (`max-h` + `overflow-auto`). `CategoriaCombobox` usa `Popover` + `Command` com `filter` que compara texto normalizado sem acento e lista só categorias ativas da natureza (`useCategorias`). `CampoData` usa `Popover` + `Calendar` (`mode="single"`, `locale` pt-BR) com o visual por `classNames`. O provider renderiza o `LancamentoModal`; a versão celular entra na Task 5.
+- [x] **Passo 5:** trocar `ModalReceita`/`ModalDespesa` em `receita/page.tsx` e `despesa/page.tsx`: o botão do cabeçalho chama `abrirNovo`; o lápis da linha chama `abrirEdicao`, convertendo o item da lista para `Lancamento`. `useReceita`/`useDespesa` acrescentam `versao` às dependências do carregamento. `rg "receitaModal|despesaModal|parcelasSection|ModalReceita|ModalDespesa" src` deve voltar vazio, e aí os três arquivos são apagados.
+- [x] **Passo 6:** `bun run test && bun run check-types && bun run lint`. Esperado: PASS. No agent-browser, criar uma receita parcelada em 3 e editar uma despesa em `/receita` e `/despesa`. Esperado: as linhas aparecem e a lista recarrega.
+
+**Status: concluída (2026-12-02).** Desvios:
+- O `useLancamentoForm` é chamado dentro do `LancamentoModal`, e o provider dá um `key` por pedido (`chave`). Assim cada abertura começa limpa. Quem usar o modal fora do provider precisa passar o próprio `key`.
+- Valor em pt-BR: o ponto é sempre o milhar e a vírgula é o decimal.
+- Enquanto envia, o modal não fecha.
+- Se parte das parcelas falha, aparece "X de N parcelas salvas" e a lista recarrega.
+- A home ganhou um `useEffect` que recarrega quando `versao` muda. É temporário e sai na Task 7.
+- Os `*Modal.types.ts` ficaram, porque as listas ainda usam.
+- Hooks ficam em `src/lib/hooks/`, nunca em `components/` (decisão da Larissa): `useLancamentoForm` e `useLancamento`, este com o contexto que o provider importa.
+- Fica para depois:
+  - depois de salvar, a lista não volta para a página 1;
+  - o número de parcelas 0 ou vazio não refaz a lista;
+  - faltam testes do valor e da data editados numa parcela, e da conversão em `handleEditar`.
 
 ### Task 5: Formulário de lançamento em tela cheia (celular)
 
@@ -344,16 +357,27 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
 - Consome: `useLancamentoForm`, `textosDoTipo`, `useTelaLarga`.
 - Produz: `LancamentoTelaCheia` com as mesmas props de `LancamentoModal`. O provider escolhe entre os dois por `useTelaLarga()`.
 
-- [ ] **Passo 1:** escrever os testes que falham:
+- [x] **Passo 1:** escrever os testes que falham:
   - título "Nova despesa", campo Valor e "Adicionar despesa";
   - tocar em "Categoria" abre a folha com campo de busca e marca a escolhida;
   - tocar em "Data" abre a folha com "Hoje";
   - em "+ Parcelar" sem os obrigatórios, aparece "Preencha valor, descrição e categoria antes de parcelar";
   - os botões menos e mais mudam o número de parcelas entre 1 e 60;
   - com `definirTelaLarga(false)`, `abrirNovo("despesa")` mostra a tela cheia e não o modal.
-- [ ] **Passo 2:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 3:** implementar conforme "Design › 6 › Tela cheia" e o mockup do celular (atalhos "Nova despesa" e "Com parcelas" de `celular.html`): topo na cor do tipo com cantos de baixo de `32px`, valor `42px`, pé fixo, `Drawer` nas folhas. Mensagens ao salvar: "✓ Despesa adicionada", "✓ N parcelas adicionadas", "✓ Alterações salvas".
-- [ ] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+- [x] **Passo 2:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 3:** implementar conforme "Design › 6 › Tela cheia" e o mockup do celular (atalhos "Nova despesa" e "Com parcelas" de `celular.html`): topo na cor do tipo com cantos de baixo de `32px`, valor `42px`, pé fixo, `Drawer` nas folhas. Mensagens ao salvar: "✓ Despesa adicionada", "✓ N parcelas adicionadas", "✓ Alterações salvas".
+- [x] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+
+**Status: concluída (2026-12-02).** Desvios:
+- `package.json` ganhou `"overrides": { "@radix-ui/react-dialog": "1.3.1" }`. O vaul trazia outra cópia, e o foco da folha de categoria não funcionava.
+- O hook aceita `mensagemSucesso`; a tela cheia mostra "✓ …" com `icon: null`.
+- A escolha entre modal e tela cheia é feita na abertura (`Pedido.larga`).
+- `Folha.tsx` é um wrapper do `Drawer`.
+- `vitest.setup.ts` neutraliza `animationName` no jsdom.
+- Fica para depois:
+  - O README se contradiz sobre salvar sem os obrigatórios: a linha 991 pede aviso único, a 997 pede erro por campo. Foi seguida a 997; a pergunta é para a Larissa.
+  - Faltam testes de "✓ Alterações salvas" e da escolha de dia.
+  - Os erros estão sem `aria-describedby`.
 
 ### Task 6: Ilha de navegação
 
@@ -367,15 +391,24 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
 - Consome: `useLancamento().abrirNovo`.
 - Produz: `IlhaNavegacao()`, visível só abaixo de `lg`.
 
-- [ ] **Passo 1:** escrever os testes que falham:
+- [x] **Passo 1:** escrever os testes que falham:
   - mostra os links "Início", "Lançamentos", "Agenda" e "Relatórios", com destinos `/`, `/despesa`, `/calendario` e `/relatorio`;
   - em `/receita`, "Lançamentos" tem `aria-current="page"`;
   - só o item ativo mostra o nome em texto visível;
   - o botão "Novo lançamento" abre "O que você quer lançar?";
   - "Nova receita" chama `abrirNovo("receita")`.
-- [ ] **Passo 2:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 3:** implementar conforme README "Celular › Navegação: barra em ilha", com as medidas de lá: `14px` das laterais, `18px` do pé, sombra, itens de `48px`, **+** de `62px`. No `layout.tsx`, a ilha entra abaixo de `lg`, o conteúdo ganha `pb-[120px]` abaixo de `lg` e o `MobileMenu` sai. `rg "menuMobile|MobileMenu" src` vazio, e então o arquivo é apagado.
-- [ ] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+- [x] **Passo 2:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 3:** implementar conforme README "Celular › Navegação: barra em ilha", com as medidas de lá: `14px` das laterais, `18px` do pé, sombra, itens de `48px`, **+** de `62px`. No `layout.tsx`, a ilha entra abaixo de `lg`, o conteúdo ganha `pb-[120px]` abaixo de `lg` e o `MobileMenu` sai. `rg "menuMobile|MobileMenu" src` vazio, e então o arquivo é apagado.
+- [x] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+
+**Status: concluída (2026-12-02).** Desvios:
+- A ilha e o `pb-[120px] lg:pb-0` ficaram em `LayoutContent.tsx`.
+- `FolhaNovoLancamento` usa o `Folha` da Task 5.
+- `menuMobile.tsx` foi apagado. `ui/sheet.tsx` e `ui/avatar.tsx` ficaram mesmo sem uso, porque são primitivos do shadcn.
+- Fica para depois:
+  - Na Task 8, a ilha deve acompanhar a largura máxima do tablet em pé.
+  - `README.md:190` e `PENDENCIAS.md:157` ainda citam o `menuMobile`.
+  - O celular segue sem Sair e sem acesso a Configurações até a Task 8.
 
 ### Task 7: Rota de resumo e tela inicial do computador
 
@@ -478,9 +511,9 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
 ### Task 10: Busca global no computador
 
 **Arquivos:**
-- Criar: `src/lib/types/busca.types.ts`, `src/app/api/busca/route.ts`, `src/components/busca-global/BuscaProvider.tsx`, `src/components/busca-global/useResultadosBusca.ts`, `src/components/busca-global/BuscaDialog.tsx`, `src/components/busca-global/CampoBusca.tsx`, `src/components/busca-global/Destaque.tsx`.
+- Criar: `src/lib/types/busca.types.ts`, `src/app/api/busca/route.ts`, `src/components/busca-global/BuscaProvider.tsx`, `src/lib/hooks/useResultadosBusca.ts`, `src/lib/hooks/useBusca.ts`, `src/components/busca-global/BuscaDialog.tsx`, `src/components/busca-global/CampoBusca.tsx`, `src/components/busca-global/Destaque.tsx`.
 - Modificar: `src/app/layout.tsx`, `src/app/page.tsx` (campo no cabeçalho).
-- Testes: `src/components/busca-global/BuscaDialog.test.tsx`, `src/components/busca-global/useResultadosBusca.test.ts`.
+- Testes: `src/components/busca-global/BuscaDialog.test.tsx`, `src/lib/hooks/useResultadosBusca.test.ts`.
 
 **Interfaces:**
 - Consome: `ItemResumo`, `urlDaLista`, `useLancamento().abrirNovo`.
@@ -488,7 +521,7 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
   - `ResultadoBusca { despesas: { itens: ItemResumo[]; total: number }; receitas: { itens: ItemResumo[]; total: number }; ultimos: ItemResumo[] }`;
   - `GET /api/busca?q=`: com `q` vazio, só `ultimos` (3); `q` com mais de 200 caracteres dá 400;
   - `useResultadosBusca(termo: string): { resultado: ResultadoBusca | null; carregando: boolean }`, com espera de 150 ms e `AbortController`;
-  - `BuscaProvider` e `useBusca(): { abrir(): void }`, que escuta `Ctrl+K`/`Cmd+K`;
+  - `BuscaProvider` (em `components/busca-global/`) e `useBusca(): { abrir(): void }` (em `src/lib/hooks/useBusca.ts`, com o contexto que o provider importa, como em `useLancamento`); o provider escuta `Ctrl+K`/`Cmd+K`;
   - `CampoBusca()`, o gatilho "Buscar em tudo…" com `Ctrl K`;
   - `Destaque({ texto, termo })`, que marca o trecho sem considerar acento.
 
