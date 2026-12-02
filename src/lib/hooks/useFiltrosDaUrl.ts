@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { StatusLancamento } from "@/lib/types/lancamento.types";
 import { lerFiltrosUrl } from "@/lib/utils/filtrosUrl";
-import { useDebounce } from "@/lib/utils/queryUtils";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 import { getCurrentYear, getDefaultMonthFilter } from "@/lib/utils/dateUtils";
 
 /**
