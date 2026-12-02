@@ -3,7 +3,7 @@
 import type React from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
-import { MobileMenu } from "@/components/menuMobile";
+import { IlhaNavegacao } from "@/components/navegacao/IlhaNavegacao";
 
 export function LayoutContent({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -19,13 +19,9 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
                 <Sidebar />
             </div>
 
-            {/* O botão do MobileMenu se esconde a partir de md; até a ilha substituí-lo, ele
-                precisa aparecer também entre md e lg, onde a barra lateral ainda não aparece. */}
-            <div className="contents lg:hidden md:[&_button]:inline-flex">
-                <MobileMenu />
-            </div>
+            <div className="min-w-0 flex-1 overflow-auto pb-[120px] lg:pb-0">{children}</div>
 
-            <div className="min-w-0 flex-1 overflow-auto">{children}</div>
+            <IlhaNavegacao />
         </div>
     );
 }
