@@ -1,168 +1,119 @@
+"use client";
+
 import { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { Button } from "./ui/button";
-import { useAuth } from "@/lib/hooks/useAuth";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Calendar,
-  Home,
-  Menu,
-  TrendingDown,
-  TrendingUp,
-  X,
-  LogOut,
-  BarChart3,
-  DollarSign,
-} from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+    ArrowDownRight,
+    ArrowUpRight,
+    Calendar,
+    ChartNoAxesColumn,
+    House,
+    LogOut,
+} from "lucide-react";
+import { ModalSair } from "@/components/ModalSair";
+import { useAuth } from "@/lib/hooks/useAuth";
+import { cn } from "@/lib/utils";
+
+const itens = [
+    { href: "/", nome: "Início", icone: House },
+    { href: "/receita", nome: "Receitas", icone: ArrowUpRight },
+    { href: "/despesa", nome: "Despesas", icone: ArrowDownRight },
+    { href: "/relatorio", nome: "Relatórios", icone: ChartNoAxesColumn },
+    { href: "/calendario", nome: "Calendário", icone: Calendar },
+];
+
+function estaEm(pathname: string, href: string) {
+    return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export const Sidebar = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const router = useRouter();
-  const pathname = usePathname();
-  const { user, logout } = useAuth();
+    const pathname = usePathname();
+    const { user } = useAuth();
+    const [sairAberto, setSairAberto] = useState(false);
+    const nome = user?.nome || "Usuário";
+    const emConfiguracao = estaEm(pathname, "/configuracao");
 
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+    return (
+        <aside className="flex h-full w-[200px] shrink-0 flex-col gap-[3px] rounded-bloco bg-card px-3 pt-[22px] pb-3.5 text-foreground ring-1 ring-border">
+            <div className="flex items-center gap-2 px-3 pb-[22px] font-titulo text-lg font-extrabold tracking-[-0.035em] whitespace-nowrap">
+                <Image src="/marca/icone.png" alt="" width={25} height={26} className="h-[26px] w-auto" />
+                <span>
+                    {/* Sem o -3px do mockup: com a Bricolage do next/font o espaço já é estreito e as palavras colavam. */}
+                    mabi <span className="font-bold text-muted-foreground">finanças</span>
+                </span>
+            </div>
 
-  const handleLogout = () => {
-    logout();
-    router.push("/login");
-  };
-  return (
-    <div
-      className={`${
-        sidebarOpen ? "w-64" : "w-16"
-      } h-full transition-all duration-300 bg-sidebar border-r border-sidebar-border flex flex-col`}
-    >
-      <div className="p-4 border-b border-sidebar-border">
-        <div className="flex items-center justify-between">
-          {sidebarOpen && (
-            <h2 className="text-lg flex items-center gap-2 font-semibold text-sidebar-foreground">
-              <DollarSign /> Flow Cash
-            </h2>
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleSidebar}
-            className="text-sidebar-foreground hover:bg-sidebar-accent"
-          >
-            {sidebarOpen ? (
-              <X className="h-4 w-4" />
-            ) : (
-              <Menu className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
-      </div>
-      <nav className="flex-1 p-2">
-        <div className="space-y-2">
-          <Button
-            asChild
-            variant="ghost"
-            className={`w-full hover:bg-sidebar-accent ${
-              sidebarOpen ? "justify-start" : "justify-center"
-            } ${pathname === "/" ? "bg-sidebar-accent" : ""}`}
-          >
-            <Link href="/">
-              <Home className="h-4 w-4" />
-              {sidebarOpen && <span className="ml-2">Dashboard</span>}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="ghost"
-            className={`w-full hover:bg-sidebar-accent ${
-              sidebarOpen ? "justify-start" : "justify-center"
-            } ${pathname === "/receita" ? "bg-sidebar-accent" : ""}`}
-          >
-            <Link href="/receita">
-              <TrendingUp className="h-4 w-4" />
-              {sidebarOpen && <span className="ml-2">Receitas</span>}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="ghost"
-            className={`w-full hover:bg-sidebar-accent ${
-              sidebarOpen ? "justify-start" : "justify-center"
-            } ${pathname === "/despesa" ? "bg-sidebar-accent" : ""}`}
-          >
-            <Link href="/despesa">
-              <TrendingDown className="h-4 w-4" />
-              {sidebarOpen && <span className="ml-2">Despesas</span>}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="ghost"
-            className={`w-full hover:bg-sidebar-accent ${
-              sidebarOpen ? "justify-start" : "justify-center"
-            } ${pathname === "/relatorio" ? "bg-sidebar-accent" : ""}`}
-          >
-            <Link href="/relatorio">
-              <BarChart3 className="h-4 w-4" />
-              {sidebarOpen && <span className="ml-2">Relatórios</span>}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="ghost"
-            className={`w-full hover:bg-sidebar-accent ${
-              sidebarOpen ? "justify-start" : "justify-center"
-            } ${pathname === "/calendario" ? "bg-sidebar-accent" : ""}`}
-          >
-            <Link href="/calendario">
-              <Calendar className="h-4 w-4" />
-              {sidebarOpen && <span className="ml-2">Calendário</span>}
-            </Link>
-          </Button>
-        </div>
-      </nav>
+            <nav className="flex flex-col gap-[3px]">
+                {itens.map(({ href, nome: rotulo, icone: Icone }) => {
+                    const ativo = estaEm(pathname, href);
+                    return (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={ativo ? "page" : undefined}
+                            className={cn(
+                                "flex items-center gap-[11px] rounded-full px-3 py-[11px] text-[13.5px] font-bold text-muted-foreground transition-colors hover:text-foreground",
+                                ativo && "bg-lima text-foreground",
+                            )}
+                        >
+                            <Icone className="size-[18px] shrink-0" />
+                            {rotulo}
+                        </Link>
+                    );
+                })}
+            </nav>
 
-      <div className="p-4 border-t border-sidebar-border">
-        <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2">
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-primary text-primary-foreground">
-                {user?.nome?.charAt(0).toUpperCase() || "U"}
-              </AvatarFallback>
-            </Avatar>
-            {sidebarOpen && (
-              <div className="flex flex-col items-start min-w-0">
-                <p className="text-sm font-medium text-sidebar-foreground truncate">
-                  {user?.nome || "Usuário"}
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {user?.email || "usuario@email.com"}
-                </p>
-              </div>
-            )}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem>
-              <Link href="/configuracao">
-                <span>Configurações</span>
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={handleLogout}
-              className="text-red-600 focus:text-red-600"
+            <div
+                className={cn(
+                    "mt-auto flex items-center gap-2.5 rounded-full p-2.5",
+                    emConfiguracao && "bg-lima",
+                )}
             >
-              <LogOut className="h-4 w-4 mr-2" />
-              Sair
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
-  );
+                <Link
+                    href="/configuracao"
+                    aria-current={emConfiguracao ? "page" : undefined}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] font-bold"
+                >
+                    <span
+                        aria-hidden
+                        className={cn(
+                            "grid size-9 shrink-0 place-items-center rounded-full font-extrabold",
+                            emConfiguracao ? "bg-white/70" : "bg-lima",
+                        )}
+                    >
+                        {nome.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="min-w-0">
+                        <span className="block truncate" title={nome}>
+                            {nome}
+                        </span>
+                        <small
+                            className={cn(
+                                "block text-[11px] font-medium",
+                                emConfiguracao ? "text-foreground" : "text-muted-foreground",
+                            )}
+                        >
+                            Configurações
+                        </small>
+                    </span>
+                </Link>
+                <button
+                    type="button"
+                    aria-label="Sair"
+                    title="Sair"
+                    onClick={() => setSairAberto(true)}
+                    className={cn(
+                        "grid size-[34px] shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        emConfiguracao ? "bg-white/70" : "bg-background",
+                    )}
+                >
+                    <LogOut className="size-[17px]" />
+                </button>
+            </div>
+
+            <ModalSair open={sairAberto} onOpenChange={setSairAberto} />
+        </aside>
+    );
 };
