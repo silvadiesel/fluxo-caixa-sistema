@@ -1,258 +1,57 @@
 "use client";
 
-import { useEffect } from "react";
-import { useLancamento } from "@/lib/hooks/useLancamento";
-import { Button } from "@/components/ui/button";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { ArrowDownRight, ArrowUpRight, Plus, TrendingDown } from "lucide-react";
-import { useUltimasAtividades } from "@/lib/hooks/useUltimasAtividades";
-import { useResumoFinanceiro } from "@/lib/hooks/useResumoFinanceiro";
-import { useAuth } from "@/lib/hooks/useAuth";
-import { formatDateBR } from "@/lib/utils/dateUtils";
+import { moeda, textoPendentes } from "@/lib/utils/resumoUtils";
+import { Balanca } from "./_components/Balanca";
+import { BlocoTotal } from "./_components/BlocoTotal";
+import { ContraMesAnterior } from "./_components/ContraMesAnterior";
+import { ProximosVencimentos } from "./_components/ProximosVencimentos";
+import { SeisMeses } from "./_components/SeisMeses";
+import { useTelaInicial } from "./useTelaInicial";
 
 export default function HomePage() {
-  const { user } = useAuth();
-  const {
-    atividades,
-    loading,
-    error,
-    refetch: refetchAtividades,
-  } = useUltimasAtividades(user?.id || 0);
-  const {
-    resumo,
-    loading: loadingResumo,
-    error: errorResumo,
-    refetch: refetchResumo,
-  } = useResumoFinanceiro(user?.id || 0);
+    const t = useTelaInicial();
+    const { resumo, erro } = t;
+    const semDados = erro ? "Não foi possível carregar" : "";
 
-  const { abrirNovo, versao } = useLancamento();
+    return (
+        <ProtectedRoute>
+            <main className="grid grid-cols-12 content-start gap-3.5">
+                <header className="col-span-12 flex items-center gap-3.5 px-1.5 pt-0.5">
+                    <h1 className="font-titulo text-2xl font-extrabold tracking-[-0.02em]">Olá, {t.nome}</h1>
+                    <p className="text-[12.5px] font-semibold opacity-68">
+                        Visão geral do seu fluxo de caixa em {t.mesNome}
+                    </p>
+                </header>
 
-  // Recarrega depois de cada lançamento salvo; a home é reescrita na Task 7.
-  useEffect(() => {
-    if (versao === 0) return;
-    refetchAtividades();
-    refetchResumo();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [versao]);
+                <Balanca resumo={resumo} erro={erro} saldoMes={t.saldoMes} hoje={t.hoje} onNovo={t.abrirNovo} />
 
-  return (
-    <ProtectedRoute>
-      <header className="bg-card border-b border-border p-6">
-        <div className="flex flex-col md:gap-0 gap-2 md:flex-row md:items-center justify-between">
-          <div>
-            <h1 className="text-sm">Olá {user?.nome || "Usuário"}</h1>
-            <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-            <p className="text-muted-foreground text-sm">
-              Visão geral do seu fluxo de caixa
-            </p>
-          </div>
-          <div className="flex space-x-2">
-            {user?.id && (
-              <Button
-                onClick={() => abrirNovo("receita")}
-                className="bg-green-600 hover:bg-green-700 w-1/2 md:w-auto text-white"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Nova Receita
-              </Button>
-            )}
-            {user?.id && (
-              <Button
-                onClick={() => abrirNovo("despesa")}
-                className="bg-red-600 hover:bg-red-700 text-white md:w-auto w-1/2"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Nova Despesa
-              </Button>
-            )}
-          </div>
-        </div>
-      </header>
+                <BlocoTotal
+                    rotulo="A receber"
+                    valor={resumo ? moeda(resumo.aReceber.valor) : "—"}
+                    texto={resumo ? textoPendentes("receita", resumo.aReceber) : semDados}
+                />
+                <BlocoTotal
+                    rotulo="A pagar"
+                    valor={resumo ? moeda(resumo.aPagar.valor) : "—"}
+                    texto={resumo ? textoPendentes("despesa", resumo.aPagar) : semDados}
+                />
+                <BlocoTotal
+                    rotulo="Saldo previsto"
+                    valor={resumo ? moeda(t.saldoPrevisto) : "—"}
+                    texto={erro ? semDados : "se tudo que está pendente for pago e recebido"}
+                />
+                <ContraMesAnterior
+                    mesAnteriorNome={t.mesAnteriorNome}
+                    variacaoEntradas={t.variacaoEntradas}
+                    variacaoSaidas={t.variacaoSaidas}
+                    diferencaSaldo={t.diferencaSaldo}
+                    erro={erro}
+                />
 
-      {/* Cards resumo */}
-      <main className="p-6 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="bg-orange-50 border-orange-200">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-orange-800">
-                Categoria de Maior Impacto
-              </CardTitle>
-              <TrendingDown className="h-4 w-4 text-orange-600" />
-            </CardHeader>
-            <CardContent>
-              {loadingResumo ? (
-                <div className="text-sm text-orange-600">Carregando...</div>
-              ) : errorResumo ? (
-                <div className="text-sm text-red-600">Erro ao carregar</div>
-              ) : (
-                <>
-                  <div className="text-2xl font-bold text-orange-900">
-                    R${" "}
-                    {(
-                      resumo.categoriaMaisImpactante?.valor || 0
-                    ).toLocaleString("pt-BR", {
-                      minimumFractionDigits: 2,
-                    })}
-                  </div>
-                  <p className="text-xs text-orange-600 mt-1">
-                    {resumo.categoriaMaisImpactante?.categoria}
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="bg-green-50 border-green-200">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-green-800">
-                Entradas do Mês
-              </CardTitle>
-              <ArrowUpRight className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              {loadingResumo ? (
-                <div className="text-sm text-green-600">Carregando...</div>
-              ) : errorResumo ? (
-                <div className="text-sm text-red-600">Erro ao carregar</div>
-              ) : (
-                <>
-                  <div className="text-2xl font-bold text-green-900">
-                    R${" "}
-                    {resumo.entradasMes.toLocaleString("pt-BR", {
-                      minimumFractionDigits: 2,
-                    })}
-                  </div>
-                  <p className="text-xs text-green-600 mt-1">
-                    Total de receitas do mês atual
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="bg-red-50 border-red-200">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-red-800">
-                Saídas do Mês
-              </CardTitle>
-              <ArrowDownRight className="h-4 w-4 text-red-600" />
-            </CardHeader>
-            <CardContent>
-              {loadingResumo ? (
-                <div className="text-sm text-red-600">Carregando...</div>
-              ) : errorResumo ? (
-                <div className="text-sm text-red-600">Erro ao carregar</div>
-              ) : (
-                <>
-                  <div className="text-2xl font-bold text-red-900">
-                    R${" "}
-                    {resumo.saidasMes.toLocaleString("pt-BR", {
-                      minimumFractionDigits: 2,
-                    })}
-                  </div>
-                  <p className="text-xs text-red-600 mt-1">
-                    Total de despesas do mês atual
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Transações Recentes */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Últimas Atividades</CardTitle>
-            <CardDescription>
-              Últimas movimentações do seu fluxo de caixa
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="flex items-center justify-center p-6">
-                <div className="text-muted-foreground">
-                  Carregando atividades...
-                </div>
-              </div>
-            ) : error ? (
-              <div className="flex items-center justify-center p-6">
-                <div className="text-red-600">
-                  Erro ao carregar atividades: {error}
-                </div>
-              </div>
-            ) : atividades.length === 0 ? (
-              <div className="flex items-center justify-center p-6">
-                <div className="text-muted-foreground">
-                  Nenhuma atividade encontrada
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {atividades.map((atividade) => (
-                  <div
-                    key={`${atividade.tipo}-${atividade.id}`}
-                    className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div
-                        className={`md:p-2 p-1 rounded-full ${
-                          atividade.tipo === "entrada"
-                            ? "bg-green-100 text-green-600"
-                            : "bg-red-100 text-red-600"
-                        }`}
-                      >
-                        {atividade.tipo === "entrada" ? (
-                          <ArrowUpRight className="md:h-4 md:w-4 h-3 w-3" />
-                        ) : (
-                          <ArrowDownRight className="md:h-4 md:w-4 h-3 w-3" />
-                        )}
-                      </div>
-                      <div>
-                        <p className="font-medium text-sm md:text-lg text-foreground">
-                          {atividade.descricao}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {formatDateBR(atividade.data)} • {atividade.categoria}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p
-                        className={`font-semibold text-sm flex flex-nowrap md:text-lg ${
-                          atividade.tipo === "entrada"
-                            ? "text-green-600"
-                            : "text-red-600"
-                        }`}
-                      >
-                        {atividade.tipo === "entrada" ? "+" : "-"}R${" "}
-                        {atividade.valor.toLocaleString("pt-BR", {
-                          minimumFractionDigits: 2,
-                        })}
-                      </p>
-                      <Badge
-                        variant={
-                          atividade.tipo === "entrada" ? "default" : "secondary"
-                        }
-                        className="text-xs"
-                      >
-                        {atividade.tipo === "entrada" ? "Receita" : "Despesa"}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </main>
-    </ProtectedRoute>
-  );
+                <ProximosVencimentos itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} />
+                <SeisMeses meses={resumo?.seisMeses} erro={erro} />
+            </main>
+        </ProtectedRoute>
+    );
 }

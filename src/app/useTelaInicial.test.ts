@@ -1,0 +1,125 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ResumoTelaInicial } from "@/lib/types/resumo.types";
+import { useTelaInicial } from "./useTelaInicial";
+
+const lancamento = vi.hoisted(() => ({ versao: 0, abrirNovo: vi.fn() }));
+
+vi.mock("@/lib/hooks/useLancamento", () => ({
+    useLancamento: () => ({
+        abrirNovo: lancamento.abrirNovo,
+        abrirEdicao: vi.fn(),
+        versao: lancamento.versao,
+    }),
+}));
+
+const auth = vi.hoisted(() => ({
+    user: null as { id: number; nome: string; email: string } | null,
+    isLoading: false,
+}));
+
+vi.mock("@/lib/hooks/useAuth", () => ({ useAuth: () => auth }));
+
+const toastErro = vi.hoisted(() => vi.fn());
+vi.mock("sonner", () => ({ toast: { error: toastErro, success: vi.fn() } }));
+
+const zerado: ResumoTelaInicial = {
+    mes: "2026-12",
+    entradas: { pago: 0, quantidadePagos: 0, pendente: 0, total: 0 },
+    saidas: { pago: 0, quantidadePagos: 0, pendente: 0, total: 0 },
+    maiorImpacto: null,
+    aReceber: { valor: 0, quantidade: 0, emAtraso: 0 },
+    aPagar: { valor: 0, quantidade: 0, emAtraso: 0 },
+    mesAnterior: { entradas: 0, saidas: 0 },
+    proximosVencimentos: [],
+    ultimasReceitas: [],
+    ultimasDespesas: [],
+    ultimasAtividades: [],
+    seisMeses: [],
+};
+
+const resumo: ResumoTelaInicial = {
+    ...zerado,
+    entradas: { pago: 84320, quantidadePagos: 23, pendente: 2000, total: 86320 },
+    saidas: { pago: 61745.5, quantidadePagos: 41, pendente: 1500, total: 63245.5 },
+    aReceber: { valor: 12400, quantidade: 5, emAtraso: 0 },
+    aPagar: { valor: 9870, quantidade: 7, emAtraso: 1 },
+    mesAnterior: { entradas: 75000, saidas: 60000 },
+};
+
+let resposta: ResumoTelaInicial;
+type Resposta = { ok: boolean; json(): Promise<{ data: ResumoTelaInicial }> };
+const fetchMock = vi.fn<(url: string) => Promise<Resposta>>(async () => ({
+    ok: true,
+    json: async () => ({ data: resposta }),
+}));
+
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 15, 10, 0));
+    lancamento.versao = 0;
+    auth.user = { id: 1, nome: "Larissa", email: "dev@mabi.local" };
+    auth.isLoading = false;
+    toastErro.mockClear();
+    resposta = resumo;
+    fetchMock.mockClear();
+    vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+});
+
+describe("useTelaInicial", () => {
+    it("pede o resumo com a data de hoje do cliente", async () => {
+        const { result } = renderHook(() => useTelaInicial());
+
+        await waitFor(() => expect(result.current.resumo).not.toBeNull());
+        expect(fetchMock).toHaveBeenCalledWith("/api/resumo?hoje=2026-12-15");
+        expect(result.current.hoje).toBe("2026-12-15");
+        expect(result.current.mesNome).toBe("dezembro");
+        expect(result.current.mesAnteriorNome).toBe("novembro");
+    });
+
+    it("calcula o saldo do mês e o saldo previsto", async () => {
+        const { result } = renderHook(() => useTelaInicial());
+
+        await waitFor(() => expect(result.current.resumo).not.toBeNull());
+        expect(result.current.saldoMes).toBe(22574.5);
+        expect(result.current.saldoPrevisto).toBe(25104.5);
+    });
+
+    it("com tudo zerado as variações são null e nada vira NaN", async () => {
+        resposta = zerado;
+        const { result } = renderHook(() => useTelaInicial());
+
+        await waitFor(() => expect(result.current.resumo).not.toBeNull());
+        expect(result.current.variacaoEntradas).toBeNull();
+        expect(result.current.variacaoSaidas).toBeNull();
+        expect(result.current.diferencaSaldo).toBeNull();
+        expect(result.current.saldoMes).toBe(0);
+        expect(result.current.saldoPrevisto).toBe(0);
+    });
+
+    it("sem sessão não pede o resumo nem mostra erro", async () => {
+        auth.user = null;
+        const { result } = renderHook(() => useTelaInicial());
+
+        await act(async () => {});
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(toastErro).not.toHaveBeenCalled();
+        expect(result.current.erro).toBe(false);
+    });
+
+    it("busca o resumo de novo quando um lançamento é salvo", async () => {
+        const { result, rerender } = renderHook(() => useTelaInicial());
+        await waitFor(() => expect(result.current.resumo).not.toBeNull());
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        lancamento.versao = 1;
+        rerender();
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    });
+});
