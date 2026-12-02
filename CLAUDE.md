@@ -25,6 +25,17 @@ Os clientes usam a `main` agora (a Vercel publica só ela). Cada tarefa, inclusi
 
 Mockups (HTML) e especificação ficam em `refatoracao-ui/`: `README.md` descreve cada tela, `PENDENCIAS.md` lista as decisões em aberto. Cada tela aplicada segue o seu mockup; quando a tela toca um item de `PENDENCIAS.md`, a decisão é da Larissa: pergunte e marque `[x]` com a resposta.
 
+Cada tela entra num PR só, com as três versões: computador, tablet e celular (`celular.html`). Abaixo de 1024px a barra lateral vira a ilha de navegação e a tela usa o layout do celular.
+
+## Antes de abrir o PR: tamanhos de tela
+
+Com o agent-browser, percorrer cada tela alterada em 390 (celular), 768 (tablet em pé), 1024 (tablet deitado), 1920×1080 e 1920×1200, e corrigir o que falhar:
+
+- nada estoura a largura nem se sobrepõe, e não há rolagem lateral;
+- texto e números legíveis, com contraste e espaçamento confortáveis;
+- texto longo (descrição, categoria, nome) corta com reticências e mostra o texto inteiro de outro jeito (`title`, quebra de linha ou tela de detalhe); valor em dinheiro nunca é cortado;
+- botões e campos com área de toque confortável no celular e no tablet.
+
 ## Organização do código
 
 `page.tsx` e componentes só renderizam: recebem dados e handlers prontos. Estado, fetch, cálculos, filtros e regra de negócio da página ficam no hook da rota, ao lado da page (`src/app/calendario/page.tsx` + `useCalendario.ts`); hook grande se divide por assunto (`useCalcDespesas.ts`, `useDespesaCards.ts`).
@@ -48,7 +59,7 @@ Toda mudança de tela termina com uma revisão no Brave pelo Claude in Chrome (`
 
 1. Dev server rodando com o banco de dev.
 2. Selecionar o Brave com `list_connected_browsers` + `select_browser` (o device certo está na memória `reference_claude_in_chrome`), abrir aba nova e entrar com `dev@mabi.local`.
-3. Percorrer cada tela alterada em largura de desktop e de celular (~390px), comparando com o mockup dela em `refatoracao-ui/`, e ler o console.
+3. Percorrer cada tela alterada em largura de computador, tablet (768px) e celular (~390px), comparando com o mockup dela em `refatoracao-ui/`, e ler o console.
 4. Reportar o que bateu com o mockup, o que divergiu e os erros de console, com screenshot.
 
-Pronto = testes da tela passando e cada tela alterada vista nas duas larguras e comparada com o mockup.
+Pronto = testes da tela passando, os cinco tamanhos conferidos com o agent-browser e cada tela alterada vista no Brave nas três larguras e comparada com o mockup.

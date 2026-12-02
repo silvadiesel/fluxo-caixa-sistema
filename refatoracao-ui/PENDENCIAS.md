@@ -26,22 +26,22 @@ Marque com `[x]` conforme cada item for resolvido.
 
 - [x] **Nome do sistema.** Decidido: **Mabi Finanças**. Ícone e logo em `marca.html`.
 - [ ] **Qual versão do logo vai em cada lugar** (barra lateral, login, PDF do relatório). As três foram aprovadas; falta distribuir.
-- [ ] **Lançamentos cancelados** ficam fora de todos os totais novos (a receber, a pagar, saldo previsto, dicas)?
+- [x] **Lançamentos cancelados** ficam fora de todos os totais novos (a receber, a pagar, saldo previsto, dicas)? Decidido: ficam fora de todos os totais, inclusive Entradas e Saídas do mês, que hoje somam os cancelados.
 
 ### Tela inicial
 
-- [ ] **"Próximos vencimentos"** mostra só despesas pendentes ou também receitas a receber?
-- [ ] **Últimas atividades em duas listas** (receitas de um lado, despesas do outro). Hoje é uma lista só, em ordem de data. Confirmar que a mudança de hábito é aceitável.
+- [x] **"Próximos vencimentos"** mostra só despesas pendentes ou também receitas a receber? Decidido: despesas e receitas pendentes, como no celular.
+- [x] **Últimas atividades em duas listas** (receitas de um lado, despesas do outro). Hoje é uma lista só, em ordem de data. Confirmar que a mudança de hábito é aceitável. Decidido: duas listas, exatamente como no mockup.
 
 ### Busca global
 
-- [ ] **Ao escolher um lançamento**, a busca abre a visualização dele (como no Calendário), o modal de edição ou a tela de lista já filtrada?
+- [x] **Ao escolher um lançamento**, a busca abre a visualização dele (como no Calendário), o modal de edição ou a tela de lista já filtrada? Decidido: vai para a tela de Receitas ou de Despesas onde o lançamento está.
 
 ### Receitas e Despesas
 
 - [ ] **"Recebi" e "Paguei" nas listas**: usar a mesma confirmação do Calendário? A especificação dessas duas telas ainda diz "em um clique", mas no Calendário ficou decidido pedir confirmação.
 - [ ] **"Contra o mês anterior"** quando o período é um ano inteiro ou um intervalo de meses: compara com o período anterior de mesmo tamanho, ou o bloco some?
-- [ ] **Observação recolhida** atrás do botão "+ Observação": hoje o campo fica sempre visível. Sugestão: ao editar um lançamento que já tem observação, abrir já expandido.
+- [x] **Observação recolhida** atrás do botão "+ Observação": hoje o campo fica sempre visível. Sugestão: ao editar um lançamento que já tem observação, abrir já expandido. Decidido: recolhida na criação; na edição abre expandida quando já há observação.
 - [ ] **Pagar várias de uma vez** em Despesas (marcar várias pendentes e dar baixa em todas). Ideia levantada, não desenhada.
 
 ### Dicas
@@ -73,19 +73,19 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Celular
 
-- [x] **Topo verde com saldo negativo**: decidido, a faixa muda de cor quando o saldo do mês é negativo. O tom exato (coral `#ffd3c4` é a sugestão) ainda não foi desenhado.
+- [x] **Topo verde com saldo negativo**: decidido, a faixa muda de cor quando o saldo do mês é negativo. Tom decidido: coral `#ffd3c4`.
 - [x] **Data na confirmação de baixa**: decidido, a data escolhida na confirmação é a que fica gravada como data do pagamento ou do recebimento.
 - [ ] **"Desfazer" e a data na confirmação**: existem só no celular. Levar para o computador também?
-- [ ] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador a pergunta continua aberta (ver Tela inicial).
+- [x] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador também (ver Tela inicial).
 - [ ] **Lançamentos no celular**: três simplificações a confirmar com o uso: "Vencida" dentro de "Pendente", período sem atravessar anos e a busca só pela lupa global.
 - [ ] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal).
 - [ ] **E-mail no cartão da pessoa**, em Configurações: o mockup mostra nome e e-mail; hoje a tela não mostra o e-mail. Confirmar.
 - [x] **Login do computador**: decidido, passa a ter "Bem-vindo" sem subtítulo e o logo da Mabi Finanças, como o celular.
 - [ ] **Subtítulo do cadastro**: tirei também "Crie sua conta para começar a usar o sistema", no celular e no computador, para os dois estados ficarem iguais. Confirmar.
-- [ ] **Botão de sair no computador**: ficou no rodapé da barra lateral, ao lado do nome (decisão minha; os mockups aprovados não tinham esse botão). Confirmar o lugar.
-- [ ] **Exemplo do campo Descrição na despesa**: "Ex: Conta de luz, Compra de peças...". Confirmar o texto, que vale também para o computador.
-- [ ] **Buscas rápidas**: os cinco atalhos do mockup são exemplos. Definir quais são (fixos ou as últimas buscas da pessoa).
-- [ ] **A partir de que largura** o sistema troca a barra lateral pela ilha.
+- [x] **Botão de sair no computador**: ficou no rodapé da barra lateral, ao lado do nome (decisão minha; os mockups aprovados não tinham esse botão). Confirmar o lugar. Decidido: rodapé da barra lateral, à direita do nome, como em `modal-de-sair.html`.
+- [x] **Exemplo do campo Descrição na despesa**: "Ex: Conta de luz, Compra de peças...". Confirmar o texto, que vale também para o computador. Decidido: confirmado.
+- [x] **Buscas rápidas**: os cinco atalhos do mockup são exemplos. Definir quais são (fixos ou as últimas buscas da pessoa). Decidido: fixos, só Vencidas e Pendentes.
+- [x] **A partir de que largura** o sistema troca a barra lateral pela ilha. Decidido: abaixo de 1024px vira ilha (celular e tablet em pé); de 1024px para cima, barra lateral.
 
 ### Login e cadastro
 
@@ -131,6 +131,11 @@ Marque com `[x]` conforme cada item for resolvido.
 - [ ] **Dica "nesta altura do mês"** ("em novembro, nesta altura, eram 68%"): definir o corte (mesmo dia do mês anterior).
 - [ ] **Paginação com os três blocos**: a contagem segue a ordem da tela, então um mês com muitas datas futuras empurra as anteriores para a página 2.
 - [ ] **"Vencida" e "próximos 7 dias"**: usar a regra que o Calendário já tem (`src/app/calendario/useCalendario.ts`: `diasRestantes < 0` e de 0 a 7), para os números baterem entre as telas.
+
+### Tamanhos de tela
+
+- [ ] **Teste de responsividade e leitura no sistema inteiro**, do login até a última tela, com o agent-browser, em 390 (celular), 768 (tablet em pé), 1024 (tablet deitado), 1920×1080 e 1920×1200. Conferir: nada estourando a largura ou sobreposto; texto e números legíveis; texto longo cortado com reticências e com o texto inteiro acessível de outro jeito; valores em dinheiro nunca cortados; área de toque confortável. Corrigir o que falhar. Cada tela passa por isso antes de abrir o PR dela (regra no `CLAUDE.md`); no fim da refatoração, uma rodada no sistema inteiro.
+- [ ] **Sem "Sair" no celular entre a ilha e Configurações**: a ilha substitui o menu antigo no PR da Tela inicial, e o círculo das iniciais leva só para Configurações. O "Sair da conta" do celular volta no PR de Configurações, que precisa entrar antes do merge do lote na `main`.
 
 ### Componentes
 

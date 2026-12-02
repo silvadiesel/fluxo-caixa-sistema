@@ -1005,8 +1005,8 @@ As regras são as do modal do computador. O que muda: tela cheia em vez de modal
 A lupa abre a busca em tela cheia, com o campo em foco e uma seta para voltar.
 
 - **Campo:** pílula com contorno lima de `2px`, texto "Buscar em tudo…" e um ✕ para limpar.
-- **Antes de digitar:** "Buscas rápidas" (Vencidas, Pendentes, Aluguel, Fornecedor, Serviços) e "Ir para", com as cinco telas.
-- **Digitando:** resultado na hora, em grupos (Telas, Despesas, Receitas) com a contagem; o trecho encontrado fica marcado em amarelo. Procura no nome, na categoria e no status, sem depender de acento.
+- **Antes de digitar:** "Buscas rápidas" (Vencidas e Pendentes; decidido em 02/12/2026) e "Ir para", com as cinco telas.
+- **Digitando:** resultado na hora, em grupos (Telas, Despesas, Receitas) com a contagem; o trecho encontrado fica marcado em amarelo. Procura na descrição e na observação, sem depender de acento (a categoria ficou de fora por decisão de 02/12/2026).
 - **Sem resultado:** "Nada encontrado para «termo»."
 
 É a mesma busca global do computador, com outro formato.
@@ -1137,7 +1137,7 @@ Vale para o sistema inteiro, em todas as telas.
 - **Onde fica:** campo em formato pílula no canto superior direito, com o texto "Buscar em tudo…" e a indicação `Ctrl K`.
 - **Como abre:** clique no campo ou `Ctrl+K`. Abre uma caixa centralizada na tela (largura `640px`), com o fundo escurecido e desfocado.
 - **Resultados em tempo real:** atualizam a cada tecla, sem botão de buscar.
-- **Onde procura:** receitas e despesas (descrição, observação e categoria), páginas do sistema e ações.
+- **Onde procura:** receitas e despesas (descrição e observação, como a busca das telas de lista; a categoria ficou de fora por decisão de 02/12/2026), páginas do sistema e ações.
 - **Sem acento:** "pecas" encontra "Peças", como a busca atual das telas de lista. Limite de 200 caracteres, também como hoje.
 - **Grupos de resultado, nesta ordem:** Despesas (com contagem), Receitas (com contagem), Ir para, Ações. Até 4 lançamentos por grupo.
 - **Ir para:** "Ver todas as despesas com «termo»" e "Ver todas as receitas com «termo»", que abrem a tela de lista já filtrada, mais as páginas cujo nome casa com o termo.
