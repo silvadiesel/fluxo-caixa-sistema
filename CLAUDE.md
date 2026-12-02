@@ -1,0 +1,44 @@
+@AGENTS.md
+
+# Mabi Finanças (fluxo-caixa-sistema)
+
+Fluxo de caixa de uma oficina diesel: receitas, despesas, calendário e relatório DRE. Next.js + Drizzle + Turso (libSQL), com `bun`. O Postgres (`docker-compose.yml`, `pg`, `DATABASE_URL`) é legado; o banco é o Turso.
+
+## Branches: `main` é produção
+
+Os clientes usam a `main` agora (a Vercel publica só ela). Cada tarefa, inclusive cada tela da refatoração, começa criando uma branch a partir da `develop` atualizada (`feat/…`, `fix/…`, `chore/…`) e volta para a `develop` por PR com `--base develop`. A `main` só recebe merge quando a Larissa pedir, ao fechar um lote.
+
+## Banco: o local é sempre o de dev
+
+- O `.env` aponta para a database `controle-fluxo-caixa-dev`. Produção é acessada só pela Vercel; as credenciais dela ficam guardadas em `.env.prod`, que nunca entra em comando (`db:push`, `db:migrate`, `db:seed`, script).
+- `bun db:seed` apaga e recria o dev com ~5 mil lançamentos fictícios e recusa URL sem `-dev`. Login: `dev@mabi.local` / `dev12345`; a `outra@mabi.local` serve para conferir isolamento entre contas.
+- Mudança de schema: `bun db:push` no dev, depois `bun db:seed`. Levar o schema a produção é um passo à parte, combinado com a Larissa antes do merge na `main`.
+- `drizzle.config.ts` lê só o `.env` (via `dotenv`). O dialeto turso do drizzle-kit exige `TURSO_AUTH_TOKEN` até com URL `file:`.
+
+## Dados
+
+- `status` no banco é `pago | pendente | cancelado` para os dois tipos; na receita, `pago` aparece como "Recebido".
+- Parcela é uma linha independente com a descrição `Descrição (n/N)`, sem coluna que ligue as parcelas.
+- `data` é texto `YYYY-MM-DD`; `categoria` em receita/despesa guarda o nome, não o id.
+
+## Refatoração de UI
+
+Mockups (HTML) e especificação ficam em `refatoracao-ui/`: `README.md` descreve cada tela, `PENDENCIAS.md` lista as decisões em aberto. Cada tela aplicada segue o seu mockup; quando a tela toca um item de `PENDENCIAS.md`, a decisão é da Larissa: pergunte e marque `[x]` com a resposta.
+
+## Testes de UI
+
+Vitest + Testing Library. Cada tela refatorada entra com os testes dela no mesmo PR; testes do back (rotas em `src/app/api`) ficam para depois da refatoração. A primeira tela com teste monta a base: config do Vitest, script `test` no `package.json` e workflow do GitHub Actions rodando em todo PR para a `develop`.
+
+- Teste o que a pessoa vê e faz: texto, role, clique, valor exibido. Classe CSS e estrutura de markup mudam com o visual.
+- Rode com `bun run test`; `bun test` chama o runner do próprio Bun, não o Vitest.
+
+## Fechar cada mudança: revisão no Brave
+
+Toda mudança de tela termina com uma revisão no Brave pelo Claude in Chrome (`mcp__claude-in-chrome__*`), além de qualquer teste com agent-browser:
+
+1. Dev server rodando com o banco de dev.
+2. Selecionar o Brave com `list_connected_browsers` + `select_browser` (o device certo está na memória `reference_claude_in_chrome`), abrir aba nova e entrar com `dev@mabi.local`.
+3. Percorrer cada tela alterada em largura de desktop e de celular (~390px), comparando com o mockup dela em `refatoracao-ui/`, e ler o console.
+4. Reportar o que bateu com o mockup, o que divergiu e os erros de console, com screenshot.
+
+Pronto = testes da tela passando e cada tela alterada vista nas duas larguras e comparada com o mockup.
