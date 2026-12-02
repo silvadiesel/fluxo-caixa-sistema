@@ -35,7 +35,7 @@ export function UltimasAtividades({ itens, hoje, erro }: Props) {
         <section className="rounded-3xl bg-card p-4 ring-1 ring-border">
             <h2 className="mb-2.5 flex items-center font-titulo text-base font-extrabold tracking-[-0.01em]">
                 Últimas atividades
-                <Link href="/despesa" className="ml-auto font-sans text-[12.5px] font-bold text-[#55607a] underline">
+                <Link href="/despesa" className="relative ml-auto font-sans text-[12.5px] font-bold text-[#55607a] underline before:absolute before:inset-x-0 before:-inset-y-3 before:content-['']">
                     ver todas
                 </Link>
             </h2>

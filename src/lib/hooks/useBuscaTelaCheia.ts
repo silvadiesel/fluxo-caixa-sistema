@@ -14,7 +14,7 @@ import {
     type GrupoOpcoes,
     type Ir,
 } from "@/lib/utils/opcoesBusca";
-import { TELAS, type Tela } from "@/lib/utils/telas";
+import { TELAS_CELULAR, type Tela } from "@/lib/utils/telas";
 
 export interface BuscaRapida {
     titulo: string;
@@ -54,7 +54,7 @@ export function useBuscaTelaCheia(fechar: () => void) {
     const grupos: GrupoOpcoes[] = !limpo
         ? []
         : [
-              { titulo: "Telas", opcoes: TELAS.filter((t) => casa(t.nome, limpo)).map(opcaoDaPagina) },
+              { titulo: "Telas", opcoes: TELAS_CELULAR.filter((t) => casa(t.nome, limpo)).map(opcaoDaPagina) },
               grupoDoTipo("despesa"),
               grupoDoTipo("receita"),
           ].filter((g) => g.opcoes.length > 0);
@@ -65,7 +65,7 @@ export function useBuscaTelaCheia(fechar: () => void) {
         limpar: () => setTermo(""),
         termoLimpo: limpo,
         rapidas,
-        irPara: TELAS.map(opcaoDaPagina),
+        irPara: TELAS_CELULAR.map(opcaoDaPagina),
         grupos,
         nadaEncontrado: !!limpo && !carregando && resultado !== null && grupos.length === 0,
         falhou: !!limpo && !carregando && resultado === null,

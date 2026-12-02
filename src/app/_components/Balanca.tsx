@@ -146,7 +146,7 @@ function Lado({ tipo, rotulo, totais, detalhe, extra, itens, vazio, botao, erro,
 // caractere do valor, medida na tela; 120px é a folga `pr-30`/`pl-30`.
 function ValorGrande({ valor }: { valor: number | undefined }) {
     const texto = valor === undefined ? "—" : moeda(valor);
-    const [reais, cents] = texto.replace("R$ ", "").split(",");
+    const [reais, cents] = texto.replace("R$\u00a0", "").split(",");
     return (
         <p
             className="mt-2 mb-0.5 font-titulo leading-none font-extrabold tracking-[-0.045em] whitespace-nowrap tabular-nums"

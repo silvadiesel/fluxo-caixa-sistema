@@ -71,7 +71,7 @@ const campoCls =
 const linhaCls =
     "mb-2.5 flex w-full cursor-pointer items-center gap-2.5 rounded-[14px] bg-card px-3.5 py-2.5 text-left text-muted-foreground shadow-[0_0_0_1px_#dbe2ea] outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const chipCls =
-    "inline-flex cursor-pointer items-center rounded-full bg-card px-3.5 py-2.25 text-[13.5px] font-extrabold shadow-[0_0_0_1px_#dbe2ea] outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "relative inline-flex cursor-pointer items-center rounded-full bg-card px-3.5 py-2.25 text-[13.5px] font-extrabold shadow-[0_0_0_1px_#dbe2ea] outline-none before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring";
 const erroCls = "shadow-[0_0_0_2px_#e2543a]";
 
 function Erro({ children }: { children?: string }) {
@@ -252,7 +252,7 @@ function Formulario({
                             type="button"
                             aria-pressed={f.status === valor}
                             onClick={() => f.setStatus(valor)}
-                            className="flex-1 cursor-pointer rounded-full py-2.25 text-[13.5px] font-extrabold text-[#55607a] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                            className="relative flex-1 cursor-pointer rounded-full py-2.25 text-[13.5px] font-extrabold text-[#55607a] outline-none before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                         >
                             {rotulo}
                         </button>
@@ -282,7 +282,7 @@ function Formulario({
                             <button
                                 type="button"
                                 onClick={f.parcelas.alternar}
-                                className="cursor-pointer rounded-full bg-background px-3 py-1.75 text-[13.5px] font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="relative cursor-pointer rounded-full bg-background px-3 py-1.75 text-[13.5px] font-extrabold outline-none before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 Remover
                             </button>
@@ -294,7 +294,7 @@ function Formulario({
                                 aria-label="Menos uma parcela"
                                 disabled={numero <= 1}
                                 onClick={() => f.parcelas.definirNumero(String(numero - 1))}
-                                className="grid size-9.5 cursor-pointer place-items-center rounded-full bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+                                className="relative grid size-9.5 cursor-pointer place-items-center rounded-full bg-background outline-none before:absolute before:-inset-0.75 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <MinusIcon className="size-5" />
                             </button>
@@ -309,7 +309,7 @@ function Formulario({
                                 aria-label="Mais uma parcela"
                                 disabled={numero >= MAX_PARCELAS}
                                 onClick={() => f.parcelas.definirNumero(String(numero + 1))}
-                                className="grid size-9.5 cursor-pointer place-items-center rounded-full bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+                                className="relative grid size-9.5 cursor-pointer place-items-center rounded-full bg-background outline-none before:absolute before:-inset-0.75 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <PlusIcon className="size-5" />
                             </button>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diasAte, mesesAnteriores, rotuloQuando, variacaoPercentual } from "./resumoUtils";
+import { diasAte, mesesAnteriores, moeda, moedaInteira, rotuloQuando, variacaoPercentual } from "./resumoUtils";
 
 describe("mesesAnteriores", () => {
     it("atravessa a virada de ano", () => {
@@ -35,5 +35,12 @@ describe("rotuloQuando", () => {
 describe("diasAte", () => {
     it("é negativo para data que já passou", () => {
         expect(diasAte("2026-12-14", "2026-12-15")).toBe(-1);
+    });
+});
+
+describe("moeda e moedaInteira", () => {
+    it("ligam o R$ ao número com espaço não separável, para o valor nunca quebrar de linha", () => {
+        expect(moeda(1254989.77)).toBe("R$\u00a01.254.989,77");
+        expect(moedaInteira(12400)).toBe("R$\u00a012.400");
     });
 });

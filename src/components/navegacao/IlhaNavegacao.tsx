@@ -3,16 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpDown, Calendar, ChartNoAxesColumn, House, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CONFIGURACOES, TELAS_CELULAR } from "@/lib/utils/telas";
 import { FolhaNovoLancamento } from "./FolhaNovoLancamento";
+import { ICONES_TELA } from "./iconesTela";
 
-const itens = [
-    { href: "/", nome: "Início", icone: House, rotas: ["/"] },
-    { href: "/despesa", nome: "Lançamentos", icone: ArrowUpDown, rotas: ["/despesa", "/receita"] },
-    { href: "/calendario", nome: "Agenda", icone: Calendar, rotas: ["/calendario"] },
-    { href: "/relatorio", nome: "Relatórios", icone: ChartNoAxesColumn, rotas: ["/relatorio"] },
-];
+// Configurações abre pelas iniciais do topo, não pela ilha.
+const itens = TELAS_CELULAR.filter((t) => t.href !== CONFIGURACOES.href);
 
 function estaEm(pathname: string, rotas: string[]) {
     return rotas.some((rota) =>
@@ -31,7 +29,8 @@ export function IlhaNavegacao() {
                     aria-label="Navegação principal"
                     className="flex flex-1 items-center justify-between rounded-full bg-card p-1.75 shadow-[0_0_0_1px_#dbe2ea,0_14px_30px_rgba(43,54,72,.22)]"
                 >
-                    {itens.map(({ href, nome, icone: Icone, rotas }) => {
+                    {itens.map(({ href, nome, icone, rotas = [href] }) => {
+                        const Icone = ICONES_TELA[icone];
                         const ativo = estaEm(pathname, rotas);
                         return (
                             <Link

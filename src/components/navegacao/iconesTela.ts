@@ -1,5 +1,6 @@
 import {
     ArrowDownRight,
+    ArrowUpDown,
     ArrowUpRight,
     Calendar,
     ChartNoAxesColumn,
@@ -13,6 +14,7 @@ export const ICONES_TELA: Record<IconeTela, LucideIcon> = {
     inicio: House,
     receita: ArrowUpRight,
     despesa: ArrowDownRight,
+    lancamentos: ArrowUpDown,
     relatorio: ChartNoAxesColumn,
     calendario: Calendar,
     configuracao: Settings,

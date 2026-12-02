@@ -64,17 +64,20 @@ export function centavos(valor: number): number {
     return Math.round(valor * 100) / 100;
 }
 
-/** "R$ 1.234,56", com "−" quando negativo e "—" enquanto não há valor. */
+/**
+ * "R$ 1.234,56", com "−" quando negativo e "—" enquanto não há valor. O espaço depois do "R$"
+ * é não separável ( ) para o valor nunca quebrar de linha, também em `moedaInteira`.
+ */
 export function moeda(valor: number | undefined): string {
     if (valor === undefined || Number.isNaN(valor)) return "—";
-    return `${valor < 0 ? "−" : ""}R$ ${formatarValor(Math.abs(valor))}`;
+    return `${valor < 0 ? "−" : ""}R$ ${formatarValor(Math.abs(valor))}`;
 }
 
 /** "R$ 12.400": reais arredondados, sem centavos, para os cartões estreitos do celular. */
 export function moedaInteira(valor: number | undefined): string {
     if (valor === undefined || Number.isNaN(valor)) return "—";
     const reais = Math.round(Math.abs(valor));
-    return `${valor < 0 && reais > 0 ? "−" : ""}R$ ${reais.toLocaleString("pt-BR")}`;
+    return `${valor < 0 && reais > 0 ? "−" : ""}R$ ${reais.toLocaleString("pt-BR")}`;
 }
 
 export function plural(quantidade: number, singular: string, varios: string): string {

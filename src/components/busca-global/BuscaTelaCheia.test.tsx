@@ -46,7 +46,10 @@ const respostas: Record<string, ResultadoBusca> = {
     },
     bosch: {
         ...nada,
-        despesas: { itens: [item({ id: 6, descricao: "Fornecedor Bosch", valor: 2870, data: "2026-11-05" })], total: 1 },
+        despesas: {
+            itens: [item({ id: 6, descricao: "Fornecedor Bosch", valor: 2870, data: "2026-11-05" })],
+            total: 1,
+        },
     },
 };
 
@@ -114,14 +117,22 @@ describe("BuscaTelaCheia", () => {
         expect(campo()).toHaveValue("bosch");
     });
 
-    it("should show quick searches and the five screens before typing", async () => {
+    it("should show quick searches and the five mobile screens before typing", async () => {
         await abrirBusca();
         expect(screen.getByText("Buscas rápidas")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Vencidas" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Pendentes" })).toBeInTheDocument();
         expect(screen.getByText("Ir para")).toBeInTheDocument();
-        const telas = screen.getAllByRole("button", { name: /^(Início|Receitas|Despesas|Relatórios|Calendário)$/ });
-        expect(telas.map((t) => t.textContent)).toEqual(["Início", "Receitas", "Despesas", "Relatórios", "Calendário"]);
+        const telas = screen.getAllByRole("button", {
+            name: /^(Início|Lançamentos|Agenda|Relatórios|Configurações)$/,
+        });
+        expect(telas.map((t) => t.textContent)).toEqual([
+            "Início",
+            "Lançamentos",
+            "Agenda",
+            "Relatórios",
+            "Configurações",
+        ]);
     });
 
     it("should open the calendar from Vencidas", async () => {
@@ -137,10 +148,14 @@ describe("BuscaTelaCheia", () => {
         expect(mocks.push).toHaveBeenCalledWith("/despesa?mes=todos&status=pendente");
     });
 
-    it("should open a screen from Ir para", async () => {
+    it.each([
+        ["Lançamentos", "/despesa"],
+        ["Agenda", "/calendario"],
+        ["Configurações", "/configuracao"],
+    ])("should open %s from Ir para", async (nome, rota) => {
         const user = await abrirBusca();
-        await user.click(screen.getByRole("button", { name: "Relatórios" }));
-        expect(mocks.push).toHaveBeenCalledWith("/relatorio");
+        await user.click(screen.getByRole("button", { name: nome }));
+        expect(mocks.push).toHaveBeenCalledWith(rota);
     });
 
     it("should show Telas, Despesas and Receitas with counts while typing", async () => {
@@ -149,10 +164,18 @@ describe("BuscaTelaCheia", () => {
         await screen.findByText("Despesas · 7");
         const titulos = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
         expect(titulos).toEqual(["Telas", "Despesas · 7", "Receitas · 1"]);
-        expect(screen.getByRole("button", { name: /^Receitas$/ })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: /^Relatórios$/ })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: /^Calendário$/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: /^Receitas$/ })).toBeNull();
         expect(screen.queryByText("Buscas rápidas")).toBeNull();
+    });
+
+    it("should find Lançamentos and Agenda by their mobile names", async () => {
+        const user = await abrirBusca();
+        await user.type(campo(), "lanc");
+        expect(await screen.findByRole("button", { name: /^Lançamentos$/ })).toBeInTheDocument();
+        await user.clear(campo());
+        await user.type(campo(), "agenda");
+        expect(await screen.findByRole("button", { name: /^Agenda$/ })).toBeInTheDocument();
     });
 
     it("should show the entry with its details, value and highlighted term", async () => {

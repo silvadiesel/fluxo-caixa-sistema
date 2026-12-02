@@ -70,7 +70,7 @@ const rotuloCls =
 const campoCls =
     "w-full min-w-0 rounded-[14px] bg-background px-3.5 py-3 text-[14.5px] leading-[1.2] font-semibold text-foreground outline-none placeholder:text-muted-foreground placeholder:font-medium";
 const chipCls =
-    "cursor-pointer rounded-full px-3.25 py-1.75 text-[13px] font-bold text-[#55607a] shadow-[inset_0_0_0_1.5px_#cfd7e2] aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-none disabled:cursor-not-allowed disabled:opacity-50";
+    "relative cursor-pointer rounded-full px-3.25 py-1.75 text-[13px] font-bold text-[#55607a] shadow-[inset_0_0_0_1.5px_#cfd7e2] before:absolute before:inset-x-0 before:-inset-y-1.25 before:content-[''] aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-none disabled:cursor-not-allowed disabled:opacity-50";
 
 function Campo({
     rotulo,
@@ -120,7 +120,7 @@ function Formulario({
                 <DialogClose
                     aria-label="Fechar"
                     disabled={f.enviando}
-                    className="ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-background text-[#55607a] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    className="relative ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-background text-[#55607a] outline-none before:absolute before:-inset-1.5 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <XIcon className="size-3.75" />
                 </DialogClose>
@@ -139,7 +139,9 @@ function Formulario({
                 }}
                 className="flex min-h-0 flex-1 flex-col"
             >
-                {/* Só rola se a janela for baixa demais; no caso comum quem rola é a lista de parcelas. */}
+                {/* Só rola se a janela for baixa demais; no caso comum quem rola é a lista de parcelas.
+                    Abaixo de 900px de altura o modal com parcelas (~850px) não cabe: aí a lista perde a rolagem
+                    própria e rola junto com o corpo, senão sobraria uma parcela visível entre duas rolagens. */}
                 <div className="-mx-1 -my-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
                     <Campo rotulo="Valor *" htmlFor={`${id}-valor`} erro={f.erros.valor}>
                         <div
@@ -206,7 +208,7 @@ function Formulario({
                                     type="button"
                                     aria-pressed={f.status === valor}
                                     onClick={() => f.setStatus(valor)}
-                                    className="flex-1 cursor-pointer rounded-[11px] py-2.25 text-[13px] font-extrabold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_2px_6px_rgba(43,54,72,0.12)]"
+                                    className="relative flex-1 cursor-pointer rounded-[11px] py-2.25 text-[13px] font-extrabold text-muted-foreground outline-none before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_2px_6px_rgba(43,54,72,0.12)]"
                                 >
                                     {rotulo}
                                 </button>
@@ -280,7 +282,7 @@ function Formulario({
                                 <span className="flex-[1.2]">Data (editável)</span>
                                 <span className="flex-1 text-right">Valor (editável)</span>
                             </div>
-                            <ul className="max-h-47.5 overflow-y-auto">
+                            <ul className="[@media(min-height:900px)]:max-h-47.5 [@media(min-height:900px)]:overflow-y-auto">
                                 {f.parcelas.lista.map((parcela, i) => (
                                     <li
                                         key={parcela.numero}
