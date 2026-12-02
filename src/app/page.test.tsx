@@ -145,6 +145,17 @@ describe("Tela inicial", () => {
         expect(abrirNovo).toHaveBeenLastCalledWith("despesa");
     });
 
+    it("cada mês dos últimos 6 meses diz entradas, saídas e saldo", async () => {
+        resposta = { ...resumo, seisMeses: [{ mes: "2026-12", entradas: 84320, saidas: 61745.5 }] };
+        render(<HomePage />);
+
+        const mes = await screen.findByRole("img", {
+            name: /^dezembro: entradas R\$\s84\.320,00, saídas R\$\s61\.745,50, saldo R\$\s22\.574,50$/,
+        });
+        await userEvent.setup().hover(mes);
+        expect(screen.getByRole("tooltip")).toHaveTextContent(/Entradas.*84\.320,00.*Saídas.*61\.745,50.*Saldo.*22\.574,50/);
+    });
+
     it("descrição longa leva o texto inteiro no title", async () => {
         render(<HomePage />);
 
