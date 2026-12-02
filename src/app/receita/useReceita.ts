@@ -1,37 +1,44 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useFiltrosDaUrl } from "@/lib/hooks/useFiltrosDaUrl";
 import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useCategorias } from "@/lib/hooks/useCategorias";
 import { useFilterDate } from "@/lib/hooks/useFilterDate";
 import { useCalcReceitas } from "./useCalcReceitas";
 import { useReceitaCards } from "./useReceitaCards";
-import { useDebounce } from "@/lib/utils/queryUtils";
 import { qs } from "@/lib/utils/queryUtils";
-import { getDefaultMonthFilter, getCurrentYear } from "@/lib/utils/dateUtils";
 import type { ApiListResponse, ListMeta } from "@/lib/types/receitaPage.types";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { type StatusUI, uiToApiStatus } from "./utils";
+import { type StatusUI, apiToUiStatus, uiToApiStatus } from "./utils";
 import { toast } from "sonner";
 
 export function useReceita() {
   const { user, isLoading } = useAuth();
   const { abrirNovo, abrirEdicao, versao } = useLancamento();
-  const [filtroCategoria, setFiltroCategoria] = useState<string>("todas");
-  const [filtroStatus, setFiltroStatus] = useState<StatusUI>("todos");
-  const [filtroMes, setFiltroMes] = useState<string>(getDefaultMonthFilter());
-  const [filtroAno, setFiltroAno] = useState<string>(getCurrentYear());
+  const [page, setPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
+  const {
+    filtroCategoria,
+    setFiltroCategoria,
+    filtroStatus,
+    setFiltroStatus,
+    filtroMes,
+    setFiltroMes,
+    filtroAno,
+    setFiltroAno,
+    busca,
+    setBusca,
+    debouncedBusca,
+  } = useFiltrosDaUrl<StatusUI>(
+    (status) => (status ? apiToUiStatus[status] : "todos"),
+    setPage
+  );
 
   const { categorias: categoriasList } = useCategorias({
     natureza: "receita",
     usuarioId: user?.id,
     incluirInativas: false,
   });
-
-  const [busca, setBusca] = useState<string>("");
-  const debouncedBusca = useDebounce(busca.trim());
-
-  const [page, setPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(10);
 
   const [itens, setItens] = useState<ReceitaDadosUI[]>([]);
   const [meta, setMeta] = useState<ListMeta>({
@@ -172,17 +179,17 @@ export function useReceita() {
   const handleBuscaChange = useCallback((value: string) => {
     setPage(1);
     setBusca(value);
-  }, []);
+  }, [setBusca]);
 
   const handleCategoriaChange = useCallback((value: string) => {
     setPage(1);
     setFiltroCategoria(value);
-  }, []);
+  }, [setFiltroCategoria]);
 
   const handleStatusChange = useCallback((value: StatusUI) => {
     setPage(1);
     setFiltroStatus(value);
-  }, []);
+  }, [setFiltroStatus]);
 
   const handlePageSizeChange = useCallback((value: string) => {
     setPage(1);

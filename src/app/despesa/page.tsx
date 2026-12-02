@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,16 @@ import { type StatusUI, STATUS } from "./utils";
 import { useDespesa } from "./useDespesa";
 
 // -----------------------------------------------------------------------------
+// useSearchParams (no useDespesa) exige Suspense para a rota continuar pré-renderizável.
 export default function DespesaPage() {
+  return (
+    <Suspense fallback={null}>
+      <DespesaConteudo />
+    </Suspense>
+  );
+}
+
+function DespesaConteudo() {
   const {
     user,
     itens,

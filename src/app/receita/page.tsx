@@ -1,6 +1,6 @@
 "use client";
 
-import React, { JSX } from "react";
+import React, { JSX, Suspense } from "react";
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +29,16 @@ import { type StatusUI } from "./utils";
 import { useReceita } from "./useReceita";
 
 // --- Component ---------------------------------------------------------------
+// useSearchParams (no useReceita) exige Suspense para a rota continuar pré-renderizável.
 export default function ReceitaPage(): JSX.Element {
+  return (
+    <Suspense fallback={null}>
+      <ReceitaConteudo />
+    </Suspense>
+  );
+}
+
+function ReceitaConteudo(): JSX.Element {
   const {
     user,
     itens,

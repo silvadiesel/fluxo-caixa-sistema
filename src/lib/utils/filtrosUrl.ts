@@ -1,0 +1,42 @@
+import type { StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
+
+export interface FiltrosUrl {
+    mes?: string;
+    ano?: string;
+    texto?: string;
+    status?: StatusLancamento;
+}
+
+const STATUS_VALIDOS: readonly StatusLancamento[] = ["pago", "pendente", "cancelado"];
+const TEXTO_MAX = 200;
+
+export function lerFiltrosUrl(p: URLSearchParams): FiltrosUrl {
+    const filtros: FiltrosUrl = {};
+
+    const mes = p.get("mes");
+    if (mes === "todos") filtros.mes = mes;
+    else if (mes && /^(0?[1-9]|1[0-2])$/.test(mes)) filtros.mes = String(Number(mes));
+
+    const ano = p.get("ano");
+    if (ano && /^\d{4}$/.test(ano)) filtros.ano = ano;
+
+    const texto = p.get("texto")?.trim();
+    if (texto) filtros.texto = texto.slice(0, TEXTO_MAX);
+
+    const status = p.get("status");
+    if (STATUS_VALIDOS.includes(status as StatusLancamento)) {
+        filtros.status = status as StatusLancamento;
+    }
+
+    return filtros;
+}
+
+export function urlDaLista(tipo: TipoLancamento, f: FiltrosUrl): string {
+    const p = new URLSearchParams();
+    if (f.mes) p.set("mes", f.mes);
+    if (f.ano) p.set("ano", f.ano);
+    if (f.texto) p.set("texto", f.texto);
+    if (f.status) p.set("status", f.status);
+    const query = p.toString();
+    return query ? `/${tipo}?${query}` : `/${tipo}`;
+}
