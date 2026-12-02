@@ -1,6 +1,8 @@
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lancamento } from "@/lib/types/lancamento.types";
+import { definirTelaLarga } from "../../../vitest.setup";
 import { LancamentoProvider, useLancamento } from "./LancamentoProvider";
 
 vi.mock("@/lib/hooks/useAuth", () => ({
@@ -47,5 +49,38 @@ describe("LancamentoProvider", () => {
 
         act(() => api.abrirNovo("receita"));
         expect(screen.getByLabelText("Descrição *")).toHaveValue("");
+    });
+
+    it("mudar a largura com o formulário aberto não troca de versão nem perde o digitado", async () => {
+        const user = userEvent.setup();
+        render(
+            <LancamentoProvider>
+                <Captura />
+            </LancamentoProvider>,
+        );
+
+        act(() => api.abrirNovo("despesa"));
+        await user.type(screen.getByLabelText("Descrição *"), "Filtros");
+        act(() => definirTelaLarga(false));
+
+        expect(screen.getByRole("combobox", { name: "Categoria *" })).toBeInTheDocument();
+        expect(screen.getByLabelText("Descrição *")).toHaveValue("Filtros");
+    });
+
+    it("abaixo de 1024px abre a tela cheia, não o modal", () => {
+        definirTelaLarga(false);
+        render(
+            <LancamentoProvider>
+                <Captura />
+            </LancamentoProvider>,
+        );
+
+        act(() => api.abrirNovo("despesa"));
+
+        expect(screen.getByRole("dialog", { name: "Nova despesa" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Categoria/ })).toHaveTextContent(
+            "Escolher categoria",
+        );
+        expect(screen.queryByRole("combobox", { name: "Categoria *" })).not.toBeInTheDocument();
     });
 });

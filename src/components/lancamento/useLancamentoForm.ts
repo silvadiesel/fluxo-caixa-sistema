@@ -26,6 +26,9 @@ interface UseLancamentoFormOpcoes {
     lancamento?: Lancamento;
     dataInicial?: string;
     onSalvo(): void;
+    // Sem ela, vale o toast do modal (título e descrição); a tela cheia passa os textos curtos dela,
+    // que já trazem o ✓ (por isso o toast vai sem o ícone do sonner).
+    mensagemSucesso?(salvo: { editando: boolean; parcelas: number }): string;
 }
 
 const paraData = (ymd: string) => dayjs(ymd).toDate();
@@ -36,6 +39,7 @@ export function useLancamentoForm({
     lancamento,
     dataInicial,
     onSalvo,
+    mensagemSucesso,
 }: UseLancamentoFormOpcoes) {
     const { user } = useAuth();
     const { endpoint } = textosDoTipo(tipo);
@@ -178,6 +182,8 @@ export function useLancamentoForm({
                             ? "Não foi possível conectar ao servidor."
                             : "Verifique os dados e tente novamente.",
                     });
+                } else if (mensagemSucesso) {
+                    toast.success(mensagemSucesso({ editando: false, parcelas: sucessos }), { icon: null });
                 } else {
                     toast.success(`${sucessos} ${tipo}s parceladas adicionadas com sucesso!`, {
                         description: `${sucessos} parcelas foram cadastradas.`,
@@ -201,14 +207,18 @@ export function useLancamentoForm({
                 return false;
             }
 
-            toast.success(
-                editando ? `${Tipo} atualizada com sucesso!` : `${Tipo} adicionada com sucesso!`,
-                {
-                    description: editando
-                        ? "As alterações foram salvas."
-                        : `A ${tipo} foi cadastrada.`,
-                },
-            );
+            if (mensagemSucesso) {
+                toast.success(mensagemSucesso({ editando, parcelas: 0 }), { icon: null });
+            } else {
+                toast.success(
+                    editando ? `${Tipo} atualizada com sucesso!` : `${Tipo} adicionada com sucesso!`,
+                    {
+                        description: editando
+                            ? "As alterações foram salvas."
+                            : `A ${tipo} foi cadastrada.`,
+                    },
+                );
+            }
             onSalvo();
             return true;
         } catch (err) {

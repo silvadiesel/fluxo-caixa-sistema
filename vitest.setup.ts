@@ -30,7 +30,7 @@ Object.defineProperty(window, "matchMedia", {
     }),
 });
 
-// Popover (radix) e Command (cmdk) usam APIs de layout que o jsdom não tem.
+// Popover (radix), Command (cmdk) e Drawer (vaul) usam APIs de layout que o jsdom não tem.
 globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -39,6 +39,19 @@ globalThis.ResizeObserver ??= class {
 Element.prototype.scrollIntoView ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.setPointerCapture ??= () => {};
+
+// O vaul injeta CSS com animação de saída, mas o jsdom nunca dispara `animationend`: o Presence
+// do Radix esperaria para sempre e a folha fechada ficaria montada, escondendo o resto da tela.
+const getComputedStyleOriginal = window.getComputedStyle.bind(window);
+window.getComputedStyle = (elemento, pseudo) =>
+    new Proxy(getComputedStyleOriginal(elemento, pseudo), {
+        get(estilo, chave) {
+            if (chave === "animationName") return "none";
+            const valor = Reflect.get(estilo, chave, estilo);
+            return typeof valor === "function" ? valor.bind(estilo) : valor;
+        },
+    });
 
 afterEach(() => {
     cleanup();
