@@ -29,10 +29,12 @@ export function semAcento(texto: string): string {
     return texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-// Campo em pt-BR: ponto é sempre separador de milhar e vírgula é o decimal ("1.500" = 1500).
+// Campo em pt-BR: vírgula é o decimal e ponto é milhar ("1.500" = 1500). Exceção: sem vírgula,
+// um único ponto com 1 ou 2 dígitos no fim é decimal ("45.90" = 45,9), como gravava o campo antigo.
 export function lerValor(texto: string): number {
     const limpo = texto.trim();
     if (!limpo) return NaN;
+    if (/^[^.,]*\.\d{1,2}$/.test(limpo)) return Number(limpo);
     return Number(limpo.replace(/\./g, "").replace(",", "."));
 }
 

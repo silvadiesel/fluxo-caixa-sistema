@@ -293,6 +293,51 @@ describe("useLancamentoForm", () => {
         expect(onSalvo).not.toHaveBeenCalled();
     });
 
+    it("com erro 500 sem JSON, avisa que o servidor falhou, não que a rede caiu", async () => {
+        const html500 = { ok: false, status: 500, json: async () => JSON.parse("<!DOCTYPE html>") };
+        fetchMock.mockResolvedValue(html500);
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        const { result } = renderHook(() =>
+            useLancamentoForm({ tipo: "despesa", lancamento: despesaSalva, onSalvo: vi.fn() }),
+        );
+
+        await act(async () => {
+            await result.current.salvar();
+        });
+
+        expect(mocks.toastError).toHaveBeenCalledWith("Falha ao salvar a despesa.", {
+            description: "Verifique os dados e tente novamente.",
+        });
+        expect(mocks.toastError).not.toHaveBeenCalledWith("Erro de rede ao salvar a despesa.", expect.anything());
+    });
+
+    it("nas parcelas, um erro 500 sem JSON não interrompe as seguintes nem vira erro de conexão", async () => {
+        fetchMock
+            .mockResolvedValueOnce(respostaOk())
+            .mockResolvedValueOnce({ ok: false, status: 500, json: async () => JSON.parse("<!DOCTYPE html>") })
+            .mockResolvedValueOnce(respostaOk());
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        const { result } = renderHook(() =>
+            useLancamentoForm({ tipo: "receita", dataInicial: "2026-12-15", onSalvo: vi.fn() }),
+        );
+
+        act(() => {
+            result.current.setValor("300");
+            result.current.setDescricao("X");
+            result.current.setCategoria("Serviços");
+        });
+        act(() => result.current.parcelas.alternar());
+        act(() => result.current.parcelas.definirNumero("3"));
+        await act(async () => {
+            await result.current.salvar();
+        });
+
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        expect(mocks.toastError).toHaveBeenCalledWith("2 de 3 parcelas salvas", {
+            description: "Verifique os dados e tente novamente.",
+        });
+    });
+
     it("avisa quando a rede falha", async () => {
         fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
         vi.spyOn(console, "error").mockImplementation(() => {});

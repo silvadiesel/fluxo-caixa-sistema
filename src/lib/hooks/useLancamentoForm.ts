@@ -139,8 +139,9 @@ export function useLancamentoForm({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(corpo),
         });
-        const json = (await res.json()) as ApiResponse<unknown>;
-        return { ok: res.ok && !("error" in json), json };
+        // Erro do servidor em HTML (500 do Next) não tem JSON: é falha do servidor, não da rede.
+        const json = (await res.json().catch(() => null)) as ApiResponse<unknown> | null;
+        return { ok: res.ok && json !== null && !("error" in json), json };
     }
 
     async function salvar(): Promise<boolean> {
@@ -200,7 +201,7 @@ export function useLancamentoForm({
                 { ...base, descricao: descricao.trim(), valor: valorNumero, data },
             );
             if (!ok) {
-                const mensagem = "error" in json ? json.error : `Falha ao salvar a ${tipo}.`;
+                const mensagem = json && "error" in json ? json.error : `Falha ao salvar a ${tipo}.`;
                 toast.error(mensagem || `Erro ao salvar ${tipo}.`, {
                     description: "Verifique os dados e tente novamente.",
                 });
