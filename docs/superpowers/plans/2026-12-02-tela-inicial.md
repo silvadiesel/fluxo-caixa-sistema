@@ -547,7 +547,7 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
   - `CampoBusca()`, o gatilho "Buscar em tudo…" com `Ctrl K`;
   - `Destaque({ texto, termo })`, que marca o trecho sem considerar acento.
 
-- [ ] **Passo 1:** escrever os testes que falham:
+- [x] **Passo 1:** escrever os testes que falham:
   - `useResultadosBusca.test.ts`:
     - várias teclas seguidas geram um só `fetch` depois de 150 ms;
     - o pedido anterior é abortado;
@@ -564,9 +564,18 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
     - "Gerar relatório em PDF" leva para `/relatorio`;
     - sem resultado, mostra "Nada encontrado para «xyz».";
     - `Esc` fecha.
-- [ ] **Passo 2:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 3:** implementar a rota (`filtroTexto(q, descricao, observacoes)`, `usuarioId` da sessão, todos os status, igual às listas) e a UI conforme "Design › 5" e o mockup. `CommandDialog` de `640px`, `shouldFilter={false}`, até 4 por grupo, rodapé com ↑↓ / Enter / Esc. Montar `BuscaProvider` no `layout.tsx` e o `CampoBusca` no cabeçalho da tela inicial.
-- [ ] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+- [x] **Passo 2:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 3:** implementar a rota (`filtroTexto(q, descricao, observacoes)`, `usuarioId` da sessão, todos os status, igual às listas) e a UI conforme "Design › 5" e o mockup. `CommandDialog` de `640px`, `shouldFilter={false}`, até 4 por grupo, rodapé com ↑↓ / Enter / Esc. Montar `BuscaProvider` no `layout.tsx` e o `CampoBusca` no cabeçalho da tela inicial.
+- [x] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+
+**Status: concluída (2026-12-02).** Desvios:
+- Decisão da Larissa: a busca procura só no ano corrente (o cliente manda `ano` e `hoje`), para a contagem do grupo bater com o "Ver todas". Os "Últimos lançamentos" do campo vazio vão até hoje.
+- Sem `CommandDialog`: o overlay preto dele não troca sem editar `ui/`. O diálogo é `Dialog` do Radix + `Command` (cmdk), como o `LancamentoModal`.
+- Hook a mais: `src/lib/hooks/usePaletaBusca.ts` (grupos, destinos e regra; o diálogo só renderiza). `destinoDoItem` em `filtrosUrl.ts`.
+- Lista única de telas: `src/lib/utils/telas.ts` (dados) e `src/components/navegacao/iconesTela.ts` (ícones), usada pela barra lateral e pela busca.
+- O atalho ignora Shift/Alt e não abre por cima de outro diálogo. Enter num lançamento enquanto o resultado novo carrega é ignorado.
+- Estado de erro fora do mockup: "Não foi possível buscar agora."
+- Fica para depois: o item não ganha destaque quando o termo casa só na observação; o aviso do IntelliSense em `Destaque.tsx` (`rounded-[4px]` → `rounded-lg`) é falso: no tema `rounded-lg` vale 10px.
 
 ### Task 11: Busca em tela cheia no celular
 
@@ -578,21 +587,39 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
 **Interfaces:**
 - Consome: `useResultadosBusca`, `Destaque`, `urlDaLista` e o mesmo cálculo de destino da Task 10. Extrair `destinoDoItem(item: ItemResumo): string` para `src/lib/utils/filtrosUrl.ts` se a Task 10 o tiver deixado dentro do diálogo.
 
-- [ ] **Passo 1:** escrever os testes que falham:
+- [x] **Passo 1:** escrever os testes que falham:
   - com `definirTelaLarga(false)`, `abrir()` mostra a tela cheia com o botão "Voltar";
   - antes de digitar, mostra "Buscas rápidas" com "Vencidas" (leva a `/calendario`) e "Pendentes" (leva a `/despesa?mes=todos&status=pendente`) e "Ir para" com as cinco telas;
   - digitando, mostra os grupos "Telas", "Despesas" e "Receitas" com contagem;
   - o ✕ limpa o campo.
-- [ ] **Passo 2:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 3:** implementar conforme README "Celular › Busca" e "Design › 5".
-- [ ] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+- [x] **Passo 2:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 3:** implementar conforme README "Celular › Busca" e "Design › 5".
+- [x] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+
+**Status: concluída (2026-12-02).** Desvios:
+- O `BuscaProvider` escolhe a versão pela largura congelada na abertura, como o de lançamento. A lupa do topo da home abre a tela cheia.
+- As fábricas de opção das duas versões ficam em `src/lib/utils/opcoesBusca.ts`; os hooks só montam os grupos. `useBuscaTelaCheia` é o hook da tela cheia.
+- Os campos do celular usam 16px (`text-base`), não os 15,5px/15px/14,5px do mockup, porque o iOS dá zoom ao focar campo menor. Vale para a busca, a folha de categoria e a tela cheia do lançamento (Task 5), com a altura de linha antiga mantida.
+- Área de toque de 44px no ✕ e nos chips, sem mudar o desenho. `aria-live` anuncia a mudança dos resultados. "Ver todas" no fim de cada grupo, que o mockup do celular não tem. No tablet em pé a busca fica centralizada em 640px.
+- Fica para depois: os campos do modal do computador (14,5px e 13,5px) dão zoom no iPad; o teclado do iOS não foi testado em aparelho; o grupo Telas pode anunciar duas vezes por busca.
 
 ### Task 12: Tamanhos de tela, revisão no Brave e fechamento
 
 Inline, no main loop, com o dev server rodando no banco de dev (`bun db:seed` antes, se o dev estiver vazio).
 
-- [ ] **Passo 1:** com o agent-browser (`/dev-up-agent-browser`), percorrer `/`, a busca (vazia, com "bosch" e com "xyz"), o modal e a tela cheia de lançamento (nova, com 12 parcelas, edição), a ilha e a folha do **+**, a barra lateral e o modal de sair, `/receita` e `/despesa` vindos da busca, em 390×844, 768×1024, 1024×768, 1920×1080 e 1920×1200. Em cada combinação, conferir os critérios da seção "Antes de abrir o PR" do `CLAUDE.md` e anotar aqui o que falhou e como foi corrigido. Lançamento de teste com descrição de 120 caracteres e valor de R$ 1.250.000,00 (Foco 2).
-- [ ] **Passo 2:** corrigir o que falhou, rodar `bun run test && bun run check-types && bun run lint && bun run build` e repetir o passo 1 nas combinações afetadas.
-- [ ] **Passo 3:** revisão no Brave conforme o `CLAUDE.md` do projeto (computador, tablet e celular), comparando com `tela-inicial.html` e `celular.html`, lendo o console, com screenshots no relatório.
-- [ ] **Passo 4:** marcar `[x]` em `refatoracao-ui/PENDENCIAS.md` nos itens que este PR resolveu, com uma linha de como: totais novos, rodapé fixo nos modais, calendário de data única, seleção de categoria com busca, fontes, título da aba, nome inconsistente, exemplo da descrição na despesa, menu do celular. No `README.md` da refatoração, marcar "Tela inicial" como aplicada.
-- [ ] **Passo 5:** `requesting-code-review` sobre `git diff develop` mais os arquivos não rastreados. Parar antes de qualquer commit e reportar à Larissa.
+- [x] **Passo 1:** com o agent-browser (`/dev-up-agent-browser`), percorrer `/`, a busca (vazia, com "bosch" e com "xyz"), o modal e a tela cheia de lançamento (nova, com 12 parcelas, edição), a ilha e a folha do **+**, a barra lateral e o modal de sair, `/receita` e `/despesa` vindos da busca, em 390×844, 768×1024, 1024×768, 1920×1080 e 1920×1200. Em cada combinação, conferir os critérios da seção "Antes de abrir o PR" do `CLAUDE.md` e anotar aqui o que falhou e como foi corrigido. Lançamento de teste com descrição de 120 caracteres e valor de R$ 1.250.000,00 (Foco 2).
+- [x] **Passo 2:** corrigir o que falhou, rodar `bun run test && bun run check-types && bun run lint && bun run build` e repetir o passo 1 nas combinações afetadas.
+- [x] **Passo 3:** revisão no Brave conforme o `CLAUDE.md` do projeto (computador, tablet e celular), comparando com `tela-inicial.html` e `celular.html`, lendo o console, com screenshots no relatório.
+- [x] **Passo 4:** marcar `[x]` em `refatoracao-ui/PENDENCIAS.md` nos itens que este PR resolveu, com uma linha de como: totais novos, rodapé fixo nos modais, calendário de data única, seleção de categoria com busca, fontes, título da aba, nome inconsistente, exemplo da descrição na despesa, menu do celular. No `README.md` da refatoração, marcar "Tela inicial" como aplicada.
+- [x] **Passo 5:** `requesting-code-review` sobre `git diff develop` mais os arquivos não rastreados. Parar antes de qualquer commit e reportar à Larissa.
+
+**Status: concluída (2026-12-02), sem commit.** Desvios:
+- Passo 1: a varredura usou o agent-browser direto (a skill `/dev-up-agent-browser` não existe). Deu 19 de 30 combinações ok; 1920×1080 e 1920×1200 limpos. Falhas: o R$ quebrava de linha em 1024; os filtros de `/receita` e `/despesa` estouravam em 768 e 1024; havia alvos de toque pequenos; o modal com 12 parcelas em 1024×768 mostrava só uma linha.
+- Passo 2: o R$ passou a usar espaço não separável; os filtros quebram linha a partir de 768; os alvos de toque têm 44px; abaixo de 900px de altura o modal rola o corpo, com cabeçalho e rodapé fixos. Remedido no Brave em 390, 768 e 1024.
+- Passo 3: no Brave, a janela não redimensiona sob o Hyprland. As larguras de 390, 768 e 1024 foram vistas em iframes. Também foram conferidos:
+  - o Calendário atualiza depois de criar pelo **+**;
+  - a folha dá lugar à tela cheia sem deixar a página travada;
+  - o topo fica coral com saldo negativo em 390 e 768.
+  O console ficou limpo. Desse passo saiu o "Ir para" do celular com as mesmas telas da ilha (`TELAS_CELULAR`).
+- Passo 5: a revisão final da branch veio "With fixes", com 2 Important (`lerValor` com ponto decimal; Calendário e Relatório sem recarregar depois de salvar) e 4 Minor. Os 6 foram corrigidos e confirmados na re-revisão. Ao fechar: 176 de 176 testes; `check-types`, `lint`, `build` e o canonizador limpos.
+- Ficou fora: o visual do Sair da barra lateral (adiado pela Larissa).
