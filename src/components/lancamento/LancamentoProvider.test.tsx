@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lancamento } from "@/lib/types/lancamento.types";
 import { definirTelaLarga } from "../../../vitest.setup";
-import { LancamentoProvider, useLancamento } from "./LancamentoProvider";
+import { useLancamento } from "@/lib/hooks/useLancamento";
+import { LancamentoProvider } from "./LancamentoProvider";
 
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" } }),

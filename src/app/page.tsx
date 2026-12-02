@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useLancamento } from "@/components/lancamento/LancamentoProvider";
+import { useLancamento } from "@/lib/hooks/useLancamento";
 import { Button } from "@/components/ui/button";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";

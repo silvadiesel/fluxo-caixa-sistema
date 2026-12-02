@@ -1,25 +1,11 @@
 "use client";
 
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Lancamento, TipoLancamento } from "@/lib/types/lancamento.types";
+import { ContextoLancamento } from "@/lib/hooks/useLancamento";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import { LancamentoModal } from "./LancamentoModal";
 import { LancamentoTelaCheia } from "./LancamentoTelaCheia";
-
-type LancamentoContexto = {
-    abrirNovo(tipo: TipoLancamento, dataInicial?: string): void;
-    abrirEdicao(l: Lancamento): void;
-    versao: number;
-};
 
 // `chave` muda a cada abertura e recria o formulário: sem ela, reabrir na animação de saída
 // herdaria os campos do pedido anterior. `larga` congela a versão (modal ou tela cheia) na abertura:
@@ -31,8 +17,6 @@ type Pedido = {
     lancamento?: Lancamento;
     dataInicial?: string;
 };
-
-const Contexto = createContext<LancamentoContexto | null>(null);
 
 export function LancamentoProvider({ children }: { children: ReactNode }) {
     const larga = useTelaLarga();
@@ -68,7 +52,7 @@ export function LancamentoProvider({ children }: { children: ReactNode }) {
     const valor = useMemo(() => ({ abrirNovo, abrirEdicao, versao }), [abrirNovo, abrirEdicao, versao]);
 
     return (
-        <Contexto.Provider value={valor}>
+        <ContextoLancamento.Provider value={valor}>
             {children}
             <Formulario
                 key={pedido.chave}
@@ -79,12 +63,6 @@ export function LancamentoProvider({ children }: { children: ReactNode }) {
                 onOpenChange={setAberto}
                 onSalvo={() => setVersao((v) => v + 1)}
             />
-        </Contexto.Provider>
+        </ContextoLancamento.Provider>
     );
-}
-
-export function useLancamento() {
-    const contexto = useContext(Contexto);
-    if (!contexto) throw new Error("useLancamento must be used inside LancamentoProvider");
-    return contexto;
 }

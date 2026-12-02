@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { useLancamento } from "@/components/lancamento/LancamentoProvider";
+import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useCategorias } from "@/lib/hooks/useCategorias";
 import { useFilterDate } from "@/lib/hooks/useFilterDate";
 import { useCalcDespesas } from "./useCalcDespesas";

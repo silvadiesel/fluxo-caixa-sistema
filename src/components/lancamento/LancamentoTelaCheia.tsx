@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { textosDoTipo } from "@/lib/utils/lancamento";
 import { FolhaCategoria } from "./FolhaCategoria";
 import { FolhaData } from "./FolhaData";
-import { useLancamentoForm } from "./useLancamentoForm";
+import { useLancamentoForm } from "@/lib/hooks/useLancamentoForm";
 
 type LancamentoTelaCheiaProps = {
     tipo: TipoLancamento;

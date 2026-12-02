@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { textosDoTipo } from "@/lib/utils/lancamento";
 import { CampoData } from "./CampoData";
 import { CategoriaCombobox } from "./CategoriaCombobox";
-import { useLancamentoForm } from "./useLancamentoForm";
+import { useLancamentoForm } from "@/lib/hooks/useLancamentoForm";
 
 type LancamentoModalProps = {
     tipo: TipoLancamento;

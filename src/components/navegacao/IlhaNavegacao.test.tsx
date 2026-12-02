@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
     usePathname: () => navegacao.pathname,
 }));
 
-vi.mock("@/components/lancamento/LancamentoProvider", () => ({
+vi.mock("@/lib/hooks/useLancamento", () => ({
     useLancamento: () => ({ abrirNovo }),
 }));
 

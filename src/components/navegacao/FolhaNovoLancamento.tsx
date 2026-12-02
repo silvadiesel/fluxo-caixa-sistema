@@ -2,7 +2,7 @@
 
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { Folha } from "@/components/lancamento/Folha";
-import { useLancamento } from "@/components/lancamento/LancamentoProvider";
+import { useLancamento } from "@/lib/hooks/useLancamento";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { cn } from "@/lib/utils";
 
