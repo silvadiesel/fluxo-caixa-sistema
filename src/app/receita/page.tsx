@@ -1,6 +1,6 @@
 "use client";
 
-import React, { JSX } from "react";
+import React, { JSX, Suspense } from "react";
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
@@ -20,9 +20,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { ModalReceita } from "@/components/receitaModal";
 import { ModalDelete } from "@/components/deleteModal";
-import { BarChart3, DollarSign, Search, TrendingUp } from "lucide-react";
+import { BarChart3, DollarSign, Edit, Plus, Search, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDateBR } from "@/lib/utils/dateUtils";
 import { currencyBR } from "@/lib/utils/numberUtils";
@@ -30,7 +29,16 @@ import { type StatusUI } from "./utils";
 import { useReceita } from "./useReceita";
 
 // --- Component ---------------------------------------------------------------
+// useSearchParams (no useReceita) exige Suspense para a rota continuar pré-renderizável.
 export default function ReceitaPage(): JSX.Element {
+  return (
+    <Suspense fallback={null}>
+      <ReceitaConteudo />
+    </Suspense>
+  );
+}
+
+function ReceitaConteudo(): JSX.Element {
   const {
     user,
     itens,
@@ -52,7 +60,8 @@ export default function ReceitaPage(): JSX.Element {
     handlePageSizeChange,
     handlePreviousPage,
     handleNextPage,
-    handleSaved,
+    handleNova,
+    handleEditar,
     handleDelete,
     MonthSelectComponent,
     setFiltroMes,
@@ -78,7 +87,10 @@ export default function ReceitaPage(): JSX.Element {
             </p>
           </div>
           {user?.id && (
-            <ModalReceita usuarioId={user.id} onSave={handleSaved} />
+            <Button onClick={handleNova} className="bg-green-600 hover:bg-green-700 w-1/2 md:w-auto text-white">
+              <Plus className="h-4 w-4 mr-2" />
+              Nova Receita
+            </Button>
           )}
         </div>
       </header>
@@ -144,8 +156,8 @@ export default function ReceitaPage(): JSX.Element {
             <CardTitle>Filtros</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
+            <div className="flex flex-col md:flex-row md:flex-wrap gap-4">
+              <div className="flex-1 md:min-w-64">
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -165,7 +177,7 @@ export default function ReceitaPage(): JSX.Element {
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   <SelectItem value="todas">Todas as categorias</SelectItem>
                   {categoriasList.map((categoria) => (
                     <SelectItem key={categoria.id} value={categoria.nome}>
@@ -182,7 +194,7 @@ export default function ReceitaPage(): JSX.Element {
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   {(
                     ["todos", "Recebido", "Pendente", "Cancelado"] as StatusUI[]
                   ).map((status) => (
@@ -200,7 +212,7 @@ export default function ReceitaPage(): JSX.Element {
                 <SelectTrigger className="w-full md:w-40">
                   <SelectValue placeholder="Itens por página" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   {[5, 10, 20, 50].map((number) => (
                     <SelectItem key={number} value={String(number)}>
                       {number}
@@ -293,11 +305,15 @@ export default function ReceitaPage(): JSX.Element {
                     </div>
                     <div className="flex space-x-2">
                       {user?.id && (
-                        <ModalReceita
-                          receita={receita}
-                          usuarioId={user.id}
-                          onSave={handleSaved}
-                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label="Editar"
+                          onClick={() => handleEditar(receita)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
                       )}
                       <ModalDelete
                         itemName={receita.descricao}

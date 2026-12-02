@@ -6,3 +6,9 @@ export const uiToApiStatus: Record<Exclude<StatusUI, "todos">, StatusAPI> = {
   Pendente: "pendente",
   Cancelado: "cancelado",
 };
+
+export const apiToUiStatus: Record<StatusAPI, Exclude<StatusUI, "todos">> = {
+  pago: "Recebido",
+  pendente: "Pendente",
+  cancelado: "Cancelado",
+};

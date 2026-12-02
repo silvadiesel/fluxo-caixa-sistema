@@ -81,7 +81,7 @@ export const useFilterDate = (
           <SelectTrigger className="w-full md:w-40">
             <SelectValue placeholder="Mês" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent position="popper" align="start">
             <SelectItem value="todos">Todos os meses</SelectItem>
             <SelectItem value="1">Janeiro</SelectItem>
             <SelectItem value="2">Fevereiro</SelectItem>
@@ -108,7 +108,7 @@ export const useFilterDate = (
           <SelectTrigger className="w-full md:w-28">
             <SelectValue placeholder="Ano" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent position="popper" align="start">
             {years.map((year) => (
               <SelectItem key={year} value={year}>
                 {year}

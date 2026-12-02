@@ -26,22 +26,22 @@ Marque com `[x]` conforme cada item for resolvido.
 
 - [x] **Nome do sistema.** Decidido: **Mabi Finanças**. Ícone e logo em `marca.html`.
 - [ ] **Qual versão do logo vai em cada lugar** (barra lateral, login, PDF do relatório). As três foram aprovadas; falta distribuir.
-- [ ] **Lançamentos cancelados** ficam fora de todos os totais novos (a receber, a pagar, saldo previsto, dicas)?
+- [x] **Lançamentos cancelados** ficam fora de todos os totais novos (a receber, a pagar, saldo previsto, dicas)? Decidido: ficam fora de todos os totais, inclusive Entradas e Saídas do mês, que hoje somam os cancelados.
 
 ### Tela inicial
 
-- [ ] **"Próximos vencimentos"** mostra só despesas pendentes ou também receitas a receber?
-- [ ] **Últimas atividades em duas listas** (receitas de um lado, despesas do outro). Hoje é uma lista só, em ordem de data. Confirmar que a mudança de hábito é aceitável.
+- [x] **"Próximos vencimentos"** mostra só despesas pendentes ou também receitas a receber? Decidido: despesas e receitas pendentes, como no celular.
+- [x] **Últimas atividades em duas listas** (receitas de um lado, despesas do outro). Hoje é uma lista só, em ordem de data. Confirmar que a mudança de hábito é aceitável. Decidido: duas listas, exatamente como no mockup.
 
 ### Busca global
 
-- [ ] **Ao escolher um lançamento**, a busca abre a visualização dele (como no Calendário), o modal de edição ou a tela de lista já filtrada?
+- [x] **Ao escolher um lançamento**, a busca abre a visualização dele (como no Calendário), o modal de edição ou a tela de lista já filtrada? Decidido: vai para a tela de Receitas ou de Despesas onde o lançamento está.
 
 ### Receitas e Despesas
 
 - [ ] **"Recebi" e "Paguei" nas listas**: usar a mesma confirmação do Calendário? A especificação dessas duas telas ainda diz "em um clique", mas no Calendário ficou decidido pedir confirmação.
 - [ ] **"Contra o mês anterior"** quando o período é um ano inteiro ou um intervalo de meses: compara com o período anterior de mesmo tamanho, ou o bloco some?
-- [ ] **Observação recolhida** atrás do botão "+ Observação": hoje o campo fica sempre visível. Sugestão: ao editar um lançamento que já tem observação, abrir já expandido.
+- [x] **Observação recolhida** atrás do botão "+ Observação": hoje o campo fica sempre visível. Sugestão: ao editar um lançamento que já tem observação, abrir já expandido. Decidido: recolhida na criação; na edição abre expandida quando já há observação.
 - [ ] **Pagar várias de uma vez** em Despesas (marcar várias pendentes e dar baixa em todas). Ideia levantada, não desenhada.
 
 ### Dicas
@@ -73,19 +73,19 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Celular
 
-- [x] **Topo verde com saldo negativo**: decidido, a faixa muda de cor quando o saldo do mês é negativo. O tom exato (coral `#ffd3c4` é a sugestão) ainda não foi desenhado.
+- [x] **Topo verde com saldo negativo**: decidido, a faixa muda de cor quando o saldo do mês é negativo. Tom decidido: coral `#ffd3c4`.
 - [x] **Data na confirmação de baixa**: decidido, a data escolhida na confirmação é a que fica gravada como data do pagamento ou do recebimento.
 - [ ] **"Desfazer" e a data na confirmação**: existem só no celular. Levar para o computador também?
-- [ ] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador a pergunta continua aberta (ver Tela inicial).
+- [x] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador também (ver Tela inicial).
 - [ ] **Lançamentos no celular**: três simplificações a confirmar com o uso: "Vencida" dentro de "Pendente", período sem atravessar anos e a busca só pela lupa global.
 - [ ] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal).
 - [ ] **E-mail no cartão da pessoa**, em Configurações: o mockup mostra nome e e-mail; hoje a tela não mostra o e-mail. Confirmar.
 - [x] **Login do computador**: decidido, passa a ter "Bem-vindo" sem subtítulo e o logo da Mabi Finanças, como o celular.
 - [ ] **Subtítulo do cadastro**: tirei também "Crie sua conta para começar a usar o sistema", no celular e no computador, para os dois estados ficarem iguais. Confirmar.
-- [ ] **Botão de sair no computador**: ficou no rodapé da barra lateral, ao lado do nome (decisão minha; os mockups aprovados não tinham esse botão). Confirmar o lugar.
-- [ ] **Exemplo do campo Descrição na despesa**: "Ex: Conta de luz, Compra de peças...". Confirmar o texto, que vale também para o computador.
-- [ ] **Buscas rápidas**: os cinco atalhos do mockup são exemplos. Definir quais são (fixos ou as últimas buscas da pessoa).
-- [ ] **A partir de que largura** o sistema troca a barra lateral pela ilha.
+- [x] **Botão de sair no computador**: ficou no rodapé da barra lateral, ao lado do nome (decisão minha; os mockups aprovados não tinham esse botão). Confirmar o lugar. Decidido: rodapé da barra lateral, à direita do nome, como em `modal-de-sair.html`.
+- [x] **Exemplo do campo Descrição na despesa**: "Ex: Conta de luz, Compra de peças...". Confirmar o texto, que vale também para o computador. Decidido: confirmado.
+- [x] **Buscas rápidas**: os cinco atalhos do mockup são exemplos. Definir quais são (fixos ou as últimas buscas da pessoa). Decidido: fixos, só Vencidas e Pendentes.
+- [x] **A partir de que largura** o sistema troca a barra lateral pela ilha. Decidido: abaixo de 1024px vira ilha (celular e tablet em pé); de 1024px para cima, barra lateral.
 
 ### Login e cadastro
 
@@ -107,11 +107,11 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Dados que as telas novas pedem e o sistema ainda não entrega
 
-- [ ] **Totais novos**: a receber, a pagar, saldo previsto, já recebido × a receber, já pago × a pagar, comparação com o mês anterior, totais dos últimos 6 meses, totais por categoria com variação. Hoje as telas somam o que vem das listas paginadas; esses números pedem consultas próprias.
+- [ ] **Totais novos**: a receber, a pagar, saldo previsto, já recebido × a receber, já pago × a pagar, comparação com o mês anterior, totais dos últimos 6 meses, totais por categoria com variação. Hoje as telas somam o que vem das listas paginadas; esses números pedem consultas próprias. Parcial (PR da Tela inicial): a rota `/api/resumo` calcula no banco a receber, a pagar, saldo previsto, mês anterior e últimos 6 meses da Tela inicial. Faltam os totais das telas de Receitas e Despesas (já recebido × a receber, por categoria com variação).
 - [ ] **Contagem por status** nos botões de filtro (Todos 23, Recebido 18…).
 - [ ] **Ordem "Hoje primeiro"** (Hoje, Próximas, Anteriores) com paginação. Hoje a API só ordena por data, da mais nova para a mais antiga (`src/app/api/receitaApi/route.ts`).
 - [ ] **Período por intervalo de meses e entre anos.** A API já aceita data inicial e final; falta o filtro da tela (`useFilterDate.tsx` só conhece mês e ano).
-- [ ] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento.
+- [x] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento. Feito na rota `/api/busca` (PR da Tela inicial): descrição e observação, sem acento; a categoria ficou fora e a busca procura só no ano corrente, as duas por decisão da Larissa (02/12).
 - [ ] **Calendário**: hoje ele baixa todas as páginas de receitas e de despesas no navegador para filtrar as pendentes (`useCalendarData.tsx`). Com o volume crescendo, vale consultar só as pendentes do período.
 
 ### Marca
@@ -119,7 +119,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **Trocar o nome antigo por Mabi Finanças** nos mockups: feito na barra lateral de todas as telas, no login e no cabeçalho do PDF. Falta só no sistema (ver "Nome inconsistente", na parte 4).
 - [ ] **Redesenhar o ícone em vetor** a partir de `marca/icone.png`. A imagem veio de um gerador e serve de referência; o arquivo final precisa ser SVG.
 - [ ] **Gerar os arquivos do ícone** a partir do vetor: favicon da aba do navegador e ícone de aplicativo. Em 16 px a nota e a moeda quase somem; avaliar uma versão simplificada só para esse tamanho.
-- [ ] **Título da aba do navegador**: hoje é "FluxoCaixa" (`src/app/layout.tsx`).
+- [x] **Título da aba do navegador**: hoje é "FluxoCaixa" (`src/app/layout.tsx`). Feito: "Mabi Finanças" no `metadata` do `layout.tsx` (PR da Tela inicial).
 
 ### Data do pagamento
 
@@ -132,12 +132,17 @@ Marque com `[x]` conforme cada item for resolvido.
 - [ ] **Paginação com os três blocos**: a contagem segue a ordem da tela, então um mês com muitas datas futuras empurra as anteriores para a página 2.
 - [ ] **"Vencida" e "próximos 7 dias"**: usar a regra que o Calendário já tem (`src/app/calendario/useCalendario.ts`: `diasRestantes < 0` e de 0 a 7), para os números baterem entre as telas.
 
+### Tamanhos de tela
+
+- [ ] **Teste de responsividade e leitura no sistema inteiro**, do login até a última tela, com o agent-browser, em 390 (celular), 768 (tablet em pé), 1024 (tablet deitado), 1920×1080 e 1920×1200. Conferir: nada estourando a largura ou sobreposto; texto e números legíveis; texto longo cortado com reticências e com o texto inteiro acessível de outro jeito; valores em dinheiro nunca cortados; área de toque confortável. Corrigir o que falhar. Cada tela passa por isso antes de abrir o PR dela (regra no `CLAUDE.md`); no fim da refatoração, uma rodada no sistema inteiro.
+- [ ] **Sem "Sair" no celular entre a ilha e Configurações**: a ilha substitui o menu antigo no PR da Tela inicial, e o círculo das iniciais leva só para Configurações. O "Sair da conta" do celular volta no PR de Configurações, que precisa entrar antes do merge do lote na `main`.
+
 ### Componentes
 
-- [ ] **Rodapé fixo nos modais**: com muitas parcelas, só a lista de parcelas rola. Nos mockups o modal inteiro rola e os botões saem da tela.
-- [ ] **Calendário de data única** no visual do sistema para os campos de data dos modais e das parcelas. Os mockups do computador usam o campo de data do navegador só por simplificação; o modelo é o calendário de data única do formulário do celular (`celular.html`, atalho "Nova despesa", campo Data).
-- [ ] **Seleção de categoria com busca** (há usuários com mais de 30 categorias).
-- [ ] **Fontes** Bricolage Grotesque e Figtree: carregar no sistema e registrar no gerador de PDF (`@react-pdf/renderer`).
+- [x] **Rodapé fixo nos modais**: com muitas parcelas, só a lista de parcelas rola. Nos mockups o modal inteiro rola e os botões saem da tela. Feito no modal novo de lançamento (`LancamentoModal`) e no pé fixo da tela cheia do celular (PR da Tela inicial).
+- [x] **Calendário de data única** no visual do sistema para os campos de data dos modais e das parcelas. Os mockups do computador usam o campo de data do navegador só por simplificação; o modelo é o calendário de data única do formulário do celular (`celular.html`, atalho "Nova despesa", campo Data). Feito: `CampoData` (`Popover` + `Calendar` do shadcn) no computador e `FolhaData` (folha com botão "Hoje") no celular, na data do lançamento e de cada parcela.
+- [x] **Seleção de categoria com busca** (há usuários com mais de 30 categorias). Feito: `CategoriaCombobox` (`Popover` + `Command`, busca sem acento) no computador e `FolhaCategoria` no celular.
+- [ ] **Fontes** Bricolage Grotesque e Figtree: carregar no sistema e registrar no gerador de PDF (`@react-pdf/renderer`). Parcial (PR da Tela inicial): carregadas no sistema com `next/font`. Falta registrar no gerador de PDF, no PR de Relatórios.
 - [ ] **"De cada R$ 100"**: a fatia de despesas financeiras é estreita demais para ter rótulo; hoje aparece só na legenda.
 - [ ] **Versão do Next**: o `AGENTS.md` do projeto avisa que esta versão tem mudanças em relação ao que é conhecido. Ler o guia em `node_modules/next/dist/docs/` antes de escrever código.
 
@@ -147,11 +152,11 @@ Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmen
 
 - [ ] **Relatórios**: o card de Receita Líquida mostra "+8% vs mês anterior" fixo no código (`src/app/relatorio/page.tsx`); não é calculado.
 - [ ] **Calendário**: selecionar uma data abre um `alert` do navegador com "Data selecionada" e a caixa de detalhes da conta é montada à mão, fora do visual do sistema (`src/components/calendar.tsx`).
-- [ ] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`).
+- [x] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`). Feito: o lançamento novo usa "Ex: Conta de luz, Compra de peças..." na despesa (`textosDoTipo`); o modal antigo foi apagado.
 - [ ] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`).
-- [ ] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`).
+- [x] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`). Feito: o menu antigo foi apagado e a ilha de navegação leva a Início, Lançamentos, Agenda e Relatórios; Configurações abre pelo círculo das iniciais no topo da Tela inicial.
 - [ ] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`).
-- [ ] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`).
+- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. A tela de login ainda diz "FluxoCaixa" e muda no PR do Login.
 
 ## 5. Limites dos mockups
 

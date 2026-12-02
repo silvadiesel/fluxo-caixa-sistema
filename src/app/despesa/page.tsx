@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BarChart3, DollarSign, Search, TrendingDown } from "lucide-react";
-import { ModalDespesa } from "@/components/despesaModal";
+import { BarChart3, DollarSign, Edit, Plus, Search, TrendingDown } from "lucide-react";
 import { ModalDelete } from "@/components/deleteModal";
 import { formatDateBR } from "@/lib/utils/dateUtils";
 import { currencyBR } from "@/lib/utils/numberUtils";
@@ -27,7 +27,16 @@ import { type StatusUI, STATUS } from "./utils";
 import { useDespesa } from "./useDespesa";
 
 // -----------------------------------------------------------------------------
+// useSearchParams (no useDespesa) exige Suspense para a rota continuar pré-renderizável.
 export default function DespesaPage() {
+  return (
+    <Suspense fallback={null}>
+      <DespesaConteudo />
+    </Suspense>
+  );
+}
+
+function DespesaConteudo() {
   const {
     user,
     itens,
@@ -49,7 +58,8 @@ export default function DespesaPage() {
     handlePageSizeChange,
     handlePreviousPage,
     handleNextPage,
-    handleSaved,
+    handleNova,
+    handleEditar,
     handleDelete,
     MonthSelectComponent,
     setFiltroMes,
@@ -75,7 +85,10 @@ export default function DespesaPage() {
             </p>
           </div>
           {user?.id && (
-            <ModalDespesa onSave={handleSaved} usuarioId={user.id} />
+            <Button onClick={handleNova} className="bg-red-600 hover:bg-red-700 text-white md:w-auto w-1/2">
+              <Plus className="h-4 w-4 mr-2" />
+              Nova Despesa
+            </Button>
           )}
         </div>
       </header>
@@ -143,8 +156,8 @@ export default function DespesaPage() {
             <CardTitle>Filtros</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
+            <div className="flex flex-col md:flex-row md:flex-wrap gap-4">
+              <div className="flex-1 md:min-w-64">
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -164,7 +177,7 @@ export default function DespesaPage() {
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   <SelectItem value="todas">Todas as categorias</SelectItem>
                   {categoriasList.map((categoria) => (
                     <SelectItem key={categoria.id} value={categoria.nome}>
@@ -181,7 +194,7 @@ export default function DespesaPage() {
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   {STATUS.map((status) => (
                     <SelectItem key={status} value={status}>
                       {status}
@@ -197,7 +210,7 @@ export default function DespesaPage() {
                 <SelectTrigger className="w-full md:w-40">
                   <SelectValue placeholder="Itens por página" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   {[5, 10, 20, 50].map((number) => (
                     <SelectItem key={number} value={String(number)}>
                       {number}
@@ -290,11 +303,15 @@ export default function DespesaPage() {
                     </div>
                     <div className="flex space-x-2">
                       {user?.id && (
-                        <ModalDespesa
-                          despesa={despesa}
-                          usuarioId={user.id}
-                          onSave={handleSaved}
-                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label="Editar"
+                          onClick={() => handleEditar(despesa)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
                       )}
                       <ModalDelete
                         itemName={despesa.descricao}

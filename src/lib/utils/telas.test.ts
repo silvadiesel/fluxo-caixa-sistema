@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { estaEm } from "./telas";
+
+describe("estaEm", () => {
+    it.each([
+        ["/", "/", true],
+        ["/receita", "/", false],
+        ["/receita", "/receita", true],
+        ["/receita/123", "/receita", true],
+        ["/receitas", "/receita", false],
+    ])("%s está em %s: %s", (pathname, rota, esperado) => {
+        expect(estaEm(pathname, rota)).toBe(esperado);
+    });
+
+    it("aceita várias rotas", () => {
+        expect(estaEm("/receita", ["/despesa", "/receita"])).toBe(true);
+        expect(estaEm("/calendario", ["/despesa", "/receita"])).toBe(false);
+    });
+});
