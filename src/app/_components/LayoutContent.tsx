@@ -14,12 +14,14 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
     }
 
     return (
-        <div className="flex h-screen gap-3.5 bg-pontilhado p-3.5">
+        <div className="flex h-screen gap-3.5 bg-pontilhado lg:p-3.5">
             <div className="hidden lg:block">
                 <Sidebar />
             </div>
 
-            <div className="min-w-0 flex-1 overflow-auto pb-30 lg:pb-0">{children}</div>
+            {/* Abaixo de 1024px o respiro fica dentro da área que rola, para o topo da tela inicial
+                poder ir até a borda com margem negativa sem ser cortado. */}
+            <div className="min-w-0 flex-1 overflow-auto p-3.5 pb-30 lg:p-0">{children}</div>
 
             <IlhaNavegacao />
         </div>

@@ -26,7 +26,7 @@ export function IlhaNavegacao() {
 
     return (
         <>
-            <div className="fixed inset-x-3.5 bottom-[calc(18px+env(safe-area-inset-bottom))] z-40 flex items-center gap-2.5 lg:hidden">
+            <div className="fixed inset-x-3.5 bottom-[calc(18px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-160 items-center gap-2.5 lg:hidden">
                 <nav
                     aria-label="Navegação principal"
                     className="flex flex-1 items-center justify-between rounded-full bg-card p-1.75 shadow-[0_0_0_1px_#dbe2ea,0_14px_30px_rgba(43,54,72,.22)]"

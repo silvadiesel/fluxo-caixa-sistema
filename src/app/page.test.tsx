@@ -91,11 +91,13 @@ afterEach(() => {
 const textoInteiro = (texto: string) => (_: string, el: Element | null) =>
     el?.textContent === texto && Array.from(el.children).every((filho) => filho.textContent !== texto);
 
+// O jsdom não aplica CSS: a versão do computador e a do celular aparecem juntas, então o texto
+// que existe nas duas é procurado com `getAll`.
 describe("Tela inicial", () => {
     it("cumprimenta pelo nome", async () => {
         render(<HomePage />);
 
-        expect(await screen.findByRole("heading", { name: "Olá, Larissa" })).toBeInTheDocument();
+        expect(await screen.findAllByRole("heading", { name: "Olá, Larissa" })).toHaveLength(2);
         expect(screen.getByText("Visão geral do seu fluxo de caixa em dezembro")).toBeInTheDocument();
     });
 
@@ -129,7 +131,7 @@ describe("Tela inicial", () => {
             "title",
             "Internet · vencida",
         );
-        expect(screen.getByText("Aluguel do galpão")).toBeInTheDocument();
+        expect(screen.getAllByText("Aluguel do galpão")).toHaveLength(2);
     });
 
     it("os botões Nova receita e Nova despesa abrem o lançamento do tipo certo", async () => {
@@ -157,7 +159,7 @@ describe("Tela inicial", () => {
 
         expect(await screen.findByText("Nenhuma receita ainda.")).toBeInTheDocument();
         expect(screen.getByText("Nenhuma despesa ainda.")).toBeInTheDocument();
-        expect(screen.getByText("Nada pendente.")).toBeInTheDocument();
+        expect(screen.getAllByText("Nada pendente.")).toHaveLength(2);
     });
 
     it("se o resumo falha, os blocos avisam que não foi possível carregar", async () => {

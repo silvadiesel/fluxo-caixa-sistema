@@ -70,6 +70,13 @@ export function moeda(valor: number | undefined): string {
     return `${valor < 0 ? "−" : ""}R$ ${formatarValor(Math.abs(valor))}`;
 }
 
+/** "R$ 12.400": reais arredondados, sem centavos, para os cartões estreitos do celular. */
+export function moedaInteira(valor: number | undefined): string {
+    if (valor === undefined || Number.isNaN(valor)) return "—";
+    const reais = Math.round(Math.abs(valor));
+    return `${valor < 0 && reais > 0 ? "−" : ""}R$ ${reais.toLocaleString("pt-BR")}`;
+}
+
 export function plural(quantidade: number, singular: string, varios: string): string {
     return `${quantidade} ${quantidade === 1 ? singular : varios}`;
 }
