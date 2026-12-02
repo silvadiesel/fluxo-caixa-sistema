@@ -55,7 +55,7 @@ export function FolhaNovoLancamento({ open, onOpenChange }: FolhaNovoLancamentoP
                             aria-hidden
                             className={cn("grid size-9 shrink-0 place-items-center rounded-xl", selo)}
                         >
-                            <Icone className="size-[18px]" />
+                            <Icone className="size-4.5" />
                         </span>
                         <span>
                             {nome}

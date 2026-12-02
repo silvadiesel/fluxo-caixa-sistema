@@ -57,7 +57,7 @@ export function LancamentoModal({
             <DialogPortal>
                 {/* Mesma sobreposição do ConfirmModal: tinta translúcida com desfoque no lugar do preto do shadcn. */}
                 <DialogOverlay className="bg-primary/30 backdrop-blur-[3px]" />
-                <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-40px)] w-[540px] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[28px] bg-card px-7 pt-[26px] pb-[22px] text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
+                <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-40px)] w-135 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[28px] bg-card px-7 pt-6.5 pb-5.5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
                     <Formulario tipo={tipo} f={f} />
                 </DialogPrimitive.Content>
             </DialogPortal>
@@ -70,7 +70,7 @@ const rotuloCls =
 const campoCls =
     "w-full min-w-0 rounded-[14px] bg-background px-3.5 py-3 text-[14.5px] leading-[1.2] font-semibold text-foreground outline-none placeholder:text-muted-foreground placeholder:font-medium";
 const chipCls =
-    "cursor-pointer rounded-full px-[13px] py-[7px] text-[13px] font-bold text-[#55607a] shadow-[inset_0_0_0_1.5px_#cfd7e2] aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-none disabled:cursor-not-allowed disabled:opacity-50";
+    "cursor-pointer rounded-full px-3.25 py-1.75 text-[13px] font-bold text-[#55607a] shadow-[inset_0_0_0_1.5px_#cfd7e2] aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-none disabled:cursor-not-allowed disabled:opacity-50";
 
 function Campo({
     rotulo,
@@ -84,7 +84,7 @@ function Campo({
     children: ReactNode;
 }) {
     return (
-        <div className="mb-[18px] min-w-0">
+        <div className="mb-4.5 min-w-0">
             <label htmlFor={htmlFor} className={rotuloCls}>
                 {rotulo}
             </label>
@@ -122,7 +122,7 @@ function Formulario({
                     disabled={f.enviando}
                     className="ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-background text-[#55607a] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <XIcon className="size-[15px]" />
+                    <XIcon className="size-3.75" />
                 </DialogClose>
             </div>
             <DialogDescription className="mt-0.5 mb-4 text-[13px] font-medium text-muted-foreground">
@@ -144,7 +144,7 @@ function Formulario({
                     <Campo rotulo="Valor *" htmlFor={`${id}-valor`} erro={f.erros.valor}>
                         <div
                             className={cn(
-                                "flex items-baseline gap-2 rounded-[20px] px-[18px] py-3.5",
+                                "flex items-baseline gap-2 rounded-[20px] px-4.5 py-3.5",
                                 tipo === "receita" ? "bg-lima" : "bg-coral",
                                 f.erros.valor && erroCls,
                             )}
@@ -191,7 +191,7 @@ function Formulario({
                         </Campo>
                     </div>
 
-                    <div className="mb-[18px]">
+                    <div className="mb-4.5">
                         <span id={`${id}-status`} className={rotuloCls}>
                             Status
                         </span>
@@ -206,7 +206,7 @@ function Formulario({
                                     type="button"
                                     aria-pressed={f.status === valor}
                                     onClick={() => f.setStatus(valor)}
-                                    className="flex-1 cursor-pointer rounded-[11px] py-[9px] text-[13px] font-extrabold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_2px_6px_rgba(43,54,72,0.12)]"
+                                    className="flex-1 cursor-pointer rounded-[11px] py-2.25 text-[13px] font-extrabold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_2px_6px_rgba(43,54,72,0.12)]"
                                 >
                                     {rotulo}
                                 </button>
@@ -253,7 +253,7 @@ function Formulario({
                                 placeholder={t.exemploObservacao}
                                 value={f.observacoes}
                                 onChange={(e) => f.setObservacoes(e.target.value)}
-                                className={cn(campoCls, "h-[66px] resize-none focus-visible:ring-2", foco)}
+                                className={cn(campoCls, "h-16.5 resize-none focus-visible:ring-2", foco)}
                             />
                         </div>
                     )}
@@ -269,24 +269,24 @@ function Formulario({
                                     max={60}
                                     value={f.parcelas.numero}
                                     onChange={(e) => f.parcelas.definirNumero(e.target.value)}
-                                    className={cn(campoCls, "w-[74px] px-3 py-2 focus-visible:ring-2", foco)}
+                                    className={cn(campoCls, "w-18.5 px-3 py-2 focus-visible:ring-2", foco)}
                                 />
                             </div>
                             <div
                                 aria-hidden
                                 className="flex gap-2 pt-1.5 pb-0.5 text-[11px] font-extrabold tracking-[0.06em] text-muted-foreground uppercase"
                             >
-                                <span className="w-[34px] shrink-0" />
+                                <span className="w-8.5 shrink-0" />
                                 <span className="flex-[1.2]">Data (editável)</span>
                                 <span className="flex-1 text-right">Valor (editável)</span>
                             </div>
-                            <ul className="max-h-[190px] overflow-y-auto">
+                            <ul className="max-h-47.5 overflow-y-auto">
                                 {f.parcelas.lista.map((parcela, i) => (
                                     <li
                                         key={parcela.numero}
                                         className="flex items-center gap-2 border-t-2 border-dashed border-divisoria py-1.5"
                                     >
-                                        <b className="w-[34px] shrink-0 font-titulo text-[13px] font-extrabold tabular-nums">
+                                        <b className="w-8.5 shrink-0 font-titulo text-[13px] font-extrabold tabular-nums">
                                             {parcela.numero}/{f.parcelas.lista.length}
                                         </b>
                                         <CampoData
@@ -323,7 +323,7 @@ function Formulario({
                             type="button"
                             variant="ghost"
                             disabled={f.enviando}
-                            className="mr-auto h-auto rounded-full px-[17px] py-[11px] text-[13.5px] font-extrabold text-muted-foreground"
+                            className="mr-auto h-auto rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold text-muted-foreground"
                         >
                             Cancelar
                         </Button>
@@ -331,7 +331,7 @@ function Formulario({
                     <Button
                         type="submit"
                         disabled={f.enviando}
-                        className="h-auto rounded-full px-[17px] py-[11px] text-[13.5px] font-extrabold"
+                        className="h-auto rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold"
                     >
                         {f.editando ? "Salvar alterações" : t.adicionar}
                     </Button>

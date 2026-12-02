@@ -19,7 +19,7 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
                 <Sidebar />
             </div>
 
-            <div className="min-w-0 flex-1 overflow-auto pb-[120px] lg:pb-0">{children}</div>
+            <div className="min-w-0 flex-1 overflow-auto pb-30 lg:pb-0">{children}</div>
 
             <IlhaNavegacao />
         </div>

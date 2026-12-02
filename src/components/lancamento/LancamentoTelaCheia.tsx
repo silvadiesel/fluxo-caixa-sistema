@@ -67,11 +67,11 @@ export function LancamentoTelaCheia({
 
 const rotuloCls = "mb-1.5 block text-[11px] font-extrabold tracking-[0.07em] text-[#55607a] uppercase";
 const campoCls =
-    "w-full min-w-0 rounded-[14px] bg-card px-3.5 py-[13px] text-[15px] font-semibold text-foreground shadow-[0_0_0_1px_#dbe2ea] outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_2px_#9fd43c]";
+    "w-full min-w-0 rounded-[14px] bg-card px-3.5 py-3.25 text-[15px] font-semibold text-foreground shadow-[0_0_0_1px_#dbe2ea] outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_2px_#9fd43c]";
 const linhaCls =
     "mb-2.5 flex w-full cursor-pointer items-center gap-2.5 rounded-[14px] bg-card px-3.5 py-2.5 text-left text-muted-foreground shadow-[0_0_0_1px_#dbe2ea] outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const chipCls =
-    "inline-flex cursor-pointer items-center rounded-full bg-card px-3.5 py-[9px] text-[13.5px] font-extrabold shadow-[0_0_0_1px_#dbe2ea] outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "inline-flex cursor-pointer items-center rounded-full bg-card px-3.5 py-2.25 text-[13.5px] font-extrabold shadow-[0_0_0_1px_#dbe2ea] outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const erroCls = "shadow-[0_0_0_2px_#e2543a]";
 
 function Erro({ children }: { children?: string }) {
@@ -152,7 +152,7 @@ function Formulario({
         >
             <div
                 className={cn(
-                    "shrink-0 rounded-b-[32px] px-[18px] pt-[calc(14px+env(safe-area-inset-top))] pb-5",
+                    "shrink-0 rounded-b-4xl px-4.5 pt-[calc(14px+env(safe-area-inset-top))] pb-5",
                     tipo === "receita" ? "bg-lima" : "bg-coral",
                 )}
             >
@@ -162,14 +162,14 @@ function Formulario({
                         aria-label="Fechar"
                         disabled={f.enviando}
                         onClick={fechar}
-                        className="grid size-[42px] shrink-0 cursor-pointer place-items-center rounded-full bg-white/60 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                        className="grid size-10.5 shrink-0 cursor-pointer place-items-center rounded-full bg-white/60 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <XIcon className="size-5" />
                     </button>
                     <DialogTitle className="flex-1 text-center font-titulo text-lg font-extrabold">
                         {f.editando ? t.editar : t.novo}
                     </DialogTitle>
-                    <span className="w-[42px] shrink-0" />
+                    <span className="w-10.5 shrink-0" />
                 </div>
                 <DialogDescription className="sr-only">
                     {f.editando
@@ -245,14 +245,14 @@ function Formulario({
                 <span id={`${id}-status`} className={cn(rotuloCls, "mt-3.5")}>
                     Status
                 </span>
-                <div role="group" aria-labelledby={`${id}-status`} className="mb-3 flex rounded-full bg-[#dfe4ea] p-1">
+                <div role="group" aria-labelledby={`${id}-status`} className="mb-3 flex rounded-full bg-divisoria p-1">
                     {opcoesStatus.map(([valor, rotulo]) => (
                         <button
                             key={valor}
                             type="button"
                             aria-pressed={f.status === valor}
                             onClick={() => f.setStatus(valor)}
-                            className="flex-1 cursor-pointer rounded-full py-[9px] text-[13.5px] font-extrabold text-[#55607a] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                            className="flex-1 cursor-pointer rounded-full py-2.25 text-[13.5px] font-extrabold text-[#55607a] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                         >
                             {rotulo}
                         </button>
@@ -276,13 +276,13 @@ function Formulario({
                 )}
 
                 {f.parcelas.ativo && (
-                    <div className="mb-3 rounded-[24px] bg-card p-3.5 shadow-[0_0_0_1px_#dbe2ea]">
+                    <div className="mb-3 rounded-3xl bg-card p-3.5 shadow-[0_0_0_1px_#dbe2ea]">
                         <div className="mb-3 flex items-center">
                             <b className="flex-1 font-titulo text-base font-extrabold">Parcelas</b>
                             <button
                                 type="button"
                                 onClick={f.parcelas.alternar}
-                                className="cursor-pointer rounded-full bg-background px-3 py-[7px] text-[13.5px] font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="cursor-pointer rounded-full bg-background px-3 py-1.75 text-[13.5px] font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 Remover
                             </button>
@@ -294,13 +294,13 @@ function Formulario({
                                 aria-label="Menos uma parcela"
                                 disabled={numero <= 1}
                                 onClick={() => f.parcelas.definirNumero(String(numero - 1))}
-                                className="grid size-[38px] cursor-pointer place-items-center rounded-full bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+                                className="grid size-9.5 cursor-pointer place-items-center rounded-full bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <MinusIcon className="size-5" />
                             </button>
                             <output
                                 aria-label="Número de parcelas"
-                                className="min-w-[26px] text-center font-titulo text-xl font-extrabold tabular-nums"
+                                className="min-w-6.5 text-center font-titulo text-xl font-extrabold tabular-nums"
                             >
                                 {numero}
                             </output>
@@ -309,7 +309,7 @@ function Formulario({
                                 aria-label="Mais uma parcela"
                                 disabled={numero >= MAX_PARCELAS}
                                 onClick={() => f.parcelas.definirNumero(String(numero + 1))}
-                                className="grid size-[38px] cursor-pointer place-items-center rounded-full bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+                                className="grid size-9.5 cursor-pointer place-items-center rounded-full bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <PlusIcon className="size-5" />
                             </button>
@@ -317,19 +317,19 @@ function Formulario({
                         <ul>
                             {f.parcelas.lista.map((parcela, i) => (
                                 <li key={parcela.numero} className="flex items-center gap-2 py-1.5">
-                                    <em className="w-[34px] shrink-0 text-[12.5px] font-extrabold text-muted-foreground not-italic tabular-nums">
+                                    <em className="w-8.5 shrink-0 text-[12.5px] font-extrabold text-muted-foreground not-italic tabular-nums">
                                         {parcela.numero}/{f.parcelas.lista.length}
                                     </em>
                                     <button
                                         type="button"
                                         aria-label={`Data da parcela ${parcela.numero}`}
                                         onClick={() => setFolhaData(i)}
-                                        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] bg-background px-[11px] py-2.5 text-sm font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] bg-background px-2.75 py-2.5 text-sm font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         {dataCurta(parcela.data)}
                                         <CalendarIcon className="size-4 text-muted-foreground" />
                                     </button>
-                                    <label className="flex min-w-0 flex-1 items-center gap-1.5 rounded-[12px] bg-background px-[11px] text-[13px] font-bold text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+                                    <label className="flex min-w-0 flex-1 items-center gap-1.5 rounded-[12px] bg-background px-2.75 text-[13px] font-bold text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
                                         R$
                                         <input
                                             aria-label={`Valor da parcela ${parcela.numero}`}
@@ -375,14 +375,14 @@ function Formulario({
                     type="button"
                     disabled={f.enviando}
                     onClick={fechar}
-                    className="flex-1 cursor-pointer rounded-full bg-background py-[15px] text-[15px] font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex-1 cursor-pointer rounded-full bg-background py-3.75 text-[15px] font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     Cancelar
                 </button>
                 <button
                     type="submit"
                     disabled={f.enviando}
-                    className="flex-[1.6] cursor-pointer rounded-full bg-primary py-[15px] text-[15px] font-extrabold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex-[1.6] cursor-pointer rounded-full bg-primary py-3.75 text-[15px] font-extrabold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {f.editando ? "Salvar" : t.adicionar}
                 </button>

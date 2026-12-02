@@ -36,16 +36,16 @@ export const Sidebar = () => {
     const emConfiguracao = estaEm(pathname, "/configuracao");
 
     return (
-        <aside className="flex h-full w-[200px] shrink-0 flex-col gap-[3px] rounded-bloco bg-card px-3 pt-[22px] pb-3.5 text-foreground ring-1 ring-border">
-            <div className="flex items-center gap-2 px-3 pb-[22px] font-titulo text-lg font-extrabold tracking-[-0.035em] whitespace-nowrap">
-                <Image src="/marca/icone.png" alt="" width={25} height={26} className="h-[26px] w-auto" />
+        <aside className="flex h-full w-50 shrink-0 flex-col gap-0.75 rounded-bloco bg-card px-3 pt-5.5 pb-3.5 text-foreground ring-1 ring-border">
+            <div className="flex items-center gap-2 px-3 pb-5.5 font-titulo text-lg font-extrabold tracking-[-0.035em] whitespace-nowrap">
+                <Image src="/marca/icone.png" alt="" width={25} height={26} className="h-6.5 w-auto" />
                 <span>
                     {/* Sem o -3px do mockup: com a Bricolage do next/font o espaço já é estreito e as palavras colavam. */}
                     mabi <span className="font-bold text-muted-foreground">finanças</span>
                 </span>
             </div>
 
-            <nav className="flex flex-col gap-[3px]">
+            <nav className="flex flex-col gap-0.75">
                 {itens.map(({ href, nome: rotulo, icone: Icone }) => {
                     const ativo = estaEm(pathname, href);
                     return (
@@ -54,11 +54,11 @@ export const Sidebar = () => {
                             href={href}
                             aria-current={ativo ? "page" : undefined}
                             className={cn(
-                                "flex items-center gap-[11px] rounded-full px-3 py-[11px] text-[13.5px] font-bold text-muted-foreground transition-colors hover:text-foreground",
+                                "flex items-center gap-2.75 rounded-full px-3 py-2.75 text-[13.5px] font-bold text-muted-foreground transition-colors hover:text-foreground",
                                 ativo && "bg-lima text-foreground",
                             )}
                         >
-                            <Icone className="size-[18px] shrink-0" />
+                            <Icone className="size-4.5 shrink-0" />
                             {rotulo}
                         </Link>
                     );
@@ -105,11 +105,11 @@ export const Sidebar = () => {
                     title="Sair"
                     onClick={() => setSairAberto(true)}
                     className={cn(
-                        "grid size-[34px] shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "grid size-8.5 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         emConfiguracao ? "bg-white/70" : "bg-background",
                     )}
                 >
-                    <LogOut className="size-[17px]" />
+                    <LogOut className="size-4.25" />
                 </button>
             </div>
 

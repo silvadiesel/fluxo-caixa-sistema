@@ -61,7 +61,7 @@ export function CategoriaCombobox({ tipo, value, onChange, id, invalido }: Categ
             <PopoverContent
                 id={idLista}
                 align="start"
-                className="w-(--radix-popover-trigger-width) min-w-[240px] rounded-2xl border-0 bg-card p-2 shadow-[0_14px_34px_rgba(43,54,72,0.25),0_0_0_1px_#dbe2ea]"
+                className="w-(--radix-popover-trigger-width) min-w-60 rounded-2xl border-0 bg-card p-2 shadow-[0_14px_34px_rgba(43,54,72,0.25),0_0_0_1px_#dbe2ea]"
             >
                 <Command
                     filter={(nome, busca) => (semAcento(nome).includes(semAcento(busca)) ? 1 : 0)}
@@ -71,7 +71,7 @@ export function CategoriaCombobox({ tipo, value, onChange, id, invalido }: Categ
                         placeholder="Buscar categoria…"
                         className="h-9 text-[13.5px] font-semibold"
                     />
-                    <CommandList className="max-h-[176px]">
+                    <CommandList className="max-h-44">
                         <CommandEmpty className="px-3 py-2.5 text-[13px] text-muted-foreground">
                             {semCategorias
                                 ? "Cadastre categorias em Configurações"
