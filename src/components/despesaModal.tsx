@@ -295,7 +295,7 @@ export function ModalDespesa({
                     />
                   </SelectTrigger>
                   {categorias.length > 0 && (
-                    <SelectContent>
+                    <SelectContent position="popper" align="start">
                       {categorias.map((categoria) => (
                         <SelectItem key={categoria.id} value={categoria.nome}>
                           {categoria.nome}
@@ -356,7 +356,7 @@ export function ModalDespesa({
                       onSelect={(date) =>
                         date && setFormData({ ...formData, data: date })
                       }
-                      initialFocus
+                      autoFocus
                     />
                   </PopoverContent>
                 </Popover>
@@ -376,7 +376,7 @@ export function ModalDespesa({
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent position="popper" align="start">
                     <SelectItem value="pendente">Pendente</SelectItem>
                     <SelectItem value="pago">Pago</SelectItem>
                     <SelectItem value="cancelado">Cancelado</SelectItem>

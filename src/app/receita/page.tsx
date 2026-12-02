@@ -165,7 +165,7 @@ export default function ReceitaPage(): JSX.Element {
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   <SelectItem value="todas">Todas as categorias</SelectItem>
                   {categoriasList.map((categoria) => (
                     <SelectItem key={categoria.id} value={categoria.nome}>
@@ -182,7 +182,7 @@ export default function ReceitaPage(): JSX.Element {
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   {(
                     ["todos", "Recebido", "Pendente", "Cancelado"] as StatusUI[]
                   ).map((status) => (
@@ -200,7 +200,7 @@ export default function ReceitaPage(): JSX.Element {
                 <SelectTrigger className="w-full md:w-40">
                   <SelectValue placeholder="Itens por página" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" align="start">
                   {[5, 10, 20, 50].map((number) => (
                     <SelectItem key={number} value={String(number)}>
                       {number}

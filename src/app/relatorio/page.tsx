@@ -74,7 +74,7 @@ export default function RelatorioPage() {
                 <Calendar className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Período" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent position="popper" align="start">
                 <SelectItem value="mes-atual">Mês Atual</SelectItem>
                 <SelectItem value="trimestre">Trimestre (3 meses)</SelectItem>
                 <SelectItem value="ano">Ano Atual</SelectItem>

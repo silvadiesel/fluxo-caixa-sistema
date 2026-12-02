@@ -158,7 +158,7 @@ export default function CalendarioPage() {
                     <SelectTrigger>
                       <SelectValue placeholder="Status" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent position="popper" align="start">
                       <SelectItem value="todas">Todas Pendentes</SelectItem>
                       <SelectItem value="vencidas">Vencidas</SelectItem>
                       <SelectItem value="proximas">

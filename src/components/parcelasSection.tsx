@@ -116,7 +116,7 @@ export function ParcelasSection({
                                                             date &&
                                                             onAtualizarParcela(index, "data", date)
                                                         }
-                                                        initialFocus
+                                                        autoFocus
                                                     />
                                                 </PopoverContent>
                                             </Popover>
