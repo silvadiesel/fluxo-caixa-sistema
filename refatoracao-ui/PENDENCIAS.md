@@ -107,11 +107,11 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Dados que as telas novas pedem e o sistema ainda não entrega
 
-- [ ] **Totais novos**: a receber, a pagar, saldo previsto, já recebido × a receber, já pago × a pagar, comparação com o mês anterior, totais dos últimos 6 meses, totais por categoria com variação. Hoje as telas somam o que vem das listas paginadas; esses números pedem consultas próprias.
+- [ ] **Totais novos**: a receber, a pagar, saldo previsto, já recebido × a receber, já pago × a pagar, comparação com o mês anterior, totais dos últimos 6 meses, totais por categoria com variação. Hoje as telas somam o que vem das listas paginadas; esses números pedem consultas próprias. Parcial (PR da Tela inicial): a rota `/api/resumo` calcula no banco a receber, a pagar, saldo previsto, mês anterior e últimos 6 meses da Tela inicial. Faltam os totais das telas de Receitas e Despesas (já recebido × a receber, por categoria com variação).
 - [ ] **Contagem por status** nos botões de filtro (Todos 23, Recebido 18…).
 - [ ] **Ordem "Hoje primeiro"** (Hoje, Próximas, Anteriores) com paginação. Hoje a API só ordena por data, da mais nova para a mais antiga (`src/app/api/receitaApi/route.ts`).
 - [ ] **Período por intervalo de meses e entre anos.** A API já aceita data inicial e final; falta o filtro da tela (`useFilterDate.tsx` só conhece mês e ano).
-- [ ] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento.
+- [x] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento. Feito na rota `/api/busca` (PR da Tela inicial): descrição e observação, sem acento; a categoria ficou fora e a busca procura só no ano corrente, as duas por decisão da Larissa (02/12).
 - [ ] **Calendário**: hoje ele baixa todas as páginas de receitas e de despesas no navegador para filtrar as pendentes (`useCalendarData.tsx`). Com o volume crescendo, vale consultar só as pendentes do período.
 
 ### Marca
@@ -119,7 +119,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **Trocar o nome antigo por Mabi Finanças** nos mockups: feito na barra lateral de todas as telas, no login e no cabeçalho do PDF. Falta só no sistema (ver "Nome inconsistente", na parte 4).
 - [ ] **Redesenhar o ícone em vetor** a partir de `marca/icone.png`. A imagem veio de um gerador e serve de referência; o arquivo final precisa ser SVG.
 - [ ] **Gerar os arquivos do ícone** a partir do vetor: favicon da aba do navegador e ícone de aplicativo. Em 16 px a nota e a moeda quase somem; avaliar uma versão simplificada só para esse tamanho.
-- [ ] **Título da aba do navegador**: hoje é "FluxoCaixa" (`src/app/layout.tsx`).
+- [x] **Título da aba do navegador**: hoje é "FluxoCaixa" (`src/app/layout.tsx`). Feito: "Mabi Finanças" no `metadata` do `layout.tsx` (PR da Tela inicial).
 
 ### Data do pagamento
 
@@ -139,10 +139,10 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Componentes
 
-- [ ] **Rodapé fixo nos modais**: com muitas parcelas, só a lista de parcelas rola. Nos mockups o modal inteiro rola e os botões saem da tela.
-- [ ] **Calendário de data única** no visual do sistema para os campos de data dos modais e das parcelas. Os mockups do computador usam o campo de data do navegador só por simplificação; o modelo é o calendário de data única do formulário do celular (`celular.html`, atalho "Nova despesa", campo Data).
-- [ ] **Seleção de categoria com busca** (há usuários com mais de 30 categorias).
-- [ ] **Fontes** Bricolage Grotesque e Figtree: carregar no sistema e registrar no gerador de PDF (`@react-pdf/renderer`).
+- [x] **Rodapé fixo nos modais**: com muitas parcelas, só a lista de parcelas rola. Nos mockups o modal inteiro rola e os botões saem da tela. Feito no modal novo de lançamento (`LancamentoModal`) e no pé fixo da tela cheia do celular (PR da Tela inicial).
+- [x] **Calendário de data única** no visual do sistema para os campos de data dos modais e das parcelas. Os mockups do computador usam o campo de data do navegador só por simplificação; o modelo é o calendário de data única do formulário do celular (`celular.html`, atalho "Nova despesa", campo Data). Feito: `CampoData` (`Popover` + `Calendar` do shadcn) no computador e `FolhaData` (folha com botão "Hoje") no celular, na data do lançamento e de cada parcela.
+- [x] **Seleção de categoria com busca** (há usuários com mais de 30 categorias). Feito: `CategoriaCombobox` (`Popover` + `Command`, busca sem acento) no computador e `FolhaCategoria` no celular.
+- [ ] **Fontes** Bricolage Grotesque e Figtree: carregar no sistema e registrar no gerador de PDF (`@react-pdf/renderer`). Parcial (PR da Tela inicial): carregadas no sistema com `next/font`. Falta registrar no gerador de PDF, no PR de Relatórios.
 - [ ] **"De cada R$ 100"**: a fatia de despesas financeiras é estreita demais para ter rótulo; hoje aparece só na legenda.
 - [ ] **Versão do Next**: o `AGENTS.md` do projeto avisa que esta versão tem mudanças em relação ao que é conhecido. Ler o guia em `node_modules/next/dist/docs/` antes de escrever código.
 
@@ -152,11 +152,11 @@ Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmen
 
 - [ ] **Relatórios**: o card de Receita Líquida mostra "+8% vs mês anterior" fixo no código (`src/app/relatorio/page.tsx`); não é calculado.
 - [ ] **Calendário**: selecionar uma data abre um `alert` do navegador com "Data selecionada" e a caixa de detalhes da conta é montada à mão, fora do visual do sistema (`src/components/calendar.tsx`).
-- [ ] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`).
+- [x] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`). Feito: o lançamento novo usa "Ex: Conta de luz, Compra de peças..." na despesa (`textosDoTipo`); o modal antigo foi apagado.
 - [ ] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`).
-- [ ] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`).
+- [x] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`). Feito: o menu antigo foi apagado e a ilha de navegação leva a Início, Lançamentos, Agenda e Relatórios; Configurações abre pelo círculo das iniciais no topo da Tela inicial.
 - [ ] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`).
-- [ ] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`).
+- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. A tela de login ainda diz "FluxoCaixa" e muda no PR do Login.
 
 ## 5. Limites dos mockups
 
