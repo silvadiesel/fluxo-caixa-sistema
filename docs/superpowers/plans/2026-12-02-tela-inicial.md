@@ -439,7 +439,7 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
     - `rotuloQuando(data: string, hoje: string): string`, que devolve "Hoje", "Ontem" ou "12 dez".
   - `useTelaInicial()` devolve `{ carregando: boolean; erro: boolean; resumo: ResumoTelaInicial | null; nome: string; hoje: string; mesNome: string; mesAnteriorNome: string; saldoMes: number; saldoPrevisto: number; variacaoEntradas: number | null; variacaoSaidas: number | null; diferencaSaldo: number | null; abrirNovo(tipo: TipoLancamento): void }`.
 
-- [ ] **Passo 1:** escrever os testes que falham:
+- [x] **Passo 1:** escrever os testes que falham:
   - `resumoUtils.test.ts`:
     - `mesesAnteriores("2026-01", 6)` = `["2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01"]` (Foco 1);
     - `variacaoPercentual(112, 100)` = `12` e `variacaoPercentual(5, 0)` = `null`;
@@ -460,10 +460,18 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
     - os botões "Nova receita" e "Nova despesa" chamam `abrirNovo`;
     - uma descrição de 120 caracteres aparece cortada e com `title` igual ao texto inteiro (Foco 2);
     - com resumo vazio, mostra "Nenhuma receita ainda.", "Nenhuma despesa ainda." e "Nada pendente." (Foco 3).
-- [ ] **Passo 2:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 3:** implementar a rota com Drizzle (`sum`, `count`, `groupBy` e `case when status='pago'`), filtrando sempre `usuarioId` da sessão (`requireUser`) e `status != 'cancelado'`, com as regras da tabela de "Design › 4". "Últimas" = `data <= hoje`, ordenadas por `data desc, id desc`. Vencimentos = pendentes ordenados por `data asc`, limite 3.
-- [ ] **Passo 4:** implementar `useTelaInicial`, os componentes e a `page.tsx` conforme o mockup e "Design › 4", incluindo as decisões do builder (saldo negativo, carregando, erro, vazio, 2 por linha entre `lg` e `xl`). `rg "useResumoFinanceiro|useUltimasAtividades" src` vazio, e então os dois hooks são apagados.
-- [ ] **Passo 5:** `bun run test && bun run check-types && bun run lint`. Esperado: PASS. Conferir que o teste de `mesesAnteriores` falha com a virada de ano quebrada de propósito e volta a passar.
+- [x] **Passo 2:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 3:** implementar a rota com Drizzle (`sum`, `count`, `groupBy` e `case when status='pago'`), filtrando sempre `usuarioId` da sessão (`requireUser`) e `status != 'cancelado'`, com as regras da tabela de "Design › 4". "Últimas" = `data <= hoje`, ordenadas por `data desc, id desc`. Vencimentos = pendentes ordenados por `data asc`, limite 3.
+- [x] **Passo 4:** implementar `useTelaInicial`, os componentes e a `page.tsx` conforme o mockup e "Design › 4", incluindo as decisões do builder (saldo negativo, carregando, erro, vazio, 2 por linha entre `lg` e `xl`). `rg "useResumoFinanceiro|useUltimasAtividades" src` vazio, e então os dois hooks são apagados.
+- [x] **Passo 5:** `bun run test && bun run check-types && bun run lint`. Esperado: PASS. Conferir que o teste de `mesesAnteriores` falha com a virada de ano quebrada de propósito e volta a passar.
+
+**Status: concluída (2026-12-02).** Desvios:
+- O campo "Buscar em tudo…" do cabeçalho entra na Task 10, com o `CampoBusca`.
+- Sem sessão, o hook não busca o resumo (mesmo guard do `useDespesa`).
+- O número grande de Entradas e Saídas encolhe por container query quando não cabe (7 dígitos em 1024px), sem cortar.
+- Decisões da Larissa (2026-12-02): "Últimos 6 meses" soma só o que foi pago/recebido, com tooltip por mês (mês, Entradas, Saídas e, depois do tracejado, Saldo; os dois últimos alinham à direita, como em `relatorios.html`); "· 0 vencidas" não aparece no A pagar quando nada venceu.
+- Helpers de texto além dos 4 do brief em `resumoUtils.ts` (`moeda`, `textoPendentes`, `nomeDoMes`, `mesCurto`, `plural`, `centavos`).
+- Fica para depois: carregando sem "—" nas listas e nos 6 meses; "hoje" não vira à meia-noite com a aba aberta; faltam testes do saldo negativo e da comparação com o mês anterior.
 
 ### Task 8: Tela inicial no celular e no tablet em pé
 
@@ -475,7 +483,7 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
 **Interfaces:**
 - Consome: `useTelaInicial()` (Task 7), sem campo novo.
 
-- [ ] **Passo 1:** escrever os testes que falham. A `page.tsx` troca as versões só por CSS (`lg:hidden` / `hidden lg:block`), então os testes renderizam os componentes de `_components/celular/` direto, com props vindas de um `useTelaInicial` falso:
+- [x] **Passo 1:** escrever os testes que falham. A `page.tsx` troca as versões só por CSS (`lg:hidden` / `hidden lg:block`), então os testes renderizam os componentes de `_components/celular/` direto, com props vindas de um `useTelaInicial` falso:
   - `TopoSaldo` mostra "Seu caixa em dezembro" e "▲ R$ 6.310 a mais que em novembro";
   - com saldo negativo, o rótulo indica saldo negativo (texto com "−");
   - o círculo com as iniciais é um link para `/configuracao`;
@@ -483,9 +491,17 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
   - `EntrouSaiu` mostra "23 receitas · ▲ 12%" e o valor recebido;
   - `VencimentosCelular` não tem botão "Paguei" nem "Recebi" e tem o link "ver agenda" para `/calendario`;
   - `UltimasAtividades` mostra 4 itens misturados e o link "ver todas".
-- [ ] **Passo 2:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 3:** implementar conforme "Design › 4 › Celular e tablet em pé" e `celular.html` (tela inicial). Topo lima, ou coral `#ffd3c4` com saldo negativo. Fileira de cartões de `158px` com `overflow-x-auto` e `snap`. No tablet em pé (≥ 768px), largura máxima de `640px` centralizada.
-- [ ] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+- [x] **Passo 2:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 3:** implementar conforme "Design › 4 › Celular e tablet em pé" e `celular.html` (tela inicial). Topo lima, ou coral `#ffd3c4` com saldo negativo. Fileira de cartões de `158px` com `overflow-x-auto` e `snap`. No tablet em pé (≥ 768px), largura máxima de `640px` centralizada.
+- [x] **Passo 4:** `bun run test && bun run check-types`. Esperado: PASS.
+
+**Status: concluída (2026-12-02).** Desvios:
+- `LayoutContent.tsx` mudou: abaixo de 1024px o respiro de 14px fica dentro da área que rola, para o topo lima ir até a borda. Vale para todas as telas; nenhuma dependia do padding.
+- A ilha ganhou a mesma largura máxima de 640px da tela no tablet em pé.
+- A lupa do topo só aparece quando a página passar `onAbrirBusca`, o que acontece na Task 11.
+- Textos que o mockup não define: "atrasou ontem" / "atrasou há N dias", "amanhã", "em N dias", "Nenhum lançamento ainda.", "Igual a {mês}". A fileira mostra reais arredondados, sem centavos.
+- Componente a mais: `celular/IconeTipo.tsx`. Erro no topo: "Não foi possível carregar".
+- Fica para depois: as margens negativas do topo e da fileira dependem do `p-3.5` do `LayoutContent`; alguma repetição com os componentes do computador; o fundo coral não foi visto na tela (o dev só tem saldo positivo).
 
 ### Task 9: Filtros de Receitas e Despesas pela URL
 
@@ -499,14 +515,20 @@ Nada. A revisão do builder levantou duas dúvidas (recorte de A receber/A pagar
   - `lerFiltrosUrl(p: URLSearchParams): { mes?: string; ano?: string; texto?: string; status?: StatusLancamento }`, que ignora valores inválidos (mês fora de `todos|1..12`, ano que não tem 4 dígitos, status desconhecido) e corta `texto` em 200;
   - `urlDaLista(tipo: TipoLancamento, f: { mes?: string; ano?: string; texto?: string; status?: StatusLancamento }): string`.
 
-- [ ] **Passo 1:** ler `node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-search-params.md` (seção Prerendering).
-- [ ] **Passo 2:** escrever os testes que falham:
+- [x] **Passo 1:** ler `node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-search-params.md` (seção Prerendering).
+- [x] **Passo 2:** escrever os testes que falham:
   - `lerFiltrosUrl(new URLSearchParams("mes=12&ano=2026&texto=bosch&status=pendente"))` devolve os quatro campos;
   - `mes=13`, `ano=abc` e `status=x` são ignorados;
   - `urlDaLista("despesa", { mes: "todos", status: "pendente" })` = `"/despesa?mes=todos&status=pendente"`.
-- [ ] **Passo 3:** `bun run test`. Esperado: FAIL.
-- [ ] **Passo 4:** implementar. `useReceita`/`useDespesa` usam `lerFiltrosUrl(useSearchParams())` como valor inicial de mês, ano, busca e status (status da API convertido para o `StatusUI` de cada tela).
-- [ ] **Passo 5:** `bun run test && bun run check-types && bun run build`. Esperado: PASS e build sem o erro de `useSearchParams` fora de `Suspense`. No agent-browser, `/despesa?mes=todos&texto=bosch`: o filtro e a busca chegam preenchidos.
+- [x] **Passo 3:** `bun run test`. Esperado: FAIL.
+- [x] **Passo 4:** implementar. `useReceita`/`useDespesa` usam `lerFiltrosUrl(useSearchParams())` como valor inicial de mês, ano, busca e status (status da API convertido para o `StatusUI` de cada tela).
+- [x] **Passo 5:** `bun run test && bun run check-types && bun run build`. Esperado: PASS e build sem o erro de `useSearchParams` fora de `Suspense`. No agent-browser, `/despesa?mes=todos&texto=bosch`: o filtro e a busca chegam preenchidos.
+
+**Status: concluída (2026-12-02).** Desvios:
+- Os filtros vivem em `src/lib/hooks/useFiltrosDaUrl.ts`, usado por `useReceita` e `useDespesa`. Ele começa pelos valores da URL e acompanha a URL quando ela muda com a tela aberta: a categoria volta para "todas" e a página para 1.
+- O texto vindo da URL vale na hora, sem os 350 ms do debounce. O `useDebounce` passou a devolver também o setter imediato e saiu de `queryUtils.ts` para `src/lib/hooks/useDebounce.ts`.
+- `apiToUiStatus` novo em `src/app/receita/utils.ts`. `mes=03` vira `3`. `Suspense` com `fallback={null}`.
+- Fica para depois: clicar de novo no mesmo resultado não reaplica os filtros; a lista não cancela a requisição anterior quando a pessoa digita rápido (já era assim).
 
 ### Task 10: Busca global no computador
 
