@@ -25,6 +25,16 @@ Os clientes usam a `main` agora (a Vercel publica só ela). Cada tarefa, inclusi
 
 Mockups (HTML) e especificação ficam em `refatoracao-ui/`: `README.md` descreve cada tela, `PENDENCIAS.md` lista as decisões em aberto. Cada tela aplicada segue o seu mockup; quando a tela toca um item de `PENDENCIAS.md`, a decisão é da Larissa: pergunte e marque `[x]` com a resposta.
 
+## Organização do código
+
+`page.tsx` e componentes só renderizam: recebem dados e handlers prontos. Estado, fetch, cálculos, filtros e regra de negócio da página ficam no hook da rota, ao lado da page (`src/app/calendario/page.tsx` + `useCalendario.ts`); hook grande se divide por assunto (`useCalcDespesas.ts`, `useDespesaCards.ts`).
+
+- Hook ou função usada em mais de uma página: `src/lib/hooks/` ou `src/lib/utils/`.
+- Componente usado em mais de uma página: `src/components/` (os primitivos do shadcn ficam em `src/components/ui/`).
+- Componente usado em uma página só: `src/app/<rota>/_components/` (o `_` tira a pasta do roteamento do Next).
+- O teste fica ao lado do arquivo testado: `NomeDoComponente.test.tsx`, `useCalendario.test.ts` (hook com `renderHook`).
+- Ao refatorar uma tela, mova para o `_components/` dela o que só ela usa, e apague no mesmo PR o componente que ficou sem uso, depois de um `rg` confirmar que nada mais o importa.
+
 ## Testes de UI
 
 Vitest + Testing Library. Cada tela refatorada entra com os testes dela no mesmo PR; testes do back (rotas em `src/app/api`) ficam para depois da refatoração. A primeira tela com teste monta a base: config do Vitest, script `test` no `package.json` e workflow do GitHub Actions rodando em todo PR para a `develop`.
