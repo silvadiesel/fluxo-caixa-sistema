@@ -128,7 +128,7 @@ bun db:migrate   # aplica no banco
 Para popular o banco de dev com ~5 mil lançamentos fictícios (2 anos para trás e 6 meses para frente, com parcelas, vencidos, cancelados e um mês vazio):
 
 ```bash
-bun db:seed      # apaga tudo e recria; recusa rodar se a URL não tiver "-dev"
+bun db:seed      # apaga tudo e recria; só roda num arquivo local ou numa database listada em scripts/seed-dev.ts
 ```
 
 Login: `dev@mabi.local` / `dev12345`. A conta `outra@mabi.local` tem um lançamento de cada tipo, para conferir que uma conta não vê os dados da outra.

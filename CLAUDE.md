@@ -11,7 +11,7 @@ Os clientes usam a `main` agora (a Vercel publica só ela). Cada tarefa, inclusi
 ## Banco: o local é sempre o de dev
 
 - O `.env` aponta para a database `controle-fluxo-caixa-dev`. Produção é acessada só pela Vercel; as credenciais dela ficam guardadas em `.env.prod`, que nunca entra em comando (`db:push`, `db:migrate`, `db:seed`, script).
-- `bun db:seed` apaga e recria o dev com ~5 mil lançamentos fictícios e recusa URL sem `-dev`. Login: `dev@mabi.local` / `dev12345`; a `outra@mabi.local` serve para conferir isolamento entre contas.
+- `bun db:seed` apaga e recria o dev com ~5 mil lançamentos fictícios e só roda num arquivo local ou numa database de `DATABASES_DE_DEV` em `scripts/seed-dev.ts`. Login: `dev@mabi.local` / `dev12345`; a `outra@mabi.local` serve para conferir isolamento entre contas.
 - Mudança de schema: `bun db:push` no dev, depois `bun db:seed`. Levar o schema a produção é um passo à parte, combinado com a Larissa antes do merge na `main`.
 - `drizzle.config.ts` lê só o `.env` (via `dotenv`). O dialeto turso do drizzle-kit exige `TURSO_AUTH_TOKEN` até com URL `file:`.
 

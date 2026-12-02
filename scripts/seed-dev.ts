@@ -8,9 +8,10 @@ import { user } from "@/db/schema/user";
 import { hashPassword } from "@/lib/auth/password";
 import type { DreGrupo, DreSubgrupo } from "@/lib/types/dre.types";
 
-// O seed apaga todas as tabelas: só roda em database com "-dev" no nome ou arquivo local.
+// O seed apaga todas as tabelas: só roda num arquivo local ou numa database desta lista.
+const DATABASES_DE_DEV = ["libsql://controle-fluxo-caixa-dev-larialves.aws-us-east-1.turso.io"];
 const url = process.env.TURSO_DATABASE_URL ?? "";
-if (!/-dev[-.]/.test(url) && !url.startsWith("file:")) {
+if (!DATABASES_DE_DEV.includes(url) && !url.startsWith("file:")) {
   console.error(`Seed recusado: "${url || "(vazio)"}" não é uma database de desenvolvimento.`);
   process.exit(1);
 }
