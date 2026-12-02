@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useLancamento } from "@/components/lancamento/LancamentoProvider";
 import { useCategorias } from "@/lib/hooks/useCategorias";
 import { useFilterDate } from "@/lib/hooks/useFilterDate";
 import { useCalcDespesas } from "./useCalcDespesas";
@@ -14,6 +15,7 @@ import { toast } from "sonner";
 
 export function useDespesa() {
   const { user, isLoading } = useAuth();
+  const { abrirNovo, abrirEdicao, versao } = useLancamento();
   const [filtroCategoria, setFiltroCategoria] = useState<string>("todas");
   const [filtroStatus, setFiltroStatus] = useState<StatusUI>("todos");
   const [filtroMes, setFiltroMes] = useState<string>(getDefaultMonthFilter());
@@ -95,12 +97,24 @@ export function useDespesa() {
 
   useEffect(() => {
     carregar();
-  }, [carregar]);
+  }, [carregar, versao]);
 
-  const handleSaved = useCallback(() => {
-    setPage(1);
-    carregar();
-  }, [carregar]);
+  const handleNova = useCallback(() => abrirNovo("despesa"), [abrirNovo]);
+
+  const handleEditar = useCallback(
+    (r: DespesaDados) =>
+      abrirEdicao({
+        id: Number(r.id),
+        tipo: "despesa",
+        descricao: r.descricao,
+        categoria: r.categoria,
+        valor: Number(r.valor),
+        data: r.data,
+        status: r.status,
+        observacoes: r.observacoes || null,
+      }),
+    [abrirEdicao]
+  );
 
   const { categoriaComMaiorDespesa, totalPages } = useCalcDespesas({
     meta,
@@ -207,7 +221,8 @@ export function useDespesa() {
     handlePageSizeChange,
     handlePreviousPage,
     handleNextPage,
-    handleSaved,
+    handleNova,
+    handleEditar,
     handleDelete,
     // Filtros de data
     MonthSelectComponent,

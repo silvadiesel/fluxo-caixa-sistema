@@ -18,8 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BarChart3, DollarSign, Search, TrendingDown } from "lucide-react";
-import { ModalDespesa } from "@/components/despesaModal";
+import { BarChart3, DollarSign, Edit, Plus, Search, TrendingDown } from "lucide-react";
 import { ModalDelete } from "@/components/deleteModal";
 import { formatDateBR } from "@/lib/utils/dateUtils";
 import { currencyBR } from "@/lib/utils/numberUtils";
@@ -49,7 +48,8 @@ export default function DespesaPage() {
     handlePageSizeChange,
     handlePreviousPage,
     handleNextPage,
-    handleSaved,
+    handleNova,
+    handleEditar,
     handleDelete,
     MonthSelectComponent,
     setFiltroMes,
@@ -75,7 +75,10 @@ export default function DespesaPage() {
             </p>
           </div>
           {user?.id && (
-            <ModalDespesa onSave={handleSaved} usuarioId={user.id} />
+            <Button onClick={handleNova} className="bg-red-600 hover:bg-red-700 text-white md:w-auto w-1/2">
+              <Plus className="h-4 w-4 mr-2" />
+              Nova Despesa
+            </Button>
           )}
         </div>
       </header>
@@ -290,11 +293,15 @@ export default function DespesaPage() {
                     </div>
                     <div className="flex space-x-2">
                       {user?.id && (
-                        <ModalDespesa
-                          despesa={despesa}
-                          usuarioId={user.id}
-                          onSave={handleSaved}
-                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label="Editar"
+                          onClick={() => handleEditar(despesa)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
                       )}
                       <ModalDelete
                         itemName={despesa.descricao}

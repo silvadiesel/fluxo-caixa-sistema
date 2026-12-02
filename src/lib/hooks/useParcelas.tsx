@@ -1,5 +1,6 @@
 import { useState } from "react";
 import dayjs from "@/lib/config/dayjs.config";
+import { formatarValor } from "@/lib/utils/lancamento";
 
 export interface Parcela {
     numero: number;
@@ -13,7 +14,7 @@ export function useParcelas() {
     const [parcelas, setParcelas] = useState<Parcela[]>([]);
 
     const gerarParcelas = (numParcelas: number, valorTotal: number, dataBase: Date) => {
-        const valorParcela = (valorTotal / numParcelas).toFixed(2);
+        const valorParcela = formatarValor(valorTotal / numParcelas);
         const novasParcelas: Parcela[] = [];
 
         for (let i = 0; i < numParcelas; i++) {

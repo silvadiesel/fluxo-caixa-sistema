@@ -30,6 +30,16 @@ Object.defineProperty(window, "matchMedia", {
     }),
 });
 
+// Popover (radix) e Command (cmdk) usam APIs de layout que o jsdom não tem.
+globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+};
+Element.prototype.scrollIntoView ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+
 afterEach(() => {
     cleanup();
     telaLarga = true;

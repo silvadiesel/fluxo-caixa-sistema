@@ -20,9 +20,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { ModalReceita } from "@/components/receitaModal";
 import { ModalDelete } from "@/components/deleteModal";
-import { BarChart3, DollarSign, Search, TrendingUp } from "lucide-react";
+import { BarChart3, DollarSign, Edit, Plus, Search, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDateBR } from "@/lib/utils/dateUtils";
 import { currencyBR } from "@/lib/utils/numberUtils";
@@ -52,7 +51,8 @@ export default function ReceitaPage(): JSX.Element {
     handlePageSizeChange,
     handlePreviousPage,
     handleNextPage,
-    handleSaved,
+    handleNova,
+    handleEditar,
     handleDelete,
     MonthSelectComponent,
     setFiltroMes,
@@ -78,7 +78,10 @@ export default function ReceitaPage(): JSX.Element {
             </p>
           </div>
           {user?.id && (
-            <ModalReceita usuarioId={user.id} onSave={handleSaved} />
+            <Button onClick={handleNova} className="bg-green-600 hover:bg-green-700 w-1/2 md:w-auto text-white">
+              <Plus className="h-4 w-4 mr-2" />
+              Nova Receita
+            </Button>
           )}
         </div>
       </header>
@@ -293,11 +296,15 @@ export default function ReceitaPage(): JSX.Element {
                     </div>
                     <div className="flex space-x-2">
                       {user?.id && (
-                        <ModalReceita
-                          receita={receita}
-                          usuarioId={user.id}
-                          onSave={handleSaved}
-                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-label="Editar"
+                          onClick={() => handleEditar(receita)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
                       )}
                       <ModalDelete
                         itemName={receita.descricao}

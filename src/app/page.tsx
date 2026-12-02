@@ -1,7 +1,8 @@
 "use client";
 
-import { ModalDespesa } from "@/components/despesaModal";
-import { ModalReceita } from "@/components/receitaModal";
+import { useEffect } from "react";
+import { useLancamento } from "@/components/lancamento/LancamentoProvider";
+import { Button } from "@/components/ui/button";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowDownRight, ArrowUpRight, TrendingDown } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Plus, TrendingDown } from "lucide-react";
 import { useUltimasAtividades } from "@/lib/hooks/useUltimasAtividades";
 import { useResumoFinanceiro } from "@/lib/hooks/useResumoFinanceiro";
 import { useAuth } from "@/lib/hooks/useAuth";
@@ -32,10 +33,15 @@ export default function HomePage() {
     refetch: refetchResumo,
   } = useResumoFinanceiro(user?.id || 0);
 
-  const handleDataUpdate = () => {
+  const { abrirNovo, versao } = useLancamento();
+
+  // Recarrega depois de cada lançamento salvo; a home é reescrita na Task 7.
+  useEffect(() => {
+    if (versao === 0) return;
     refetchAtividades();
     refetchResumo();
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [versao]);
 
   return (
     <ProtectedRoute>
@@ -50,10 +56,22 @@ export default function HomePage() {
           </div>
           <div className="flex space-x-2">
             {user?.id && (
-              <ModalReceita usuarioId={user.id} onSave={handleDataUpdate} />
+              <Button
+                onClick={() => abrirNovo("receita")}
+                className="bg-green-600 hover:bg-green-700 w-1/2 md:w-auto text-white"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Nova Receita
+              </Button>
             )}
             {user?.id && (
-              <ModalDespesa usuarioId={user.id} onSave={handleDataUpdate} />
+              <Button
+                onClick={() => abrirNovo("despesa")}
+                className="bg-red-600 hover:bg-red-700 text-white md:w-auto w-1/2"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Nova Despesa
+              </Button>
             )}
           </div>
         </div>
