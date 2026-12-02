@@ -1,52 +1,40 @@
-"use client";
-
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import type React from "react";
-import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/hooks/useAuth";
-import { Sidebar } from "@/components/sidebar";
-import { MobileMenu } from "@/components/menuMobile";
-import { usePathname } from "next/navigation";
+import { LayoutContent } from "./_components/LayoutContent";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const bricolage = Bricolage_Grotesque({
+    subsets: ["latin"],
+    weight: ["500", "700", "800"],
+    variable: "--font-bricolage",
+});
 
-function LayoutContent({ children }: { children: React.ReactNode }) {
-    const pathname = usePathname();
-    const isLoginPage = pathname === "/login";
+const figtree = Figtree({
+    subsets: ["latin"],
+    weight: ["500", "600", "700", "800"],
+    variable: "--font-figtree",
+});
 
-    if (isLoginPage) {
-        return <>{children}</>;
-    }
+export const metadata: Metadata = {
+    title: "Mabi Finanças",
+    description: "Controle financeiro simples e eficiente",
+};
 
-    return (
-        <div className="flex h-screen bg-background">
-            <div className="hidden md:block">
-                <Sidebar />
-            </div>
-
-            <div className="md:hidden">
-                <MobileMenu />
-            </div>
-
-            <div className="flex-1 overflow-auto">{children}</div>
-        </div>
-    );
-}
+export const viewport: Viewport = {
+    themeColor: "#eaeef3",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-    useEffect(() => {
-        document.title = "FluxoCaixa";
-    }, []);
-
     return (
-        <html lang="pt-BR" suppressHydrationWarning>
-            <head>
-                <meta name="description" content="Controle financeiro simples e eficiente" />
-                <meta name="theme-color" content="#ffffff" />
-            </head>
-            <body className={inter.className}>
+        <html
+            lang="pt-BR"
+            className={`${bricolage.variable} ${figtree.variable}`}
+            suppressHydrationWarning
+        >
+            <body className="font-sans">
                 <AuthProvider>
                     <LayoutContent>{children}</LayoutContent>
                     <Toaster richColors position="top-right" />
