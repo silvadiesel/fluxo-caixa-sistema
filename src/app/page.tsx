@@ -2,6 +2,7 @@
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { CampoBusca } from "@/components/busca-global/CampoBusca";
+import { useBusca } from "@/lib/hooks/useBusca";
 import { moeda, textoPendentes } from "@/lib/utils/resumoUtils";
 import { Balanca } from "./_components/Balanca";
 import { BlocoTotal } from "./_components/BlocoTotal";
@@ -17,6 +18,7 @@ import { useTelaInicial } from "./useTelaInicial";
 
 export default function HomePage() {
     const t = useTelaInicial();
+    const { abrir: abrirBusca } = useBusca();
     const { resumo, erro } = t;
     const semDados = erro ? "Não foi possível carregar" : "";
 
@@ -69,6 +71,7 @@ export default function HomePage() {
                         saldoMes={resumo ? t.saldoMes : null}
                         diferencaSaldo={t.diferencaSaldo}
                         erro={erro}
+                        onAbrirBusca={abrirBusca}
                     />
                     <div className="mx-auto flex max-w-160 flex-col gap-3">
                         <EntrouSaiu

@@ -6,49 +6,23 @@ import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useResultadosBusca } from "@/lib/hooks/useResultadosBusca";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemResumo } from "@/lib/types/resumo.types";
-import { destinoDoItem, urlDaLista } from "@/lib/utils/filtrosUrl";
-import { semAcento, textosDoTipo } from "@/lib/utils/lancamento";
-import { mesCurto, moeda } from "@/lib/utils/resumoUtils";
-import { CONFIGURACOES, TELAS, type IconeTela, type Tela } from "@/lib/utils/telas";
-
-export type IconeOpcao = IconeTela | "novo";
-
-export interface OpcaoBusca {
-    /** Identifica a opção para o cmdk; único na paleta inteira. */
-    valor: string;
-    titulo: string;
-    detalhe?: string;
-    dinheiro?: string;
-    icone: IconeOpcao;
-    /** Fundo do ícone dos lançamentos (lima na receita, coral na despesa). */
-    tipo?: TipoLancamento;
-    destacar: boolean;
-    escolher(): void;
-}
-
-export interface GrupoOpcoes {
-    titulo: string;
-    opcoes: OpcaoBusca[];
-}
+import {
+    casa,
+    opcaoDaTela,
+    opcaoDoItem,
+    opcaoVerTodas,
+    tituloDoTipo,
+    type GrupoOpcoes,
+    type Ir,
+    type OpcaoBusca,
+} from "@/lib/utils/opcoesBusca";
+import { CONFIGURACOES, TELAS, type Tela } from "@/lib/utils/telas";
 
 const PAGINAS: Tela[] = [...TELAS, CONFIGURACOES];
 
 // Com o campo vazio, o mockup sugere só as quatro telas de trabalho e as duas ações de criar.
 const PAGINAS_SEM_TERMO = PAGINAS.slice(1, 5);
 const ACOES_DE_CRIAR = 2;
-
-const casa = (texto: string, termo: string) => semAcento(texto).includes(semAcento(termo));
-
-function dataCurta(data: string, anoAtual: number) {
-    const [ano, , dia] = data.split("-");
-    const base = `${dia} ${mesCurto(data)}`;
-    return Number(ano) === anoAtual ? base : `${base} ${ano}`;
-}
-
-function rotuloStatus(item: ItemResumo) {
-    if (item.status === "pago") return textosDoTipo(item.tipo).pago.toLowerCase();
-    return item.status;
-}
 
 export function usePaletaBusca(fechar: () => void) {
     const router = useRouter();
@@ -58,40 +32,14 @@ export function usePaletaBusca(fechar: () => void) {
     const { resultado, carregando } = useResultadosBusca(termo);
     const anoAtual = new Date().getFullYear();
 
-    const ir = (href: string) => () => {
+    const ir: Ir = (href) => () => {
         fechar();
         router.push(href);
     };
 
-    const opcaoDoItem = (item: ItemResumo, grupo: string): OpcaoBusca => ({
-        valor: `${grupo}-${item.tipo}-${item.id}`,
-        titulo: item.descricao,
-        detalhe: `${dataCurta(item.data, anoAtual)} · ${item.categoria} · ${rotuloStatus(item)}`,
-        dinheiro: `${item.tipo === "receita" ? "+" : "−"} ${moeda(item.valor)}`,
-        icone: item.tipo,
-        tipo: item.tipo,
-        destacar: true,
-        // Enquanto o pedido do termo novo não volta, os itens na tela são do termo anterior.
-        escolher: carregando ? () => {} : ir(destinoDoItem(item)),
-    });
-
-    const opcaoDaPagina = (p: Tela): OpcaoBusca => ({
-        valor: `pagina-${p.href}`,
-        titulo: p.nome,
-        detalhe: "página",
-        icone: p.icone,
-        destacar: true,
-        escolher: ir(p.href),
-    });
-
-    const verTodas = (tipo: TipoLancamento): OpcaoBusca => ({
-        valor: `todas-${tipo}`,
-        titulo: `Ver todas as ${tipo === "receita" ? "receitas" : "despesas"} com “${limpo}”`,
-        detalhe: `abre ${tipo === "receita" ? "Receitas" : "Despesas"} já filtrada`,
-        icone: tipo,
-        destacar: false,
-        escolher: ir(urlDaLista(tipo, { mes: "todos", ano: String(anoAtual), texto: limpo })),
-    });
+    const itemDoGrupo = (grupo: string) => (item: ItemResumo) => opcaoDoItem(item, { grupo, anoAtual, carregando, ir });
+    const opcaoDaPagina = (p: Tela) => opcaoDaTela(p, ir, "página");
+    const verTodas = (tipo: TipoLancamento) => opcaoVerTodas(tipo, limpo, anoAtual, ir);
 
     const novo = (tipo: TipoLancamento) => () => {
         fechar();
@@ -112,7 +60,7 @@ export function usePaletaBusca(fechar: () => void) {
     let grupos: GrupoOpcoes[];
     if (!limpo) {
         grupos = [
-            { titulo: "Últimos lançamentos", opcoes: (resultado?.ultimos ?? []).map((i) => opcaoDoItem(i, "ultimo")) },
+            { titulo: "Últimos lançamentos", opcoes: (resultado?.ultimos ?? []).map(itemDoGrupo("ultimo")) },
             { titulo: "Ir para", opcoes: PAGINAS_SEM_TERMO.map(opcaoDaPagina) },
             { titulo: "Ações", opcoes: acoes.slice(0, ACOES_DE_CRIAR) },
         ];
@@ -120,8 +68,8 @@ export function usePaletaBusca(fechar: () => void) {
         const despesas = resultado?.despesas ?? { itens: [], total: 0 };
         const receitas = resultado?.receitas ?? { itens: [], total: 0 };
         grupos = [
-            { titulo: `Despesas · ${despesas.total}`, opcoes: despesas.itens.map((i) => opcaoDoItem(i, "achado")) },
-            { titulo: `Receitas · ${receitas.total}`, opcoes: receitas.itens.map((i) => opcaoDoItem(i, "achado")) },
+            { titulo: tituloDoTipo("despesa", despesas.total), opcoes: despesas.itens.map(itemDoGrupo("achado")) },
+            { titulo: tituloDoTipo("receita", receitas.total), opcoes: receitas.itens.map(itemDoGrupo("achado")) },
             {
                 titulo: "Ir para",
                 opcoes: [

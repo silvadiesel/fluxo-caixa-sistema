@@ -41,7 +41,7 @@ export function FolhaCategoria({ tipo, value, onChange, open, onOpenChange }: Fo
                     autoComplete="off"
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
-                    className="min-w-0 flex-1 bg-transparent text-[14.5px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+                    className="min-w-0 flex-1 bg-transparent text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground"
                 />
             </label>
             <div role="listbox" aria-label="Categorias" className="min-h-0 flex-1 overflow-y-auto">

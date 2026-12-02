@@ -42,6 +42,11 @@ export function urlDaLista(tipo: TipoLancamento, f: FiltrosUrl): string {
     return query ? `/${tipo}?${query}` : `/${tipo}`;
 }
 
+/** "Ver todas": o ano corrente inteiro, filtrado pelo termo da busca. */
+export function destinoVerTodas(tipo: TipoLancamento, termo: string, ano: number): string {
+    return urlDaLista(tipo, { mes: "todos", ano: String(ano), texto: termo });
+}
+
 /** Lista do tipo do lançamento, no mês dele e filtrada pela descrição. */
 export function destinoDoItem(item: ItemResumo): string {
     return urlDaLista(item.tipo, {

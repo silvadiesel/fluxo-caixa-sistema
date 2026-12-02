@@ -67,7 +67,7 @@ export function LancamentoTelaCheia({
 
 const rotuloCls = "mb-1.5 block text-[11px] font-extrabold tracking-[0.07em] text-[#55607a] uppercase";
 const campoCls =
-    "w-full min-w-0 rounded-[14px] bg-card px-3.5 py-3.25 text-[15px] font-semibold text-foreground shadow-[0_0_0_1px_#dbe2ea] outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_2px_#9fd43c]";
+    "w-full min-w-0 rounded-[14px] bg-card px-3.5 py-3.25 text-base/[22.5px] font-semibold text-foreground shadow-[0_0_0_1px_#dbe2ea] outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_2px_#9fd43c]";
 const linhaCls =
     "mb-2.5 flex w-full cursor-pointer items-center gap-2.5 rounded-[14px] bg-card px-3.5 py-2.5 text-left text-muted-foreground shadow-[0_0_0_1px_#dbe2ea] outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const chipCls =
@@ -337,7 +337,7 @@ function Formulario({
                                             autoComplete="off"
                                             value={parcela.valor}
                                             onChange={(e) => f.parcelas.atualizar(i, "valor", e.target.value)}
-                                            className="min-w-0 flex-1 bg-transparent py-2.5 text-right font-titulo text-[14.5px] font-extrabold text-foreground tabular-nums outline-none"
+                                            className="min-w-0 flex-1 bg-transparent py-2.5 text-right font-titulo text-base/[21.75px] font-extrabold text-foreground tabular-nums outline-none"
                                         />
                                     </label>
                                 </li>

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BuscaProvider } from "@/components/busca-global/BuscaProvider";
 import type { ItemResumo, ResumoTelaInicial } from "@/lib/types/resumo.types";
+import { definirTelaLarga } from "../../vitest.setup";
 import HomePage from "./page";
 
 const abrirNovo = vi.hoisted(() => vi.fn());
@@ -191,5 +192,16 @@ describe("Tela inicial", () => {
         await user.click(screen.getByRole("button", { name: /Buscar em tudo/ }));
 
         expect(screen.getByPlaceholderText("Buscar receitas, despesas, páginas e ações…")).toHaveFocus();
+    });
+
+    it("a lupa do topo do celular abre a busca em tela cheia", async () => {
+        definirTelaLarga(false);
+        const user = userEvent.setup();
+        render(<HomePage />, { wrapper: BuscaProvider });
+
+        await user.click(screen.getByRole("button", { name: "Buscar" }));
+
+        expect(screen.getByPlaceholderText("Buscar em tudo…")).toHaveFocus();
+        expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
     });
 });
