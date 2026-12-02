@@ -1,6 +1,7 @@
 "use client";
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { CampoBusca } from "@/components/busca-global/CampoBusca";
 import { moeda, textoPendentes } from "@/lib/utils/resumoUtils";
 import { Balanca } from "./_components/Balanca";
 import { BlocoTotal } from "./_components/BlocoTotal";
@@ -28,6 +29,7 @@ export default function HomePage() {
                         <p className="text-[12.5px] font-semibold opacity-68">
                             Visão geral do seu fluxo de caixa em {t.mesNome}
                         </p>
+                        <CampoBusca />
                     </header>
 
                     <Balanca resumo={resumo} erro={erro} saldoMes={t.saldoMes} hoje={t.hoje} onNovo={t.abrirNovo} />

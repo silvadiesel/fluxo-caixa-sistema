@@ -1,4 +1,5 @@
 import type { StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
+import type { ItemResumo } from "@/lib/types/resumo.types";
 
 export interface FiltrosUrl {
     mes?: string;
@@ -39,4 +40,13 @@ export function urlDaLista(tipo: TipoLancamento, f: FiltrosUrl): string {
     if (f.status) p.set("status", f.status);
     const query = p.toString();
     return query ? `/${tipo}?${query}` : `/${tipo}`;
+}
+
+/** Lista do tipo do lançamento, no mês dele e filtrada pela descrição. */
+export function destinoDoItem(item: ItemResumo): string {
+    return urlDaLista(item.tipo, {
+        mes: String(Number(item.data.slice(5, 7))),
+        ano: item.data.slice(0, 4),
+        texto: item.descricao,
+    });
 }

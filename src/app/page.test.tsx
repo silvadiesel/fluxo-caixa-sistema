@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BuscaProvider } from "@/components/busca-global/BuscaProvider";
 import type { ItemResumo, ResumoTelaInicial } from "@/lib/types/resumo.types";
 import HomePage from "./page";
 
@@ -95,14 +96,14 @@ const textoInteiro = (texto: string) => (_: string, el: Element | null) =>
 // que existe nas duas é procurado com `getAll`.
 describe("Tela inicial", () => {
     it("cumprimenta pelo nome", async () => {
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         expect(await screen.findAllByRole("heading", { name: "Olá, Larissa" })).toHaveLength(2);
         expect(screen.getByText("Visão geral do seu fluxo de caixa em dezembro")).toBeInTheDocument();
     });
 
     it("mostra as entradas do mês e o saldo", async () => {
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         const entradas = screen.getByRole("region", { name: "Entradas do mês" });
         expect(await within(entradas).findByText(textoInteiro("R$ 84.320,00"))).toBeInTheDocument();
@@ -111,7 +112,7 @@ describe("Tela inicial", () => {
     });
 
     it("mostra a categoria de maior impacto nas saídas", async () => {
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         expect(
             await screen.findByText("maior impacto: Peças e insumos, R$ 23.480,00"),
@@ -119,13 +120,13 @@ describe("Tela inicial", () => {
     });
 
     it("mostra as despesas pendentes e quantas venceram", async () => {
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         expect(await screen.findByText("7 despesas pendentes · 1 vencida")).toBeInTheDocument();
     });
 
     it("marca a conta vencida nos próximos vencimentos", async () => {
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         expect(await screen.findByText(textoInteiro("Internet · vencida"))).toHaveAttribute(
             "title",
@@ -136,7 +137,7 @@ describe("Tela inicial", () => {
 
     it("os botões Nova receita e Nova despesa abrem o lançamento do tipo certo", async () => {
         const user = userEvent.setup();
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         await user.click(await screen.findByRole("button", { name: "Nova receita" }));
         expect(abrirNovo).toHaveBeenLastCalledWith("receita");
@@ -147,7 +148,7 @@ describe("Tela inicial", () => {
 
     it("cada mês dos últimos 6 meses diz entradas, saídas e saldo", async () => {
         resposta = { ...resumo, seisMeses: [{ mes: "2026-12", entradas: 84320, saidas: 61745.5 }] };
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         const mes = await screen.findByRole("img", {
             name: /^dezembro: entradas R\$\s84\.320,00, saídas R\$\s61\.745,50, saldo R\$\s22\.574,50$/,
@@ -157,7 +158,7 @@ describe("Tela inicial", () => {
     });
 
     it("descrição longa leva o texto inteiro no title", async () => {
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         const descricao = await screen.findByTitle(descricaoLonga);
         expect(descricao).toHaveTextContent(descricaoLonga);
@@ -166,7 +167,7 @@ describe("Tela inicial", () => {
 
     it("sem lançamentos, as listas dizem que estão vazias", async () => {
         resposta = vazio;
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         expect(await screen.findByText("Nenhuma receita ainda.")).toBeInTheDocument();
         expect(screen.getByText("Nenhuma despesa ainda.")).toBeInTheDocument();
@@ -178,8 +179,17 @@ describe("Tela inicial", () => {
             "fetch",
             vi.fn(async () => ({ ok: false, json: async () => ({ error: "x" }) })),
         );
-        render(<HomePage />);
+        render(<HomePage />, { wrapper: BuscaProvider });
 
         expect((await screen.findAllByText("Não foi possível carregar")).length).toBeGreaterThan(0);
+    });
+
+    it("o campo Buscar em tudo abre a busca global", async () => {
+        const user = userEvent.setup();
+        render(<HomePage />, { wrapper: BuscaProvider });
+
+        await user.click(screen.getByRole("button", { name: /Buscar em tudo/ }));
+
+        expect(screen.getByPlaceholderText("Buscar receitas, despesas, páginas e ações…")).toHaveFocus();
     });
 });

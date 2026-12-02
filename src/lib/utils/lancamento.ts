@@ -39,3 +39,28 @@ export function lerValor(texto: string): number {
 export function formatarValor(valor: number): string {
     return valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+/** Divide `texto` em antes, trecho que casa com `termo` sem acento nem caixa, e depois; null se não casa. */
+export function partirNoTermo(texto: string, termo: string): [string, string, string] | null {
+    const alvo = semAcento(termo.trim());
+    if (!alvo) return null;
+
+    // `semAcento` muda o comprimento ("ç" em NFD vira dois caracteres e perde um), então
+    // guardamos de que posição do texto original veio cada caractere normalizado.
+    let normal = "";
+    const origem: number[] = [];
+    let posicao = 0;
+    for (const caractere of texto) {
+        const n = semAcento(caractere);
+        normal += n;
+        for (let i = 0; i < n.length; i++) origem.push(posicao);
+        posicao += caractere.length;
+    }
+    origem.push(texto.length);
+
+    const inicio = normal.indexOf(alvo);
+    if (inicio < 0) return null;
+    const de = origem[inicio];
+    const ate = origem[inicio + alvo.length];
+    return [texto.slice(0, de), texto.slice(de, ate), texto.slice(ate)];
+}

@@ -4,25 +4,12 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-    ArrowDownRight,
-    ArrowUpRight,
-    Calendar,
-    ChartNoAxesColumn,
-    House,
-    LogOut,
-} from "lucide-react";
+import { LogOut } from "lucide-react";
 import { ModalSair } from "@/components/ModalSair";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { cn } from "@/lib/utils";
-
-const itens = [
-    { href: "/", nome: "Início", icone: House },
-    { href: "/receita", nome: "Receitas", icone: ArrowUpRight },
-    { href: "/despesa", nome: "Despesas", icone: ArrowDownRight },
-    { href: "/relatorio", nome: "Relatórios", icone: ChartNoAxesColumn },
-    { href: "/calendario", nome: "Calendário", icone: Calendar },
-];
+import { CONFIGURACOES, TELAS } from "@/lib/utils/telas";
+import { ICONES_TELA } from "./iconesTela";
 
 function estaEm(pathname: string, href: string) {
     return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -33,7 +20,7 @@ export const Sidebar = () => {
     const { user } = useAuth();
     const [sairAberto, setSairAberto] = useState(false);
     const nome = user?.nome || "Usuário";
-    const emConfiguracao = estaEm(pathname, "/configuracao");
+    const emConfiguracao = estaEm(pathname, CONFIGURACOES.href);
 
     return (
         <aside className="flex h-full w-50 shrink-0 flex-col gap-0.75 rounded-bloco bg-card px-3 pt-5.5 pb-3.5 text-foreground ring-1 ring-border">
@@ -46,8 +33,9 @@ export const Sidebar = () => {
             </div>
 
             <nav className="flex flex-col gap-0.75">
-                {itens.map(({ href, nome: rotulo, icone: Icone }) => {
+                {TELAS.map(({ href, nome: rotulo, icone }) => {
                     const ativo = estaEm(pathname, href);
+                    const Icone = ICONES_TELA[icone];
                     return (
                         <Link
                             key={href}
@@ -72,7 +60,7 @@ export const Sidebar = () => {
                 )}
             >
                 <Link
-                    href="/configuracao"
+                    href={CONFIGURACOES.href}
                     aria-current={emConfiguracao ? "page" : undefined}
                     className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] font-bold"
                 >
@@ -95,7 +83,7 @@ export const Sidebar = () => {
                                 emConfiguracao ? "text-foreground" : "text-muted-foreground",
                             )}
                         >
-                            Configurações
+                            {CONFIGURACOES.nome}
                         </small>
                     </span>
                 </Link>

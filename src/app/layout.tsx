@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import type React from "react";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/hooks/useAuth";
+import { BuscaProvider } from "@/components/busca-global/BuscaProvider";
 import { LancamentoProvider } from "@/components/lancamento/LancamentoProvider";
 import { LayoutContent } from "./_components/LayoutContent";
 import "./globals.css";
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <body className="font-sans">
                 <AuthProvider>
                     <LancamentoProvider>
-                        <LayoutContent>{children}</LayoutContent>
+                        <BuscaProvider>
+                            <LayoutContent>{children}</LayoutContent>
+                        </BuscaProvider>
                     </LancamentoProvider>
                     <Toaster richColors position="top-right" />
                 </AuthProvider>
