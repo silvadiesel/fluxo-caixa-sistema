@@ -3,3 +3,19 @@ reviews:
   auto_review:
     base_branches:
       - "^develop$"
+  path_instructions:
+    - path: "src/{app,components}/**/*.tsx"
+      instructions: |
+        Aplique a seção "Organização do código" do CLAUDE.md. Arquivos em src/components/ui/ são primitivos do shadcn: ignore estas regras neles.
+
+        Page e componente só renderizam. Aponte como problema:
+        - fetch ou chamada de API, useEffect que carrega dados, useState com dados vindos da API;
+        - cálculo de negócio no componente: totais, filtros, agrupamentos, contas com datas, regras de status ou de parcelas.
+        Isso vai para o hook da rota (src/app/<rota>/use<Rota>.ts) ou, se for usado por mais de uma página, para src/lib/hooks/ ou src/lib/utils/. Estado só visual (aberto/fechado, aba ativa) pode ficar no componente.
+
+        Local do componente, conferindo os imports no repositório:
+        - usado por uma página só: src/app/<rota>/_components/;
+        - usado por mais de uma página: src/components/;
+        - componente que ficou sem nenhum import depois da mudança deve ser apagado no mesmo PR.
+
+        Testes: componente ou hook novo ou alterado precisa de teste ao lado (Nome.test.tsx, useNome.test.ts) com Vitest + Testing Library, verificando o que a pessoa vê e faz (texto, role, clique, valor exibido), não classe CSS.
