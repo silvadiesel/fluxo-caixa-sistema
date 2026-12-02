@@ -102,9 +102,12 @@ bun install      # ou: npm install
 
 ### 3️⃣ Configurar o `.env`
 
+O `.env` local aponta sempre para a database de **desenvolvimento** (com `-dev` no nome), nunca para a de produção. As credenciais de produção ficam só na Vercel.
+
 ```env
-TURSO_DATABASE_URL=libsql://sua-database.turso.io
+TURSO_DATABASE_URL=libsql://sua-database-dev-sua-org.turso.io
 TURSO_AUTH_TOKEN=seu_token_aqui
+SESSION_SECRET=um_texto_aleatorio_de_32_ou_mais_caracteres
 ```
 
 > 🐘 O `docker-compose.yml` com Postgres é legado de uma versão anterior. **O banco em uso hoje é o Turso** — você não precisa subir o container.
@@ -121,6 +124,14 @@ ou, se preferir versionar as migrations:
 bun db:generate  # gera os SQLs em ./drizzle
 bun db:migrate   # aplica no banco
 ```
+
+Para popular o banco de dev com ~5 mil lançamentos fictícios (2 anos para trás e 6 meses para frente, com parcelas, vencidos, cancelados e um mês vazio):
+
+```bash
+bun db:seed      # apaga tudo e recria; recusa rodar se a URL não tiver "-dev"
+```
+
+Login: `dev@mabi.local` / `dev12345`. A conta `outra@mabi.local` tem um lançamento de cada tipo, para conferir que uma conta não vê os dados da outra.
 
 ### 5️⃣ Subir o servidor
 
