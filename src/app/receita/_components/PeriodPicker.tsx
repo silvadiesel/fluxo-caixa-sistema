@@ -18,7 +18,7 @@ const opcao = `flex-1 cursor-pointer rounded-xl py-2.25 text-[12.5px] font-extra
 export function PeriodPicker({ periodo, onChange }: PeriodPickerProps) {
     const {
         aberto, mudarAberto, ano, setAno, modoIntervalo, inicio,
-        selecao, escolherMes, alternarModo, escolherAno, setasAtivas, irParaMesAnterior, irParaProximoMes,
+        selecao, escolherMes, alternarModo, foraDoLimite, escolherAno, setasAtivas, irParaMesAnterior, irParaProximoMes,
     } = useSeletorPeriodo({ periodo, onChange });
 
     return (
@@ -63,8 +63,8 @@ export function PeriodPicker({ periodo, onChange }: PeriodPickerProps) {
                         const ponta = mes === selecao.de || mes === selecao.ate;
                         const dentro = mes > selecao.de && mes < selecao.ate;
                         return (
-                            <button key={nome} type="button" aria-pressed={ponta || dentro} onClick={() => escolherMes(mes)}
-                                className={cn(foco, "cursor-pointer rounded-xl bg-background py-2.5 text-[13.5px] font-bold hover:ring-2 hover:ring-lima-forte hover:ring-inset",
+                            <button key={nome} type="button" aria-pressed={ponta || dentro} disabled={foraDoLimite(mes)} onClick={() => escolherMes(mes)}
+                                className={cn(foco, "cursor-pointer rounded-xl bg-background py-2.5 text-[13.5px] font-bold hover:ring-2 hover:ring-lima-forte hover:ring-inset disabled:cursor-default disabled:opacity-40 disabled:hover:ring-0",
                                     dentro && "bg-[#ecfbcf]", ponta && "bg-lima font-extrabold")}
                             >
                                 {nome.slice(0, 3)}
@@ -82,7 +82,7 @@ export function PeriodPicker({ periodo, onChange }: PeriodPickerProps) {
                 </div>
                 {modoIntervalo && (
                     <p role="status" className="mt-2 text-center text-xs font-semibold text-muted-foreground">
-                        {inicio ? "Agora clique no mês final" : "Clique no mês inicial e depois no final"}
+                        {inicio ? "Agora clique no mês final, até 5 anos" : "Clique no mês inicial e depois no final"}
                     </p>
                 )}
             </PopoverContent>

@@ -51,12 +51,26 @@ describe("PeriodPicker", () => {
         await user.click(screen.getByRole("button", { name: "Selecionar período" }));
         expect(screen.getByText("Clique no mês inicial e depois no final")).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Nov" }));
-        expect(screen.getByText("Agora clique no mês final")).toBeVisible();
+        expect(screen.getByText("Agora clique no mês final, até 5 anos")).toBeVisible();
         expect(onChange).not.toHaveBeenCalled();
         await user.click(screen.getByRole("button", { name: "Próximo ano" }));
         await user.click(screen.getByRole("button", { name: "Fev" }));
 
         expect(onChange).toHaveBeenCalledWith({ de: "2025-11", ate: "2026-02" });
         expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("should disable the months more than five years after the first one", async () => {
+        const user = userEvent.setup();
+        render(<PeriodPicker periodo={{ de: "2025-12", ate: "2025-12" }} onChange={vi.fn()} />);
+
+        await user.click(screen.getByRole("button", { name: "Dezembro 2025" }));
+        await user.click(screen.getByRole("button", { name: "Selecionar período" }));
+        await user.click(screen.getByRole("button", { name: "Jan" }));
+        for (let i = 0; i < 4; i++) await user.click(screen.getByRole("button", { name: "Próximo ano" }));
+        expect(screen.getByRole("button", { name: "Dez" })).toBeEnabled();
+
+        await user.click(screen.getByRole("button", { name: "Próximo ano" }));
+        expect(screen.getByRole("button", { name: "Jan" })).toBeDisabled();
     });
 });

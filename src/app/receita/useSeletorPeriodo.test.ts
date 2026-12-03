@@ -37,6 +37,22 @@ describe("useSeletorPeriodo", () => {
         expect(result.current.aberto).toBe(false);
     });
 
+    it("should not let the range go beyond five years from the first month", () => {
+        const { result, onChange } = montar({ de: "2026-12", ate: "2026-12" });
+
+        act(() => result.current.alternarModo());
+        act(() => result.current.escolherMes("2020-01"));
+        expect(result.current.foraDoLimite("2024-12")).toBe(false);
+        expect(result.current.foraDoLimite("2025-01")).toBe(true);
+        expect(result.current.foraDoLimite("2015-02")).toBe(false);
+        expect(result.current.foraDoLimite("2015-01")).toBe(true);
+
+        act(() => result.current.escolherMes("2026-12"));
+        expect(onChange).not.toHaveBeenCalled();
+        act(() => result.current.escolherMes("2024-12"));
+        expect(onChange).toHaveBeenCalledWith({ de: "2020-01", ate: "2024-12" });
+    });
+
     it("should apply the whole year shown in the picker", () => {
         const { result, onChange } = montar({ de: "2026-12", ate: "2026-12" });
 
