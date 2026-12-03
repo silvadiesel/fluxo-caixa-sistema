@@ -181,8 +181,8 @@ describe("IncomePage", () => {
         expect(screen.getByText("Carregando…")).toBeVisible();
     });
 
-    it("should keep the desktop screen below the wide breakpoint and update the labels for multiple months", () => {
-        montarTela({ larga: false, periodo: { de: "2026-10", ate: "2026-12" } });
+    it("should update the desktop labels for multiple months", () => {
+        montarTela({ periodo: { de: "2026-10", ate: "2026-12" } });
 
         expect(screen.getByRole("button", { name: "Out – Dez 2026" })).toBeVisible();
         expect(screen.getByText("Receitas do período")).toBeVisible();

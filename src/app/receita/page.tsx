@@ -14,6 +14,7 @@ import { IncomeSourcesCard } from "./_components/IncomeSourcesCard";
 import { EmptyState } from "./_components/EmptyState";
 import { IncomeList } from "./_components/IncomeList";
 import { ListFooter } from "./_components/ListFooter";
+import { MobileIncome } from "./_components/celular/MobileIncome";
 import { useReceita } from "./useReceita";
 
 export default function IncomePage() {
@@ -28,6 +29,10 @@ export default function IncomePage() {
 
 function IncomeContent() {
     const tela = useReceita();
+    return tela.larga ? <DesktopIncome tela={tela} /> : <MobileIncome tela={tela} />;
+}
+
+function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
     const [receitaParaReceber, setReceitaParaReceber] = useState<ReceitaDadosUI | null>(null);
     const resumo = tela.erro ? null : tela.resumo;
     const umMes = ehUmMes(tela.periodo);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estaEm } from "./telas";
+import { estaEm, TELAS_CELULAR } from "./telas";
 
 describe("estaEm", () => {
     it.each([
@@ -16,4 +16,10 @@ describe("estaEm", () => {
         expect(estaEm("/receita", ["/despesa", "/receita"])).toBe(true);
         expect(estaEm("/calendario", ["/despesa", "/receita"])).toBe(false);
     });
+});
+
+it("should open receipts from Lançamentos and match the expense route", () => {
+    const lancamentos = TELAS_CELULAR.find((tela) => tela.nome === "Lançamentos")!;
+    expect(lancamentos.href).toBe("/receita");
+    expect(estaEm("/despesa", lancamentos.rotas ?? lancamentos.href)).toBe(true);
 });
