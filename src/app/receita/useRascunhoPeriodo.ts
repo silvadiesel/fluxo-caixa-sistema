@@ -9,14 +9,23 @@ export function useRascunhoPeriodo(periodo: Periodo) {
     }));
     const [varios, setVarios] = useState(periodo.de !== periodo.ate);
     const [escolhendoFinal, setEscolhendoFinal] = useState(false);
+    // A folha trabalha com um ano por vez: sem mexer, "Aplicar" mantém um período que atravessa o ano.
+    const [mexeu, setMexeu] = useState(false);
+
+    function mudarAno(novo: number) {
+        setAno(novo);
+        setMexeu(true);
+    }
 
     function mudarModo(variosMeses: boolean) {
+        setMexeu(true);
         if (!variosMeses) setMeses({ de: meses.de, ate: meses.de });
         setVarios(variosMeses);
         setEscolhendoFinal(false);
     }
 
     function escolherMes(mes: number) {
+        setMexeu(true);
         if (varios && escolhendoFinal) {
             setMeses({ de: Math.min(meses.de, mes), ate: Math.max(meses.de, mes) });
             setEscolhendoFinal(false);
@@ -35,7 +44,7 @@ export function useRascunhoPeriodo(periodo: Periodo) {
     const ate = `${ano}-${String(meses.ate).padStart(2, "0")}`;
 
     return {
-        ano, setAno, meses, varios, escolhendoFinal, mudarModo, escolherMes, escolherAnoInteiro,
-        rascunho: { de, ate },
+        ano, setAno: mudarAno, meses, varios, escolhendoFinal, mudarModo, escolherMes, escolherAnoInteiro,
+        rascunho: mexeu ? { de, ate } : periodo,
     };
 }

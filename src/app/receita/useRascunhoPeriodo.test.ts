@@ -10,9 +10,13 @@ describe("useRascunhoPeriodo", () => {
         expect(result.current.rascunho).toEqual({ de: "2026-03", ate: "2026-06" });
     });
 
-    it("should end a range that crosses into the next year at December of the first year", () => {
+    it("should keep a range that crosses the year while nothing is changed", () => {
         const { result } = renderHook(() => useRascunhoPeriodo({ de: "2026-11", ate: "2027-02" }));
-        expect(result.current.rascunho).toEqual({ de: "2026-11", ate: "2026-12" });
+        expect(result.current.meses).toEqual({ de: 11, ate: 12 });
+        expect(result.current.rascunho).toEqual({ de: "2026-11", ate: "2027-02" });
+
+        act(() => result.current.setAno(2027));
+        expect(result.current.rascunho).toEqual({ de: "2027-11", ate: "2027-12" });
     });
 
     it("should build a range from two taps in any order", () => {
