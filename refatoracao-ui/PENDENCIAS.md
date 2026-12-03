@@ -18,7 +18,8 @@ Marque com `[x]` conforme cada item for resolvido.
   - [ ] PDF e tela de carregamento do relatório no celular: não foram desenhados; a princípio são os mesmos do computador.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
-- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada.
+- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com "—" nos blocos e "Carregando…" na lista; erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". As outras telas continuam em aberto.
+- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"): o visual novo vale para o sistema todo a partir do PR de Receitas, mas os textos novos e a troca dos toasts de preenchimento por erro no campo entram no PR de cada tela (Login e cadastro, Configurações, Relatórios, Despesas).
 
 ## 2. Decisões que dependem de você
 
@@ -39,13 +40,14 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Receitas e Despesas
 
-- [ ] **"Recebi" e "Paguei" nas listas**: usar a mesma confirmação do Calendário? A especificação dessas duas telas ainda diz "em um clique", mas no Calendário ficou decidido pedir confirmação.
-- [ ] **"Contra o mês anterior"** quando o período é um ano inteiro ou um intervalo de meses: compara com o período anterior de mesmo tamanho, ou o bloco some?
+- [x] **"Recebi" e "Paguei" nas listas**: usar a mesma confirmação do Calendário? A especificação dessas duas telas ainda diz "em um clique", mas no Calendário ficou decidido pedir confirmação. Decidido (02/12/2026): no computador, a mesma confirmação do celular, com a data e o "Desfazer".
+- [x] **"Contra o mês anterior"** quando o período é um ano inteiro ou um intervalo de meses: compara com o período anterior de mesmo tamanho, ou o bloco some? Decidido (02/12/2026): compara com o período anterior de mesmo tamanho (Jan – Mar 2026 contra Out – Dez 2025; o ano contra o ano anterior).
 - [x] **Observação recolhida** atrás do botão "+ Observação": hoje o campo fica sempre visível. Sugestão: ao editar um lançamento que já tem observação, abrir já expandido. Decidido: recolhida na criação; na edição abre expandida quando já há observação.
 - [ ] **Pagar várias de uma vez** em Despesas (marcar várias pendentes e dar baixa em todas). Ideia levantada, não desenhada.
 
 ### Dicas
 
+- [ ] **Funcionalidade das Dicas** (tarefa própria): no PR de Receitas entra só o botão "Dicas" no cabeçalho, sem o selo de quantidade e sem abrir a caixa. O cálculo das quatro dicas, para Receitas e Despesas, e as decisões abaixo ficam para essa tarefa.
 - [ ] **Sem nenhuma dica no mês**: o botão some ou fica sem o número?
 - [ ] **Botão "+ nome"** da dica "ainda não lançadas": abre o modal já preenchido com descrição, categoria e valor do mês passado, ou lança direto?
 
@@ -54,7 +56,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [ ] **Número da semana**: hoje aparece na lateral da visão Mês; o mockup não tem. Alguém usa?
 - [ ] **Grade de horas** nas visões Semana e Dia: hoje existe (8h às 19h); o mockup tirou, porque as contas não têm horário. Confirmar.
 - [ ] **Dia cheio** (resumo "6 despesas" na visão Mês): indicar quando alguma delas está vencida? Hoje só o painel lateral mostra.
-- [ ] **Cor de atraso**: ficou coral forte para despesa vencida e âmbar para receita atrasada. Alternativa não testada: uma cor única de atraso para os dois tipos.
+- [x] **Cor de atraso**: ficou coral forte para despesa vencida e âmbar para receita atrasada. Alternativa não testada: uma cor única de atraso para os dois tipos. Decidido (03/12/2026): âmbar para receita atrasada em todo o sistema, inclusive na pílula de status de Receitas (o README de Receitas dizia coral).
 
 ### Relatórios
 
@@ -67,7 +69,7 @@ Marque com `[x]` conforme cada item for resolvido.
 
 - [ ] **Excluir uma categoria em uso**: o mockup diz que os lançamentos continuam com o nome antigo. É uma suposição a partir do banco (o lançamento guarda o nome da categoria, não um vínculo); a exclusão não foi testada no sistema real. Confirmar o comportamento, ou decidir se excluir categoria em uso deve ser bloqueado.
 - [ ] **Renomear uma categoria em uso**: pelo mesmo motivo, os lançamentos antigos podem ficar com o nome antigo. Conferir o que o sistema faz hoje.
-- [ ] **Botão "Excluir" em vermelho-coral**: é a única cor de perigo do sistema. Alternativa: escuro como os outros botões principais.
+- [x] **Botão "Excluir" em vermelho-coral**: é a única cor de perigo do sistema. Alternativa: escuro como os outros botões principais. Decidido (03/12/2026): vermelho-coral `#e2543a`.
 - [ ] **Grupos do relatório**: só três posições possíveis e só para despesa. Confirmar que basta.
 - [ ] **Categorias "sem grupo definido"** (as inativas do mockup): onde aparecem no relatório?
 
@@ -75,7 +77,7 @@ Marque com `[x]` conforme cada item for resolvido.
 
 - [x] **Topo verde com saldo negativo**: decidido, a faixa muda de cor quando o saldo do mês é negativo. Tom decidido: coral `#ffd3c4`.
 - [x] **Data na confirmação de baixa**: decidido, a data escolhida na confirmação é a que fica gravada como data do pagamento ou do recebimento.
-- [ ] **"Desfazer" e a data na confirmação**: existem só no celular. Levar para o computador também?
+- [x] **"Desfazer" e a data na confirmação**: existem só no celular. Levar para o computador também? Decidido (02/12/2026): sim, o computador usa a mesma confirmação do celular.
 - [x] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador também (ver Tela inicial).
 - [ ] **Lançamentos no celular**: três simplificações a confirmar com o uso: "Vencida" dentro de "Pendente", período sem atravessar anos e a busca só pela lupa global.
 - [ ] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal).
@@ -123,13 +125,13 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Data do pagamento
 
-- [ ] **Não existe campo para a data em que a conta foi paga ou recebida.** As tabelas de despesa e de receita só têm `data` e `status` (`src/db/schema/despesa.ts`, `src/db/schema/receita.ts`). Para gravar a data escolhida na confirmação de baixa, falta criar esse campo, ou decidir que a baixa altera a própria `data` do lançamento.
+- [x] **Não existe campo para a data em que a conta foi paga ou recebida.** As tabelas de despesa e de receita só têm `data` e `status` (`src/db/schema/despesa.ts`, `src/db/schema/receita.ts`). Para gravar a data escolhida na confirmação de baixa, falta criar esse campo, ou decidir que a baixa altera a própria `data` do lançamento. Decidido (02/12/2026): a baixa altera a própria `data`; o lançamento passa para o dia escolhido na confirmação, sem campo novo.
 
 ### Regras a definir
 
 - [ ] **Dica "ainda não lançadas"**: como reconhecer que um lançamento do mês passado é "o mesmo" deste mês. Comparar a descrição falha quando o nome é escrito diferente a cada vez. Parcelados ("(2/6)") não devem contar como faltando.
 - [ ] **Dica "nesta altura do mês"** ("em novembro, nesta altura, eram 68%"): definir o corte (mesmo dia do mês anterior).
-- [ ] **Paginação com os três blocos**: a contagem segue a ordem da tela, então um mês com muitas datas futuras empurra as anteriores para a página 2.
+- [x] **Paginação com os três blocos**: a contagem segue a ordem da tela, então um mês com muitas datas futuras empurra as anteriores para a página 2. Decidido (03/12/2026): aceito, uma paginação só na ordem da tela.
 - [ ] **"Vencida" e "próximos 7 dias"**: usar a regra que o Calendário já tem (`src/app/calendario/useCalendario.ts`: `diasRestantes < 0` e de 0 a 7), para os números baterem entre as telas.
 
 ### Tamanhos de tela

@@ -12,6 +12,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aprovada em mockup |
 | Calendário (quatro visões, visualização e modais) | [`calendario.html`](calendario.html) | Aprovada em mockup |
 | Configurações (categorias, grupos do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aprovada em mockup |
+| Avisos de ok e erro (toast) e erros de preenchimento | [`avisos.html`](avisos.html) | Aprovado em mockup (opção A) |
 | Modal de exclusão (um só para o sistema todo) | [`modais-de-exclusao.html`](modais-de-exclusao.html) | Aprovado em mockup |
 | Login e cadastro | [`login.html`](login.html) | Aprovada em mockup |
 | Celular: navegação, Tela inicial, Lançamentos, formulário, Agenda, Relatórios, Configurações, sair, busca e dar baixa | [`celular.html`](celular.html) | Aprovada em mockup |
@@ -1148,6 +1149,25 @@ Vale para o sistema inteiro, em todas as telas.
 - **Sem resultado:** "Nada encontrado para «termo»."
 
 A busca que já existe dentro de Receitas e de Despesas continua lá.
+
+## Avisos de ok e erro
+
+Mockup: [`avisos.html`](avisos.html). Vale para o sistema todo. Das três opções do mockup, ficou a **A, pílula escura** (decidido em 03/12/2026).
+
+- **Visual:** pílula `#2b3648` com texto branco, um círculo de `26px` na cor do tipo à esquerda e, quando houver, um botão de ação em texto lima. Sombra `0 14px 30px rgba(43,54,72,.28)`.
+- **Onde aparece:** no computador, na base da tela, centralizado; no celular, acima da ilha de navegação.
+
+| Tipo | Círculo | Quanto tempo fica | Exemplos |
+|---|---|---|---|
+| Deu certo | lima `#d9f99d`, com visto | 4 s; com "Desfazer", 6 s | "Receita adicionada", "4 parcelas adicionadas", "Alterações salvas", "Receita excluída", "Serviço Transportes Silva marcada como recebida · Desfazer" |
+| Neutro | gelo `#dbe2ea` | 4 s | "Baixa desfeita · A receita voltou para Pendente", "Nada para exportar neste período" |
+| Erro do sistema | coral `#ff8f73`, com ✕ | até a pessoa fechar no ✕ ou usar o botão | "Não deu para salvar a receita · Nada foi salvo. Tente de novo." com "Tentar de novo"; "Sem conexão com a internet"; "3 de 4 parcelas salvas"; "Sua sessão expirou" com "Entrar" |
+| Carregando | lima, girando | enquanto a ação corre; depois vira "deu certo" ou erro | "Gerando o PDF…", "Salvando 12 parcelas…" |
+
+- **Textos:** curtos, sem "com sucesso!" e sem termo técnico ("Erro interno do servidor" vira "Não deu para salvar a categoria · Nada foi alterado."). O erro sempre diz se algo foi salvo. A lista completa, com o texto de hoje ao lado, está no mockup.
+- **Login com sucesso não mostra aviso:** abrir a Tela inicial já confirma.
+- **Erro de preenchimento não vira aviso.** Fica no próprio campo, como o formulário de lançamento já faz: contorno `#e2543a` e a frase embaixo em `#c2412d` (Figtree 600, `12px`), que some quando a pessoa corrige. Exemplos: "Informe a descrição.", "As senhas não são iguais.", "Já existe uma categoria com esse nome.", "Email ou senha incorretos.".
+- **Ordem de aplicação:** o visual muda para o sistema todo no PR de Receitas; os textos e os erros no campo de cada tela entram no PR dela.
 
 ## Pendências
 
