@@ -2,6 +2,7 @@ import { z } from "zod";
 import { moneyString, dateYMD, statusEnum } from "./globalValidator";
 import type { receita as receitaTable } from "@/db/schema/receita";
 import type { OrdemLista } from "@/lib/types/receitaLista.types";
+import { MAXIMO_DE_MESES, quantidadeDeMeses } from "@/lib/utils/periodo";
 
 export const createReceitaSchema = z
   .object({
@@ -56,9 +57,20 @@ export const resumoReceitasQuerySchema = z
     dataFinal: z.union([z.iso.date(), fimDoMes]),
   })
   .strict()
-  .refine((q) => q.dataInicial <= q.dataFinal, {
-    path: ["dataFinal"],
-    message: "A data final deve ser igual ou posterior à data inicial.",
+  .superRefine((q, ctx) => {
+    if (q.dataInicial > q.dataFinal) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["dataFinal"],
+        message: "A data final deve ser igual ou posterior à data inicial.",
+      });
+    } else if (quantidadeDeMeses(q.dataInicial.slice(0, 7), q.dataFinal.slice(0, 7)) > MAXIMO_DE_MESES) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["dataFinal"],
+        message: "O período pode ter no máximo 5 anos.",
+      });
+    }
   });
 
 export type ReceitaInsert = typeof receitaTable.$inferInsert;

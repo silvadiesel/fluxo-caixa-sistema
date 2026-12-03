@@ -40,13 +40,18 @@ export function tituloPeriodoCurto(p: Periodo): string {
     return anoInteiro(p) ? `${p.de.slice(0, 4)} inteiro` : tituloPeriodo(p);
 }
 
+// O resumo de receitas recusa períodos maiores; a URL é cortada aqui para a tela não cair.
+export const MAXIMO_DE_MESES = 60;
+
 export function periodoDaUrl(f: FiltrosUrl, hoje: string): Periodo {
     const ano = f.ano ?? hoje.slice(0, 4);
     if (f.mes === "todos") return { de: `${ano}-01`, ate: `${ano}-12` };
 
     const mes = f.mes?.padStart(2, "0") ?? hoje.slice(5, 7);
     const de = `${ano}-${mes}`;
-    return { de, ate: f.ate && f.ate >= de ? f.ate : de };
+    if (!f.ate || f.ate < de) return { de, ate: de };
+    const limite = dayjs(`${de}-01`).add(MAXIMO_DE_MESES - 1, "month").format("YYYY-MM");
+    return { de, ate: f.ate > limite ? limite : f.ate };
 }
 
 export function mesVizinho(p: Periodo, passo: -1 | 1): Periodo {
@@ -60,7 +65,7 @@ export function mesVizinho(p: Periodo, passo: -1 | 1): Periodo {
     return { de, ate: de };
 }
 
-function quantidadeDeMeses(de: string, ate: string): number {
+export function quantidadeDeMeses(de: string, ate: string): number {
     const [anoInicial, mesInicial] = de.split("-").map(Number);
     const [anoFinal, mesFinal] = ate.split("-").map(Number);
     return (anoFinal - anoInicial) * 12 + mesFinal - mesInicial + 1;

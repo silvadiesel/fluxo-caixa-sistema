@@ -46,6 +46,7 @@ describe("periodoDaUrl", () => {
         [{ mes: "3", ano: "2026", ate: "2026-05" }, "2026-03", "2026-05"],
         [{ mes: "11", ano: "2025", ate: "2026-02" }, "2025-11", "2026-02"],
         [{ mes: "3", ano: "2026", ate: "2026-02" }, "2026-03", "2026-03"],
+        [{ mes: "1", ano: "2020", ate: "2026-12" }, "2020-01", "2024-12"],
     ] as const)("should resolve %j to %s through %s", (filtros, de, ate) => {
         expect(periodoDaUrl(filtros, "2026-12-15")).toEqual({ de, ate });
     });
