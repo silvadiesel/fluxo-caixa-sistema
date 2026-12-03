@@ -18,7 +18,7 @@ Marque com `[x]` conforme cada item for resolvido.
   - [ ] PDF e tela de carregamento do relatório no celular: não foram desenhados; a princípio são os mesmos do computador.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
-- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com "—" nos blocos e "Carregando…" na lista; erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". As outras telas continuam em aberto.
+- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". As outras telas continuam em aberto.
 - [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"): o visual novo vale para o sistema todo a partir do PR de Receitas, mas os textos novos e a troca dos toasts de preenchimento por erro no campo entram no PR de cada tela (Login e cadastro, Configurações, Relatórios, Despesas).
 
 ## 2. Decisões que dependem de você
@@ -109,10 +109,10 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Dados que as telas novas pedem e o sistema ainda não entrega
 
-- [ ] **Totais novos**: a receber, a pagar, saldo previsto, já recebido × a receber, já pago × a pagar, comparação com o mês anterior, totais dos últimos 6 meses, totais por categoria com variação. Hoje as telas somam o que vem das listas paginadas; esses números pedem consultas próprias. Parcial (PR da Tela inicial): a rota `/api/resumo` calcula no banco a receber, a pagar, saldo previsto, mês anterior e últimos 6 meses da Tela inicial. Faltam os totais das telas de Receitas e Despesas (já recebido × a receber, por categoria com variação).
-- [ ] **Contagem por status** nos botões de filtro (Todos 23, Recebido 18…).
-- [ ] **Ordem "Hoje primeiro"** (Hoje, Próximas, Anteriores) com paginação. Hoje a API só ordena por data, da mais nova para a mais antiga (`src/app/api/receitaApi/route.ts`).
-- [ ] **Período por intervalo de meses e entre anos.** A API já aceita data inicial e final; falta o filtro da tela (`useFilterDate.tsx` só conhece mês e ano).
+- [ ] **Totais novos**: a receber, a pagar, saldo previsto, já recebido × a receber, já pago × a pagar, comparação com o mês anterior, totais dos últimos 6 meses, totais por categoria com variação. Hoje as telas somam o que vem das listas paginadas; esses números pedem consultas próprias. Parcial (PR da Tela inicial): a rota `/api/resumo` calcula no banco a receber, a pagar, saldo previsto, mês anterior e últimos 6 meses da Tela inicial. Parcial (PR de Receitas): a rota `/api/receitaApi/resumo` calcula já recebido × a receber, totais por categoria, comparação e últimos 6 meses do recebido. Falta Despesas (já pago × a pagar, por categoria com variação).
+- [ ] **Contagem por status** nos botões de filtro (Todos 23, Recebido 18…). Parcial (PR de Receitas): feita no resumo de receitas. Falta Despesas.
+- [ ] **Ordem "Hoje primeiro"** (Hoje, Próximas, Anteriores) com paginação. Parcial (PR de Receitas): `/api/receitaApi` aceita `ordem=hoje|novas|antigas` e devolve o subtotal de cada dia. Falta a API de despesas, que só ordena da mais nova para a mais antiga.
+- [ ] **Período por intervalo de meses e entre anos.** Parcial (PR de Receitas): o seletor de período e o `useFiltrosDaUrl` cobrem mês, intervalo e ano inteiro em Receitas. Falta Despesas, que ainda usa `useFilterDate.tsx` (só mês e ano).
 - [x] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento. Feito na rota `/api/busca` (PR da Tela inicial): descrição e observação, sem acento; a categoria ficou fora e a busca procura só no ano corrente, as duas por decisão da Larissa (02/12).
 - [ ] **Calendário**: hoje ele baixa todas as páginas de receitas e de despesas no navegador para filtrar as pendentes (`useCalendarData.tsx`). Com o volume crescendo, vale consultar só as pendentes do período.
 

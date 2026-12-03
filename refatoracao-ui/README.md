@@ -6,7 +6,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 |---|---|---|
 | Tela inicial (Dashboard) | [`tela-inicial.html`](tela-inicial.html) | Aplicada (PR `feat/tela-inicial`, computador, tablet e celular) |
 | Busca global | dentro de `tela-inicial.html` | Aplicada (PR `feat/tela-inicial`, Ctrl K e tela cheia no celular) |
-| Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aprovada em mockup |
+| Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aplicada (PR `feat/receitas`, computador, tablet e celular) |
 | Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aprovada em mockup |
 | Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
 | Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aprovada em mockup |
@@ -165,9 +165,11 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 |---|---|---|
 | Receitas do mês | Total do período; barra "já recebido × ainda a receber"; quantidade de receitas; média por receita | Total e média já existem; a barra é nova |
 | Receitas por categoria | Categorias de receita em barras, da maior para a menor, com o valor. Clicar numa categoria filtra a lista por ela | Novo |
-| Comparação com o mês anterior | Diferença em reais e em percentual contra o mês anterior, e barras com o total de receitas dos últimos 6 meses (mês atual destacado) | Novo |
+| Comparação com o mês anterior | Diferença em reais e em percentual do recebido contra o mês anterior, e barras com o recebido dos últimos 6 meses (mês atual destacado) | Novo |
 
 - **Já recebido** = soma das receitas do período com status `pago`. **Ainda a receber** = soma das com status `pendente`.
+- **Canceladas não contam** em nenhum total, subtotal ou contagem; aparecem na lista, com o ícone cinza.
+- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram três pontinhos no lugar dos valores, para a tela não piscar.
 - Um bloco fixo de "Atrasadas" no topo foi descartado: quem nunca tem atrasadas ficaria com um bloco sempre vazio. Atrasadas aparecem como aviso acima da lista.
 
 ### Seletor de período
@@ -202,12 +204,15 @@ Fica num bloco próprio, acima da lista, nesta ordem: busca, status, categoria, 
   3. **Anteriores**: datas passadas, da mais recente para a mais antiga.
 - Cada bloco tem um título com a quantidade de receitas e o total. Assim, um mês com muitas receitas futuras nunca esconde o dia de hoje.
 - **Dentro de cada bloco, um cartão por dia**, com espaço entre os cartões. O cabeçalho do cartão mostra o dia ("Hoje", "Ontem" ou a data), um complemento ("15 dez · 5 receitas", "em 5 dias") e o subtotal do dia à direita.
-- **Cada linha mostra:** ícone, descrição, selo "parcela 2/3" quando for parcelada, selo da categoria, observação na linha de baixo quando houver, status, valor e ações. As linhas de um mesmo dia são separadas por tracejado.
-- **Status em pílula:** Recebido (lima), Pendente (amarelo `#fff1a8`), Atrasada (coral), Cancelado.
+- **Cada linha mostra:** ícone, descrição, selo "parcela 2/3" quando for parcelada, selo da categoria, observação sempre na linha de baixo do nome quando houver (cortada com reticências em até `800px`, texto inteiro no `title`), status, valor e ações. As linhas de um mesmo dia são separadas por tracejado.
+- **Status em pílula:** Recebido (lima), Pendente (amarelo `#fff1a8`), Atrasada (âmbar `#ffd75e`; quando é de outro mês, "Atrasada · nov"), Cancelado.
 - **Atrasada** é só um jeito de exibir: receita com status `pendente` e data anterior a hoje. No banco ela continua `pendente`.
-- **Ações por linha:** editar e excluir (como hoje), mais o botão **Recebi** nas linhas pendentes ou atrasadas, que marca a receita como recebida em um clique, sem abrir o modal. O botão é uma pílula lima, da mesma altura dos outros ícones.
-- **Aviso de atrasadas:** faixa amarela em formato pílula acima da lista, com a quantidade, o total e o botão "Ver atrasadas", que filtra a lista. Só aparece quando existe alguma atrasada.
+- **Ações por linha:** editar e excluir (como hoje), mais o botão **Recebi** nas linhas pendentes ou atrasadas. O botão é uma pílula lima, da mesma altura dos outros ícones.
+- **Recebi** abre a mesma confirmação do celular ("Marcar como recebida?", com a data do recebimento, que pode ser trocada); ao confirmar, aparece o aviso com "Desfazer", que devolve status e data como estavam.
+- **Excluir** abre o modal de exclusão (ver "Modal de exclusão").
+- **Aviso de atrasadas:** faixa amarela em formato pílula acima da lista, com a quantidade, os meses, o total e o botão "Ver atrasadas", que filtra a lista. Conta todas as pendentes com data anterior a hoje, de qualquer mês, não só as do período. Só aparece quando existe alguma atrasada.
 - **Paginação:** 10 por página por padrão. A contagem segue a ordem em que as linhas aparecem (Hoje, Próximas, Anteriores).
+- **Rodapé:** "N receitas encontradas · R$ total" com os filtros aplicados, a página e os botões Anterior e Próxima.
 
 Descartados na lista: botão de duplicar receita; faixa recolhida "Datas futuras"; lista única sem separação entre os dias.
 
@@ -669,6 +674,8 @@ Largura `440px`, sobre o fundo escurecido e desfocado.
 
 O botão "Excluir" é vermelho-coral (`#e2543a`) com texto branco. É a única cor de perigo do sistema.
 
+Lançamento cancelado: o quadrado do ícone fica neutro (cinza), como na linha da lista.
+
 | O que se exclui | Linha de detalhes | Nota | Botão extra |
 |---|---|---|---|
 | Despesa ou receita | data · categoria · status | — | — |
@@ -787,6 +794,7 @@ A barra lateral do computador vira uma ilha flutuante no pé da tela, solta das 
 - **Receitas e Despesas viram uma tela só**, "Lançamentos", com um seletor Despesas / Receitas no topo.
 - **Configurações e sair** ficam no círculo escuro com as iniciais, no topo da Tela inicial.
 - **O +** abre uma folha de baixo, "O que você quer lançar?", com "Nova despesa" (coral) e "Nova receita" (lima).
+- **"Lançamentos"** abre `/receita`, no lado Receitas, enquanto Despesas não é refeita.
 
 ### Tela inicial
 
@@ -821,6 +829,7 @@ Receitas e Despesas numa tela só. De cima para baixo:
 | Linha do período | À esquerda o botão do período ("Dezembro 2026"); à direita "Dicas · 3" |
 | Bloco do total | "Saídas do mês" (ou "Entradas do mês"; "do período" quando são vários meses), o valor em `28px`, a barra de pago × a pagar e os dois valores embaixo. Nas despesas, uma última linha: "Maior impacto: Peças e insumos · R$ 23.480,00" |
 | Status | Fileira com Todos, Pendente e Pago (ou Recebido), cada um com a contagem. A categoria filtrada aparece aqui com um ✕ |
+| Aviso de atrasadas | Faixa amarela só com a quantidade ("23 receitas atrasadas") e o botão "Ver", que filtra a lista; sem os meses nem o total, que ficam no computador |
 | Lista | Um bloco por dia, com o título do dia ("Hoje, 01/12", "Qui, 03/12") e a quantidade de lançamentos |
 
 **Linha da lista:** um círculo à esquerda, o nome, a categoria e o valor à direita.
@@ -1020,7 +1029,6 @@ A lupa abre a busca em tela cheia, com o campo em foco e uma seta para voltar.
 
 **A data escolhida na confirmação é a que fica gravada** como data do pagamento ou do recebimento. Ela vem preenchida com o dia de hoje.
 
-A data na confirmação e o "Desfazer" não existem no computador; são acréscimos do celular.
 
 ### Ideias descartadas no Celular
 
