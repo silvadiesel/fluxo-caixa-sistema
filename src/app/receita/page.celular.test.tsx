@@ -90,9 +90,9 @@ it("should show the entry total, its breakdown and the status counts", async () 
     expect(dados.setFiltroStatus).toHaveBeenCalledWith("Pendente");
 });
 
-it("should show the overdue breakdown before the daily list and offer to filter by it", async () => {
+it("should show only the overdue count before the daily list and offer to filter by it", async () => {
     const { dados, user } = montar();
-    const aviso = screen.getByText("3 receitas atrasadas · 1 de outubro, 2 de dezembro");
+    const aviso = screen.getByText("3 receitas atrasadas");
     const lista = screen.getByRole("region", { name: "Lista de receitas" });
     expect(aviso).toBeVisible();
     expect(aviso.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

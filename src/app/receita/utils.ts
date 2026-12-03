@@ -76,8 +76,12 @@ export function ehAtrasada(r: ReceitaDadosUI, hoje: string): boolean {
   return r.status === "Pendente" && r.data < hoje;
 }
 
+export function contagemAtrasadas(quantidade: number): string {
+  return quantidade === 1 ? "1 receita atrasada" : `${quantidade} receitas atrasadas`;
+}
+
 export function textoAtrasadas(a: ResumoReceitas["atrasadas"]): string {
-  const contagem = a.quantidade === 1 ? "1 receita atrasada" : `${a.quantidade} receitas atrasadas`;
+  const contagem = contagemAtrasadas(a.quantidade);
   const meses = a.porMes.map(({ mes, quantidade }) =>
     `${quantidade} de ${MESES[Number(mes.slice(5, 7)) - 1].toLowerCase()}`,
   );
