@@ -77,10 +77,10 @@ describe("IncomePage", () => {
         expect(screen.getByRole("button", { name: "Dezembro 2026" })).toBeVisible();
         expect(screen.getByText("Receitas do mês")).toBeVisible();
         expect(screen.getByText((_, elemento) => elemento?.textContent === "R$ 84.320,00")).toBeVisible();
-        const categorias = screen.getByRole("region", { name: "De onde vem" });
+        const categorias = screen.getByRole("region", { name: "Receitas por categoria" });
         expect(within(categorias).getAllByRole("button").map((botao) => botao.textContent))
             .toEqual([expect.stringContaining("Serviços"), expect.stringContaining("Venda de peças")]);
-        expect(screen.getByText("Contra o mês anterior")).toBeVisible();
+        expect(screen.getByText("Comparação com o mês anterior")).toBeVisible();
         expect(screen.getByText("+ R$ 9.040,00")).toBeVisible();
         expect(screen.getByText("▲ 14%")).toBeVisible();
     });
@@ -174,7 +174,7 @@ describe("IncomePage", () => {
     it("should show placeholders in all three cards while loading the list", () => {
         montarTela({ carregando: true, resumo: null, itens: [], grupos: [] });
 
-        for (const name of ["Receitas do mês", "De onde vem", "Contra o mês anterior"]) {
+        for (const name of ["Receitas do mês", "Receitas por categoria", "Comparação com o mês anterior"]) {
             const bloco = screen.getByRole("region", { name });
             expect(within(bloco).getByText("—")).toBeVisible();
         }
@@ -186,12 +186,12 @@ describe("IncomePage", () => {
 
         expect(screen.getByRole("button", { name: "Out – Dez 2026" })).toBeVisible();
         expect(screen.getByText("Receitas do período")).toBeVisible();
-        expect(screen.getByText("Contra o período anterior")).toBeVisible();
+        expect(screen.getByText("Comparação com o período anterior")).toBeVisible();
         expect(screen.getByText("Revisão 1")).toBeVisible();
     });
 
     it("should confirm the selected receipt and keep editing and confirmed deletion working", async () => {
-        const dados = montarTela({ receber: vi.fn().mockResolvedValue(true) });
+        const dados = montarTela({ receber: vi.fn().mockResolvedValue(true), excluir: vi.fn().mockResolvedValue(true) });
         const user = userEvent.setup();
         const bloco = screen.getByRole("region", { name: "Hoje" });
 
@@ -206,8 +206,10 @@ describe("IncomePage", () => {
         expect(dados.editar).toHaveBeenCalledWith(itens[0]);
 
         await user.click(within(bloco).getByRole("button", { name: "Excluir" }));
-        const modal = screen.getByRole("dialog", { name: "Confirmar Exclusão" });
+        const modal = screen.getByRole("dialog", { name: "Excluir receita?" });
+        expect(dados.excluir).not.toHaveBeenCalled();
         await user.click(within(modal).getByRole("button", { name: "Excluir" }));
-        expect(dados.excluir).toHaveBeenCalledWith(itens[0]);
+        expect(dados.excluir).toHaveBeenCalledExactlyOnceWith(itens[0]);
+        expect(screen.queryByRole("dialog", { name: "Excluir receita?" })).not.toBeInTheDocument();
     });
 });

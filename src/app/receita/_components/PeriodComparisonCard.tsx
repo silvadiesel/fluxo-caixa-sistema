@@ -18,7 +18,7 @@ export function PeriodComparisonCard({ umMes, ultimoMes, comparacao, meses, erro
     return (
         <section aria-labelledby="titulo-comparacao-receitas" className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-3">
             <h2 id="titulo-comparacao-receitas" className="text-[11.5px] font-extrabold tracking-[0.07em] text-muted-foreground uppercase">
-                {umMes ? "Contra o mês anterior" : "Contra o período anterior"}
+                {umMes ? "Comparação com o mês anterior" : "Comparação com o período anterior"}
             </h2>
             {erro ? <p className="mt-2 text-sm text-muted-foreground">Não foi possível carregar</p> : (
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5">

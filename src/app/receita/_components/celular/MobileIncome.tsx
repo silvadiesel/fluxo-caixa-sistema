@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { DeleteEntrySheet } from "@/components/lancamento/DeleteEntrySheet";
 import { useBusca } from "@/lib/hooks/useBusca";
 import type { OrdemLista } from "@/lib/types/receitaLista.types";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { ehUmMes } from "@/lib/utils/periodo";
 import type { useReceita } from "../../useReceita";
+import { receitaParaLancamento } from "../../utils";
 import { MobileOverdueNotice } from "./MobileOverdueNotice";
 import { ConfirmReceiptSheet } from "./ConfirmReceiptSheet";
 import { IncomeDetailsSheet } from "./IncomeDetailsSheet";
@@ -17,7 +19,7 @@ import { MobileTotalCard } from "./MobileTotalCard";
 type Tela = ReturnType<typeof useReceita>;
 type FolhaAberta =
     | { tipo: "periodo" | "filtros" }
-    | { tipo: "conta" | "baixa"; receita: ReceitaDadosUI }
+    | { tipo: "conta" | "baixa" | "exclusao"; receita: ReceitaDadosUI }
     | null;
 
 const botaoLista = "min-h-11 cursor-pointer rounded-full border bg-card px-4 text-sm font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -29,6 +31,7 @@ function useReceitasCelular(tela: Tela) {
     const fechar = () => setFolha(null);
     const abrirConta = (receita: ReceitaDadosUI) => setFolha({ tipo: "conta", receita });
     const abrirBaixa = (receita: ReceitaDadosUI) => setFolha({ tipo: "baixa", receita });
+    const abrirExclusao = (receita: ReceitaDadosUI) => setFolha({ tipo: "exclusao", receita });
     const filtrosAtivos = Number(tela.ordem !== "hoje") + Number(tela.filtroCategoria !== "todas");
 
     function editar(receita: ReceitaDadosUI) {
@@ -49,7 +52,7 @@ function useReceitasCelular(tela: Tela) {
     }
 
     return {
-        folha, setFolha, fechar, abrirConta, abrirBaixa, buscar, editar,
+        folha, setFolha, fechar, abrirConta, abrirBaixa, abrirExclusao, buscar, editar,
         filtrosAtivos, limparFiltros, aplicarFiltros,
     };
 }
@@ -103,11 +106,17 @@ export function MobileIncome({ tela }: { tela: Tela }) {
             )}
             {folha?.tipo === "conta" && (
                 <IncomeDetailsSheet receita={folha.receita} hoje={tela.hoje} onFechar={fechar}
-                    onEditar={() => celular.editar(folha.receita)} onReceber={() => abrirBaixa(folha.receita)} />
+                    onEditar={() => celular.editar(folha.receita)} onReceber={() => abrirBaixa(folha.receita)}
+                    onExcluir={() => celular.abrirExclusao(folha.receita)} />
             )}
             {folha?.tipo === "baixa" && (
                 <ConfirmReceiptSheet receita={folha.receita} hoje={tela.hoje} onFechar={fechar}
                     onConfirmar={(data) => tela.receber(folha.receita, data)} />
+            )}
+            {folha?.tipo === "exclusao" && (
+                <DeleteEntrySheet lancamento={receitaParaLancamento(folha.receita)}
+                    onOpenChange={(aberto) => { if (!aberto) fechar(); }}
+                    onExcluir={() => tela.excluir(folha.receita)} />
             )}
         </main>
     );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { agruparLista, complementoDoDia, ehAtrasada, parcelaDe, textoAtrasadas } from "./utils";
+import { parcelaDe } from "@/lib/utils/lancamento";
+import { agruparLista, complementoDoDia, ehAtrasada, textoAtrasadas } from "./utils";
 
 const hoje = "2026-12-15";
 

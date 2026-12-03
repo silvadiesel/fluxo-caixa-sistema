@@ -11,7 +11,7 @@ import { limitesDoPeriodo } from "@/lib/utils/periodo";
 import { qs } from "@/lib/utils/queryUtils";
 import { useReceitaAcoes } from "./useReceitaAcoes";
 import { useReceitaDados, type PaginacaoReceitas } from "./useReceitaDados";
-import { agruparLista, apiToUiStatus, uiToApiStatus, type StatusUI } from "./utils";
+import { agruparLista, apiToUiStatus, receitaParaLancamento, uiToApiStatus, type StatusUI } from "./utils";
 
 const primeiraPagina = { inicio: 1, page: 1 };
 
@@ -77,16 +77,7 @@ export function useReceita() {
   }
 
   function editar(r: ReceitaDadosUI) {
-    abrirEdicao({
-      id: r.id,
-      tipo: "receita",
-      descricao: r.descricao,
-      categoria: r.categoria,
-      valor: r.valor,
-      data: r.data,
-      status: uiToApiStatus[r.status],
-      observacoes: r.observacoes ?? null,
-    });
+    abrirEdicao(receitaParaLancamento(r));
   }
 
   return {

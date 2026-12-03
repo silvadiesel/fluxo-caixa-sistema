@@ -14,7 +14,7 @@ export function IncomeSourcesCard({ categorias = [], selecionada, erro, onSeleci
     return (
         <section aria-labelledby="titulo-categorias-receitas" className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-4">
             <h2 id="titulo-categorias-receitas" className="mb-2 font-titulo text-[17px] font-extrabold tracking-[-0.02em]">
-                De onde vem
+                Receitas por categoria
             </h2>
             {maior ? (
                 <>

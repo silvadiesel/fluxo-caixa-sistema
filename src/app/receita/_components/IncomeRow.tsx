@@ -1,10 +1,10 @@
 import { ArrowUpRight, Check, Pencil, Trash2 } from "lucide-react";
-import { ModalDelete } from "@/components/deleteModal";
 import { Button } from "@/components/ui/button";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { cn } from "@/lib/utils";
 import { mesCurto, moeda } from "@/lib/utils/resumoUtils";
-import { ehAtrasada, parcelaDe } from "../utils";
+import { parcelaDe } from "@/lib/utils/lancamento";
+import { ehAtrasada } from "../utils";
 
 type IncomeRowProps = {
     receita: ReceitaDadosUI;
@@ -33,7 +33,7 @@ export function IncomeRow({ receita, hoje, onReceber, onEditar, onExcluir }: Inc
 
     return (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3.25 sm:flex-nowrap">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-lima">
+            <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", receita.status === "Cancelado" ? "bg-border text-muted-foreground" : "bg-lima")}>
                 <ArrowUpRight aria-hidden className="size-4.5" />
             </span>
             <div className="min-w-0 basis-[calc(100%-3rem)] sm:flex-1">
@@ -44,7 +44,7 @@ export function IncomeRow({ receita, hoje, onReceber, onEditar, onExcluir }: Inc
                     {parcela && <span className={cn(selo, "shrink-0")}>parcela {parcela}</span>}
                     <span title={receita.categoria} className={cn(selo, "max-w-40 shrink-0")}>{receita.categoria}</span>
                 </div>
-                {observacao && <p title={receita.observacoes} className="truncate text-xs font-medium text-muted-foreground">Observação: {observacao}</p>}
+                {observacao && <p title={receita.observacoes} className="max-w-200 truncate text-xs font-medium text-muted-foreground">Observação: {observacao}</p>}
             </div>
             <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold whitespace-nowrap", coresStatus[status])}>
                 {status}{statusComMes && ` · ${mesCurto(receita.data)}`}
@@ -61,16 +61,9 @@ export function IncomeRow({ receita, hoje, onReceber, onEditar, onExcluir }: Inc
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="Editar" title="Editar" className={botaoIcone} onClick={onEditar}>
                     <Pencil aria-hidden className="size-3.75" />
                 </Button>
-                <ModalDelete
-                    itemName={receita.descricao}
-                    itemType="receita"
-                    onConfirm={onExcluir}
-                    trigger={
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label="Excluir" title="Excluir" className={botaoIcone}>
-                            <Trash2 aria-hidden className="size-3.75" />
-                        </Button>
-                    }
-                />
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="Excluir" title="Excluir" className={botaoIcone} onClick={onExcluir}>
+                    <Trash2 aria-hidden className="size-3.75" />
+                </Button>
             </div>
         </div>
     );

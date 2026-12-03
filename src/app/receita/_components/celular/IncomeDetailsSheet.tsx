@@ -12,6 +12,7 @@ type IncomeDetailsSheetProps = {
     onFechar(): void;
     onEditar(): void;
     onReceber(): void;
+    onExcluir(): void;
 };
 
 const statusClasses = {
@@ -21,7 +22,7 @@ const statusClasses = {
     Cancelado: "bg-divisoria",
 };
 
-export function IncomeDetailsSheet({ receita, hoje, onFechar, onEditar, onReceber }: IncomeDetailsSheetProps) {
+export function IncomeDetailsSheet({ receita, hoje, onFechar, onEditar, onReceber, onExcluir }: IncomeDetailsSheetProps) {
     const { descricao, categoria, data, status, valor, observacoes } = receita;
     const situacao = ehAtrasada(receita, hoje) ? "Atrasada" : status;
     const detalhe = "flex items-start justify-between gap-3 border-t border-divisoria py-2.5";
@@ -53,8 +54,8 @@ export function IncomeDetailsSheet({ receita, hoje, onFechar, onEditar, onRecebe
                 </dl>
             </div>
             <div className="mt-3 flex shrink-0 gap-2">
-                <button type="button" aria-label="Excluir" disabled
-                    className={cn(botaoFolhaCls, "grid w-12 flex-none cursor-default place-items-center text-destructive opacity-50")}>
+                <button type="button" aria-label="Excluir" onClick={onExcluir}
+                    className={cn(botaoFolhaCls, "grid w-12 flex-none place-items-center text-destructive")}>
                     <Trash2 aria-hidden className="size-4.5" />
                 </button>
                 <button type="button" onClick={onEditar} className={cn(botaoFolhaCls, "flex items-center justify-center gap-1.5")}>

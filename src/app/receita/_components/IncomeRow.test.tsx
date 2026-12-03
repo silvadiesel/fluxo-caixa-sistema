@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
@@ -53,7 +53,7 @@ describe("IncomeRow", () => {
         expect(descricao.compareDocumentPosition(observacao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it("should edit the receipt and delete it only after confirmation", async () => {
+    it("should offer editing and deletion for the selected receipt", async () => {
         const { onEditar, onExcluir } = montarReceita();
         const user = userEvent.setup();
 
@@ -61,9 +61,6 @@ describe("IncomeRow", () => {
         expect(onEditar).toHaveBeenCalledOnce();
 
         await user.click(screen.getByRole("button", { name: "Excluir" }));
-        expect(onExcluir).not.toHaveBeenCalled();
-        const modal = screen.getByRole("dialog", { name: "Confirmar Exclusão" });
-        await user.click(within(modal).getByRole("button", { name: "Excluir" }));
         expect(onExcluir).toHaveBeenCalledOnce();
     });
 

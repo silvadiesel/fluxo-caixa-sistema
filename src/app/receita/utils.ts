@@ -1,4 +1,5 @@
 import dayjs from "@/lib/config/dayjs.config";
+import type { Lancamento } from "@/lib/types/lancamento.types";
 import type { OrdemLista, ResumoReceitas, TotalQtd } from "@/lib/types/receitaLista.types";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { MESES } from "@/lib/utils/periodo";
@@ -17,6 +18,19 @@ export const apiToUiStatus: Record<StatusAPI, Exclude<StatusUI, "todos">> = {
   pendente: "Pendente",
   cancelado: "Cancelado",
 };
+
+export function receitaParaLancamento(receita: ReceitaDadosUI): Lancamento {
+  return {
+    id: receita.id,
+    tipo: "receita",
+    descricao: receita.descricao,
+    categoria: receita.categoria,
+    valor: receita.valor,
+    data: receita.data,
+    status: uiToApiStatus[receita.status],
+    observacoes: receita.observacoes ?? null,
+  };
+}
 
 export type BlocoLista = "hoje" | "proximas" | "anteriores";
 
@@ -60,10 +74,6 @@ export function agruparLista(
 
 export function ehAtrasada(r: ReceitaDadosUI, hoje: string): boolean {
   return r.status === "Pendente" && r.data < hoje;
-}
-
-export function parcelaDe(descricao: string): string | null {
-  return descricao.match(/\((\d+\/\d+)\)$/)?.[1] ?? null;
 }
 
 export function textoAtrasadas(a: ResumoReceitas["atrasadas"]): string {

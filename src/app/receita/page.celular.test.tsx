@@ -139,14 +139,13 @@ it("should send one request on double click and allow a retry after failure", as
     expect(screen.queryByRole("dialog", { name: "Marcar como recebida?" })).not.toBeInTheDocument();
 });
 
-it("should show the full receipt details and offer editing while deletion is disabled", async () => {
+it("should show the full receipt details and offer editing", async () => {
     const { dados, user } = montar();
     await user.click(screen.getByRole("button", { name: /^Venda de turbina/ }));
     const conta = within(screen.getByRole("dialog", { name: "Venda de turbina" }));
     for (const texto of ["Receita", "Peças", "15/10/2026", "Atrasada", "R$ 4.800,00", atrasada.observacoes!]) {
         expect(conta.getByText(texto)).toBeVisible();
     }
-    expect(conta.getByRole("button", { name: "Excluir" })).toBeDisabled();
     await user.click(conta.getByRole("button", { name: "Recebi" }));
     expect(screen.getByRole("dialog", { name: "Marcar como recebida?" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
@@ -155,6 +154,30 @@ it("should show the full receipt details and offer editing while deletion is dis
     await user.click(within(screen.getByRole("dialog", { name: "Venda de turbina" })).getByRole("button", { name: "Editar" }));
     expect(dados.editar).toHaveBeenCalledWith(atrasada);
     expect(screen.queryByRole("dialog", { name: "Venda de turbina" })).not.toBeInTheDocument();
+});
+
+it("should confirm mobile deletion from the receipt details and allow a retry", async () => {
+    const resultado = Promise.withResolvers<boolean>();
+    const excluir = vi.fn().mockReturnValueOnce(resultado.promise).mockResolvedValueOnce(true);
+    const { user } = montar({ excluir });
+    await user.click(screen.getByRole("button", { name: /^Revisão de motor/ }));
+    const conta = within(screen.getByRole("dialog", { name: "Revisão de motor" }));
+    await user.click(conta.getByRole("button", { name: "Excluir" }));
+
+    const folha = within(screen.getByRole("dialog", { name: "Excluir receita?" }));
+    const confirmar = folha.getByRole("button", { name: "Excluir" });
+    expect(folha.getByText("Revisão de motor")).toBeVisible();
+    expect(excluir).not.toHaveBeenCalled();
+
+    await user.dblClick(confirmar);
+    expect(excluir).toHaveBeenCalledExactlyOnceWith(receita);
+    expect(confirmar).toBeDisabled();
+    await act(() => resultado.resolve(false));
+    expect(confirmar).toBeEnabled();
+
+    await user.click(confirmar);
+    expect(excluir).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("dialog", { name: "Excluir receita?" })).not.toBeInTheDocument();
 });
 
 it("should request the next page and keep the current list visible while it loads", async () => {

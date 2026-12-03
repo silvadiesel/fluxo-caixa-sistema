@@ -126,7 +126,7 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 
 ```
 ┌────────┐  Receitas  [‹ Dezembro 2026 ▾ ›]   [ Buscar em tudo… Ctrl K ] [Dicas 4] [+ Nova receita]
-│ menu   │  ┌ RECEITAS DO MÊS (lima) ─────┐┌ De onde vem ──────┐┌ CONTRA MÊS ANTERIOR ┐
+│ menu   │  ┌ RECEITAS DO MÊS (lima) ─────┐┌ Por categoria ────┐┌ COMPARAÇÃO ─────────┐
 │        │  │ R$ total                    ││ categorias em     ││ + R$ · ▲ %          │
 │        │  │ ▓▓▓▓▓▓▓▓▓░░ recebido/a rec. ││ barras            ││ barras de 6 meses   │
 │        │  │ N receitas · média          │└───────────────────┘└─────────────────────┘
@@ -149,7 +149,7 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 | Título "Receitas" e botão Nova Receita | Cabeçalho; o botão abre o modal |
 | Card com o total de receitas do mês (ou filtradas) | Bloco lima "Receitas do mês" |
 | Card de média ("Valor médio") | Linha "Média por receita" no bloco lima |
-| Card "Categoria com Maior Receita" | Primeiro item do bloco "De onde vem" |
+| Card "Categoria com Maior Receita" | Primeiro item do bloco "Receitas por categoria" |
 | Busca por descrição ou observação (sem acento, até 200 caracteres) | Campo de busca na barra de filtros |
 | Filtro de categoria ("Todas as categorias" + lista) | Seleção na barra de filtros |
 | Filtro de status: todos, Recebido, Pendente, Cancelado | Botões lado a lado, cada um com a contagem |
@@ -164,8 +164,8 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 | Bloco | Conteúdo | Situação |
 |---|---|---|
 | Receitas do mês | Total do período; barra "já recebido × ainda a receber"; quantidade de receitas; média por receita | Total e média já existem; a barra é nova |
-| De onde vem | Categorias de receita em barras, da maior para a menor, com o valor. Clicar numa categoria filtra a lista por ela | Novo |
-| Contra o mês anterior | Diferença em reais e em percentual contra o mês anterior, e barras com o total de receitas dos últimos 6 meses (mês atual destacado) | Novo |
+| Receitas por categoria | Categorias de receita em barras, da maior para a menor, com o valor. Clicar numa categoria filtra a lista por ela | Novo |
+| Comparação com o mês anterior | Diferença em reais e em percentual contra o mês anterior, e barras com o total de receitas dos últimos 6 meses (mês atual destacado) | Novo |
 
 - **Já recebido** = soma das receitas do período com status `pago`. **Ainda a receber** = soma das com status `pendente`.
 - Um bloco fixo de "Atrasadas" no topo foi descartado: quem nunca tem atrasadas ficaria com um bloco sempre vazio. Atrasadas aparecem como aviso acima da lista.
@@ -259,7 +259,7 @@ A estrutura é a mesma de Receitas, com tudo o que está descrito lá: seletor d
 | Pendente com data passada | "Atrasada" | "Vencida" |
 | Botão de um clique | "Recebi" | "Paguei" |
 | Bloco do total | "Receitas do mês": já recebido × ainda a receber | "Despesas do mês": já pago × ainda a pagar |
-| Bloco de categorias | "De onde vem" | "Para onde vai" |
+| Bloco de categorias | "Receitas por categoria" | "Despesas por categoria" |
 | Botão do cabeçalho e do modal | Nova receita / Adicionar receita | Nova despesa / Adicionar despesa |
 | Bloco do valor no modal | Lima | Coral |
 | Texto de ajuda das observações | "Informações adicionais (opcional)" | "Informações adicionais sobre a despesa..." |
@@ -271,7 +271,7 @@ O selo "Pago" continua em lima e o botão "Paguei" também: lima é a cor de "re
 | Hoje | Na tela nova |
 |---|---|
 | Título "Despesas" e botão Nova Despesa | Cabeçalho; o botão abre o modal |
-| Card "Categoria com Maior Despesa" | Primeiro item do bloco "Para onde vai" |
+| Card "Categoria com Maior Despesa" | Primeiro item do bloco "Despesas por categoria" |
 | Card com o total de despesas do mês (ou filtradas) | Bloco coral "Despesas do mês" |
 | Card de média por transação | Linha "Média por despesa" no bloco coral |
 | Busca, filtro de categoria, filtro de status (todos, pago, pendente, cancelado), itens por página (5, 10, 20, 50), mês e ano | Iguais aos de Receitas |
@@ -280,9 +280,9 @@ O selo "Pago" continua em lima e o botão "Paguei" também: lima é a cor de "re
 
 ### O que é novo só em Despesas
 
-- **Seta por categoria:** no bloco "Para onde vai", cada categoria mostra a variação contra o mês anterior: ▲ em coral quando subiu, ▼ em lima quando caiu, "igual" quando não mudou. Serve para perceber um custo saindo do controle.
+- **Seta por categoria:** no bloco "Despesas por categoria", cada categoria mostra a variação contra o mês anterior: ▲ em coral quando subiu, ▼ em lima quando caiu, "igual" quando não mudou. Serve para perceber um custo saindo do controle.
 - **Aviso com os próximos 7 dias:** a faixa amarela acima da lista mostra as vencidas (quantidade e total) e, na sequência, quantas despesas vencem nos próximos 7 dias e quanto somam. O botão é "Ver vencidas". As regras são as do Calendário (`src/app/calendario/useCalendario.ts`): vencida = pendente com `diasRestantes < 0`; próximos 7 dias = pendente com `diasRestantes` de 0 a 7.
-- **Contra o mês anterior:** quando as despesas sobem, o selo de percentual fica em coral (em Receitas, subir é lima).
+- **Comparação com o mês anterior:** quando as despesas sobem, o selo de percentual fica em coral (em Receitas, subir é lima).
 
 Descartados em Despesas: faixa fixa "ainda não lançadas este mês" acima da lista (virou uma dica, ver abaixo); "73% das entradas do mês" dentro do bloco do total (virou uma dica).
 

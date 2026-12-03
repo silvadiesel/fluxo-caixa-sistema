@@ -1,4 +1,5 @@
-import type { TipoLancamento } from "@/lib/types/lancamento.types";
+import dayjs from "@/lib/config/dayjs.config";
+import type { Lancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 
 const TEXTOS = {
     receita: {
@@ -23,6 +24,21 @@ const TEXTOS = {
 
 export function textosDoTipo<T extends TipoLancamento>(tipo: T): (typeof TEXTOS)[T] {
     return TEXTOS[tipo];
+}
+
+export function parcelaDe(descricao: string): string | null {
+    return descricao.match(/\((\d+\/\d+)\)$/)?.[1] ?? null;
+}
+
+export function detalheDoLancamento(lancamento: Lancamento, hoje: string): string {
+    const { tipo, data, categoria, status, descricao } = lancamento;
+    const dia = dayjs(data);
+    const dataCurta = `${dia.date()} ${dia.format("MMMM").slice(0, 3)}`;
+    const pendente = data < hoje ? (tipo === "receita" ? "Atrasada" : "Vencida") : "Pendente";
+    const rotulo = { pago: textosDoTipo(tipo).pago, pendente, cancelado: "Cancelado" }[status];
+    const parcela = parcelaDe(descricao);
+    const detalhe = `${dataCurta} · ${categoria} · ${rotulo}`;
+    return parcela ? `${detalhe} · parcela ${parcela}` : detalhe;
 }
 
 export function semAcento(texto: string): string {
