@@ -8,6 +8,7 @@ import { AvisoAtrasadas } from "./_components/AvisoAtrasadas";
 import { BarraFiltros } from "./_components/BarraFiltros";
 import { BlocoReceitasMes } from "./_components/BlocoReceitasMes";
 import { CabecalhoReceitas } from "./_components/CabecalhoReceitas";
+import { ConfirmarRecebimento } from "./_components/ConfirmarRecebimento";
 import { ContraPeriodo } from "./_components/ContraPeriodo";
 import { DeOndeVem } from "./_components/DeOndeVem";
 import { EstadoVazio } from "./_components/EstadoVazio";
@@ -27,7 +28,7 @@ export default function ReceitaPage() {
 
 function ReceitaConteudo() {
     const tela = useReceita();
-    const [, setReceitaParaReceber] = useState<ReceitaDadosUI | null>(null);
+    const [receitaParaReceber, setReceitaParaReceber] = useState<ReceitaDadosUI | null>(null);
     const resumo = tela.erro ? null : tela.resumo;
     const umMes = ehUmMes(tela.periodo);
 
@@ -69,6 +70,13 @@ function ReceitaConteudo() {
 
             {resumo && <RodapeLista encontradas={resumo.encontradas} pagina={tela.page}
                 totalPaginas={tela.totalPaginas} onPaginaChange={tela.irParaPagina} />}
+
+            {receitaParaReceber && (
+                <ConfirmarRecebimento receita={receitaParaReceber} hoje={tela.hoje}
+                    onOpenChange={(aberto) => { if (!aberto) setReceitaParaReceber(null); }}
+                    onConfirmar={(data) => tela.receber(receitaParaReceber, data)}
+                />
+            )}
         </main>
     );
 }

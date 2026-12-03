@@ -1,5 +1,8 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AvisosToaster } from "@/components/AvisosToaster";
 import type { ListaReceitasResposta, ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { useReceita } from "./useReceita";
 
@@ -21,6 +24,34 @@ beforeEach(() => {
     estado.params = new URLSearchParams();
     estado.user = null;
     estado.versao = 0;
+});
+
+describe("useReceita receipt confirmation", () => {
+    it("should update only status and date when receiving and restore both when undoing", async () => {
+        const receita = {
+            id: 1, usuarioId: 1, descricao: "Revisão", categoria: "Serviços", valor: 4800,
+            status: "Pendente" as const, data: "2026-12-10", observacoes: "Conferir recibo",
+        };
+        const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
+        vi.stubGlobal("fetch", fetchMock);
+        render(createElement(AvisosToaster));
+        const { result } = renderHook(() => useReceita());
+
+        await act(async () => {
+            expect(await result.current.receber(receita, "2026-12-12")).toBe(true);
+        });
+        expect(await screen.findByRole("status")).toHaveTextContent("Revisão marcada como recebida");
+        await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+        expect(await screen.findByText("A receita voltou para Pendente")).toBeVisible();
+
+        const patches = fetchMock.mock.calls.map(([url, init]) => ({
+            url, metodo: init?.method, corpo: JSON.parse(String(init?.body)),
+        }));
+        expect(patches).toEqual([
+            { url: "/api/receitaApi/1", metodo: "PATCH", corpo: { status: "pago", data: "2026-12-12" } },
+            { url: "/api/receitaApi/1", metodo: "PATCH", corpo: { status: "pendente", data: "2026-12-10" } },
+        ]);
+    });
 });
 
 afterEach(() => {

@@ -190,14 +190,17 @@ describe("ReceitaPage", () => {
         expect(screen.getByText("Revisão 1")).toBeVisible();
     });
 
-    it("should prepare the receive action and keep editing and confirmed deletion working", async () => {
-        const dados = montarTela();
+    it("should confirm the selected receipt and keep editing and confirmed deletion working", async () => {
+        const dados = montarTela({ receber: vi.fn().mockResolvedValue(true) });
         const user = userEvent.setup();
         const bloco = screen.getByRole("region", { name: "Hoje" });
 
         await user.click(within(bloco).getByRole("button", { name: "Recebi" }));
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        const confirmacao = screen.getByRole("dialog", { name: "Marcar como recebida?" });
         expect(dados.receber).not.toHaveBeenCalled();
+        await user.click(within(confirmacao).getByRole("button", { name: "Sim, recebi" }));
+        expect(dados.receber).toHaveBeenCalledWith(itens[0], hoje);
+        expect(screen.queryByRole("dialog", { name: "Marcar como recebida?" })).not.toBeInTheDocument();
 
         await user.click(within(bloco).getByRole("button", { name: "Editar" }));
         expect(dados.editar).toHaveBeenCalledWith(itens[0]);
