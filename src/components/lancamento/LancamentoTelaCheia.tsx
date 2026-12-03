@@ -31,7 +31,6 @@ export function LancamentoTelaCheia({
     onOpenChange,
     onSalvo,
 }: LancamentoTelaCheiaProps) {
-    const Tipo = tipo === "receita" ? "Receita" : "Despesa";
     const f = useLancamentoForm({
         tipo,
         lancamento,
@@ -40,12 +39,6 @@ export function LancamentoTelaCheia({
             onOpenChange(false);
             onSalvo();
         },
-        mensagemSucesso: ({ editando, parcelas }) =>
-            editando
-                ? "✓ Alterações salvas"
-                : parcelas > 1
-                  ? `✓ ${parcelas} parcelas adicionadas`
-                  : `✓ ${Tipo} adicionada`,
     });
 
     // Mesma trava do modal: fechar no meio do envio deixaria o envio órfão.

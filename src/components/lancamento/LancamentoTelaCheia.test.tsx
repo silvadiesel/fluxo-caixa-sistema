@@ -1,14 +1,13 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AvisosToaster } from "@/components/AvisosToaster";
 import { LancamentoTelaCheia } from "./LancamentoTelaCheia";
 
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" } }),
 }));
-
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const categorias = [
     { id: 1, usuarioId: 1, natureza: "despesa", nome: "Peças e insumos", ativo: true },
@@ -20,7 +19,6 @@ let salvarPendura = false;
 
 beforeEach(() => {
     salvarPendura = false;
-    vi.mocked(toast.success).mockReset();
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (url: string) => {
         if (url.startsWith("/api/categoriaApi")) {
@@ -32,9 +30,17 @@ beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock);
 });
 
+afterEach(() => {
+    cleanup();
+    for (const aviso of toast.getToasts()) toast.dismiss(aviso.id);
+});
+
 function abrirTela(props: Partial<Parameters<typeof LancamentoTelaCheia>[0]> = {}) {
     return render(
-        <LancamentoTelaCheia tipo="despesa" open onOpenChange={() => {}} onSalvo={() => {}} {...props} />,
+        <>
+            <LancamentoTelaCheia tipo="despesa" open onOpenChange={() => {}} onSalvo={() => {}} {...props} />
+            <AvisosToaster />
+        </>,
     );
 }
 
@@ -127,7 +133,7 @@ describe("LancamentoTelaCheia", () => {
         expect(numero()).toHaveTextContent("59");
     });
 
-    it("avisa ao salvar uma despesa", async () => {
+    it("should confirm that the expense was added", async () => {
         const user = userEvent.setup();
         const onSalvo = vi.fn();
         abrirTela({ onSalvo });
@@ -136,10 +142,10 @@ describe("LancamentoTelaCheia", () => {
         await user.click(screen.getByRole("button", { name: "Adicionar despesa" }));
 
         await waitFor(() => expect(onSalvo).toHaveBeenCalled());
-        expect(toast.success).toHaveBeenCalledWith("✓ Despesa adicionada", { icon: null });
+        expect(await screen.findByText("Despesa adicionada")).toBeInTheDocument();
     });
 
-    it("avisa quantas parcelas foram salvas", async () => {
+    it("should confirm how many installments were added", async () => {
         const user = userEvent.setup();
         abrirTela();
         await preencherObrigatorios(user);
@@ -149,7 +155,7 @@ describe("LancamentoTelaCheia", () => {
 
         await user.click(screen.getByRole("button", { name: "Adicionar despesa" }));
 
-        await waitFor(() => expect(toast.success).toHaveBeenCalledWith("✓ 3 parcelas adicionadas", { icon: null }));
+        expect(await screen.findByText("3 parcelas adicionadas")).toBeInTheDocument();
     });
 
     it("não deixa fechar enquanto salva", async () => {

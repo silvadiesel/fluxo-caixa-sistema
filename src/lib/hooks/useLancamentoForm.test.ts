@@ -1,20 +1,14 @@
-import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
+import { createElement } from "react";
+import { toast } from "sonner";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AvisosToaster } from "@/components/AvisosToaster";
 import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento } from "@/lib/types/lancamento.types";
 import { useLancamentoForm } from "./useLancamentoForm";
 
-const mocks = vi.hoisted(() => ({
-    toastSuccess: vi.fn(),
-    toastError: vi.fn(),
-}));
-
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" } }),
-}));
-
-vi.mock("sonner", () => ({
-    toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
 
 const fetchMock = vi.fn();
@@ -42,8 +36,12 @@ beforeEach(() => {
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(respostaOk());
     vi.stubGlobal("fetch", fetchMock);
-    mocks.toastSuccess.mockClear();
-    mocks.toastError.mockClear();
+    render(createElement(AvisosToaster));
+});
+
+afterEach(() => {
+    cleanup();
+    for (const aviso of toast.getToasts()) toast.dismiss(aviso.id);
 });
 
 describe("useLancamentoForm", () => {
@@ -104,35 +102,36 @@ describe("useLancamentoForm", () => {
         expect(result.current.podeParcelar).toBe(true);
     });
 
-    it("salva cada parcela como um lançamento com (n/N) na descrição", async () => {
+    it("should save each installment as an entry and show the total saved", async () => {
         const onSalvo = vi.fn();
         const { result } = renderHook(() =>
             useLancamentoForm({ tipo: "receita", dataInicial: "2026-12-15", onSalvo }),
         );
 
         act(() => {
-            result.current.setValor("300");
+            result.current.setValor("400");
             result.current.setDescricao("X");
             result.current.setCategoria("Serviços");
         });
         act(() => result.current.parcelas.alternar());
-        act(() => result.current.parcelas.definirNumero("3"));
+        act(() => result.current.parcelas.definirNumero("4"));
         let salvou = false;
         await act(async () => {
             salvou = await result.current.salvar();
         });
 
         expect(salvou).toBe(true);
-        expect(fetchMock).toHaveBeenCalledTimes(3);
-        for (let i = 0; i < 3; i++) {
+        expect(fetchMock).toHaveBeenCalledTimes(4);
+        for (let i = 0; i < 4; i++) {
             expect(fetchMock.mock.calls[i][0]).toBe("/api/receitaApi");
             expect(fetchMock.mock.calls[i][1].method).toBe("POST");
         }
-        expect([0, 1, 2].map((i) => corpoDa(i).descricao)).toEqual(["X (1/3)", "X (2/3)", "X (3/3)"]);
-        expect([0, 1, 2].map((i) => corpoDa(i).data)).toEqual([
+        expect([0, 1, 2, 3].map((i) => corpoDa(i).descricao)).toEqual(["X (1/4)", "X (2/4)", "X (3/4)", "X (4/4)"]);
+        expect([0, 1, 2, 3].map((i) => corpoDa(i).data)).toEqual([
             "2026-12-15",
             "2027-01-15",
             "2027-02-15",
+            "2027-03-15",
         ]);
         expect(corpoDa(0)).toMatchObject({
             valor: 100,
@@ -140,18 +139,16 @@ describe("useLancamentoForm", () => {
             status: "pendente",
             usuarioId: 1,
         });
-        expect(mocks.toastSuccess).toHaveBeenCalledWith(
-            "3 receitas parceladas adicionadas com sucesso!",
-            { description: "3 parcelas foram cadastradas." },
-        );
+        expect(await screen.findByText("4 parcelas adicionadas")).toBeInTheDocument();
         expect(onSalvo).toHaveBeenCalledOnce();
     });
 
-    it("avisa quantas parcelas foram salvas quando uma falha, e fecha para recarregar", async () => {
+    it("should report the unsaved installment and close after a partial save", async () => {
         fetchMock
             .mockResolvedValueOnce(respostaOk())
-            .mockResolvedValueOnce({ ok: false, json: async () => ({ error: "Dados inválidos" }) })
-            .mockResolvedValueOnce(respostaOk());
+            .mockResolvedValueOnce(respostaOk())
+            .mockResolvedValueOnce(respostaOk())
+            .mockResolvedValueOnce({ ok: false, json: async () => ({ error: "Dados inválidos" }) });
         const onSalvo = vi.fn();
         const { result } = renderHook(() =>
             useLancamentoForm({ tipo: "receita", dataInicial: "2026-12-15", onSalvo }),
@@ -163,18 +160,19 @@ describe("useLancamentoForm", () => {
             result.current.setCategoria("Serviços");
         });
         act(() => result.current.parcelas.alternar());
-        act(() => result.current.parcelas.definirNumero("3"));
+        act(() => result.current.parcelas.definirNumero("4"));
         await act(async () => {
             await result.current.salvar();
         });
 
-        expect(fetchMock).toHaveBeenCalledTimes(3);
-        expect(mocks.toastError).toHaveBeenCalledWith("2 de 3 parcelas salvas", expect.anything());
-        expect(mocks.toastSuccess).not.toHaveBeenCalled();
+        expect(fetchMock).toHaveBeenCalledTimes(4);
+        expect(await screen.findByText("3 de 4 parcelas salvas")).toBeInTheDocument();
+        expect(screen.getByText("A parcela 4/4 ficou de fora.")).toBeInTheDocument();
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
         expect(onSalvo).toHaveBeenCalledOnce();
     });
 
-    it("não fecha nem mostra sucesso quando nenhuma parcela é salva", async () => {
+    it("should keep the form open when the network fails before any installment is saved", async () => {
         fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
         vi.spyOn(console, "error").mockImplementation(() => {});
         const onSalvo = vi.fn();
@@ -193,10 +191,9 @@ describe("useLancamentoForm", () => {
             await result.current.salvar();
         });
 
-        expect(mocks.toastSuccess).not.toHaveBeenCalled();
-        expect(mocks.toastError).toHaveBeenCalledWith("0 de 3 parcelas salvas", {
-            description: "Não foi possível conectar ao servidor.",
-        });
+        expect(await screen.findByText("Sem conexão com a internet")).toBeInTheDocument();
+        expect(screen.getByText("A receita não foi salva.")).toBeInTheDocument();
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
         expect(onSalvo).not.toHaveBeenCalled();
     });
 
@@ -217,9 +214,9 @@ describe("useLancamentoForm", () => {
         expect(corpoDa(0).valor).toBe(3600);
     });
 
-    it("cria um lançamento só com POST quando não há parcelas", async () => {
+    it.each(["despesa", "receita"] as const)("should create a %s entry with POST and show its confirmation", async (tipo) => {
         const { result } = renderHook(() =>
-            useLancamentoForm({ tipo: "despesa", dataInicial: "2026-12-02", onSalvo: vi.fn() }),
+            useLancamentoForm({ tipo, dataInicial: "2026-12-02", onSalvo: vi.fn() }),
         );
 
         act(() => {
@@ -233,19 +230,18 @@ describe("useLancamentoForm", () => {
         });
 
         expect(fetchMock).toHaveBeenCalledOnce();
-        expect(fetchMock.mock.calls[0][0]).toBe("/api/despesaApi");
+        expect(fetchMock.mock.calls[0][0]).toBe(`/api/${tipo}Api`);
         expect(corpoDa(0)).toMatchObject({
             descricao: "Filtros",
             valor: 1280.5,
             data: "2026-12-02",
             status: "pago",
         });
-        expect(mocks.toastSuccess).toHaveBeenCalledWith("Despesa adicionada com sucesso!", {
-            description: "A despesa foi cadastrada.",
-        });
+        const mensagem = tipo === "receita" ? "Receita adicionada" : "Despesa adicionada";
+        expect(await screen.findByText(mensagem)).toBeInTheDocument();
     });
 
-    it("edita com PATCH no endereço do lançamento", async () => {
+    it("should save edits with PATCH and confirm that the changes were saved", async () => {
         const onSalvo = vi.fn();
         const { result } = renderHook(() =>
             useLancamentoForm({ tipo: "despesa", lancamento: despesaSalva, onSalvo }),
@@ -268,17 +264,15 @@ describe("useLancamentoForm", () => {
             status: "pago",
             observacoes: "Pago no Pix",
         });
-        expect(mocks.toastSuccess).toHaveBeenCalledWith("Despesa atualizada com sucesso!", {
-            description: "As alterações foram salvas.",
-        });
+        expect(await screen.findByText("Alterações salvas")).toBeInTheDocument();
         expect(onSalvo).toHaveBeenCalledOnce();
     });
 
-    it("mostra o erro da API e não fecha", async () => {
+    it("should show a save error and keep the form open", async () => {
         fetchMock.mockResolvedValue({ ok: false, json: async () => ({ error: "Dados inválidos" }) });
         const onSalvo = vi.fn();
         const { result } = renderHook(() =>
-            useLancamentoForm({ tipo: "despesa", lancamento: despesaSalva, onSalvo }),
+            useLancamentoForm({ tipo: "receita", lancamento: { ...despesaSalva, tipo: "receita" }, onSalvo }),
         );
 
         let salvou = true;
@@ -287,13 +281,12 @@ describe("useLancamentoForm", () => {
         });
 
         expect(salvou).toBe(false);
-        expect(mocks.toastError).toHaveBeenCalledWith("Dados inválidos", {
-            description: "Verifique os dados e tente novamente.",
-        });
+        expect(await screen.findByText("Não deu para salvar a receita")).toBeInTheDocument();
+        expect(screen.getByText("Nada foi salvo. Tente de novo.")).toBeInTheDocument();
         expect(onSalvo).not.toHaveBeenCalled();
     });
 
-    it("com erro 500 sem JSON, avisa que o servidor falhou, não que a rede caiu", async () => {
+    it("should show a save error for an HTML server response", async () => {
         const html500 = { ok: false, status: 500, json: async () => JSON.parse("<!DOCTYPE html>") };
         fetchMock.mockResolvedValue(html500);
         vi.spyOn(console, "error").mockImplementation(() => {});
@@ -305,13 +298,11 @@ describe("useLancamentoForm", () => {
             await result.current.salvar();
         });
 
-        expect(mocks.toastError).toHaveBeenCalledWith("Falha ao salvar a despesa.", {
-            description: "Verifique os dados e tente novamente.",
-        });
-        expect(mocks.toastError).not.toHaveBeenCalledWith("Erro de rede ao salvar a despesa.", expect.anything());
+        expect(await screen.findByText("Não deu para salvar a despesa")).toBeInTheDocument();
+        expect(screen.getByText("Nada foi salvo. Tente de novo.")).toBeInTheDocument();
     });
 
-    it("nas parcelas, um erro 500 sem JSON não interrompe as seguintes nem vira erro de conexão", async () => {
+    it("should keep saving subsequent installments after an HTML server response", async () => {
         fetchMock
             .mockResolvedValueOnce(respostaOk())
             .mockResolvedValueOnce({ ok: false, status: 500, json: async () => JSON.parse("<!DOCTYPE html>") })
@@ -333,12 +324,11 @@ describe("useLancamentoForm", () => {
         });
 
         expect(fetchMock).toHaveBeenCalledTimes(3);
-        expect(mocks.toastError).toHaveBeenCalledWith("2 de 3 parcelas salvas", {
-            description: "Verifique os dados e tente novamente.",
-        });
+        expect(await screen.findByText("2 de 3 parcelas salvas")).toBeInTheDocument();
+        expect(screen.getByText("A parcela 2/3 ficou de fora.")).toBeInTheDocument();
     });
 
-    it("avisa quando a rede falha", async () => {
+    it("should show a connection error when the request fails", async () => {
         fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
         vi.spyOn(console, "error").mockImplementation(() => {});
         const { result } = renderHook(() =>
@@ -349,9 +339,8 @@ describe("useLancamentoForm", () => {
             await result.current.salvar();
         });
 
-        expect(mocks.toastError).toHaveBeenCalledWith("Erro de rede ao salvar a receita.", {
-            description: "Não foi possível conectar ao servidor.",
-        });
+        expect(await screen.findByText("Sem conexão com a internet")).toBeInTheDocument();
+        expect(screen.getByText("A receita não foi salva.")).toBeInTheDocument();
         expect(result.current.enviando).toBe(false);
     });
 
