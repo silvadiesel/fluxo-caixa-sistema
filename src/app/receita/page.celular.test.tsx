@@ -189,7 +189,7 @@ it("should request the next page and keep the current list visible while it load
     dados.page = 2;
     atualizar();
     expect(screen.getByText("Revisão de motor")).toBeVisible();
-    expect(screen.getByText("Carregando…")).toBeVisible();
+    expect(within(screen.getByRole("region", { name: "Lista de receitas" })).getByRole("status")).toHaveTextContent("Carregando");
 
     const outraReceita = { ...receita, id: 3, descricao: "Troca de filtro" };
     dados.itens = [...dados.itens, outraReceita];

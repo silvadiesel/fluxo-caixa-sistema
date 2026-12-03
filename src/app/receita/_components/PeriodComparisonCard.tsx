@@ -1,6 +1,7 @@
 import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { cn } from "@/lib/utils";
 import { mesCurto, moeda, variacaoPercentual } from "@/lib/utils/resumoUtils";
+import { LoadingDots } from "./LoadingDots";
 
 type PeriodComparisonCardProps = {
     umMes: boolean;
@@ -23,7 +24,7 @@ export function PeriodComparisonCard({ umMes, ultimoMes, comparacao, meses, erro
             {erro ? <p className="mt-2 text-sm text-muted-foreground">Não foi possível carregar</p> : (
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5">
                     <p className="font-titulo text-[22px] font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums">
-                        {diferenca === undefined ? moeda(diferenca) : `${diferenca > 0 ? "+ " : diferenca < 0 ? "− " : ""}${moeda(Math.abs(diferenca))}`}
+                        {!comparacao ? <LoadingDots /> : diferenca === undefined ? moeda(diferenca) : `${diferenca > 0 ? "+ " : diferenca < 0 ? "− " : ""}${moeda(Math.abs(diferenca))}`}
                     </p>
                     {diferenca !== undefined && variacao !== null && (
                         <span className={cn("rounded-full px-2 py-0.75 text-[11.5px] font-extrabold whitespace-nowrap",

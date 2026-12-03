@@ -176,9 +176,9 @@ describe("IncomePage", () => {
 
         for (const name of ["Receitas do mês", "Receitas por categoria", "Comparação com o mês anterior"]) {
             const bloco = screen.getByRole("region", { name });
-            expect(within(bloco).getByText("—")).toBeVisible();
+            expect(within(bloco).getByRole("status")).toHaveTextContent("Carregando");
         }
-        expect(screen.getByText("Carregando…")).toBeVisible();
+        expect(within(screen.getByRole("region", { name: "Lista de receitas" })).getByRole("status")).toHaveTextContent("Carregando");
     });
 
     it("should update the desktop labels for multiple months", () => {

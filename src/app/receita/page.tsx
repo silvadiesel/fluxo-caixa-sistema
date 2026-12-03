@@ -15,7 +15,9 @@ import { IncomeSourcesCard } from "./_components/IncomeSourcesCard";
 import { EmptyState } from "./_components/EmptyState";
 import { IncomeList } from "./_components/IncomeList";
 import { ListFooter } from "./_components/ListFooter";
+import { LoadingDots } from "./_components/LoadingDots";
 import { MobileIncome } from "./_components/celular/MobileIncome";
+import { useAlturaEstavel } from "./useAlturaEstavel";
 import { useReceita } from "./useReceita";
 import { receitaParaLancamento } from "./utils";
 
@@ -39,12 +41,14 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
     const [receitaParaExcluir, setReceitaParaExcluir] = useState<ReceitaDadosUI | null>(null);
     const resumo = tela.erro ? null : tela.resumo;
     const umMes = ehUmMes(tela.periodo);
+    const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
+    const lista = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
 
     return (
         <main className="space-y-3.5">
             <IncomeHeader periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
-            <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
+            <div ref={cartoes} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
                 <IncomeTotalCard umMes={umMes} dados={resumo?.periodo} erro={tela.erro} />
                 <IncomeSourcesCard categorias={resumo?.porCategoria} selecionada={tela.filtroCategoria}
                     erro={tela.erro} onSelecionar={tela.setFiltroCategoria} />
@@ -60,24 +64,26 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                 onPageSizeChange={tela.setPageSize} onRemoverAtrasadas={() => tela.setVerAtrasadas(false)}
             />
 
-            {resumo && <OverdueNotice atrasadas={resumo.atrasadas} onVerAtrasadas={() => tela.setVerAtrasadas(true)} />}
+            <div ref={lista} className="flex flex-col gap-3.5">
+                {resumo && <OverdueNotice atrasadas={resumo.atrasadas} onVerAtrasadas={() => tela.setVerAtrasadas(true)} />}
 
-            <section aria-label="Lista de receitas" aria-busy={!resumo && !tela.erro}>
-                {resumo ? (
-                    tela.itens.length > 0 ? (
-                        <IncomeList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
-                            onReceber={setReceitaParaReceber} onEditar={tela.editar} onExcluir={setReceitaParaExcluir}
-                        />
-                    ) : <EmptyState temFiltro={tela.temFiltro} onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
-                ) : (
-                    <p role="status" className="rounded-bloco bg-card p-6 text-center text-sm font-semibold text-muted-foreground ring-1 ring-border">
-                        {tela.erro ? "Não foi possível carregar" : "Carregando…"}
-                    </p>
-                )}
-            </section>
+                <section aria-label="Lista de receitas" aria-busy={!resumo && !tela.erro} className="flex flex-1 flex-col">
+                    {resumo ? (
+                        tela.itens.length > 0 ? (
+                            <IncomeList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
+                                onReceber={setReceitaParaReceber} onEditar={tela.editar} onExcluir={setReceitaParaExcluir}
+                            />
+                        ) : <EmptyState temFiltro={tela.temFiltro} onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
+                    ) : (
+                        <div className="flex flex-1 items-start justify-center rounded-bloco bg-card p-6 text-sm font-semibold text-muted-foreground ring-1 ring-border">
+                            {tela.erro ? <p role="status">Não foi possível carregar</p> : <LoadingDots />}
+                        </div>
+                    )}
+                </section>
 
-            {resumo && <ListFooter encontradas={resumo.encontradas} pagina={tela.page}
-                totalPaginas={tela.totalPaginas} onPaginaChange={tela.irParaPagina} />}
+                {resumo && <ListFooter encontradas={resumo.encontradas} pagina={tela.page}
+                    totalPaginas={tela.totalPaginas} onPaginaChange={tela.irParaPagina} />}
+            </div>
 
             {receitaParaReceber && (
                 <ConfirmReceiptModal receita={receitaParaReceber} hoje={tela.hoje}

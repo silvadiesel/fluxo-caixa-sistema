@@ -1,5 +1,6 @@
 import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
+import { LoadingDots } from "./LoadingDots";
 
 type IncomeTotalCardProps = {
     umMes: boolean;
@@ -16,7 +17,7 @@ export function IncomeTotalCard({ umMes, dados, erro }: IncomeTotalCardProps) {
             </h2>
             <p className="mt-2.5 mb-3 font-titulo text-[clamp(1.875rem,6vw,2.75rem)] leading-none font-extrabold tracking-[-0.045em] whitespace-nowrap tabular-nums">
                 {erro ? <span className="text-sm tracking-normal">Não foi possível carregar</span> : (
-                    centavos === undefined ? reais : (
+                    !dados ? <LoadingDots /> : (
                         <>
                             <span className="text-[0.45em] tracking-[-0.02em]">R$</span>{" "}{reais.slice(3)}
                             <span className="text-[0.45em] tracking-[-0.02em]">,{centavos}</span>
