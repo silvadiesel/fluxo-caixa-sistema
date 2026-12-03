@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { formatDateBR } from "@/lib/utils/dateUtils";
 import { currencyBR } from "@/lib/utils/numberUtils";
 import { type StatusUI } from "./utils";
-import { useReceita } from "./useReceita";
+import { useReceitaAntigo } from "./useReceitaAntigo";
 
 // --- Component ---------------------------------------------------------------
 // useSearchParams (no useReceita) exige Suspense para a rota continuar pré-renderizável.
@@ -74,7 +74,7 @@ function ReceitaConteudo(): JSX.Element {
     labelReceitas,
     labelMedia,
     temFiltro,
-  } = useReceita();
+  } = useReceitaAntigo();
 
   return (
     <ProtectedRoute>

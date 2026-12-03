@@ -1,3 +1,8 @@
+import dayjs from "@/lib/config/dayjs.config";
+import type { OrdemLista, ResumoReceitas, TotalQtd } from "@/lib/types/receitaLista.types";
+import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import { MESES } from "@/lib/utils/periodo";
+
 export type StatusUI = "todos" | "Recebido" | "Pendente" | "Cancelado";
 export type StatusAPI = "pago" | "pendente" | "cancelado";
 
@@ -12,3 +17,72 @@ export const apiToUiStatus: Record<StatusAPI, Exclude<StatusUI, "todos">> = {
   pendente: "Pendente",
   cancelado: "Cancelado",
 };
+
+export type BlocoLista = "hoje" | "proximas" | "anteriores";
+
+export interface DiaLista {
+  data: string;
+  itens: ReceitaDadosUI[];
+  total: TotalQtd;
+}
+
+export interface GrupoLista {
+  bloco: BlocoLista | null;
+  dias: DiaLista[];
+}
+
+export function agruparLista(
+  itens: ReceitaDadosUI[],
+  dias: Record<string, TotalQtd>,
+  hoje: string,
+  ordem: OrdemLista,
+): GrupoLista[] {
+  const porData = new Map<string, DiaLista>();
+  for (const item of itens) {
+    const dia = porData.get(item.data);
+    if (dia) {
+      dia.itens.push(item);
+    } else {
+      porData.set(item.data, { data: item.data, itens: [item], total: dias[item.data] });
+    }
+  }
+
+  const lista = [...porData.values()];
+  if (ordem !== "hoje") return [{ bloco: null, dias: lista }];
+
+  const grupos: GrupoLista[] = [
+    { bloco: "hoje", dias: lista.filter(({ data }) => data === hoje) },
+    { bloco: "proximas", dias: lista.filter(({ data }) => data > hoje) },
+    { bloco: "anteriores", dias: lista.filter(({ data }) => data < hoje) },
+  ];
+  return grupos.filter((grupo) => grupo.dias.length > 0);
+}
+
+export function ehAtrasada(r: ReceitaDadosUI, hoje: string): boolean {
+  return r.status === "Pendente" && r.data < hoje;
+}
+
+export function parcelaDe(descricao: string): string | null {
+  return descricao.match(/\((\d+\/\d+)\)$/)?.[1] ?? null;
+}
+
+export function textoAtrasadas(a: ResumoReceitas["atrasadas"]): string {
+  const contagem = a.quantidade === 1 ? "1 receita atrasada" : `${a.quantidade} receitas atrasadas`;
+  const meses = a.porMes.map(({ mes, quantidade }) =>
+    `${quantidade} de ${MESES[Number(mes.slice(5, 7)) - 1].toLowerCase()}`,
+  );
+  return meses.length ? `${contagem} · ${meses.join(", ")}` : contagem;
+}
+
+export function complementoDoDia(data: string, hoje: string, quantidade: number): string {
+  const dia = dayjs(data);
+  const diferenca = dia.diff(dayjs(hoje), "day");
+  const dataCurta = `${dia.date()} ${MESES[dia.month()].slice(0, 3).toLowerCase()}`;
+  if (diferenca === 0) {
+    return `${dataCurta} · ${quantidade} ${quantidade === 1 ? "receita" : "receitas"}`;
+  }
+  if (diferenca === 1) return "em 1 dia";
+  if (diferenca > 1) return `em ${diferenca} dias`;
+  if (diferenca === -1) return dataCurta;
+  return `${dataCurta} · há ${-diferenca} dias`;
+}
