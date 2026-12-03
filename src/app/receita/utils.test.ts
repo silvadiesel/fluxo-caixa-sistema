@@ -64,16 +64,19 @@ describe("receita list", () => {
 
         expect(linha).toMatchObject({
             titulo: "Revisão", parcela: "2/3", situacao: "Atrasada", mesDoAtraso: "out", podeReceber: true,
+            categoriaComAtraso: "Serviços · atrasada de out",
         });
     });
 
     it("should leave the month out when the receivable fell behind this month", () => {
-        expect(linhaDaReceita(receita("2026-12-14"), hoje)).toMatchObject({ situacao: "Atrasada", mesDoAtraso: null });
+        expect(linhaDaReceita(receita("2026-12-14"), hoje)).toMatchObject({
+            situacao: "Atrasada", mesDoAtraso: null, categoriaComAtraso: "Serviços · atrasada",
+        });
     });
 
     it.each(["Recebido", "Cancelado"] as const)("should not offer to receive a %s row from the past", (status) => {
         expect(linhaDaReceita(receita("2026-10-10", status), hoje)).toMatchObject({
-            situacao: status, mesDoAtraso: null, podeReceber: false,
+            situacao: status, mesDoAtraso: null, podeReceber: false, categoriaComAtraso: "Serviços",
         });
     });
 

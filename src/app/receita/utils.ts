@@ -44,6 +44,8 @@ export interface LinhaReceita {
   situacao: SituacaoReceita;
   /** Mês abreviado ("out") quando a receita está atrasada desde outro mês. */
   mesDoAtraso: string | null;
+  /** Categoria com o aviso de atraso, como a linha do celular mostra. */
+  categoriaComAtraso: string;
   podeReceber: boolean;
 }
 
@@ -51,12 +53,14 @@ export function linhaDaReceita(receita: ReceitaDadosUI, hoje: string): LinhaRece
   const parcela = parcelaDe(receita.descricao);
   const semParcela = parcela ? receita.descricao.slice(0, -(parcela.length + 2)).trimEnd() : receita.descricao;
   const atrasada = ehAtrasada(receita, hoje);
+  const mesDoAtraso = atrasada && receita.data.slice(0, 7) !== hoje.slice(0, 7) ? mesCurto(receita.data) : null;
   return {
     receita,
     titulo: semParcela || receita.descricao,
     parcela,
     situacao: atrasada ? "Atrasada" : receita.status,
-    mesDoAtraso: atrasada && receita.data.slice(0, 7) !== hoje.slice(0, 7) ? mesCurto(receita.data) : null,
+    mesDoAtraso,
+    categoriaComAtraso: atrasada ? `${receita.categoria} · atrasada${mesDoAtraso ? ` de ${mesDoAtraso}` : ""}` : receita.categoria,
     podeReceber: receita.status === "Pendente",
   };
 }

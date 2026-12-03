@@ -11,10 +11,9 @@ type MobileIncomeRowProps = {
 };
 
 export function MobileIncomeRow({ linha, onAbrirConta, onReceber }: MobileIncomeRowProps) {
-    const { receita, situacao, mesDoAtraso, podeReceber } = linha;
-    const { categoria, descricao, observacoes, status, valor } = receita;
+    const { receita, situacao, categoriaComAtraso, podeReceber } = linha;
+    const { descricao, observacoes, status, valor } = receita;
     const atrasada = situacao === "Atrasada";
-    const categoriaStatus = atrasada ? `${categoria} · atrasada${mesDoAtraso ? ` de ${mesDoAtraso}` : ""}` : categoria;
 
     return (
         <li className="flex items-center gap-1 border-t border-divisoria first:border-t-0">
@@ -41,8 +40,8 @@ export function MobileIncomeRow({ linha, onAbrirConta, onReceber }: MobileIncome
                             {observacoes}
                         </span>
                     )}
-                    <span title={categoriaStatus} className="block truncate text-xs font-semibold text-muted-foreground">
-                        {categoriaStatus}
+                    <span title={categoriaComAtraso} className="block truncate text-xs font-semibold text-muted-foreground">
+                        {categoriaComAtraso}
                     </span>
                 </span>
                 <span className="shrink-0 font-titulo text-sm font-extrabold whitespace-nowrap tabular-nums">{moeda(valor)}</span>
