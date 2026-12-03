@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { DeleteEntrySheet } from "@/components/lancamento/DeleteEntrySheet";
 import { useBusca } from "@/lib/hooks/useBusca";
-import type { OrdemLista } from "@/lib/types/receitaLista.types";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { ehUmMes } from "@/lib/utils/periodo";
 import { useAlturaEstavel } from "../../useAlturaEstavel";
+import { useFiltrosCelular } from "../../useFiltrosCelular";
 import type { useReceita } from "../../useReceita";
-import { receitaParaLancamento } from "../../utils";
+import { receitaParaLancamento, type LinhaReceita } from "../../utils";
 import { MobileOverdueNotice } from "./MobileOverdueNotice";
 import { ConfirmReceiptSheet } from "./ConfirmReceiptSheet";
 import { IncomeDetailsSheet } from "./IncomeDetailsSheet";
@@ -21,7 +21,8 @@ import { LoadingDots } from "../LoadingDots";
 type Tela = ReturnType<typeof useReceita>;
 type FolhaAberta =
     | { tipo: "periodo" | "filtros" }
-    | { tipo: "conta" | "baixa" | "exclusao"; receita: ReceitaDadosUI }
+    | { tipo: "conta"; linha: LinhaReceita }
+    | { tipo: "baixa" | "exclusao"; receita: ReceitaDadosUI }
     | null;
 
 const botaoLista = "min-h-11 cursor-pointer rounded-full border bg-card px-4 text-sm font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -31,31 +32,19 @@ function useReceitasCelular(tela: Tela) {
     const [folha, setFolha] = useState<FolhaAberta>(null);
     const { abrir: buscar } = useBusca();
     const fechar = () => setFolha(null);
-    const abrirConta = (receita: ReceitaDadosUI) => setFolha({ tipo: "conta", receita });
+    const abrirConta = (linha: LinhaReceita) => setFolha({ tipo: "conta", linha });
     const abrirBaixa = (receita: ReceitaDadosUI) => setFolha({ tipo: "baixa", receita });
     const abrirExclusao = (receita: ReceitaDadosUI) => setFolha({ tipo: "exclusao", receita });
-    const filtrosAtivos = Number(tela.ordem !== "hoje") + Number(tela.filtroCategoria !== "todas");
+    const filtros = useFiltrosCelular(tela, fechar);
 
     function editar(receita: ReceitaDadosUI) {
         fechar();
         tela.editar(receita);
     }
 
-    function limparFiltros() {
-        tela.limparFiltros();
-        if (tela.ordem !== "hoje") tela.setOrdem("hoje");
-        fechar();
-    }
-
-    function aplicarFiltros(ordem: OrdemLista, categoria: string) {
-        if (ordem !== tela.ordem) tela.setOrdem(ordem);
-        if (categoria !== tela.filtroCategoria) tela.setFiltroCategoria(categoria);
-        fechar();
-    }
-
     return {
         folha, setFolha, fechar, abrirConta, abrirBaixa, abrirExclusao, buscar, editar,
-        filtrosAtivos, limparFiltros, aplicarFiltros,
+        ...filtros,
     };
 }
 
@@ -114,9 +103,9 @@ export function MobileIncome({ tela }: { tela: Tela }) {
                     onFechar={fechar} onAplicar={celular.aplicarFiltros} onLimpar={limparFiltros} />
             )}
             {folha?.tipo === "conta" && (
-                <IncomeDetailsSheet receita={folha.receita} hoje={tela.hoje} onFechar={fechar}
-                    onEditar={() => celular.editar(folha.receita)} onReceber={() => abrirBaixa(folha.receita)}
-                    onExcluir={() => celular.abrirExclusao(folha.receita)} />
+                <IncomeDetailsSheet linha={folha.linha} onFechar={fechar}
+                    onEditar={() => celular.editar(folha.linha.receita)} onReceber={() => abrirBaixa(folha.linha.receita)}
+                    onExcluir={() => celular.abrirExclusao(folha.linha.receita)} />
             )}
             {folha?.tipo === "baixa" && (
                 <ConfirmReceiptSheet receita={folha.receita} hoje={tela.hoje} onFechar={fechar}

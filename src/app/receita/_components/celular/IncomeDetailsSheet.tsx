@@ -1,14 +1,12 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import dayjs from "@/lib/config/dayjs.config";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { cn } from "@/lib/utils";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { ehAtrasada } from "../../utils";
+import type { LinhaReceita } from "../../utils";
 
 type IncomeDetailsSheetProps = {
-    receita: ReceitaDadosUI;
-    hoje: string;
+    linha: LinhaReceita;
     onFechar(): void;
     onEditar(): void;
     onReceber(): void;
@@ -22,9 +20,8 @@ const statusClasses = {
     Cancelado: "bg-divisoria",
 };
 
-export function IncomeDetailsSheet({ receita, hoje, onFechar, onEditar, onReceber, onExcluir }: IncomeDetailsSheetProps) {
-    const { descricao, categoria, data, status, valor, observacoes } = receita;
-    const situacao = ehAtrasada(receita, hoje) ? "Atrasada" : status;
+export function IncomeDetailsSheet({ linha, onFechar, onEditar, onReceber, onExcluir }: IncomeDetailsSheetProps) {
+    const { receita: { descricao, categoria, data, valor, observacoes }, situacao, podeReceber } = linha;
     const detalhe = "flex items-start justify-between gap-3 border-t border-divisoria py-2.5";
 
     return (
@@ -61,7 +58,7 @@ export function IncomeDetailsSheet({ receita, hoje, onFechar, onEditar, onRecebe
                 <button type="button" onClick={onEditar} className={cn(botaoFolhaCls, "flex items-center justify-center gap-1.5")}>
                     <Pencil aria-hidden className="size-4.5" /> Editar
                 </button>
-                {status === "Pendente" && (
+                {podeReceber && (
                     <button type="button" onClick={onReceber} className={cn(botaoFolhaCls, "flex-[1.5] bg-primary text-primary-foreground")}>
                         Recebi
                     </button>

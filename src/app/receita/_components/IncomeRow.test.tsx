@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import { linhaDaReceita } from "../utils";
 import { IncomeRow } from "./IncomeRow";
 
 function montarReceita(dados: Partial<ReceitaDadosUI> = {}) {
@@ -10,7 +11,7 @@ function montarReceita(dados: Partial<ReceitaDadosUI> = {}) {
         status: "Pendente", data: "2026-12-14", valor: 1_250_000, ...dados,
     };
     const acoes = { onReceber: vi.fn(), onEditar: vi.fn(), onExcluir: vi.fn() };
-    render(<IncomeRow receita={receita} hoje="2026-12-15" {...acoes} />);
+    render(<IncomeRow linha={linhaDaReceita(receita, "2026-12-15")} {...acoes} />);
     return acoes;
 }
 

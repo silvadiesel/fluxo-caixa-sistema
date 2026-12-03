@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { Search } from "lucide-react";
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import type { Categoria } from "@/lib/hooks/useCategorias";
 import type { OrdemLista } from "@/lib/types/receitaLista.types";
 import { cn } from "@/lib/utils";
-import { semAcento } from "@/lib/utils/lancamento";
+import { useRascunhoFiltros } from "../../useRascunhoFiltros";
 
 type FiltersSheetProps = {
     ordem: OrdemLista;
@@ -22,16 +21,6 @@ const ordens = [
 ] as const;
 
 const pilula = "min-h-11 min-w-0 cursor-pointer truncate rounded-full bg-background px-3.5 text-sm font-bold outline-none aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring";
-
-function useRascunhoFiltros(ordem: OrdemLista, categoria: string, categorias: Categoria[]) {
-    const [ordemEscolhida, setOrdem] = useState(ordem);
-    const [categoriaEscolhida, setCategoria] = useState(categoria);
-    const [busca, setBusca] = useState("");
-    const termo = semAcento(busca.trim());
-    const visiveis = categorias.filter(({ nome }) => semAcento(nome).includes(termo));
-
-    return { ordemEscolhida, setOrdem, categoriaEscolhida, setCategoria, busca, setBusca, visiveis };
-}
 
 export function FiltersSheet({ ordem, categoria, categorias, onFechar, onLimpar, onAplicar }: FiltersSheetProps) {
     const { ordemEscolhida, setOrdem, categoriaEscolhida, setCategoria, busca, setBusca, visiveis } =

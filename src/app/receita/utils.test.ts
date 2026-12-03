@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { parcelaDe } from "@/lib/utils/lancamento";
-import { agruparLista, complementoDoDia, ehAtrasada, textoAtrasadas } from "./utils";
+import {
+    agruparLista, compararPeriodos, complementoDoDia, ehAtrasada, linhaDaReceita, textoAtrasadas,
+} from "./utils";
 
 const hoje = "2026-12-15";
 
@@ -34,7 +36,7 @@ describe("receita list", () => {
 
         expect(agruparLista(itens, dias, hoje, "antigas")).toEqual([{
             bloco: null,
-            dias: itens.map((item) => ({ data: item.data, itens: [item], total: dias[item.data] })),
+            dias: itens.map((item) => ({ data: item.data, itens: [linhaDaReceita(item, hoje)], total: dias[item.data] })),
         }]);
     });
 
@@ -55,6 +57,54 @@ describe("receita list", () => {
             valor: 5600,
             porMes: [{ mes: "2026-10", quantidade: 1 }, { mes: "2026-12", quantidade: 2 }],
         })).toBe("3 receitas atrasadas · 1 de outubro, 2 de dezembro");
+    });
+
+    it("should prepare an overdue installment row with the month it fell behind", () => {
+        const linha = linhaDaReceita({ ...receita("2026-10-10"), descricao: "Revisão (2/3)" }, hoje);
+
+        expect(linha).toMatchObject({
+            titulo: "Revisão", parcela: "2/3", situacao: "Atrasada", mesDoAtraso: "out", podeReceber: true,
+        });
+    });
+
+    it("should leave the month out when the receivable fell behind this month", () => {
+        expect(linhaDaReceita(receita("2026-12-14"), hoje)).toMatchObject({ situacao: "Atrasada", mesDoAtraso: null });
+    });
+
+    it.each(["Recebido", "Cancelado"] as const)("should not offer to receive a %s row from the past", (status) => {
+        expect(linhaDaReceita(receita("2026-10-10", status), hoje)).toMatchObject({
+            situacao: status, mesDoAtraso: null, podeReceber: false,
+        });
+    });
+
+    it("should keep the full description when it is only the installment", () => {
+        expect(linhaDaReceita({ ...receita(hoje), descricao: "(1/2)" }, hoje).titulo).toBe("(1/2)");
+    });
+
+    it("should compare with the previous period and size the bars by the highest month", () => {
+        const comparacao = compararPeriodos({
+            comparacao: { recebido: 1500, recebidoAnterior: 1000 },
+            seisMeses: [{ mes: "2026-11", recebido: 1000 }, { mes: "2026-12", recebido: 2000 }],
+        }, "2026-12");
+
+        expect(comparacao).toEqual({
+            diferenca: 500,
+            variacao: 50,
+            barras: [
+                { mes: "2026-11", recebido: 1000, altura: 50, atual: false },
+                { mes: "2026-12", recebido: 2000, altura: 100, atual: true },
+            ],
+        });
+    });
+
+    it("should not compare when nothing was received in the previous period", () => {
+        const comparacao = compararPeriodos({
+            comparacao: { recebido: 1500, recebidoAnterior: 0 },
+            seisMeses: [{ mes: "2026-12", recebido: 0 }],
+        }, "2026-12");
+
+        expect(comparacao).toMatchObject({ diferenca: null, variacao: null });
+        expect(comparacao.barras[0].altura).toBe(0);
     });
 
     it("should describe today and the distance to upcoming and past dates", () => {

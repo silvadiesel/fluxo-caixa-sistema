@@ -344,6 +344,43 @@ describe("useLancamentoForm", () => {
         expect(result.current.enviando).toBe(false);
     });
 
+    it("should delete the entry, confirm it and finish only after the deletion", async () => {
+        fetchMock.mockResolvedValue({ ok: true });
+        const onSalvo = vi.fn();
+        const { result } = renderHook(() => useLancamentoForm({ tipo: "despesa", lancamento: despesaSalva, onSalvo }));
+
+        let excluiu = false;
+        await act(async () => {
+            excluiu = await result.current.excluir();
+        });
+
+        expect(excluiu).toBe(true);
+        expect(fetchMock).toHaveBeenCalledWith("/api/despesaApi/7", { method: "DELETE" });
+        expect(await screen.findByText("Despesa excluída")).toBeInTheDocument();
+        expect(onSalvo).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ["the server refuses", () => fetchMock.mockResolvedValue({ ok: false, status: 500 })],
+        ["the network fails", () => fetchMock.mockRejectedValue(new TypeError("Failed to fetch"))],
+    ])("should keep the receipt and allow a new attempt when %s", async (_, falhar) => {
+        falhar();
+        const onSalvo = vi.fn();
+        const { result } = renderHook(() =>
+            useLancamentoForm({ tipo: "receita", lancamento: { ...despesaSalva, tipo: "receita" }, onSalvo }),
+        );
+
+        let excluiu = true;
+        await act(async () => {
+            excluiu = await result.current.excluir();
+        });
+
+        expect(excluiu).toBe(false);
+        expect(await screen.findByText("Não deu para excluir a receita")).toBeInTheDocument();
+        expect(screen.getByText("Ela continua na lista.")).toBeInTheDocument();
+        expect(onSalvo).not.toHaveBeenCalled();
+    });
+
     it("abre a observação na edição de um lançamento que tem uma", () => {
         const comObservacao = renderHook(() =>
             useLancamentoForm({ tipo: "despesa", lancamento: despesaSalva, onSalvo: vi.fn() }),

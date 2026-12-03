@@ -223,6 +223,23 @@ export function useLancamentoForm({
         }
     }
 
+    // false deixa a folha de exclusão aberta para tentar de novo; onSalvo só roda depois de excluir.
+    async function excluir(): Promise<boolean> {
+        if (!lancamento) return false;
+        const { tipo: tipoExcluido, id } = lancamento;
+        try {
+            const resposta = await fetch(`${textosDoTipo(tipoExcluido).endpoint}/${id}`, { method: "DELETE" });
+            if (!resposta.ok) throw new Error(`Delete request failed (${resposta.status})`);
+        } catch {
+            avisoErro(`Não deu para excluir a ${tipoExcluido}`, { descricao: "Ela continua na lista." });
+            return false;
+        }
+
+        avisoOk(tipoExcluido === "receita" ? "Receita excluída" : "Despesa excluída");
+        onSalvo();
+        return true;
+    }
+
     return {
         editando,
         valor,
@@ -249,6 +266,7 @@ export function useLancamentoForm({
         podeParcelar,
         enviando,
         salvar,
+        excluir,
         erros,
     };
 }

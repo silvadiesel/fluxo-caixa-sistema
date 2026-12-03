@@ -1,10 +1,8 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { DeleteEntryModal } from "@/components/lancamento/DeleteEntryModal";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { ehUmMes } from "@/lib/utils/periodo";
 import { OverdueNotice } from "./_components/OverdueNotice";
 import { FiltersBar } from "./_components/FiltersBar";
 import { IncomeTotalCard } from "./_components/IncomeTotalCard";
@@ -19,7 +17,7 @@ import { LoadingDots } from "./_components/LoadingDots";
 import { MobileIncome } from "./_components/celular/MobileIncome";
 import { useAlturaEstavel } from "./useAlturaEstavel";
 import { useReceita } from "./useReceita";
-import { receitaParaLancamento } from "./utils";
+import { useReceitaDesktop } from "./useReceitaDesktop";
 
 export default function IncomePage() {
     return (
@@ -37,10 +35,8 @@ function IncomeContent() {
 }
 
 function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
-    const [receitaParaReceber, setReceitaParaReceber] = useState<ReceitaDadosUI | null>(null);
-    const [receitaParaExcluir, setReceitaParaExcluir] = useState<ReceitaDadosUI | null>(null);
-    const resumo = tela.erro ? null : tela.resumo;
-    const umMes = ehUmMes(tela.periodo);
+    const desktop = useReceitaDesktop(tela);
+    const { resumo, umMes } = desktop;
     const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
     const lista = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
 
@@ -52,8 +48,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                 <IncomeTotalCard umMes={umMes} dados={resumo?.periodo} erro={tela.erro} />
                 <IncomeSourcesCard categorias={resumo?.porCategoria} selecionada={tela.filtroCategoria}
                     erro={tela.erro} onSelecionar={tela.setFiltroCategoria} />
-                <PeriodComparisonCard umMes={umMes} ultimoMes={tela.periodo.ate} comparacao={resumo?.comparacao}
-                    meses={resumo?.seisMeses} erro={tela.erro} />
+                <PeriodComparisonCard umMes={umMes} comparacao={desktop.comparacao} erro={tela.erro} />
             </div>
 
             <FiltersBar busca={tela.busca} status={tela.filtroStatus} categoria={tela.filtroCategoria}
@@ -71,7 +66,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                     {resumo ? (
                         tela.itens.length > 0 ? (
                             <IncomeList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
-                                onReceber={setReceitaParaReceber} onEditar={tela.editar} onExcluir={setReceitaParaExcluir}
+                                onReceber={desktop.selecionarParaReceber} onEditar={tela.editar} onExcluir={desktop.selecionarParaExcluir}
                             />
                         ) : <EmptyState temFiltro={tela.temFiltro} onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
                     ) : (
@@ -85,16 +80,14 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                     totalPaginas={tela.totalPaginas} onPaginaChange={tela.irParaPagina} />}
             </div>
 
-            {receitaParaReceber && (
-                <ConfirmReceiptModal receita={receitaParaReceber} hoje={tela.hoje}
-                    onOpenChange={(aberto) => { if (!aberto) setReceitaParaReceber(null); }}
-                    onConfirmar={(data) => tela.receber(receitaParaReceber, data)}
+            {desktop.paraReceber && (
+                <ConfirmReceiptModal receita={desktop.paraReceber} hoje={tela.hoje}
+                    onOpenChange={desktop.mudarRecebimentoAberto} onConfirmar={desktop.confirmarRecebimento}
                 />
             )}
-            {receitaParaExcluir && (
-                <DeleteEntryModal lancamento={receitaParaLancamento(receitaParaExcluir)}
-                    onOpenChange={(aberto) => { if (!aberto) setReceitaParaExcluir(null); }}
-                    onExcluir={() => tela.excluir(receitaParaExcluir)}
+            {desktop.lancamentoParaExcluir && (
+                <DeleteEntryModal lancamento={desktop.lancamentoParaExcluir}
+                    onOpenChange={desktop.mudarExclusaoAberta} onExcluir={desktop.confirmarExclusao}
                 />
             )}
         </main>

@@ -223,7 +223,7 @@ describe("useReceita list and summary", () => {
         const { result } = renderHook(() => useReceita());
         await waitFor(() => expect(result.current.itens).toHaveLength(10));
 
-        expect(result.current.grupos[0].dias[0].itens).toContainEqual(
+        expect(result.current.grupos[0].dias[0].itens.map(({ receita }) => receita)).toContainEqual(
             expect.objectContaining({ status: "Cancelado", valor: 1000 }),
         );
         expect(result.current.grupos[0].dias[0].total).toEqual(subtotal);

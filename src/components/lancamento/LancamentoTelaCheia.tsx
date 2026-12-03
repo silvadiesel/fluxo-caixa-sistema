@@ -7,7 +7,6 @@ import { Dialog, DialogDescription, DialogPortal, DialogTitle } from "@/componen
 import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento, StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import { cn } from "@/lib/utils";
-import { avisoErro, avisoOk } from "@/lib/utils/avisos";
 import { textosDoTipo } from "@/lib/utils/lancamento";
 import { DeleteEntrySheet } from "./DeleteEntrySheet";
 import { FolhaCategoria } from "./FolhaCategoria";
@@ -54,25 +53,11 @@ export function LancamentoTelaCheia({
         <Dialog open={open} onOpenChange={mudarAberto}>
             <DialogPortal>
                 <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col bg-pontilhado text-foreground outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom">
-                    <EntryForm tipo={tipo} f={f} lancamento={lancamento}
-                        fechar={() => mudarAberto(false)} onExcluido={concluir} />
+                    <EntryForm tipo={tipo} f={f} lancamento={lancamento} fechar={() => mudarAberto(false)} />
                 </DialogPrimitive.Content>
             </DialogPortal>
         </Dialog>
     );
-}
-
-async function excluirLancamento({ tipo, id }: Lancamento): Promise<boolean> {
-    try {
-        const resposta = await fetch(`${textosDoTipo(tipo).endpoint}/${id}`, { method: "DELETE" });
-        if (!resposta.ok) throw new Error(`Delete request failed (${resposta.status})`);
-    } catch {
-        avisoErro(`Não deu para excluir a ${tipo}`, { descricao: "Ela continua na lista." });
-        return false;
-    }
-
-    avisoOk(tipo === "receita" ? "Receita excluída" : "Despesa excluída");
-    return true;
 }
 
 const rotuloCls = "mb-1.5 block text-[11px] font-extrabold tracking-[0.07em] text-[#55607a] uppercase";
@@ -123,10 +108,9 @@ type EntryFormProps = {
     f: ReturnType<typeof useLancamentoForm>;
     lancamento?: Lancamento;
     fechar(): void;
-    onExcluido(): void;
 };
 
-function EntryForm({ tipo, f, lancamento, fechar, onExcluido }: EntryFormProps) {
+function EntryForm({ tipo, f, lancamento, fechar }: EntryFormProps) {
     const t = textosDoTipo(tipo);
     const id = useId();
     // null = nenhuma folha; "data" = data do lançamento; número = índice da parcela.
@@ -422,12 +406,7 @@ function EntryForm({ tipo, f, lancamento, fechar, onExcluido }: EntryFormProps) 
                 onOpenChange={(v) => !v && setFolhaData(null)}
             />
             {folhaExclusao && lancamento && (
-                <DeleteEntrySheet lancamento={lancamento} onOpenChange={setFolhaExclusao}
-                    onExcluir={async () => {
-                        const excluido = await excluirLancamento(lancamento);
-                        if (excluido) onExcluido();
-                        return excluido;
-                    }} />
+                <DeleteEntrySheet lancamento={lancamento} onOpenChange={setFolhaExclusao} onExcluir={f.excluir} />
             )}
         </form>
     );

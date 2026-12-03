@@ -1,25 +1,24 @@
 import { Check, Minus } from "lucide-react";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { cn } from "@/lib/utils";
-import { mesCurto, moeda } from "@/lib/utils/resumoUtils";
-import { ehAtrasada } from "../../utils";
+import { moeda } from "@/lib/utils/resumoUtils";
+import type { LinhaReceita } from "../../utils";
 
 type MobileIncomeRowProps = {
-    receita: ReceitaDadosUI;
-    hoje: string;
-    onAbrirConta(receita: ReceitaDadosUI): void;
+    linha: LinhaReceita;
+    onAbrirConta(linha: LinhaReceita): void;
     onReceber(receita: ReceitaDadosUI): void;
 };
 
-export function MobileIncomeRow({ receita, hoje, onAbrirConta, onReceber }: MobileIncomeRowProps) {
-    const { categoria, data, descricao, observacoes, status, valor } = receita;
-    const atrasada = ehAtrasada(receita, hoje);
-    const mes = data.slice(0, 7) === hoje.slice(0, 7) ? "" : ` de ${mesCurto(data)}`;
-    const categoriaStatus = atrasada ? `${categoria} · atrasada${mes}` : categoria;
+export function MobileIncomeRow({ linha, onAbrirConta, onReceber }: MobileIncomeRowProps) {
+    const { receita, situacao, mesDoAtraso, podeReceber } = linha;
+    const { categoria, descricao, observacoes, status, valor } = receita;
+    const atrasada = situacao === "Atrasada";
+    const categoriaStatus = atrasada ? `${categoria} · atrasada${mesDoAtraso ? ` de ${mesDoAtraso}` : ""}` : categoria;
 
     return (
         <li className="flex items-center gap-1 border-t border-divisoria first:border-t-0">
-            {status === "Pendente" ? (
+            {podeReceber ? (
                 <button type="button" aria-label={`Receber ${descricao}`} onClick={() => onReceber(receita)}
                     className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span aria-hidden className={cn("size-7.5 rounded-full",
@@ -33,7 +32,7 @@ export function MobileIncomeRow({ receita, hoje, onAbrirConta, onReceber }: Mobi
                     </span>
                 </span>
             )}
-            <button type="button" onClick={() => onAbrirConta(receita)}
+            <button type="button" onClick={() => onAbrirConta(linha)}
                 className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-x-2 rounded-lg py-2.5 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span className="min-w-0 flex-1">
                     <span title={descricao} className="block truncate text-sm font-bold">{descricao}</span>

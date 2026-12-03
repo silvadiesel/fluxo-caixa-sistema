@@ -34,11 +34,11 @@ export function IncomeList({ grupos, blocos, hoje, onReceber, onEditar, onExclui
                                 <span className="ml-auto font-titulo text-sm font-extrabold whitespace-nowrap text-muted-foreground tabular-nums">+ {moeda(total.valor)}</span>
                             </header>
                             <div className="divide-y-2 divide-dashed divide-divisoria">
-                                {itens.map((receita) => (
-                                    <IncomeRow key={receita.id} receita={receita} hoje={hoje}
-                                        onReceber={() => onReceber(receita)}
-                                        onEditar={() => onEditar(receita)}
-                                        onExcluir={() => onExcluir(receita)}
+                                {itens.map((linha) => (
+                                    <IncomeRow key={linha.receita.id} linha={linha}
+                                        onReceber={() => onReceber(linha.receita)}
+                                        onEditar={() => onEditar(linha.receita)}
+                                        onExcluir={() => onExcluir(linha.receita)}
                                     />
                                 ))}
                             </div>

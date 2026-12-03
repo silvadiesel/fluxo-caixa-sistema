@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import { FolhaData } from "@/components/lancamento/FolhaData";
@@ -6,6 +6,7 @@ import dayjs from "@/lib/config/dayjs.config";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { cn } from "@/lib/utils";
 import { moeda, rotuloQuando } from "@/lib/utils/resumoUtils";
+import { useConfirmacaoRecebimento } from "../../useConfirmacaoRecebimento";
 
 type ConfirmReceiptSheetProps = {
     receita: ReceitaDadosUI;
@@ -14,35 +15,9 @@ type ConfirmReceiptSheetProps = {
     onConfirmar(data: string): Promise<boolean>;
 };
 
-function useConfirmacaoBaixa(hoje: string, onConfirmar: ConfirmReceiptSheetProps["onConfirmar"], onFechar: () => void) {
-    const [data, setData] = useState(hoje);
-    const [editandoData, setEditandoData] = useState(false);
-    const [ocupado, setOcupado] = useState(false);
-    const confirmando = useRef(false);
-
-    function fechar() {
-        if (!confirmando.current) onFechar();
-    }
-
-    async function confirmar() {
-        if (confirmando.current) return;
-        // Dois cliques podem chegar antes de o React desabilitar o botão.
-        confirmando.current = true;
-        setOcupado(true);
-        try {
-            if (await onConfirmar(data)) onFechar();
-        } finally {
-            confirmando.current = false;
-            setOcupado(false);
-        }
-    }
-
-    return { data, setData, editandoData, setEditandoData, ocupado, fechar, confirmar };
-}
-
 export function ConfirmReceiptSheet({ receita, hoje, onFechar, onConfirmar }: ConfirmReceiptSheetProps) {
-    const { data, setData, editandoData, setEditandoData, ocupado, fechar, confirmar } =
-        useConfirmacaoBaixa(hoje, onConfirmar, onFechar);
+    const { data, setData, ocupado, fechar, confirmar } = useConfirmacaoRecebimento({ hoje, onConfirmar, onFechar });
+    const [editandoData, setEditandoData] = useState(false);
     const categoriaQuando = `${receita.categoria} · ${rotuloQuando(receita.data, hoje)}`;
     const dataVisivel = data === hoje
         ? `Hoje, ${dayjs(data).format("DD/MM")}`

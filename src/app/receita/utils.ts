@@ -2,7 +2,9 @@ import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento } from "@/lib/types/lancamento.types";
 import type { OrdemLista, ResumoReceitas, TotalQtd } from "@/lib/types/receitaLista.types";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import { parcelaDe } from "@/lib/utils/lancamento";
 import { MESES } from "@/lib/utils/periodo";
+import { mesCurto, variacaoPercentual } from "@/lib/utils/resumoUtils";
 
 export type StatusUI = "todos" | "Recebido" | "Pendente" | "Cancelado";
 export type StatusAPI = "pago" | "pendente" | "cancelado";
@@ -32,11 +34,38 @@ export function receitaParaLancamento(receita: ReceitaDadosUI): Lancamento {
   };
 }
 
+export type SituacaoReceita = "Recebido" | "Pendente" | "Atrasada" | "Cancelado";
+
+export interface LinhaReceita {
+  receita: ReceitaDadosUI;
+  /** Descrição sem o "(n/N)" da parcela. */
+  titulo: string;
+  parcela: string | null;
+  situacao: SituacaoReceita;
+  /** Mês abreviado ("out") quando a receita está atrasada desde outro mês. */
+  mesDoAtraso: string | null;
+  podeReceber: boolean;
+}
+
+export function linhaDaReceita(receita: ReceitaDadosUI, hoje: string): LinhaReceita {
+  const parcela = parcelaDe(receita.descricao);
+  const semParcela = parcela ? receita.descricao.slice(0, -(parcela.length + 2)).trimEnd() : receita.descricao;
+  const atrasada = ehAtrasada(receita, hoje);
+  return {
+    receita,
+    titulo: semParcela || receita.descricao,
+    parcela,
+    situacao: atrasada ? "Atrasada" : receita.status,
+    mesDoAtraso: atrasada && receita.data.slice(0, 7) !== hoje.slice(0, 7) ? mesCurto(receita.data) : null,
+    podeReceber: receita.status === "Pendente",
+  };
+}
+
 export type BlocoLista = "hoje" | "proximas" | "anteriores";
 
 export interface DiaLista {
   data: string;
-  itens: ReceitaDadosUI[];
+  itens: LinhaReceita[];
   total: TotalQtd;
 }
 
@@ -53,11 +82,12 @@ export function agruparLista(
 ): GrupoLista[] {
   const porData = new Map<string, DiaLista>();
   for (const item of itens) {
+    const linha = linhaDaReceita(item, hoje);
     const dia = porData.get(item.data);
     if (dia) {
-      dia.itens.push(item);
+      dia.itens.push(linha);
     } else {
-      porData.set(item.data, { data: item.data, itens: [item], total: dias[item.data] });
+      porData.set(item.data, { data: item.data, itens: [linha], total: dias[item.data] });
     }
   }
 
@@ -74,6 +104,36 @@ export function agruparLista(
 
 export function ehAtrasada(r: ReceitaDadosUI, hoje: string): boolean {
   return r.status === "Pendente" && r.data < hoje;
+}
+
+export interface BarraMes {
+  mes: string;
+  recebido: number;
+  /** Altura em % da maior barra dos seis meses. */
+  altura: number;
+  atual: boolean;
+}
+
+export interface ComparacaoPeriodo {
+  /** null quando o período anterior não recebeu nada: não há base para comparar. */
+  diferenca: number | null;
+  variacao: number | null;
+  barras: BarraMes[];
+}
+
+export function compararPeriodos(
+  { comparacao, seisMeses }: Pick<ResumoReceitas, "comparacao" | "seisMeses">,
+  ultimoMes: string,
+): ComparacaoPeriodo {
+  const variacao = variacaoPercentual(comparacao.recebido, comparacao.recebidoAnterior);
+  const maiorValor = Math.max(1, ...seisMeses.map(({ recebido }) => recebido));
+  return {
+    variacao,
+    diferenca: variacao === null ? null : comparacao.recebido - comparacao.recebidoAnterior,
+    barras: seisMeses.map(({ mes, recebido }) => ({
+      mes, recebido, altura: recebido / maiorValor * 100, atual: mes === ultimoMes,
+    })),
+  };
 }
 
 export function contagemAtrasadas(quantidade: number): string {

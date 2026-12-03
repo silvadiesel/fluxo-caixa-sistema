@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { ehUmMes, MESES, mesVizinho, tituloPeriodo, type Periodo } from "@/lib/utils/periodo";
+import { MESES, tituloPeriodo, type Periodo } from "@/lib/utils/periodo";
+import { useSeletorPeriodo } from "../useSeletorPeriodo";
 
 type PeriodPickerProps = {
     periodo: Periodo;
@@ -15,57 +15,18 @@ const foco = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const seta = `grid shrink-0 cursor-pointer place-items-center rounded-full hover:bg-background ${foco}`;
 const opcao = `flex-1 cursor-pointer rounded-xl py-2.25 text-[12.5px] font-extrabold ring-[1.5px] ring-border ring-inset hover:bg-background ${foco}`;
 
-function useSeletorPeriodo({ periodo, onChange }: PeriodPickerProps) {
-    const [aberto, setAberto] = useState(false);
-    const [ano, setAno] = useState(Number(periodo.de.slice(0, 4)));
-    const [modoIntervalo, setModoIntervalo] = useState(false);
-    const [inicio, setInicio] = useState<string | null>(null);
-
-    function mudarAberto(open: boolean) {
-        if (open) {
-            setAno(Number(periodo.de.slice(0, 4)));
-            setModoIntervalo(false);
-            setInicio(null);
-        }
-        setAberto(open);
-    }
-
-    function aplicar(p: Periodo) {
-        onChange(p);
-        setAberto(false);
-    }
-
-    function escolherMes(mes: string) {
-        if (!modoIntervalo) aplicar({ de: mes, ate: mes });
-        else if (!inicio) setInicio(mes);
-        else aplicar(inicio <= mes ? { de: inicio, ate: mes } : { de: mes, ate: inicio });
-    }
-
-    function alternarModo() {
-        setModoIntervalo(!modoIntervalo);
-        setInicio(null);
-    }
-
-    return {
-        aberto, mudarAberto, ano, setAno, modoIntervalo, inicio,
-        selecao: inicio ? { de: inicio, ate: inicio } : periodo,
-        escolherMes, alternarModo,
-        escolherAno: () => aplicar({ de: `${ano}-01`, ate: `${ano}-12` }),
-    };
-}
-
 export function PeriodPicker({ periodo, onChange }: PeriodPickerProps) {
     const {
         aberto, mudarAberto, ano, setAno, modoIntervalo, inicio,
-        selecao, escolherMes, alternarModo, escolherAno,
+        selecao, escolherMes, alternarModo, escolherAno, setasAtivas, irParaMesAnterior, irParaProximoMes,
     } = useSeletorPeriodo({ periodo, onChange });
 
     return (
         <Popover open={aberto} onOpenChange={mudarAberto}>
             <PopoverAnchor asChild>
                 <div className="inline-flex items-center gap-0.5 rounded-full bg-card p-1 ring-1 ring-border">
-                    <button type="button" aria-label="Mês anterior" disabled={!ehUmMes(periodo)}
-                        onClick={() => onChange(mesVizinho(periodo, -1))}
+                    <button type="button" aria-label="Mês anterior" disabled={!setasAtivas}
+                        onClick={irParaMesAnterior}
                         className={cn(seta, "size-7.5 disabled:cursor-default disabled:opacity-40")}
                     >
                         <ChevronLeft aria-hidden className="size-4" />
@@ -75,8 +36,8 @@ export function PeriodPicker({ periodo, onChange }: PeriodPickerProps) {
                             {tituloPeriodo(periodo)} <ChevronDown aria-hidden className="size-3.5" />
                         </button>
                     </PopoverTrigger>
-                    <button type="button" aria-label="Próximo mês" disabled={!ehUmMes(periodo)}
-                        onClick={() => onChange(mesVizinho(periodo, 1))}
+                    <button type="button" aria-label="Próximo mês" disabled={!setasAtivas}
+                        onClick={irParaProximoMes}
                         className={cn(seta, "size-7.5 disabled:cursor-default disabled:opacity-40")}
                     >
                         <ChevronRight aria-hidden className="size-4" />

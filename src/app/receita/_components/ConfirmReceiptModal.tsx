@@ -1,9 +1,10 @@
-import { useId, useRef, useState } from "react";
+import { useId } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { CampoData } from "@/components/lancamento/CampoData";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { moeda, rotuloQuando } from "@/lib/utils/resumoUtils";
+import { useConfirmacaoRecebimento } from "../useConfirmacaoRecebimento";
 
 type ConfirmReceiptModalProps = {
     receita: ReceitaDadosUI | null;
@@ -18,24 +19,10 @@ export function ConfirmReceiptModal({ receita, ...props }: ConfirmReceiptModalPr
 
 function ReceiptModal({ receita, hoje, onOpenChange, onConfirmar }:
     ConfirmReceiptModalProps & { receita: ReceitaDadosUI }) {
-    const [data, setData] = useState(hoje);
+    const { data, setData, ocupado, confirmar } =
+        useConfirmacaoRecebimento({ hoje, onConfirmar, onFechar: () => onOpenChange(false) });
     const dataId = useId();
-    const [ocupado, setOcupado] = useState(false);
-    const confirmando = useRef(false);
     const categoriaQuando = `${receita.categoria} · ${rotuloQuando(receita.data, hoje)}`;
-
-    async function confirmar() {
-        if (confirmando.current) return;
-        // A ref barra o segundo clique antes de o estado desligar o botão.
-        confirmando.current = true;
-        setOcupado(true);
-        try {
-            if (await onConfirmar(data)) onOpenChange(false);
-        } finally {
-            confirmando.current = false;
-            setOcupado(false);
-        }
-    }
 
     return (
         <ConfirmModal

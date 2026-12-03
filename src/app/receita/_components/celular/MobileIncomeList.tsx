@@ -1,13 +1,13 @@
 import dayjs from "@/lib/config/dayjs.config";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { plural } from "@/lib/utils/resumoUtils";
-import type { GrupoLista } from "../../utils";
+import type { GrupoLista, LinhaReceita } from "../../utils";
 import { MobileIncomeRow } from "./MobileIncomeRow";
 
 type MobileIncomeListProps = {
     grupos: GrupoLista[];
     hoje: string;
-    onAbrirConta(receita: ReceitaDadosUI): void;
+    onAbrirConta(linha: LinhaReceita): void;
     onReceber(receita: ReceitaDadosUI): void;
 };
 
@@ -28,8 +28,8 @@ export function MobileIncomeList({ grupos, hoje, onAbrirConta, onReceber }: Mobi
                 </span>
             </div>
             <ul className="rounded-3xl border bg-card px-3 py-0.5">
-                {itens.map((receita) => (
-                    <MobileIncomeRow key={receita.id} {...{ receita, hoje, onAbrirConta, onReceber }} />
+                {itens.map((linha) => (
+                    <MobileIncomeRow key={linha.receita.id} {...{ linha, onAbrirConta, onReceber }} />
                 ))}
             </ul>
         </div>
