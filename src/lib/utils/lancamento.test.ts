@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatarValor, lerValor } from "./lancamento";
+import type { Lancamento } from "@/lib/types/lancamento.types";
+import { detalheDoLancamento, formatarValor, lerValor } from "./lancamento";
 
 describe("lerValor", () => {
     it.each([
@@ -24,5 +25,30 @@ describe("lerValor", () => {
 
     it("devolve NaN para texto vazio", () => {
         expect(lerValor("  ")).toBeNaN();
+    });
+});
+
+describe("detalheDoLancamento", () => {
+    const receita: Lancamento = {
+        id: 7, tipo: "receita", descricao: "Revisão (2/3)", categoria: "Serviços", valor: 4800,
+        data: "2026-12-15", status: "pendente", observacoes: null,
+    };
+
+    it("should include the short date, category, status and installment number", () => {
+        expect(detalheDoLancamento(receita, "2026-12-15")).toBe("15 dez · Serviços · Pendente · parcela 2/3");
+    });
+
+    it("should show an overdue receipt as overdue", () => {
+        expect(detalheDoLancamento(receita, "2026-12-16")).toBe("15 dez · Serviços · Atrasada · parcela 2/3");
+    });
+
+    it.each([
+        ["receita", "pago", "Recebido"],
+        ["despesa", "pago", "Pago"],
+        ["despesa", "pendente", "Vencida"],
+        ["receita", "cancelado", "Cancelado"],
+    ] as const)("should label a %s with status %s as %s without an installment", (tipo, status, rotulo) => {
+        expect(detalheDoLancamento({ ...receita, tipo, status, descricao: "Revisão" }, "2026-12-16"))
+            .toBe(`15 dez · Serviços · ${rotulo}`);
     });
 });

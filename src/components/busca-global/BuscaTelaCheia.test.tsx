@@ -149,7 +149,7 @@ describe("BuscaTelaCheia", () => {
     });
 
     it.each([
-        ["Lançamentos", "/despesa"],
+        ["Lançamentos", "/receita"],
         ["Agenda", "/calendario"],
         ["Configurações", "/configuracao"],
     ])("should open %s from Ir para", async (nome, rota) => {

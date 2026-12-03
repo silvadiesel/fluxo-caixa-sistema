@@ -1,13 +1,14 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { CalendarIcon, ChevronDownIcon, MinusIcon, PlusIcon, XIcon } from "lucide-react";
+import { CalendarIcon, ChevronDownIcon, MinusIcon, PlusIcon, Trash2, XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Dialog, DialogDescription, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento, StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import { cn } from "@/lib/utils";
 import { textosDoTipo } from "@/lib/utils/lancamento";
+import { DeleteEntrySheet } from "./DeleteEntrySheet";
 import { FolhaCategoria } from "./FolhaCategoria";
 import { FolhaData } from "./FolhaData";
 import { useLancamentoForm } from "@/lib/hooks/useLancamentoForm";
@@ -31,21 +32,15 @@ export function LancamentoTelaCheia({
     onOpenChange,
     onSalvo,
 }: LancamentoTelaCheiaProps) {
-    const Tipo = tipo === "receita" ? "Receita" : "Despesa";
+    const concluir = () => {
+        onOpenChange(false);
+        onSalvo();
+    };
     const f = useLancamentoForm({
         tipo,
         lancamento,
         dataInicial,
-        onSalvo: () => {
-            onOpenChange(false);
-            onSalvo();
-        },
-        mensagemSucesso: ({ editando, parcelas }) =>
-            editando
-                ? "✓ Alterações salvas"
-                : parcelas > 1
-                  ? `✓ ${parcelas} parcelas adicionadas`
-                  : `✓ ${Tipo} adicionada`,
+        onSalvo: concluir,
     });
 
     // Mesma trava do modal: fechar no meio do envio deixaria o envio órfão.
@@ -58,7 +53,7 @@ export function LancamentoTelaCheia({
         <Dialog open={open} onOpenChange={mudarAberto}>
             <DialogPortal>
                 <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col bg-pontilhado text-foreground outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom">
-                    <Formulario tipo={tipo} f={f} fechar={() => mudarAberto(false)} />
+                    <EntryForm tipo={tipo} f={f} lancamento={lancamento} fechar={() => mudarAberto(false)} />
                 </DialogPrimitive.Content>
             </DialogPortal>
         </Dialog>
@@ -108,20 +103,20 @@ function Linha({
 const hoje = () => dayjs().format("YYYY-MM-DD");
 const dataCurta = (ymd: string) => dayjs(ymd).format("DD/MM/YYYY");
 
-function Formulario({
-    tipo,
-    f,
-    fechar,
-}: {
+type EntryFormProps = {
     tipo: TipoLancamento;
     f: ReturnType<typeof useLancamentoForm>;
+    lancamento?: Lancamento;
     fechar(): void;
-}) {
+};
+
+function EntryForm({ tipo, f, lancamento, fechar }: EntryFormProps) {
     const t = textosDoTipo(tipo);
     const id = useId();
     // null = nenhuma folha; "data" = data do lançamento; número = índice da parcela.
     const [folhaData, setFolhaData] = useState<"data" | number | null>(null);
     const [folhaCategoria, setFolhaCategoria] = useState(false);
+    const [folhaExclusao, setFolhaExclusao] = useState(false);
     const [avisoParcelar, setAvisoParcelar] = useState(false);
 
     const opcoesStatus: [StatusLancamento, string][] = [
@@ -169,7 +164,13 @@ function Formulario({
                     <DialogTitle className="flex-1 text-center font-titulo text-lg font-extrabold">
                         {f.editando ? t.editar : t.novo}
                     </DialogTitle>
-                    <span className="w-10.5 shrink-0" />
+                    {lancamento ? (
+                        <button type="button" aria-label="Excluir" aria-haspopup="dialog" disabled={f.enviando}
+                            onClick={() => setFolhaExclusao(true)}
+                            className="grid size-10.5 shrink-0 cursor-pointer place-items-center rounded-full bg-card/60 text-destructive outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
+                            <Trash2 aria-hidden className="size-5" />
+                        </button>
+                    ) : <span className="w-10.5 shrink-0" />}
                 </div>
                 <DialogDescription className="sr-only">
                     {f.editando
@@ -404,6 +405,9 @@ function Formulario({
                 open={folhaData !== null}
                 onOpenChange={(v) => !v && setFolhaData(null)}
             />
+            {folhaExclusao && lancamento && (
+                <DeleteEntrySheet lancamento={lancamento} onOpenChange={setFolhaExclusao} onExcluir={f.excluir} />
+            )}
         </form>
     );
 }

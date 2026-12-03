@@ -4,6 +4,7 @@ import type { ItemResumo } from "@/lib/types/resumo.types";
 export interface FiltrosUrl {
     mes?: string;
     ano?: string;
+    ate?: string;
     texto?: string;
     status?: StatusLancamento;
 }
@@ -21,6 +22,9 @@ export function lerFiltrosUrl(p: URLSearchParams): FiltrosUrl {
     const ano = p.get("ano");
     if (ano && /^\d{4}$/.test(ano)) filtros.ano = ano;
 
+    const ate = p.get("ate");
+    if (ate && /^\d{4}-(0[1-9]|1[0-2])$/.test(ate)) filtros.ate = ate;
+
     const texto = p.get("texto")?.trim();
     if (texto) filtros.texto = texto.slice(0, TEXTO_MAX);
 
@@ -36,6 +40,7 @@ export function urlDaLista(tipo: TipoLancamento, f: FiltrosUrl): string {
     const p = new URLSearchParams();
     if (f.mes) p.set("mes", f.mes);
     if (f.ano) p.set("ano", f.ano);
+    if (f.ate) p.set("ate", f.ate);
     if (f.texto) p.set("texto", f.texto);
     if (f.status) p.set("status", f.status);
     const query = p.toString();

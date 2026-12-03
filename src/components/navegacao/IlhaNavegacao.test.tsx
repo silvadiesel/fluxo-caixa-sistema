@@ -20,12 +20,12 @@ describe("IlhaNavegacao", () => {
         abrirNovo.mockClear();
     });
 
-    it("mostra os quatro destinos", () => {
+    it("should show the four destinations", () => {
         render(<IlhaNavegacao />);
 
         const destinos = {
             Início: "/",
-            Lançamentos: "/despesa",
+            Lançamentos: "/receita",
             Agenda: "/calendario",
             Relatórios: "/relatorio",
         };
@@ -34,8 +34,8 @@ describe("IlhaNavegacao", () => {
         }
     });
 
-    it("marca Lançamentos como página atual em /receita", () => {
-        navegacao.pathname = "/receita";
+    it.each(["/receita", "/despesa"])("should mark Lançamentos as current on %s", (pathname) => {
+        navegacao.pathname = pathname;
         render(<IlhaNavegacao />);
 
         expect(screen.getByRole("link", { name: "Lançamentos" })).toHaveAttribute(

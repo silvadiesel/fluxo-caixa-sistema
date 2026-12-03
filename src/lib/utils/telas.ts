@@ -19,10 +19,10 @@ export const TELAS: Tela[] = [
 
 export const CONFIGURACOES: Tela = { href: "/configuracao", nome: "Configurações", icone: "configuracao" };
 
-/** As telas do celular, na ordem da ilha; Lançamentos abre Despesas até a tela própria existir. */
+/** As telas do celular, na ordem da ilha. */
 export const TELAS_CELULAR: Tela[] = [
     { href: "/", nome: "Início", icone: "inicio" },
-    { href: "/despesa", nome: "Lançamentos", icone: "lancamentos", rotas: ["/despesa", "/receita"] },
+    { href: "/receita", nome: "Lançamentos", icone: "lancamentos", rotas: ["/despesa", "/receita"] },
     { href: "/calendario", nome: "Agenda", icone: "calendario" },
     { href: "/relatorio", nome: "Relatórios", icone: "relatorio" },
     CONFIGURACOES,

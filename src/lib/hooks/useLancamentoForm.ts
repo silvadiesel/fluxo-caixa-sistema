@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useParcelas } from "@/lib/hooks/useParcelas";
@@ -11,6 +10,7 @@ import type {
     StatusLancamento,
     TipoLancamento,
 } from "@/lib/types/lancamento.types";
+import { avisoErro, avisoOk } from "@/lib/utils/avisos";
 import { formatarValor, lerValor, textosDoTipo } from "@/lib/utils/lancamento";
 
 const MAX_PARCELAS = 60;
@@ -26,9 +26,6 @@ interface UseLancamentoFormOpcoes {
     lancamento?: Lancamento;
     dataInicial?: string;
     onSalvo(): void;
-    // Sem ela, vale o toast do modal (título e descrição); a tela cheia passa os textos curtos dela,
-    // que já trazem o ✓ (por isso o toast vai sem o ícone do sonner).
-    mensagemSucesso?(salvo: { editando: boolean; parcelas: number }): string;
 }
 
 const paraData = (ymd: string) => dayjs(ymd).toDate();
@@ -39,11 +36,9 @@ export function useLancamentoForm({
     lancamento,
     dataInicial,
     onSalvo,
-    mensagemSucesso,
 }: UseLancamentoFormOpcoes) {
     const { user } = useAuth();
     const { endpoint } = textosDoTipo(tipo);
-    const Tipo = tipo === "receita" ? "Receita" : "Despesa";
     const editando = !!lancamento;
 
     const [valor, setValorTexto] = useState(lancamento ? formatarValor(lancamento.valor) : "");
@@ -141,7 +136,15 @@ export function useLancamentoForm({
         });
         // Erro do servidor em HTML (500 do Next) não tem JSON: é falha do servidor, não da rede.
         const json = (await res.json().catch(() => null)) as ApiResponse<unknown> | null;
-        return { ok: res.ok && json !== null && !("error" in json), json };
+        return res.ok && json !== null && !("error" in json);
+    }
+
+    function avisarFalha(semRede: boolean) {
+        if (semRede) {
+            avisoErro("Sem conexão com a internet", { descricao: `A ${tipo} não foi salva.` });
+        } else {
+            avisoErro(`Não deu para salvar a ${tipo}`, { descricao: "Nada foi salvo. Tente de novo." });
+        }
     }
 
     async function salvar(): Promise<boolean> {
@@ -160,78 +163,81 @@ export function useLancamentoForm({
         try {
             if (comParcelas) {
                 const total = p.parcelas.length;
-                let sucessos = 0;
+                const salvas = new Set<number>();
                 let semRede = false;
                 for (const parcela of p.parcelas) {
                     try {
-                        const { ok } = await enviar(endpoint, "POST", {
+                        const ok = await enviar(endpoint, "POST", {
                             ...base,
                             descricao: `${descricao.trim()} (${parcela.numero}/${total})`,
                             valor: lerValor(parcela.valor),
                             data: dayjs(parcela.data).format("YYYY-MM-DD"),
                         });
-                        if (ok) sucessos++;
+                        if (ok) salvas.add(parcela.numero);
                     } catch (err) {
                         console.error(err);
                         semRede = true;
                         break;
                     }
                 }
-                if (sucessos < total) {
-                    toast.error(`${sucessos} de ${total} parcelas salvas`, {
-                        description: semRede
-                            ? "Não foi possível conectar ao servidor."
-                            : "Verifique os dados e tente novamente.",
+                if (salvas.size === 0) {
+                    avisarFalha(semRede);
+                } else if (salvas.size < total) {
+                    const faltantes = p.parcelas
+                        .filter(({ numero }) => !salvas.has(numero))
+                        .map(({ numero }) => `${numero}/${total}`);
+                    avisoErro(`${salvas.size} de ${total} parcelas salvas`, {
+                        descricao: faltantes.length === 1
+                            ? `A parcela ${faltantes[0]} ficou de fora.`
+                            : `Parcelas que ficaram de fora: ${faltantes.join(", ")}.`,
                     });
-                } else if (mensagemSucesso) {
-                    toast.success(mensagemSucesso({ editando: false, parcelas: sucessos }), { icon: null });
                 } else {
-                    toast.success(`${sucessos} ${tipo}s parceladas adicionadas com sucesso!`, {
-                        description: `${sucessos} parcelas foram cadastradas.`,
-                    });
+                    avisoOk(total === 1 ? "1 parcela adicionada" : `${total} parcelas adicionadas`);
                 }
                 // Com alguma parcela gravada, fecha e recarrega: reenviar duplicaria as que já foram.
-                if (sucessos > 0) onSalvo();
-                return sucessos === total;
+                if (salvas.size > 0) onSalvo();
+                return salvas.size === total;
             }
 
-            const { ok, json } = await enviar(
+            const ok = await enviar(
                 editando ? `${endpoint}/${lancamento.id}` : endpoint,
                 editando ? "PATCH" : "POST",
                 { ...base, descricao: descricao.trim(), valor: valorNumero, data },
             );
             if (!ok) {
-                const mensagem = json && "error" in json ? json.error : `Falha ao salvar a ${tipo}.`;
-                toast.error(mensagem || `Erro ao salvar ${tipo}.`, {
-                    description: "Verifique os dados e tente novamente.",
-                });
+                avisarFalha(false);
                 return false;
             }
 
-            if (mensagemSucesso) {
-                toast.success(mensagemSucesso({ editando, parcelas: 0 }), { icon: null });
-            } else {
-                toast.success(
-                    editando ? `${Tipo} atualizada com sucesso!` : `${Tipo} adicionada com sucesso!`,
-                    {
-                        description: editando
-                            ? "As alterações foram salvas."
-                            : `A ${tipo} foi cadastrada.`,
-                    },
-                );
-            }
+            const nome = tipo === "receita" ? "Receita" : "Despesa";
+            avisoOk(editando ? "Alterações salvas" : `${nome} adicionada`);
             onSalvo();
             return true;
         } catch (err) {
             console.error(err);
-            toast.error(`Erro de rede ao salvar a ${tipo}.`, {
-                description: "Não foi possível conectar ao servidor.",
-            });
+            avisarFalha(true);
             return false;
         } finally {
             enviandoRef.current = false;
             setEnviando(false);
         }
+    }
+
+    // false deixa a folha de exclusão aberta para tentar de novo; onSalvo só roda depois de excluir.
+    async function excluir(): Promise<boolean> {
+        if (!lancamento) return false;
+        const { tipo: tipoExcluido, id } = lancamento;
+        try {
+            const resposta = await fetch(`${textosDoTipo(tipoExcluido).endpoint}/${id}`, { method: "DELETE" });
+            if (!resposta.ok) throw new Error(`Delete request failed (${resposta.status})`);
+        } catch {
+            avisoErro(`Não deu para excluir a ${tipoExcluido}`, { descricao: "Ela continua na lista." });
+            return false;
+        }
+
+        avisoOk(tipoExcluido === "receita" ? "Receita excluída" : "Despesa excluída");
+        onSalvo();
+        return true;
     }
 
     return {
@@ -260,6 +266,7 @@ export function useLancamentoForm({
         podeParcelar,
         enviando,
         salvar,
+        excluir,
         erros,
     };
 }

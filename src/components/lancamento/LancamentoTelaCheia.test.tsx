@@ -1,26 +1,30 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Lancamento } from "@/lib/types/lancamento.types";
+import { AppToaster } from "@/components/AppToaster";
 import { LancamentoTelaCheia } from "./LancamentoTelaCheia";
 
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" } }),
 }));
 
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-
 const categorias = [
     { id: 1, usuarioId: 1, natureza: "despesa", nome: "Peças e insumos", ativo: true },
     { id: 2, usuarioId: 1, natureza: "despesa", nome: "Aluguel", ativo: true },
 ];
+
+const receita: Lancamento = {
+    id: 7, tipo: "receita", descricao: "Revisão", categoria: "Serviços", valor: 4800,
+    data: "2026-12-15", status: "pendente", observacoes: null,
+};
 
 const fetchMock = vi.fn();
 let salvarPendura = false;
 
 beforeEach(() => {
     salvarPendura = false;
-    vi.mocked(toast.success).mockReset();
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (url: string) => {
         if (url.startsWith("/api/categoriaApi")) {
@@ -32,9 +36,17 @@ beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock);
 });
 
+afterEach(() => {
+    cleanup();
+    for (const aviso of toast.getToasts()) toast.dismiss(aviso.id);
+});
+
 function abrirTela(props: Partial<Parameters<typeof LancamentoTelaCheia>[0]> = {}) {
     return render(
-        <LancamentoTelaCheia tipo="despesa" open onOpenChange={() => {}} onSalvo={() => {}} {...props} />,
+        <>
+            <LancamentoTelaCheia tipo="despesa" open onOpenChange={() => {}} onSalvo={() => {}} {...props} />
+            <AppToaster />
+        </>,
     );
 }
 
@@ -127,7 +139,7 @@ describe("LancamentoTelaCheia", () => {
         expect(numero()).toHaveTextContent("59");
     });
 
-    it("avisa ao salvar uma despesa", async () => {
+    it("should confirm that the expense was added", async () => {
         const user = userEvent.setup();
         const onSalvo = vi.fn();
         abrirTela({ onSalvo });
@@ -136,10 +148,10 @@ describe("LancamentoTelaCheia", () => {
         await user.click(screen.getByRole("button", { name: "Adicionar despesa" }));
 
         await waitFor(() => expect(onSalvo).toHaveBeenCalled());
-        expect(toast.success).toHaveBeenCalledWith("✓ Despesa adicionada", { icon: null });
+        expect(await screen.findByText("Despesa adicionada")).toBeInTheDocument();
     });
 
-    it("avisa quantas parcelas foram salvas", async () => {
+    it("should confirm how many installments were added", async () => {
         const user = userEvent.setup();
         abrirTela();
         await preencherObrigatorios(user);
@@ -149,7 +161,56 @@ describe("LancamentoTelaCheia", () => {
 
         await user.click(screen.getByRole("button", { name: "Adicionar despesa" }));
 
-        await waitFor(() => expect(toast.success).toHaveBeenCalledWith("✓ 3 parcelas adicionadas", { icon: null }));
+        expect(await screen.findByText("3 parcelas adicionadas")).toBeInTheDocument();
+    });
+
+    it("should keep the delete action hidden when creating an entry", () => {
+        abrirTela();
+
+        expect(screen.queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
+    });
+
+    it("should delete the edited receipt and confirm it was deleted", async () => {
+        const user = userEvent.setup();
+        const onSalvo = vi.fn();
+        const onOpenChange = vi.fn();
+        abrirTela({ tipo: "receita", lancamento: receita, onSalvo, onOpenChange });
+
+        await user.click(screen.getByRole("button", { name: "Excluir" }));
+        const folha = within(screen.getByRole("dialog", { name: "Excluir receita?" }));
+        expect(fetchMock).not.toHaveBeenCalledWith("/api/receitaApi/7", { method: "DELETE" });
+        await user.click(folha.getByRole("button", { name: "Excluir" }));
+
+        expect(fetchMock).toHaveBeenCalledWith("/api/receitaApi/7", { method: "DELETE" });
+        expect(await screen.findByText("Receita excluída")).toBeVisible();
+        expect(onSalvo).toHaveBeenCalledOnce();
+        expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it("should keep the expense deletion open after an error and let the user retry", async () => {
+        const user = userEvent.setup();
+        const onSalvo = vi.fn();
+        const pedido = fetchMock.getMockImplementation()!;
+        fetchMock.mockImplementation((url: string) => {
+            if (url === "/api/despesaApi/7") return Promise.resolve({ ok: false, status: 500 });
+            return pedido(url);
+        });
+        abrirTela({ lancamento: { ...receita, tipo: "despesa" }, onSalvo });
+
+        await user.click(screen.getByRole("button", { name: "Excluir" }));
+        const folha = within(screen.getByRole("dialog", { name: "Excluir despesa?" }));
+        const confirmar = folha.getByRole("button", { name: "Excluir" });
+        await user.click(confirmar);
+
+        expect(await screen.findByText("Não deu para excluir a despesa")).toBeVisible();
+        expect(screen.getByText("Ela continua na lista.")).toBeVisible();
+        expect(confirmar).toBeEnabled();
+        expect(onSalvo).not.toHaveBeenCalled();
+
+        fetchMock.mockImplementation(pedido);
+        await user.click(confirmar);
+        expect(await screen.findByText("Despesa excluída")).toBeVisible();
+        expect(onSalvo).toHaveBeenCalledOnce();
     });
 
     it("não deixa fechar enquanto salva", async () => {

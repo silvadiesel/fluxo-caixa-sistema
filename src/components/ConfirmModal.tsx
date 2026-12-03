@@ -20,9 +20,11 @@ type ConfirmModalProps = {
     titulo: string;
     subtitulo: string;
     children: ReactNode;
-    textoConfirmar: string;
+    textoConfirmar: ReactNode;
     onConfirmar(): void;
     variante?: "escuro" | "perigo";
+    // Enquanto a ação confirma, os botões ficam desligados e o modal não fecha.
+    ocupado?: boolean;
 };
 
 export function ConfirmModal({
@@ -34,9 +36,10 @@ export function ConfirmModal({
     textoConfirmar,
     onConfirmar,
     variante = "escuro",
+    ocupado = false,
 }: ConfirmModalProps) {
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={(v) => { if (!ocupado) onOpenChange(v); }}>
             <DialogPortal>
                 {/* O DialogContent do shadcn traz a própria sobreposição preta; o mockup pede a
                     tinta translúcida com desfoque, então o conteúdo é montado com o primitivo. */}
@@ -48,6 +51,7 @@ export function ConfirmModal({
                         </DialogTitle>
                         <DialogClose
                             aria-label="Fechar"
+                            disabled={ocupado}
                             className="ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-background text-[#55607a] outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <XIcon className="size-3.75" />
@@ -61,6 +65,7 @@ export function ConfirmModal({
                         <DialogClose asChild>
                             <Button
                                 variant="ghost"
+                                disabled={ocupado}
                                 className="mr-auto h-auto rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold text-muted-foreground"
                             >
                                 Cancelar
@@ -68,6 +73,7 @@ export function ConfirmModal({
                         </DialogClose>
                         <Button
                             onClick={onConfirmar}
+                            disabled={ocupado}
                             className={cn(
                                 "h-auto rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold",
                                 variante === "perigo" && "bg-[#e2543a] text-white hover:bg-[#e2543a]/90",
