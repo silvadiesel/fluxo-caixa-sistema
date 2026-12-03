@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import dayjs from "@/lib/config/dayjs.config";
 import type { StatusLancamento } from "@/lib/types/lancamento.types";
 import { lerFiltrosUrl } from "@/lib/utils/filtrosUrl";
 import { useDebounce } from "@/lib/hooks/useDebounce";
-import { getCurrentYear, getDefaultMonthFilter } from "@/lib/utils/dateUtils";
+import { periodoDaUrl, type Periodo } from "@/lib/utils/periodo";
 
 /**
- * Filtros de mês, ano, busca, status e categoria das listas de Receitas e Despesas,
+ * Filtros de período, busca, status e categoria das listas de Receitas e Despesas,
  * começando pelos valores da URL e acompanhando a URL quando ela muda com a tela aberta.
  */
 export function useFiltrosDaUrl<S extends string>(
@@ -16,15 +17,19 @@ export function useFiltrosDaUrl<S extends string>(
   const searchParams = useSearchParams();
   const chaveUrl = searchParams.toString();
   const daUrl = lerFiltrosUrl(searchParams);
-  const mesUrl = daUrl.mes ?? getDefaultMonthFilter();
-  const anoUrl = daUrl.ano ?? getCurrentYear();
+  const hoje = dayjs().format("YYYY-MM-DD");
+  const datasUrl = {
+    mes: daUrl.mes ?? String(Number(hoje.slice(5, 7))),
+    ano: daUrl.ano ?? hoje.slice(0, 4),
+    ate: daUrl.ate,
+  };
   const textoUrl = daUrl.texto ?? "";
   const statusUrl = statusDaTela(daUrl.status);
 
   const [filtroCategoria, setFiltroCategoria] = useState<string>("todas");
   const [filtroStatus, setFiltroStatus] = useState<S>(statusUrl);
-  const [filtroMes, setFiltroMes] = useState<string>(mesUrl);
-  const [filtroAno, setFiltroAno] = useState<string>(anoUrl);
+  const [datas, setDatas] = useState(datasUrl);
+  const periodo = useMemo(() => periodoDaUrl(datas, hoje), [datas, hoje]);
   const [busca, setBusca] = useState<string>(textoUrl);
   const [debouncedBusca, aplicarBusca] = useDebounce(busca.trim());
 
@@ -35,10 +40,14 @@ export function useFiltrosDaUrl<S extends string>(
     setUrlAplicada(chaveUrl);
     setFiltroCategoria("todas");
     setFiltroStatus(statusUrl);
-    setFiltroMes(mesUrl);
-    setFiltroAno(anoUrl);
+    setDatas(datasUrl);
     setBusca(textoUrl);
     aplicarBusca(textoUrl);
+    setPage(1);
+  }
+
+  function setPeriodo(p: Periodo) {
+    setDatas({ mes: String(Number(p.de.slice(5, 7))), ano: p.de.slice(0, 4), ate: p.ate });
     setPage(1);
   }
 
@@ -47,10 +56,12 @@ export function useFiltrosDaUrl<S extends string>(
     setFiltroCategoria,
     filtroStatus,
     setFiltroStatus,
-    filtroMes,
-    setFiltroMes,
-    filtroAno,
-    setFiltroAno,
+    filtroMes: datas.mes,
+    setFiltroMes: (mes: string) => setDatas((atual) => ({ ...atual, mes, ate: undefined })),
+    filtroAno: datas.ano,
+    setFiltroAno: (ano: string) => setDatas((atual) => ({ ...atual, ano, ate: undefined })),
+    periodo,
+    setPeriodo,
     busca,
     setBusca,
     debouncedBusca,

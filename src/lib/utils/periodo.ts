@@ -1,4 +1,63 @@
+import type { FiltrosUrl } from "./filtrosUrl";
 import { mesesAnteriores } from "./resumoUtils";
+
+export interface Periodo {
+    de: string;
+    ate: string;
+}
+
+export const MESES = [
+    "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+] as const;
+
+export function ehUmMes(p: Periodo): boolean {
+    return p.de === p.ate;
+}
+
+function anoInteiro(p: Periodo): boolean {
+    return p.de.endsWith("-01") && p.ate === `${p.de.slice(0, 4)}-12`;
+}
+
+export function tituloPeriodo(p: Periodo): string {
+    const [anoInicial, mesInicial] = p.de.split("-");
+    const [anoFinal, mesFinal] = p.ate.split("-");
+    const inicio = MESES[Number(mesInicial) - 1];
+    const fim = MESES[Number(mesFinal) - 1];
+
+    if (ehUmMes(p)) return `${inicio} ${anoInicial}`;
+    if (anoInteiro(p)) return `Ano de ${anoInicial}`;
+
+    const inicioAbreviado = inicio.slice(0, 3);
+    const fimComAno = `${fim.slice(0, 3)} ${anoFinal}`;
+    return anoInicial === anoFinal
+        ? `${inicioAbreviado} – ${fimComAno}`
+        : `${inicioAbreviado} ${anoInicial} – ${fimComAno}`;
+}
+
+export function tituloPeriodoCurto(p: Periodo): string {
+    return anoInteiro(p) ? `${p.de.slice(0, 4)} inteiro` : tituloPeriodo(p);
+}
+
+export function periodoDaUrl(f: FiltrosUrl, hoje: string): Periodo {
+    const ano = f.ano ?? hoje.slice(0, 4);
+    if (f.mes === "todos") return { de: `${ano}-01`, ate: `${ano}-12` };
+
+    const mes = f.mes?.padStart(2, "0") ?? hoje.slice(5, 7);
+    const de = `${ano}-${mes}`;
+    return { de, ate: f.ate && f.ate >= de ? f.ate : de };
+}
+
+export function mesVizinho(p: Periodo, passo: -1 | 1): Periodo {
+    if (!ehUmMes(p)) return p;
+
+    const [ano, mes] = p.de.split("-").map(Number);
+    const indice = ano * 12 + mes - 1 + passo;
+    const anoVizinho = String(Math.floor(indice / 12)).padStart(4, "0");
+    const mesVizinho = String((indice % 12) + 1).padStart(2, "0");
+    const de = `${anoVizinho}-${mesVizinho}`;
+    return { de, ate: de };
+}
 
 function quantidadeDeMeses(de: string, ate: string): number {
     const [anoInicial, mesInicial] = de.split("-").map(Number);
@@ -10,7 +69,7 @@ export function mesesDoIntervalo(de: string, ate: string): string[] {
     return mesesAnteriores(ate, quantidadeDeMeses(de, ate));
 }
 
-export function periodoAnterior(de: string, ate: string): { de: string; ate: string } {
+export function periodoAnterior(de: string, ate: string): Periodo {
     const quantidade = quantidadeDeMeses(de, ate);
     const meses = mesesAnteriores(ate, quantidade * 2);
     return { de: meses[0], ate: meses[quantidade - 1] };

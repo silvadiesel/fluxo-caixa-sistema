@@ -12,6 +12,16 @@ describe("lerFiltrosUrl", () => {
         expect(lerFiltrosUrl(new URLSearchParams("mes=todos"))).toEqual({ mes: "todos" });
     });
 
+    it("should read the end month of a range", () => {
+        expect(lerFiltrosUrl(new URLSearchParams("mes=3&ano=2026&ate=2026-05"))).toEqual({
+            mes: "3", ano: "2026", ate: "2026-05",
+        });
+    });
+
+    it("should ignore an invalid end month", () => {
+        expect(lerFiltrosUrl(new URLSearchParams("ate=2026-13"))).toEqual({});
+    });
+
     it("should ignore invalid mes, ano and status", () => {
         expect(lerFiltrosUrl(new URLSearchParams("mes=13&ano=abc&status=x"))).toEqual({});
         expect(lerFiltrosUrl(new URLSearchParams("mes=0&ano=20260"))).toEqual({});
@@ -30,6 +40,12 @@ describe("lerFiltrosUrl", () => {
 });
 
 describe("urlDaLista", () => {
+    it("should include the end month in a range link", () => {
+        expect(urlDaLista("receita", { mes: "11", ano: "2025", ate: "2026-02" })).toBe(
+            "/receita?mes=11&ano=2025&ate=2026-02"
+        );
+    });
+
     it("should build the list url with only the given filters", () => {
         expect(urlDaLista("despesa", { mes: "todos", status: "pendente" })).toBe(
             "/despesa?mes=todos&status=pendente"
