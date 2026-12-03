@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
   const subtotais = datas.length === 0 ? [] : await db
     .select({ data: receita.data, valor: sum(receita.valor), quantidade: count() })
     .from(receita)
-    .where(and(predicate, inArray(receita.data, datas), ne(receita.status, "cancelado")))
+    .where(and(predicate, inArray(receita.data, datas), q.status ? undefined : ne(receita.status, "cancelado")))
     .groupBy(receita.data);
 
   const dias: ListaReceitasResposta["dias"] = Object.fromEntries(

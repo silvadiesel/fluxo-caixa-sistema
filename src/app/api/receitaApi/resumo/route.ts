@@ -45,12 +45,15 @@ export async function GET(req: NextRequest) {
     const intervalo = entreDatas(q);
     const passado = lt(receita.data, q.hoje);
     const atraso = and(pendente, passado);
-    const base = and(eq(receita.usuarioId, userId), ne(receita.status, "cancelado"));
+    const dono = eq(receita.usuarioId, userId);
+    const base = and(dono, ne(receita.status, "cancelado"));
     const noPeriodo = and(base, intervalo);
     const categoria = q.categoria ? eq(receita.categoria, q.categoria) : undefined;
     const busca = q.texto ? filtroTexto(q.texto, receita.descricao, receita.observacoes) : undefined;
-    const status = q.status ? eq(receita.status, q.status) : undefined;
-    const filtrosLista = and(base, categoria, busca, status, q.atrasadas === "1" ? atraso : intervalo);
+    const recorte = q.atrasadas === "1" ? atraso : intervalo;
+    // Com o filtro "Cancelado", o rodapé conta as canceladas que a lista mostra.
+    const status = q.status ? eq(receita.status, q.status) : ne(receita.status, "cancelado");
+    const filtrosLista = and(dono, categoria, busca, status, recorte);
     const totais = { valor: soma, quantidade: count() };
     const recebido = totaisQuando(pago);
     const aReceber = totaisQuando(pendente);
@@ -75,7 +78,7 @@ export async function GET(req: NextRequest) {
         db.select({ mes, valor: soma }).from(receita)
             .where(and(base, pago, entreDatas(limitesDoPeriodo(meses[0], ate)))).groupBy(mes),
         db.select({ todos: count(), recebido: recebido.quantidade, pendente: aReceber.quantidade })
-            .from(receita).where(and(noPeriodo, categoria, busca)),
+            .from(receita).where(and(base, recorte, categoria, busca)),
         db.select(totais).from(receita).where(and(base, atraso)),
         db.select({ mes, quantidade: count() })
             .from(receita).where(and(base, atraso)).groupBy(mes).orderBy(asc(mes)),
