@@ -109,12 +109,10 @@ it("should open the confirmation from the status circle and save the selected da
     const { dados, user } = montar();
     await user.click(screen.getByRole("button", { name: "Receber Revisão de motor" }));
     const dialogo = () => within(screen.getByRole("dialog", { name: "Marcar como recebida?" }));
-    const data = dialogo().getByRole("button", { name: "Recebida em" });
-    expect(data).toHaveTextContent("Hoje, 15/12");
-    await user.click(data);
+    await user.click(dialogo().getByRole("button", { name: "Recebida em Hoje, 15/12" }));
     const calendario = within(screen.getByRole("dialog", { name: "Recebida em" }));
     await user.click(calendario.getByRole("button", { name: /12 de dezembro de 2026/i }));
-    expect(dialogo().getByRole("button", { name: "Recebida em" })).toHaveTextContent("12/12/2026");
+    expect(dialogo().getByRole("button", { name: "Recebida em 12/12/2026" })).toBeVisible();
 
     await user.click(dialogo().getByRole("button", { name: "Sim, recebi" }));
     expect(dados.receber).toHaveBeenCalledWith(receita, "2026-12-12");

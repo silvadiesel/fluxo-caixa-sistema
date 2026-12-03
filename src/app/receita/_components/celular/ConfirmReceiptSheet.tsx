@@ -66,7 +66,7 @@ export function ConfirmReceiptSheet({ receita, hoje, onFechar, onConfirmar }: Co
             </div>
             <div className="flex items-center justify-between gap-2 px-1 py-3">
                 <span className="text-sm font-bold text-muted-foreground">Recebida em</span>
-                <button type="button" aria-label="Recebida em" aria-haspopup="dialog" disabled={ocupado} onClick={() => setEditandoData(true)}
+                <button type="button" aria-label={`Recebida em ${dataVisivel}`} aria-haspopup="dialog" disabled={ocupado} onClick={() => setEditandoData(true)}
                     className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 text-sm font-bold whitespace-nowrap tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50">
                     {dataVisivel}
                     <ChevronDown aria-hidden className="size-3.5" />
