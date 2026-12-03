@@ -1,13 +1,13 @@
 import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
 
-type BlocoReceitasMesProps = {
+type IncomeTotalCardProps = {
     umMes: boolean;
     dados?: ResumoReceitas["periodo"];
     erro: boolean;
 };
 
-export function BlocoReceitasMes({ umMes, dados, erro }: BlocoReceitasMesProps) {
+export function IncomeTotalCard({ umMes, dados, erro }: IncomeTotalCardProps) {
     const [reais, centavos] = moeda(dados?.total).split(",");
     return (
         <section aria-labelledby="titulo-total-receitas" className="min-w-0 rounded-bloco bg-lima px-5.5 py-5 sm:col-span-2 xl:col-span-5">

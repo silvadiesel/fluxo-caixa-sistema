@@ -2,7 +2,7 @@ import { act, render, renderHook, screen, waitFor } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AvisosToaster } from "@/components/AvisosToaster";
+import { AppToaster } from "@/components/AppToaster";
 import type { ListaReceitasResposta, ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { useReceita } from "./useReceita";
 
@@ -34,7 +34,7 @@ describe("useReceita receipt confirmation", () => {
         };
         const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
         vi.stubGlobal("fetch", fetchMock);
-        render(createElement(AvisosToaster));
+        render(createElement(AppToaster));
         const { result } = renderHook(() => useReceita());
 
         await act(async () => {

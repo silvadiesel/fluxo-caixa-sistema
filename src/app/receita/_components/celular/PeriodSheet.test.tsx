@@ -3,14 +3,14 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Periodo } from "@/lib/utils/periodo";
-import { FolhaPeriodo } from "./FolhaPeriodo";
+import { PeriodSheet } from "./PeriodSheet";
 
-function Tela({ onAplicar }: { onAplicar(p: Periodo): void }) {
+function TestScreen({ onAplicar }: { onAplicar(p: Periodo): void }) {
     const [open, setOpen] = useState(true);
     return (
         <>
             <button onClick={() => setOpen(true)}>Abrir período</button>
-            <FolhaPeriodo
+            <PeriodSheet
                 open={open}
                 onOpenChange={setOpen}
                 periodo={{ de: "2026-12", ate: "2026-12" }}
@@ -20,11 +20,11 @@ function Tela({ onAplicar }: { onAplicar(p: Periodo): void }) {
     );
 }
 
-describe("FolhaPeriodo", () => {
+describe("PeriodSheet", () => {
     it("should apply a range of months only after confirmation", async () => {
         const user = userEvent.setup();
         const onAplicar = vi.fn();
-        render(<Tela onAplicar={onAplicar} />);
+        render(<TestScreen onAplicar={onAplicar} />);
 
         await user.click(screen.getByRole("button", { name: "Vários meses" }));
         await user.click(screen.getByRole("button", { name: "Jan" }));
@@ -41,7 +41,7 @@ describe("FolhaPeriodo", () => {
     it("should discard a draft when the user cancels", async () => {
         const user = userEvent.setup();
         const onAplicar = vi.fn();
-        render(<Tela onAplicar={onAplicar} />);
+        render(<TestScreen onAplicar={onAplicar} />);
 
         await user.click(screen.getByRole("button", { name: "Jan" }));
         await user.click(screen.getByRole("button", { name: "Cancelar" }));
@@ -56,7 +56,7 @@ describe("FolhaPeriodo", () => {
     it("should apply the whole year shown in the sheet", async () => {
         const user = userEvent.setup();
         const onAplicar = vi.fn();
-        render(<Tela onAplicar={onAplicar} />);
+        render(<TestScreen onAplicar={onAplicar} />);
 
         await user.click(screen.getByRole("button", { name: "Próximo ano" }));
         await user.click(screen.getByRole("button", { name: "Ano inteiro" }));

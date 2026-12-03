@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { avisoCarregando, avisoErro, avisoOk } from "@/lib/utils/avisos";
-import { AvisosToaster } from "./AvisosToaster";
+import { AppToaster } from "./AppToaster";
 
 afterEach(() => {
     cleanup();
@@ -10,9 +10,9 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-describe("AvisosToaster", () => {
+describe("AppToaster", () => {
     it("should show a success message as a status", async () => {
-        render(<AvisosToaster />);
+        render(<AppToaster />);
 
         avisoOk("Receita adicionada");
 
@@ -21,7 +21,7 @@ describe("AvisosToaster", () => {
     });
 
     it("should let the user undo an action", async () => {
-        render(<AvisosToaster />);
+        render(<AppToaster />);
         const onClick = vi.fn();
         avisoOk("Serviço marcada como recebida", { acao: { rotulo: "Desfazer", onClick } });
 
@@ -32,7 +32,7 @@ describe("AvisosToaster", () => {
     });
 
     it("should show the error details and let the user close the notice", async () => {
-        render(<AvisosToaster />);
+        render(<AppToaster />);
 
         avisoErro("Não deu para salvar a receita", { descricao: "Nada foi salvo. Tente de novo." });
 
@@ -45,7 +45,7 @@ describe("AvisosToaster", () => {
 
     it("should dismiss the success after four seconds and keep the error visible", async () => {
         vi.useFakeTimers();
-        render(<AvisosToaster />);
+        render(<AppToaster />);
 
         await act(async () => {
             avisoOk("Receita adicionada");
@@ -65,7 +65,7 @@ describe("AvisosToaster", () => {
     });
 
     it("should replace a loading message with its result", async () => {
-        render(<AvisosToaster />);
+        render(<AppToaster />);
 
         const id = avisoCarregando("Salvando parcelas…");
         expect(await screen.findByText("Salvando parcelas…")).toBeInTheDocument();

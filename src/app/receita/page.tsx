@@ -4,29 +4,29 @@ import { Suspense, useState } from "react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { ehUmMes } from "@/lib/utils/periodo";
-import { AvisoAtrasadas } from "./_components/AvisoAtrasadas";
-import { BarraFiltros } from "./_components/BarraFiltros";
-import { BlocoReceitasMes } from "./_components/BlocoReceitasMes";
-import { CabecalhoReceitas } from "./_components/CabecalhoReceitas";
-import { ConfirmarRecebimento } from "./_components/ConfirmarRecebimento";
-import { ContraPeriodo } from "./_components/ContraPeriodo";
-import { DeOndeVem } from "./_components/DeOndeVem";
-import { EstadoVazio } from "./_components/EstadoVazio";
-import { ListaReceitas } from "./_components/ListaReceitas";
-import { RodapeLista } from "./_components/RodapeLista";
+import { OverdueNotice } from "./_components/OverdueNotice";
+import { FiltersBar } from "./_components/FiltersBar";
+import { IncomeTotalCard } from "./_components/IncomeTotalCard";
+import { IncomeHeader } from "./_components/IncomeHeader";
+import { ConfirmReceiptModal } from "./_components/ConfirmReceiptModal";
+import { PeriodComparisonCard } from "./_components/PeriodComparisonCard";
+import { IncomeSourcesCard } from "./_components/IncomeSourcesCard";
+import { EmptyState } from "./_components/EmptyState";
+import { IncomeList } from "./_components/IncomeList";
+import { ListFooter } from "./_components/ListFooter";
 import { useReceita } from "./useReceita";
 
-export default function ReceitaPage() {
+export default function IncomePage() {
     return (
         <Suspense fallback={null}>
             <ProtectedRoute>
-                <ReceitaConteudo />
+                <IncomeContent />
             </ProtectedRoute>
         </Suspense>
     );
 }
 
-function ReceitaConteudo() {
+function IncomeContent() {
     const tela = useReceita();
     const [receitaParaReceber, setReceitaParaReceber] = useState<ReceitaDadosUI | null>(null);
     const resumo = tela.erro ? null : tela.resumo;
@@ -34,17 +34,17 @@ function ReceitaConteudo() {
 
     return (
         <main className="space-y-3.5">
-            <CabecalhoReceitas periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
+            <IncomeHeader periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
             <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
-                <BlocoReceitasMes umMes={umMes} dados={resumo?.periodo} erro={tela.erro} />
-                <DeOndeVem categorias={resumo?.porCategoria} selecionada={tela.filtroCategoria}
+                <IncomeTotalCard umMes={umMes} dados={resumo?.periodo} erro={tela.erro} />
+                <IncomeSourcesCard categorias={resumo?.porCategoria} selecionada={tela.filtroCategoria}
                     erro={tela.erro} onSelecionar={tela.setFiltroCategoria} />
-                <ContraPeriodo umMes={umMes} ultimoMes={tela.periodo.ate} comparacao={resumo?.comparacao}
+                <PeriodComparisonCard umMes={umMes} ultimoMes={tela.periodo.ate} comparacao={resumo?.comparacao}
                     meses={resumo?.seisMeses} erro={tela.erro} />
             </div>
 
-            <BarraFiltros busca={tela.busca} status={tela.filtroStatus} categoria={tela.filtroCategoria}
+            <FiltersBar busca={tela.busca} status={tela.filtroStatus} categoria={tela.filtroCategoria}
                 categorias={tela.categorias} ordem={tela.ordem} pageSize={tela.pageSize}
                 contagem={resumo?.contagem} verAtrasadas={tela.verAtrasadas}
                 onBuscaChange={tela.setBusca} onStatusChange={tela.setFiltroStatus}
@@ -52,15 +52,15 @@ function ReceitaConteudo() {
                 onPageSizeChange={tela.setPageSize} onRemoverAtrasadas={() => tela.setVerAtrasadas(false)}
             />
 
-            {resumo && <AvisoAtrasadas atrasadas={resumo.atrasadas} onVerAtrasadas={() => tela.setVerAtrasadas(true)} />}
+            {resumo && <OverdueNotice atrasadas={resumo.atrasadas} onVerAtrasadas={() => tela.setVerAtrasadas(true)} />}
 
             <section aria-label="Lista de receitas" aria-busy={!resumo && !tela.erro}>
                 {resumo ? (
                     tela.itens.length > 0 ? (
-                        <ListaReceitas grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
+                        <IncomeList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
                             onReceber={setReceitaParaReceber} onEditar={tela.editar} onExcluir={tela.excluir}
                         />
-                    ) : <EstadoVazio temFiltro={tela.temFiltro} onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
+                    ) : <EmptyState temFiltro={tela.temFiltro} onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
                 ) : (
                     <p role="status" className="rounded-bloco bg-card p-6 text-center text-sm font-semibold text-muted-foreground ring-1 ring-border">
                         {tela.erro ? "Não foi possível carregar" : "Carregando…"}
@@ -68,11 +68,11 @@ function ReceitaConteudo() {
                 )}
             </section>
 
-            {resumo && <RodapeLista encontradas={resumo.encontradas} pagina={tela.page}
+            {resumo && <ListFooter encontradas={resumo.encontradas} pagina={tela.page}
                 totalPaginas={tela.totalPaginas} onPaginaChange={tela.irParaPagina} />}
 
             {receitaParaReceber && (
-                <ConfirmarRecebimento receita={receitaParaReceber} hoje={tela.hoje}
+                <ConfirmReceiptModal receita={receitaParaReceber} hoje={tela.hoje}
                     onOpenChange={(aberto) => { if (!aberto) setReceitaParaReceber(null); }}
                     onConfirmar={(data) => tela.receber(receitaParaReceber, data)}
                 />

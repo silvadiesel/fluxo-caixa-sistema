@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { mesCurto, moeda } from "@/lib/utils/resumoUtils";
 import { ehAtrasada, parcelaDe } from "../utils";
 
-type LinhaReceitaProps = {
+type IncomeRowProps = {
     receita: ReceitaDadosUI;
     hoje: string;
     onReceber(): void;
@@ -24,7 +24,7 @@ const coresStatus = {
 const selo = "max-w-full truncate rounded-full bg-background px-2 py-0.5 text-[11px] font-extrabold text-muted-foreground";
 const botaoIcone = "cursor-pointer rounded-full bg-background text-muted-foreground hover:bg-border";
 
-export function LinhaReceita({ receita, hoje, onReceber, onEditar, onExcluir }: LinhaReceitaProps) {
+export function IncomeRow({ receita, hoje, onReceber, onEditar, onExcluir }: IncomeRowProps) {
     const parcela = parcelaDe(receita.descricao);
     const descricao = parcela ? receita.descricao.slice(0, -(parcela.length + 2)).trimEnd() : receita.descricao;
     const status = ehAtrasada(receita, hoje) ? "Atrasada" : receita.status;

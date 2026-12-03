@@ -2,20 +2,20 @@ import { Lightbulb } from "lucide-react";
 import { CampoBusca } from "@/components/busca-global/CampoBusca";
 import { Button } from "@/components/ui/button";
 import type { Periodo } from "@/lib/utils/periodo";
-import { SeletorPeriodo } from "./SeletorPeriodo";
+import { PeriodPicker } from "./PeriodPicker";
 
-type CabecalhoReceitasProps = {
+type IncomeHeaderProps = {
     periodo: Periodo;
     onPeriodoChange(periodo: Periodo): void;
     onNova(): void;
 };
 
-export function CabecalhoReceitas({ periodo, onPeriodoChange, onNova }: CabecalhoReceitasProps) {
+export function IncomeHeader({ periodo, onPeriodoChange, onNova }: IncomeHeaderProps) {
     return (
         <header className="flex flex-wrap items-center justify-between gap-3.5 px-1.5 pt-0.5">
             <div className="flex flex-wrap items-center gap-3.5">
                 <h1 className="font-titulo text-2xl font-extrabold tracking-[-0.02em]">Receitas</h1>
-                <SeletorPeriodo periodo={periodo} onChange={onPeriodoChange} />
+                <PeriodPicker periodo={periodo} onChange={onPeriodoChange} />
             </div>
             <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2.5">
                 <CampoBusca />

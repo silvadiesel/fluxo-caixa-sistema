@@ -3,12 +3,12 @@ import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { moeda } from "@/lib/utils/resumoUtils";
 import { textoAtrasadas } from "../utils";
 
-type AvisoAtrasadasProps = {
+type OverdueNoticeProps = {
     atrasadas: ResumoReceitas["atrasadas"];
     onVerAtrasadas(): void;
 };
 
-export function AvisoAtrasadas({ atrasadas, onVerAtrasadas }: AvisoAtrasadasProps) {
+export function OverdueNotice({ atrasadas, onVerAtrasadas }: OverdueNoticeProps) {
     if (!atrasadas.quantidade) return null;
 
     return (

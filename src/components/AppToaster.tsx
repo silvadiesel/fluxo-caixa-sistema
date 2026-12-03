@@ -6,7 +6,7 @@ import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 
 const acimaDaIlha = "calc(96px + env(safe-area-inset-bottom))";
 
-export function AvisosToaster() {
+export function AppToaster() {
     const telaLarga = useTelaLarga();
 
     return (

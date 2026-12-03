@@ -2,14 +2,14 @@ import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { cn } from "@/lib/utils";
 import { moeda } from "@/lib/utils/resumoUtils";
 
-type DeOndeVemProps = {
+type IncomeSourcesCardProps = {
     categorias?: ResumoReceitas["porCategoria"];
     selecionada: string;
     erro: boolean;
     onSelecionar(categoria: string): void;
 };
 
-export function DeOndeVem({ categorias = [], selecionada, erro, onSelecionar }: DeOndeVemProps) {
+export function IncomeSourcesCard({ categorias = [], selecionada, erro, onSelecionar }: IncomeSourcesCardProps) {
     const maior = categorias[0];
     return (
         <section aria-labelledby="titulo-categorias-receitas" className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-4">

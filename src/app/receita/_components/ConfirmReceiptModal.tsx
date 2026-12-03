@@ -5,19 +5,19 @@ import { CampoData } from "@/components/lancamento/CampoData";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { moeda, rotuloQuando } from "@/lib/utils/resumoUtils";
 
-type ConfirmarRecebimentoProps = {
+type ConfirmReceiptModalProps = {
     receita: ReceitaDadosUI | null;
     hoje: string;
     onOpenChange(aberto: boolean): void;
     onConfirmar(data: string): Promise<boolean>;
 };
 
-export function ConfirmarRecebimento({ receita, ...props }: ConfirmarRecebimentoProps) {
-    return receita && <ModalRecebimento key={receita.id} receita={receita} {...props} />;
+export function ConfirmReceiptModal({ receita, ...props }: ConfirmReceiptModalProps) {
+    return receita && <ReceiptModal key={receita.id} receita={receita} {...props} />;
 }
 
-function ModalRecebimento({ receita, hoje, onOpenChange, onConfirmar }:
-    ConfirmarRecebimentoProps & { receita: ReceitaDadosUI }) {
+function ReceiptModal({ receita, hoje, onOpenChange, onConfirmar }:
+    ConfirmReceiptModalProps & { receita: ReceitaDadosUI }) {
     const [data, setData] = useState(hoje);
     const dataId = useId();
     const [ocupado, setOcupado] = useState(false);

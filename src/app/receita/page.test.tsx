@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextoBusca } from "@/lib/hooks/useBusca";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
-import ReceitaPage from "./page";
+import IncomePage from "./page";
 import { useReceita } from "./useReceita";
 import { agruparLista } from "./utils";
 
@@ -63,13 +63,13 @@ function montarTela(parcial?: Partial<ReturnType<typeof useReceita>>) {
     vi.mocked(useReceita).mockImplementation(function useReceitaDeTeste() {
         return { ...dados, larga: useTelaLarga() };
     });
-    render(<ContextoBusca.Provider value={{ abrir: vi.fn() }}><ReceitaPage /></ContextoBusca.Provider>);
+    render(<ContextoBusca.Provider value={{ abrir: vi.fn() }}><IncomePage /></ContextoBusca.Provider>);
     return dados;
 }
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("ReceitaPage", () => {
+describe("IncomePage", () => {
     it("should show the selected month, the total, the categories in order and the comparison", () => {
         montarTela();
 

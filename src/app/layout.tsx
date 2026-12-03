@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import type React from "react";
 import { AuthProvider } from "@/lib/hooks/useAuth";
-import { AvisosToaster } from "@/components/AvisosToaster";
+import { AppToaster } from "@/components/AppToaster";
 import { BuscaProvider } from "@/components/busca-global/BuscaProvider";
 import { LancamentoProvider } from "@/components/lancamento/LancamentoProvider";
 import { LayoutContent } from "./_components/LayoutContent";
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                             <LayoutContent>{children}</LayoutContent>
                         </BuscaProvider>
                     </LancamentoProvider>
-                    <AvisosToaster />
+                    <AppToaster />
                 </AuthProvider>
             </body>
         </html>

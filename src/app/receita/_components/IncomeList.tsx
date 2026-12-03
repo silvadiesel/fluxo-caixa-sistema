@@ -2,9 +2,9 @@ import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
 import { moeda, plural, rotuloQuando } from "@/lib/utils/resumoUtils";
 import { complementoDoDia, type GrupoLista } from "../utils";
-import { LinhaReceita } from "./LinhaReceita";
+import { IncomeRow } from "./IncomeRow";
 
-type ListaReceitasProps = {
+type IncomeListProps = {
     grupos: GrupoLista[];
     blocos: ResumoReceitas["blocos"];
     hoje: string;
@@ -15,7 +15,7 @@ type ListaReceitasProps = {
 
 const tituloBloco = { hoje: "Hoje", proximas: "Próximas", anteriores: "Anteriores" };
 
-export function ListaReceitas({ grupos, blocos, hoje, onReceber, onEditar, onExcluir }: ListaReceitasProps) {
+export function IncomeList({ grupos, blocos, hoje, onReceber, onEditar, onExcluir }: IncomeListProps) {
     return (
         <div className="space-y-3.5">
             {grupos.map(({ bloco, dias }) => {
@@ -35,7 +35,7 @@ export function ListaReceitas({ grupos, blocos, hoje, onReceber, onEditar, onExc
                             </header>
                             <div className="divide-y-2 divide-dashed divide-divisoria">
                                 {itens.map((receita) => (
-                                    <LinhaReceita key={receita.id} receita={receita} hoje={hoje}
+                                    <IncomeRow key={receita.id} receita={receita} hoje={hoje}
                                         onReceber={() => onReceber(receita)}
                                         onEditar={() => onEditar(receita)}
                                         onExcluir={() => onExcluir(receita)}

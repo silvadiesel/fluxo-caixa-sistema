@@ -6,7 +6,7 @@ import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import { cn } from "@/lib/utils";
 import { MESES, type Periodo } from "@/lib/utils/periodo";
 
-type FolhaPeriodoProps = {
+type PeriodSheetProps = {
     open: boolean;
     onOpenChange(v: boolean): void;
     periodo: Periodo;
@@ -56,7 +56,7 @@ function useRascunhoPeriodo(periodo: Periodo) {
     };
 }
 
-function ConteudoPeriodo({ periodo, onAplicar, onOpenChange }: Omit<FolhaPeriodoProps, "open">) {
+function PeriodSheetContent({ periodo, onAplicar, onOpenChange }: Omit<PeriodSheetProps, "open">) {
     const {
         ano, setAno, meses, varios, escolhendoFinal, mudarModo, escolherMes, escolherAnoInteiro, rascunho,
     } = useRascunhoPeriodo(periodo);
@@ -129,10 +129,10 @@ function ConteudoPeriodo({ periodo, onAplicar, onOpenChange }: Omit<FolhaPeriodo
     );
 }
 
-export function FolhaPeriodo({ open, onOpenChange, periodo, onAplicar }: FolhaPeriodoProps) {
+export function PeriodSheet({ open, onOpenChange, periodo, onAplicar }: PeriodSheetProps) {
     return (
         <Folha open={open} onOpenChange={onOpenChange} titulo="Período">
-            <ConteudoPeriodo
+            <PeriodSheetContent
                 key={`${periodo.de}:${periodo.ate}`}
                 periodo={periodo}
                 onAplicar={onAplicar}

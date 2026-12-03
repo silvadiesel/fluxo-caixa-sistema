@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AvisosToaster } from "@/components/AvisosToaster";
+import { AppToaster } from "@/components/AppToaster";
 import { LancamentoTelaCheia } from "./LancamentoTelaCheia";
 
 vi.mock("@/lib/hooks/useAuth", () => ({
@@ -39,7 +39,7 @@ function abrirTela(props: Partial<Parameters<typeof LancamentoTelaCheia>[0]> = {
     return render(
         <>
             <LancamentoTelaCheia tipo="despesa" open onOpenChange={() => {}} onSalvo={() => {}} {...props} />
-            <AvisosToaster />
+            <AppToaster />
         </>,
     );
 }

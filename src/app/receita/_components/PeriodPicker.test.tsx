@@ -1,15 +1,15 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { SeletorPeriodo } from "./SeletorPeriodo";
+import { PeriodPicker } from "./PeriodPicker";
 
 const dezembro = { de: "2026-12", ate: "2026-12" };
 
-describe("SeletorPeriodo", () => {
+describe("PeriodPicker", () => {
     it("should show December 2026 and let the user go to the previous month", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<SeletorPeriodo periodo={dezembro} onChange={onChange} />);
+        render(<PeriodPicker periodo={dezembro} onChange={onChange} />);
 
         expect(screen.getByRole("button", { name: "Dezembro 2026" })).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Mês anterior" }));
@@ -19,7 +19,7 @@ describe("SeletorPeriodo", () => {
     it("should select March and close the popover", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<SeletorPeriodo periodo={dezembro} onChange={onChange} />);
+        render(<PeriodPicker periodo={dezembro} onChange={onChange} />);
 
         await user.click(screen.getByRole("button", { name: "Dezembro 2026" }));
         const popover = screen.getByRole("dialog", { name: "Período" });
@@ -33,7 +33,7 @@ describe("SeletorPeriodo", () => {
     it("should select January through December for the displayed year", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<SeletorPeriodo periodo={dezembro} onChange={onChange} />);
+        render(<PeriodPicker periodo={dezembro} onChange={onChange} />);
 
         await user.click(screen.getByRole("button", { name: "Dezembro 2026" }));
         await user.click(screen.getByRole("button", { name: "Ano anterior" }));
@@ -45,7 +45,7 @@ describe("SeletorPeriodo", () => {
     it("should guide the user through selecting a range across years", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<SeletorPeriodo periodo={{ de: "2025-12", ate: "2025-12" }} onChange={onChange} />);
+        render(<PeriodPicker periodo={{ de: "2025-12", ate: "2025-12" }} onChange={onChange} />);
 
         await user.click(screen.getByRole("button", { name: "Dezembro 2025" }));
         await user.click(screen.getByRole("button", { name: "Selecionar período" }));

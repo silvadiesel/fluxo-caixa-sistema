@@ -7,7 +7,7 @@ import type { OrdemLista, ResumoReceitas } from "@/lib/types/receitaLista.types"
 import { cn } from "@/lib/utils";
 import type { StatusUI } from "../utils";
 
-type BarraFiltrosProps = {
+type FiltersBarProps = {
     busca: string;
     status: StatusUI;
     categoria: string;
@@ -39,10 +39,10 @@ const ordemOpcoes: Record<OrdemLista, string> = {
 
 const estiloSeletor = "max-w-full cursor-pointer rounded-full border-0 bg-background px-3.5 text-[13px] font-semibold text-muted-foreground shadow-none";
 
-export function BarraFiltros({
+export function FiltersBar({
     busca, status, categoria, categorias, ordem, pageSize, contagem, verAtrasadas,
     onBuscaChange, onStatusChange, onCategoriaChange, onOrdemChange, onPageSizeChange, onRemoverAtrasadas,
-}: BarraFiltrosProps) {
+}: FiltersBarProps) {
     const categoriaSelecionada = categoria === "todas" ? "Todas as categorias" : categoria;
 
     return (

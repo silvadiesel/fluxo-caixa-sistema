@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { LinhaReceita } from "./LinhaReceita";
+import { IncomeRow } from "./IncomeRow";
 
 function montarReceita(dados: Partial<ReceitaDadosUI> = {}) {
     const receita: ReceitaDadosUI = {
@@ -10,11 +10,11 @@ function montarReceita(dados: Partial<ReceitaDadosUI> = {}) {
         status: "Pendente", data: "2026-12-14", valor: 1_250_000, ...dados,
     };
     const acoes = { onReceber: vi.fn(), onEditar: vi.fn(), onExcluir: vi.fn() };
-    render(<LinhaReceita receita={receita} hoje="2026-12-15" {...acoes} />);
+    render(<IncomeRow receita={receita} hoje="2026-12-15" {...acoes} />);
     return acoes;
 }
 
-describe("LinhaReceita", () => {
+describe("IncomeRow", () => {
     it("should show an overdue receipt from this month and offer to mark it as received", async () => {
         const { onReceber } = montarReceita();
 

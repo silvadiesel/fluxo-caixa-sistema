@@ -6,7 +6,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/compon
 import { cn } from "@/lib/utils";
 import { ehUmMes, MESES, mesVizinho, tituloPeriodo, type Periodo } from "@/lib/utils/periodo";
 
-type SeletorPeriodoProps = {
+type PeriodPickerProps = {
     periodo: Periodo;
     onChange(p: Periodo): void;
 };
@@ -15,7 +15,7 @@ const foco = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const seta = `grid shrink-0 cursor-pointer place-items-center rounded-full hover:bg-background ${foco}`;
 const opcao = `flex-1 cursor-pointer rounded-xl py-2.25 text-[12.5px] font-extrabold ring-[1.5px] ring-border ring-inset hover:bg-background ${foco}`;
 
-function useSeletorPeriodo({ periodo, onChange }: SeletorPeriodoProps) {
+function useSeletorPeriodo({ periodo, onChange }: PeriodPickerProps) {
     const [aberto, setAberto] = useState(false);
     const [ano, setAno] = useState(Number(periodo.de.slice(0, 4)));
     const [modoIntervalo, setModoIntervalo] = useState(false);
@@ -54,7 +54,7 @@ function useSeletorPeriodo({ periodo, onChange }: SeletorPeriodoProps) {
     };
 }
 
-export function SeletorPeriodo({ periodo, onChange }: SeletorPeriodoProps) {
+export function PeriodPicker({ periodo, onChange }: PeriodPickerProps) {
     const {
         aberto, mudarAberto, ano, setAno, modoIntervalo, inicio,
         selecao, escolherMes, alternarModo, escolherAno,

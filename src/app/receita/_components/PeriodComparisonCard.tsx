@@ -2,7 +2,7 @@ import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
 import { cn } from "@/lib/utils";
 import { mesCurto, moeda, variacaoPercentual } from "@/lib/utils/resumoUtils";
 
-type ContraPeriodoProps = {
+type PeriodComparisonCardProps = {
     umMes: boolean;
     ultimoMes: string;
     comparacao?: ResumoReceitas["comparacao"];
@@ -10,7 +10,7 @@ type ContraPeriodoProps = {
     erro: boolean;
 };
 
-export function ContraPeriodo({ umMes, ultimoMes, comparacao, meses, erro }: ContraPeriodoProps) {
+export function PeriodComparisonCard({ umMes, ultimoMes, comparacao, meses, erro }: PeriodComparisonCardProps) {
     const variacao = comparacao ? variacaoPercentual(comparacao.recebido, comparacao.recebidoAnterior) : null;
     const diferenca = comparacao && variacao !== null ? comparacao.recebido - comparacao.recebidoAnterior : undefined;
     const maiorValor = Math.max(1, ...(meses ?? []).map(({ recebido }) => recebido));

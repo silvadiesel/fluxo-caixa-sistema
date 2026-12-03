@@ -2,7 +2,7 @@ import { act, cleanup, render, renderHook, screen } from "@testing-library/react
 import { createElement } from "react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AvisosToaster } from "@/components/AvisosToaster";
+import { AppToaster } from "@/components/AppToaster";
 import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento } from "@/lib/types/lancamento.types";
 import { useLancamentoForm } from "./useLancamentoForm";
@@ -36,7 +36,7 @@ beforeEach(() => {
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(respostaOk());
     vi.stubGlobal("fetch", fetchMock);
-    render(createElement(AvisosToaster));
+    render(createElement(AppToaster));
 });
 
 afterEach(() => {

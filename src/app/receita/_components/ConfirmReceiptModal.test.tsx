@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { ConfirmarRecebimento } from "./ConfirmarRecebimento";
+import { ConfirmReceiptModal } from "./ConfirmReceiptModal";
 
 const receita: ReceitaDadosUI = {
     id: 1, usuarioId: 1, descricao: "Serviço Transportes Silva", categoria: "Serviços",
@@ -12,11 +12,11 @@ const receita: ReceitaDadosUI = {
 function montar(onConfirmar = vi.fn<(data: string) => Promise<boolean>>().mockResolvedValue(true)) {
     const onOpenChange = vi.fn();
     const user = userEvent.setup();
-    render(<ConfirmarRecebimento receita={receita} hoje="2026-12-15" {...{ onConfirmar, onOpenChange }} />);
+    render(<ConfirmReceiptModal receita={receita} hoje="2026-12-15" {...{ onConfirmar, onOpenChange }} />);
     return { user, onConfirmar, onOpenChange };
 }
 
-describe("ConfirmarRecebimento", () => {
+describe("ConfirmReceiptModal", () => {
     it("should show the receipt details and use today as the default receipt date", async () => {
         const { user, onConfirmar, onOpenChange } = montar();
 

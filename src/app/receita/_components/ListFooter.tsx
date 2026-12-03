@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import type { TotalQtd } from "@/lib/types/receitaLista.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
 
-type RodapeListaProps = {
+type ListFooterProps = {
     encontradas: TotalQtd;
     pagina: number;
     totalPaginas: number;
@@ -11,7 +11,7 @@ type RodapeListaProps = {
 
 const botaoPagina = "cursor-pointer rounded-full px-3.5 text-[12.5px] font-extrabold";
 
-export function RodapeLista({ encontradas, pagina, totalPaginas, onPaginaChange }: RodapeListaProps) {
+export function ListFooter({ encontradas, pagina, totalPaginas, onPaginaChange }: ListFooterProps) {
     return (
         <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1.5 pb-2 text-[13px] font-semibold text-muted-foreground">
             <p>
