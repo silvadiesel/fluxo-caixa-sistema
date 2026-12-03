@@ -1,3 +1,4 @@
+import dayjs from "@/lib/config/dayjs.config";
 import type { FiltrosUrl } from "./filtrosUrl";
 import { mesesAnteriores } from "./resumoUtils";
 
@@ -76,5 +77,5 @@ export function periodoAnterior(de: string, ate: string): Periodo {
 }
 
 export function limitesDoPeriodo(de: string, ate: string): { dataInicial: string; dataFinal: string } {
-    return { dataInicial: `${de}-01`, dataFinal: `${ate}-31` };
+    return { dataInicial: `${de}-01`, dataFinal: dayjs(`${ate}-01`).endOf("month").format("YYYY-MM-DD") };
 }

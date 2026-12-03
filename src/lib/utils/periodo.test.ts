@@ -91,4 +91,10 @@ describe("limitesDoPeriodo", () => {
             dataInicial: "2026-01-01", dataFinal: "2026-03-31",
         });
     });
+
+    it("should end on the last real day of the final month", () => {
+        expect(limitesDoPeriodo("2026-11", "2026-11").dataFinal).toBe("2026-11-30");
+        expect(limitesDoPeriodo("2026-01", "2026-02").dataFinal).toBe("2026-02-28");
+        expect(limitesDoPeriodo("2028-02", "2028-02").dataFinal).toBe("2028-02-29");
+    });
 });
