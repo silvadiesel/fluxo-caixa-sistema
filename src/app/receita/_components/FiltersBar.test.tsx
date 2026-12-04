@@ -18,12 +18,12 @@ function montar(props: Partial<ComponentProps<typeof FiltersBar>> = {}) {
 
 describe("FiltersBar", () => {
     it("should show the count per status and mark the selected one", async () => {
-        const { user, onStatusChange } = montar({ status: "Pendente", contagem: { todos: 12, recebido: 8, pendente: 4 } });
+        const { user, onStatusChange } = montar({ status: "pendente", contagem: { todos: 12, pago: 8, pendente: 4 } });
 
         expect(screen.getByRole("button", { name: "Pendente 4", pressed: true })).toBeVisible();
         expect(screen.getByRole("button", { name: "Todos 12", pressed: false })).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Recebido 8" }));
-        expect(onStatusChange).toHaveBeenCalledExactlyOnceWith("Recebido");
+        expect(onStatusChange).toHaveBeenCalledExactlyOnceWith("pago");
     });
 
     it("should send each typed character of the search", async () => {

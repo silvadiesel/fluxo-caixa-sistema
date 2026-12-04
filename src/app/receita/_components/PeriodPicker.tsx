@@ -4,7 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { MESES, tituloPeriodo, type Periodo } from "@/lib/utils/periodo";
-import { useSeletorPeriodo } from "../useSeletorPeriodo";
+import { useSeletorPeriodo } from "@/lib/hooks/lancamento/useSeletorPeriodo";
 
 type PeriodPickerProps = {
     periodo: Periodo;

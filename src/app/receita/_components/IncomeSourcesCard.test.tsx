@@ -14,7 +14,7 @@ describe("IncomeSourcesCard", () => {
     it("should list the categories with their totals and filter by the clicked one", async () => {
         const onSelecionar = montar({
             selecionada: "Peças",
-            categorias: [{ categoria: "Serviços", valor: 4800 }, { categoria: "Peças", valor: 1200 }],
+            categorias: [{ categoria: "Serviços", valor: 4800, valorAnterior: 0 }, { categoria: "Peças", valor: 1200, valorAnterior: 0 }],
         });
 
         expect(screen.getByRole("button", { name: /^Serviços R\$\s4\.800,00$/, pressed: false })).toBeVisible();

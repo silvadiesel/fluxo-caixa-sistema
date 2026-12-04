@@ -1,25 +1,25 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
+import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { MobileStatusFilter } from "./MobileStatusFilter";
 
-function montar(props: { contagem?: ResumoReceitas["contagem"]; categoria?: string; atrasadas?: boolean } = {}) {
+function montar(props: { contagem?: ResumoLancamentos["contagem"]; categoria?: string; atrasadas?: boolean } = {}) {
     const acoes = { onStatusChange: vi.fn(), onRemoverCategoria: vi.fn(), onRemoverAtrasadas: vi.fn() };
-    render(<MobileStatusFilter status="Pendente" categoria="todas" atrasadas={false} {...props} {...acoes} />);
+    render(<MobileStatusFilter status="pendente" categoria="todas" atrasadas={false} {...props} {...acoes} />);
     return { ...acoes, user: userEvent.setup() };
 }
 
 describe("MobileStatusFilter", () => {
     it("should show each status with its count, mark the current one and change it", async () => {
-        const { onStatusChange, user } = montar({ contagem: { todos: 23, recebido: 18, pendente: 5 } });
+        const { onStatusChange, user } = montar({ contagem: { todos: 23, pago: 18, pendente: 5 } });
 
         expect(screen.getByRole("button", { name: "Pendente 5", pressed: true })).toBeVisible();
         expect(screen.getByRole("button", { name: "Todos 23", pressed: false })).toBeVisible();
         expect(screen.getByRole("button", { name: "Cancelado" })).toBeVisible();
 
         await user.click(screen.getByRole("button", { name: "Recebido 18" }));
-        expect(onStatusChange).toHaveBeenCalledWith("Recebido");
+        expect(onStatusChange).toHaveBeenCalledWith("pago");
     });
 
     it("should show only the names while the counts are loading", () => {

@@ -1,12 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { ConfirmReceiptModal } from "./ConfirmReceiptModal";
 
-const receita: ReceitaDadosUI = {
-    id: 1, usuarioId: 1, descricao: "Serviço Transportes Silva", categoria: "Serviços",
-    valor: 4800, status: "Pendente", data: "2026-12-14",
+const receita: ItemLista = {
+    id: 1, observacoes: "", descricao: "Serviço Transportes Silva", categoria: "Serviços",
+    valor: 4800, status: "pendente", data: "2026-12-14",
 };
 
 function montar(onConfirmar = vi.fn<(data: string) => Promise<boolean>>().mockResolvedValue(true)) {

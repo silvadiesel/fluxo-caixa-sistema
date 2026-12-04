@@ -6,7 +6,7 @@ type Opcoes = {
     onFechar(): void;
 };
 
-export function useConfirmacaoRecebimento({ hoje, onConfirmar, onFechar }: Opcoes) {
+export function useConfirmacaoBaixa({ hoje, onConfirmar, onFechar }: Opcoes) {
     const [data, setData] = useState(hoje);
     const [ocupado, setOcupado] = useState(false);
     const confirmando = useRef(false);

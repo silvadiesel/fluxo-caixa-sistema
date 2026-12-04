@@ -1,8 +1,14 @@
 import dayjs from "@/lib/config/dayjs.config";
-import type { Lancamento, TipoLancamento } from "@/lib/types/lancamento.types";
+import type { Lancamento, StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 
 const TEXTOS = {
     receita: {
+        nome: "receita",
+        nomePlural: "receitas",
+        baixada: "recebida",
+        atraso: "atrasada",
+        atrasoPlural: "atrasadas",
+        excluida: "Receita excluída",
         novo: "Nova receita",
         editar: "Editar receita",
         adicionar: "Adicionar receita",
@@ -12,6 +18,12 @@ const TEXTOS = {
         endpoint: "/api/receitaApi",
     },
     despesa: {
+        nome: "despesa",
+        nomePlural: "despesas",
+        baixada: "paga",
+        atraso: "vencida",
+        atrasoPlural: "vencidas",
+        excluida: "Despesa excluída",
         novo: "Nova despesa",
         editar: "Editar despesa",
         adicionar: "Adicionar despesa",
@@ -24,6 +36,10 @@ const TEXTOS = {
 
 export function textosDoTipo<T extends TipoLancamento>(tipo: T): (typeof TEXTOS)[T] {
     return TEXTOS[tipo];
+}
+
+export function rotuloStatus(tipo: TipoLancamento, status: StatusLancamento): string {
+    return { pago: textosDoTipo(tipo).pago, pendente: "Pendente", cancelado: "Cancelado" }[status];
 }
 
 export function parcelaDe(descricao: string): string | null {

@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ListaReceitasResposta, OrdemLista, ResumoReceitas } from "@/lib/types/receitaLista.types";
+import type { TipoLancamento } from "@/lib/types/lancamento.types";
+import type { ListaLancamentosResposta, OrdemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { avisoErro } from "@/lib/utils/avisos";
+import { textosDoTipo } from "@/lib/utils/lancamento";
 import { qs } from "@/lib/utils/queryUtils";
 
-export interface PaginacaoReceitas {
+export interface PaginacaoLancamentos {
   inicio: number;
   page: number;
 }
 
 interface Opcoes {
+  tipo: TipoLancamento;
   usuarioId: number | undefined;
   versao: number;
   filtros: string;
   ordem: OrdemLista;
   pageSize: number;
-  paginacao: PaginacaoReceitas;
+  paginacao: PaginacaoLancamentos;
   ajustarPagina: (page: number) => void;
 }
 
@@ -24,27 +27,28 @@ interface Resultado {
   versao: number;
   inicio: number;
   page: number;
-  paginas: ListaReceitasResposta[];
-  resumo: ResumoReceitas;
+  paginas: ListaLancamentosResposta[];
+  resumo: ResumoLancamentos;
   totalPaginas: number;
 }
 
 async function buscar<T>(url: string, signal: AbortSignal): Promise<T> {
   const resposta = await fetch(url, { cache: "no-store", signal });
-  if (!resposta.ok) throw new Error(`Receita request failed (${resposta.status})`);
+  if (!resposta.ok) throw new Error(`Entry request failed (${resposta.status})`);
   return resposta.json();
 }
 
-export function useReceitaDados({
-  usuarioId, versao, filtros, ordem, pageSize, paginacao: { inicio, page }, ajustarPagina,
+export function useLancamentosDados({
+  tipo, usuarioId, versao, filtros, ordem, pageSize, paginacao: { inicio, page }, ajustarPagina,
 }: Opcoes) {
+  const { endpoint, nomePlural } = textosDoTipo(tipo);
   const [revisao, setRevisao] = useState(0);
   const recarregar = useCallback(() => setRevisao((atual) => atual + 1), []);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const ultimoResultado = useRef<Resultado | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState(false);
-  const chave = qs({ usuarioId, filtros, ordem, pageSize });
+  const chave = qs({ tipo, usuarioId, filtros, ordem, pageSize });
 
   useEffect(() => {
     if (!usuarioId) {
@@ -72,11 +76,11 @@ export function useReceitaDados({
         const novasPaginas = Array.from({ length: page - inicio + 1 - anteriores.length }, (_, i) => {
           const numero = inicio + anteriores.length + i;
           const query = qs({ ordem, page: numero, pageSize });
-          return buscar<ListaReceitasResposta>(`/api/receitaApi?${filtros}&${query}`, signal);
+          return buscar<ListaLancamentosResposta>(`${endpoint}?${filtros}&${query}`, signal);
         });
         const [novas, { data: resumo }] = await Promise.all([
           Promise.all(novasPaginas),
-          buscar<{ data: ResumoReceitas }>(`/api/receitaApi/resumo?${filtros}`, signal),
+          buscar<{ data: ResumoLancamentos }>(`${endpoint}/resumo?${filtros}`, signal),
         ]);
         if (signal.aborted) return;
 
@@ -95,8 +99,8 @@ export function useReceitaDados({
         controller.abort();
         setCarregando(false);
         setErro(true);
-        avisoErro("Não deu para carregar as receitas", {
-          id: "carregar-receitas",
+        avisoErro(`Não deu para carregar as ${nomePlural}`, {
+          id: `carregar-${nomePlural}`,
           acao: { rotulo: "Recarregar", onClick: recarregar },
         });
       }
@@ -104,11 +108,11 @@ export function useReceitaDados({
 
     void carregar();
     return () => controller.abort();
-  }, [usuarioId, versao, filtros, ordem, pageSize, inicio, page, chave, revisao, ajustarPagina, recarregar]);
+  }, [endpoint, nomePlural, usuarioId, versao, filtros, ordem, pageSize, inicio, page, chave, revisao, ajustarPagina, recarregar]);
 
   const atual = usuarioId && resultado?.chave === chave ? resultado : null;
   const paginas = atual?.inicio === inicio && atual.page <= page ? atual.paginas : [];
-  const dias: ListaReceitasResposta["dias"] = {};
+  const dias: ListaLancamentosResposta["dias"] = {};
   for (const pagina of paginas) Object.assign(dias, pagina.dias);
   return {
     itens: paginas.flatMap((pagina) => pagina.data),

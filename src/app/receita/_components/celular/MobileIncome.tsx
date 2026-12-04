@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { DeleteEntrySheet } from "@/components/lancamento/DeleteEntrySheet";
 import { useBusca } from "@/lib/hooks/useBusca";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { ehUmMes } from "@/lib/utils/periodo";
-import { useAlturaEstavel } from "../../useAlturaEstavel";
-import { useFiltrosCelular } from "../../useFiltrosCelular";
+import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
+import { useFiltrosCelular } from "@/lib/hooks/lancamento/useFiltrosCelular";
 import type { useReceita } from "../../useReceita";
-import { receitaParaLancamento, type LinhaReceita } from "../../utils";
+import { itemParaLancamento, type LinhaLancamento } from "@/lib/utils/listaLancamentos";
 import { MobileOverdueNotice } from "./MobileOverdueNotice";
 import { ConfirmReceiptSheet } from "./ConfirmReceiptSheet";
 import { IncomeDetailsSheet } from "./IncomeDetailsSheet";
@@ -21,8 +21,8 @@ import { LoadingDots } from "../LoadingDots";
 type Tela = ReturnType<typeof useReceita>;
 type FolhaAberta =
     | { tipo: "periodo" | "filtros" }
-    | { tipo: "conta"; linha: LinhaReceita }
-    | { tipo: "baixa" | "exclusao"; receita: ReceitaDadosUI }
+    | { tipo: "conta"; linha: LinhaLancamento }
+    | { tipo: "baixa" | "exclusao"; receita: ItemLista }
     | null;
 
 const botaoLista = "min-h-11 cursor-pointer rounded-full border bg-card px-4 text-sm font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -32,12 +32,12 @@ function useReceitasCelular(tela: Tela) {
     const [folha, setFolha] = useState<FolhaAberta>(null);
     const { abrir: buscar } = useBusca();
     const fechar = () => setFolha(null);
-    const abrirConta = (linha: LinhaReceita) => setFolha({ tipo: "conta", linha });
-    const abrirBaixa = (receita: ReceitaDadosUI) => setFolha({ tipo: "baixa", receita });
-    const abrirExclusao = (receita: ReceitaDadosUI) => setFolha({ tipo: "exclusao", receita });
+    const abrirConta = (linha: LinhaLancamento) => setFolha({ tipo: "conta", linha });
+    const abrirBaixa = (receita: ItemLista) => setFolha({ tipo: "baixa", receita });
+    const abrirExclusao = (receita: ItemLista) => setFolha({ tipo: "exclusao", receita });
     const filtros = useFiltrosCelular(tela, fechar);
 
-    function editar(receita: ReceitaDadosUI) {
+    function editar(receita: ItemLista) {
         fechar();
         tela.editar(receita);
     }
@@ -104,15 +104,15 @@ export function MobileIncome({ tela }: { tela: Tela }) {
             )}
             {folha?.tipo === "conta" && (
                 <IncomeDetailsSheet linha={folha.linha} onFechar={fechar}
-                    onEditar={() => celular.editar(folha.linha.receita)} onReceber={() => abrirBaixa(folha.linha.receita)}
-                    onExcluir={() => celular.abrirExclusao(folha.linha.receita)} />
+                    onEditar={() => celular.editar(folha.linha.item)} onReceber={() => abrirBaixa(folha.linha.item)}
+                    onExcluir={() => celular.abrirExclusao(folha.linha.item)} />
             )}
             {folha?.tipo === "baixa" && (
                 <ConfirmReceiptSheet receita={folha.receita} hoje={tela.hoje} onFechar={fechar}
-                    onConfirmar={(data) => tela.receber(folha.receita, data)} />
+                    onConfirmar={(data) => tela.baixar(folha.receita, data)} />
             )}
             {folha?.tipo === "exclusao" && (
-                <DeleteEntrySheet lancamento={receitaParaLancamento(folha.receita)}
+                <DeleteEntrySheet lancamento={itemParaLancamento(folha.receita, "receita")}
                     onOpenChange={(aberto) => { if (!aberto) fechar(); }}
                     onExcluir={() => tela.excluir(folha.receita)} />
             )}

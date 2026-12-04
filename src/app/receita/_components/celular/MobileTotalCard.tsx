@@ -1,11 +1,11 @@
 import type { Ref } from "react";
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
+import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { moeda } from "@/lib/utils/resumoUtils";
 import { LoadingDots } from "../LoadingDots";
 
 type MobileTotalCardProps = {
     umMes: boolean;
-    dados?: ResumoReceitas["periodo"];
+    dados?: ResumoLancamentos["periodo"];
     erro: boolean;
     ref?: Ref<HTMLElement>;
 };
@@ -24,12 +24,12 @@ export function MobileTotalCard({ umMes, dados, erro, ref }: MobileTotalCardProp
             {dados && (
                 <>
                     <div aria-hidden className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-divisoria">
-                        <span className="bg-lima-forte" style={{ flexGrow: dados.recebido, flexBasis: 0 }} />
-                        <span className="bg-lima" style={{ flexGrow: dados.aReceber, flexBasis: 0 }} />
+                        <span className="bg-lima-forte" style={{ flexGrow: dados.pago, flexBasis: 0 }} />
+                        <span className="bg-lima" style={{ flexGrow: dados.pendente, flexBasis: 0 }} />
                     </div>
                     <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs font-bold text-muted-foreground">
-                        <span>Recebido {moeda(dados.recebido)}</span>
-                        <span className="ml-auto">A receber {moeda(dados.aReceber)}</span>
+                        <span>Recebido {moeda(dados.pago)}</span>
+                        <span className="ml-auto">A receber {moeda(dados.pendente)}</span>
                     </div>
                 </>
             )}

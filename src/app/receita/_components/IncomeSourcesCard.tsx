@@ -1,10 +1,10 @@
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
+import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { cn } from "@/lib/utils";
 import { moeda } from "@/lib/utils/resumoUtils";
 import { LoadingDots } from "./LoadingDots";
 
 type IncomeSourcesCardProps = {
-    categorias?: ResumoReceitas["porCategoria"];
+    categorias?: ResumoLancamentos["porCategoria"];
     selecionada: string;
     erro: boolean;
     onSelecionar(categoria: string): void;

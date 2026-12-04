@@ -1,14 +1,14 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { useConfirmacaoRecebimento } from "./useConfirmacaoRecebimento";
+import { useConfirmacaoBaixa } from "./useConfirmacaoBaixa";
 
 function montar(onConfirmar: (data: string) => Promise<boolean>) {
     const onFechar = vi.fn();
-    const { result } = renderHook(() => useConfirmacaoRecebimento({ hoje: "2026-12-15", onConfirmar, onFechar }));
+    const { result } = renderHook(() => useConfirmacaoBaixa({ hoje: "2026-12-15", onConfirmar, onFechar }));
     return { result, onFechar };
 }
 
-describe("useConfirmacaoRecebimento", () => {
+describe("useConfirmacaoBaixa", () => {
     it("should confirm the chosen date once, even with a double click, and close after success", async () => {
         let concluir!: (ok: boolean) => void;
         const onConfirmar = vi.fn(() => new Promise<boolean>((resolve) => { concluir = resolve; }));

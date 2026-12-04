@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Categoria } from "@/lib/hooks/useCategorias";
-import type { OrdemLista } from "@/lib/types/receitaLista.types";
+import type { OrdemLista } from "@/lib/types/lancamentoLista.types";
 import { semAcento } from "@/lib/utils/lancamento";
 
 export function useRascunhoFiltros(ordem: OrdemLista, categoria: string, categorias: Categoria[]) {

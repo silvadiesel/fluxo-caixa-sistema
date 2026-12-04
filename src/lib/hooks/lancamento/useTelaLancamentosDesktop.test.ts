@@ -1,34 +1,34 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { useReceitaDesktop } from "./useReceitaDesktop";
+import type { ItemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import { useTelaLancamentosDesktop } from "./useTelaLancamentosDesktop";
 
 const zero = { quantidade: 0, valor: 0 };
-const resumo: ResumoReceitas = {
-    periodo: { total: 0, recebido: 0, aReceber: 0, quantidade: 0, media: 0 },
+const resumo: ResumoLancamentos = {
+    periodo: { total: 0, pago: 0, pendente: 0, quantidade: 0, media: 0 },
     porCategoria: [],
-    comparacao: { recebido: 1200, recebidoAnterior: 1000 },
-    seisMeses: [{ mes: "2026-11", recebido: 1000 }, { mes: "2026-12", recebido: 1200 }],
-    contagem: { todos: 0, recebido: 0, pendente: 0 },
+    comparacao: { pago: 1200, pagoAnterior: 1000 },
+    seisMeses: [{ mes: "2026-11", pago: 1000 }, { mes: "2026-12", pago: 1200 }],
+    contagem: { todos: 0, pago: 0, pendente: 0 },
     atrasadas: { quantidade: 0, valor: 0, porMes: [] },
+    proximos7: { valor: 0, quantidade: 0 },
     encontradas: zero,
     blocos: { hoje: zero, proximas: zero, anteriores: zero },
 };
-const receita: ReceitaDadosUI = {
-    id: 3, usuarioId: 1, descricao: "Revisão", categoria: "Serviços", valor: 500, status: "Pendente", data: "2026-12-10",
+const receita: ItemLista = {
+    id: 3, observacoes: "", descricao: "Revisão", categoria: "Serviços", valor: 500, status: "pendente", data: "2026-12-10",
 };
 
 function montar(parcial: { erro?: boolean; periodo?: { de: string; ate: string } } = {}) {
     const tela = {
         periodo: { de: "2026-12", ate: "2026-12" }, resumo, erro: false,
-        receber: vi.fn().mockResolvedValue(true), excluir: vi.fn().mockResolvedValue(true), ...parcial,
+        baixar: vi.fn().mockResolvedValue(true), excluir: vi.fn().mockResolvedValue(true), ...parcial,
     };
-    const { result } = renderHook(() => useReceitaDesktop(tela));
+    const { result } = renderHook(() => useTelaLancamentosDesktop("receita", tela));
     return { result, tela };
 }
 
-describe("useReceitaDesktop", () => {
+describe("useTelaLancamentosDesktop", () => {
     it("should prepare the comparison card for a single month", () => {
         const { result } = montar();
 
@@ -48,13 +48,13 @@ describe("useReceitaDesktop", () => {
     it("should receive the selected receipt on the chosen date and keep it until the modal closes", async () => {
         const { result, tela } = montar();
 
-        act(() => result.current.selecionarParaReceber(receita));
-        await act(() => result.current.confirmarRecebimento("2026-12-12"));
+        act(() => result.current.selecionarParaBaixar(receita));
+        await act(() => result.current.confirmarBaixa("2026-12-12"));
 
-        expect(tela.receber).toHaveBeenCalledWith(receita, "2026-12-12");
-        expect(result.current.paraReceber).toBe(receita);
-        act(() => result.current.mudarRecebimentoAberto(false));
-        expect(result.current.paraReceber).toBeNull();
+        expect(tela.baixar).toHaveBeenCalledWith(receita, "2026-12-12");
+        expect(result.current.paraBaixar).toBe(receita);
+        act(() => result.current.mudarBaixaAberta(false));
+        expect(result.current.paraBaixar).toBeNull();
     });
 
     it("should delete the selected receipt as an entry and forget it when the modal closes", async () => {

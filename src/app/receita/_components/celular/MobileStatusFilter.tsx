@@ -1,12 +1,13 @@
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
-import type { StatusUI } from "../../utils";
+import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import { textosDoTipo } from "@/lib/utils/lancamento";
+import type { FiltroStatusLancamento } from "@/lib/hooks/lancamento/useTelaLancamentos";
 
 type MobileStatusFilterProps = {
-    status: StatusUI;
-    contagem?: ResumoReceitas["contagem"];
+    status: FiltroStatusLancamento;
+    contagem?: ResumoLancamentos["contagem"];
     categoria: string;
     atrasadas: boolean;
-    onStatusChange(status: StatusUI): void;
+    onStatusChange(status: FiltroStatusLancamento): void;
     onRemoverCategoria(): void;
     onRemoverAtrasadas(): void;
 };
@@ -14,11 +15,11 @@ type MobileStatusFilterProps = {
 const pilula = "min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full border bg-card px-2.75 text-[12.5px] font-bold outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 export function MobileStatusFilter({ status, contagem, categoria, atrasadas, onStatusChange, onRemoverCategoria, onRemoverAtrasadas }: MobileStatusFilterProps) {
-    const opcoes: { valor: StatusUI; rotulo: string; quantidade?: number }[] = [
+    const opcoes: { valor: FiltroStatusLancamento; rotulo: string; quantidade?: number }[] = [
         { valor: "todos", rotulo: "Todos", quantidade: contagem?.todos },
-        { valor: "Pendente", rotulo: "Pendente", quantidade: contagem?.pendente },
-        { valor: "Recebido", rotulo: "Recebido", quantidade: contagem?.recebido },
-        { valor: "Cancelado", rotulo: "Cancelado" },
+        { valor: "pendente", rotulo: "Pendente", quantidade: contagem?.pendente },
+        { valor: "pago", rotulo: textosDoTipo("receita").pago, quantidade: contagem?.pago },
+        { valor: "cancelado", rotulo: "Cancelado" },
     ];
 
     return (

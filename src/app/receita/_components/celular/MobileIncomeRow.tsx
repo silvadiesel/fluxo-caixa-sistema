@@ -1,33 +1,34 @@
 import { Check, Minus } from "lucide-react";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { cn } from "@/lib/utils";
+import { rotuloStatus } from "@/lib/utils/lancamento";
+import type { LinhaLancamento } from "@/lib/utils/listaLancamentos";
 import { moeda } from "@/lib/utils/resumoUtils";
-import type { LinhaReceita } from "../../utils";
 
 type MobileIncomeRowProps = {
-    linha: LinhaReceita;
-    onAbrirConta(linha: LinhaReceita): void;
-    onReceber(receita: ReceitaDadosUI): void;
+    linha: LinhaLancamento;
+    onAbrirConta(linha: LinhaLancamento): void;
+    onReceber(receita: ItemLista): void;
 };
 
 export function MobileIncomeRow({ linha, onAbrirConta, onReceber }: MobileIncomeRowProps) {
-    const { receita, situacao, categoriaComAtraso, podeReceber } = linha;
-    const { descricao, observacoes, status, valor } = receita;
-    const atrasada = situacao === "Atrasada";
+    const { item: receita, atrasada, mesDoAtraso, podeBaixar } = linha;
+    const { descricao, observacoes, status, valor, categoria } = receita;
+    const categoriaComAtraso = atrasada ? `${categoria} · atrasada${mesDoAtraso ? ` de ${mesDoAtraso}` : ""}` : categoria;
 
     return (
         <li className="flex items-center gap-1 border-t border-divisoria first:border-t-0">
-            {podeReceber ? (
+            {podeBaixar ? (
                 <button type="button" aria-label={`Receber ${descricao}`} onClick={() => onReceber(receita)}
                     className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span aria-hidden className={cn("size-7.5 rounded-full",
                         atrasada ? "bg-atrasada" : "border-2 border-muted-foreground/45")} />
                 </button>
             ) : (
-                <span role="img" aria-label={status} className="grid size-11 shrink-0 place-items-center">
+                <span role="img" aria-label={rotuloStatus("receita", status)} className="grid size-11 shrink-0 place-items-center">
                     <span aria-hidden className={cn("grid size-7.5 place-items-center rounded-full",
-                        status === "Recebido" ? "bg-lima-forte" : "bg-divisoria")}>
-                        {status === "Recebido" ? <Check className="size-4 stroke-3" /> : <Minus className="size-4" />}
+                        status === "pago" ? "bg-lima-forte" : "bg-divisoria")}>
+                        {status === "pago" ? <Check className="size-4 stroke-3" /> : <Minus className="size-4" />}
                     </span>
                 </span>
             )}

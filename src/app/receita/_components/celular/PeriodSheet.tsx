@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import { cn } from "@/lib/utils";
 import { MESES, type Periodo } from "@/lib/utils/periodo";
-import { useRascunhoPeriodo } from "../../useRascunhoPeriodo";
+import { useRascunhoPeriodo } from "@/lib/hooks/lancamento/useRascunhoPeriodo";
 
 type PeriodSheetProps = {
     open: boolean;

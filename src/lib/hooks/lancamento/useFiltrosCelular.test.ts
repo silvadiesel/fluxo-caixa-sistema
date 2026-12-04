@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { OrdemLista } from "@/lib/types/receitaLista.types";
+import type { OrdemLista } from "@/lib/types/lancamentoLista.types";
 import { useFiltrosCelular } from "./useFiltrosCelular";
 
 function montar(ordem: OrdemLista, filtroCategoria: string) {

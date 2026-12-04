@@ -1,16 +1,15 @@
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { moeda, plural, rotuloQuando } from "@/lib/utils/resumoUtils";
-import { complementoDoDia, type GrupoLista } from "../utils";
+import { complementoDoDia, type GrupoLista } from "@/lib/utils/listaLancamentos";
 import { IncomeRow } from "./IncomeRow";
 
 type IncomeListProps = {
     grupos: GrupoLista[];
-    blocos: ResumoReceitas["blocos"];
+    blocos: ResumoLancamentos["blocos"];
     hoje: string;
-    onReceber(receita: ReceitaDadosUI): void;
-    onEditar(receita: ReceitaDadosUI): void;
-    onExcluir(receita: ReceitaDadosUI): void;
+    onReceber(receita: ItemLista): void;
+    onEditar(receita: ItemLista): void;
+    onExcluir(receita: ItemLista): void;
 };
 
 const tituloBloco = { hoje: "Hoje", proximas: "Próximas", anteriores: "Anteriores" };
@@ -22,7 +21,7 @@ export function IncomeList({ grupos, blocos, hoje, onReceber, onEditar, onExclui
                 const totalBloco = bloco && blocos[bloco];
                 const cartoes = dias.map(({ data, total, itens }) => {
                     const titulo = rotuloQuando(data, hoje);
-                    const complemento = complementoDoDia(data, hoje, total.quantidade).replace(`${titulo} · `, "");
+                    const complemento = complementoDoDia(data, hoje, total.quantidade, ["receita", "receitas"]).replace(`${titulo} · `, "");
 
                     return (
                         <article key={data} className="rounded-bloco bg-card px-4 pt-4 pb-2.5 ring-1 ring-border sm:px-5.5">
@@ -35,10 +34,10 @@ export function IncomeList({ grupos, blocos, hoje, onReceber, onEditar, onExclui
                             </header>
                             <div className="divide-y-2 divide-dashed divide-divisoria">
                                 {itens.map((linha) => (
-                                    <IncomeRow key={linha.receita.id} linha={linha}
-                                        onReceber={() => onReceber(linha.receita)}
-                                        onEditar={() => onEditar(linha.receita)}
-                                        onExcluir={() => onExcluir(linha.receita)}
+                                    <IncomeRow key={linha.item.id} linha={linha}
+                                        onReceber={() => onReceber(linha.item)}
+                                        onEditar={() => onEditar(linha.item)}
+                                        onExcluir={() => onExcluir(linha.item)}
                                     />
                                 ))}
                             </div>

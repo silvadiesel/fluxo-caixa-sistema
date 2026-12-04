@@ -1,10 +1,10 @@
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
+import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
 import { LoadingDots } from "./LoadingDots";
 
 type IncomeTotalCardProps = {
     umMes: boolean;
-    dados?: ResumoReceitas["periodo"];
+    dados?: ResumoLancamentos["periodo"];
     erro: boolean;
 };
 
@@ -28,17 +28,17 @@ export function IncomeTotalCard({ umMes, dados, erro }: IncomeTotalCardProps) {
             {dados && (
                 <>
                     <div aria-hidden className="flex h-3 gap-0.75 overflow-hidden rounded-full bg-white/40">
-                        {dados.recebido > 0 && <span className="rounded-full bg-primary/85" style={{ flexGrow: dados.recebido, flexBasis: 0 }} />}
-                        {dados.aReceber > 0 && <span className="rounded-full bg-white/75" style={{ flexGrow: dados.aReceber, flexBasis: 0 }} />}
+                        {dados.pago > 0 && <span className="rounded-full bg-primary/85" style={{ flexGrow: dados.pago, flexBasis: 0 }} />}
+                        {dados.pendente > 0 && <span className="rounded-full bg-white/75" style={{ flexGrow: dados.pendente, flexBasis: 0 }} />}
                     </div>
                     <div className="mt-1.75 flex flex-wrap justify-between gap-x-3 text-[12.5px] font-bold">
                         <div>
                             Já recebido
-                            <p className="font-titulo text-[15px] font-extrabold whitespace-nowrap tabular-nums">{moeda(dados.recebido)}</p>
+                            <p className="font-titulo text-[15px] font-extrabold whitespace-nowrap tabular-nums">{moeda(dados.pago)}</p>
                         </div>
                         <div className="ml-auto text-right">
                             Ainda a receber
-                            <p className="font-titulo text-[15px] font-extrabold whitespace-nowrap tabular-nums">{moeda(dados.aReceber)}</p>
+                            <p className="font-titulo text-[15px] font-extrabold whitespace-nowrap tabular-nums">{moeda(dados.pendente)}</p>
                         </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-x-4.5 gap-y-1 border-t-2 border-dashed border-primary/14 pt-2.5 text-[12.5px] font-bold">

@@ -2,12 +2,12 @@ import { useId } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { CampoData } from "@/components/lancamento/CampoData";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { moeda, rotuloQuando } from "@/lib/utils/resumoUtils";
-import { useConfirmacaoRecebimento } from "../useConfirmacaoRecebimento";
+import { useConfirmacaoBaixa } from "@/lib/hooks/lancamento/useConfirmacaoBaixa";
 
 type ConfirmReceiptModalProps = {
-    receita: ReceitaDadosUI | null;
+    receita: ItemLista | null;
     hoje: string;
     onOpenChange(aberto: boolean): void;
     onConfirmar(data: string): Promise<boolean>;
@@ -18,9 +18,9 @@ export function ConfirmReceiptModal({ receita, ...props }: ConfirmReceiptModalPr
 }
 
 function ReceiptModal({ receita, hoje, onOpenChange, onConfirmar }:
-    ConfirmReceiptModalProps & { receita: ReceitaDadosUI }) {
+    ConfirmReceiptModalProps & { receita: ItemLista }) {
     const { data, setData, ocupado, confirmar } =
-        useConfirmacaoRecebimento({ hoje, onConfirmar, onFechar: () => onOpenChange(false) });
+        useConfirmacaoBaixa({ hoje, onConfirmar, onFechar: () => onOpenChange(false) });
     const dataId = useId();
     const categoriaQuando = `${receita.categoria} · ${rotuloQuando(receita.data, hoje)}`;
 

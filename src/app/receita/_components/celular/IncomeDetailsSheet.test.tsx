@@ -1,17 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { linhaDaReceita } from "../../utils";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import { linhaDoLancamento } from "@/lib/utils/listaLancamentos";
 import { IncomeDetailsSheet } from "./IncomeDetailsSheet";
 
-function montar(dados: Partial<ReceitaDadosUI> = {}) {
-    const receita: ReceitaDadosUI = {
-        id: 1, usuarioId: 1, data: "2026-12-10", descricao: "Venda de turbina",
-        categoria: "Peças", valor: 4800, status: "Pendente", ...dados,
+function montar(dados: Partial<ItemLista> = {}) {
+    const receita: ItemLista = {
+        id: 1, observacoes: "", data: "2026-12-10", descricao: "Venda de turbina",
+        categoria: "Peças", valor: 4800, status: "pendente", ...dados,
     };
     const acoes = { onFechar: vi.fn(), onEditar: vi.fn(), onReceber: vi.fn(), onExcluir: vi.fn() };
-    render(<IncomeDetailsSheet linha={linhaDaReceita(receita, "2026-12-15")} {...acoes} />);
+    render(<IncomeDetailsSheet linha={linhaDoLancamento(receita, "2026-12-15")} {...acoes} />);
     return { ...acoes, user: userEvent.setup() };
 }
 
@@ -32,7 +32,7 @@ describe("IncomeDetailsSheet", () => {
     });
 
     it("should hide the receive action for a receipt already received", () => {
-        montar({ status: "Recebido" });
+        montar({ status: "pago" });
 
         expect(screen.getByText("Recebido")).toBeVisible();
         expect(screen.queryByRole("button", { name: "Recebi" })).not.toBeInTheDocument();

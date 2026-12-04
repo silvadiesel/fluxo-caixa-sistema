@@ -1,17 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { linhaDaReceita } from "../utils";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import { linhaDoLancamento } from "@/lib/utils/listaLancamentos";
 import { IncomeRow } from "./IncomeRow";
 
-function montarReceita(dados: Partial<ReceitaDadosUI> = {}) {
-    const receita: ReceitaDadosUI = {
-        id: 1, usuarioId: 1, descricao: "Revisão", categoria: "Serviços",
-        status: "Pendente", data: "2026-12-14", valor: 1_250_000, ...dados,
+function montarReceita(dados: Partial<ItemLista> = {}) {
+    const receita: ItemLista = {
+        id: 1, observacoes: "", descricao: "Revisão", categoria: "Serviços",
+        status: "pendente", data: "2026-12-14", valor: 1_250_000, ...dados,
     };
     const acoes = { onReceber: vi.fn(), onEditar: vi.fn(), onExcluir: vi.fn() };
-    render(<IncomeRow linha={linhaDaReceita(receita, "2026-12-15")} {...acoes} />);
+    render(<IncomeRow linha={linhaDoLancamento(receita, "2026-12-15")} {...acoes} />);
     return acoes;
 }
 
@@ -29,11 +29,11 @@ describe("IncomeRow", () => {
         expect(screen.getByText("Atrasada · out")).toBeVisible();
     });
 
-    it.each(["Recebido", "Cancelado"] as const)(
+    it.each([["Recebido", "pago"], ["Cancelado", "cancelado"]] as const)(
         "should hide the receive action for a receipt with status %s",
-        (status) => {
+        (rotulo, status) => {
             montarReceita({ status });
-            expect(screen.getByText(status)).toBeVisible();
+            expect(screen.getByText(rotulo)).toBeVisible();
             expect(screen.queryByRole("button", { name: "Recebi" })).not.toBeInTheDocument();
         },
     );

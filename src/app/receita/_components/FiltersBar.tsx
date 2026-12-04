@@ -3,21 +3,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Categoria } from "@/lib/hooks/useCategorias";
-import type { OrdemLista, ResumoReceitas } from "@/lib/types/receitaLista.types";
+import type { OrdemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { cn } from "@/lib/utils";
-import type { StatusUI } from "../utils";
+import { textosDoTipo } from "@/lib/utils/lancamento";
+import type { FiltroStatusLancamento } from "@/lib/hooks/lancamento/useTelaLancamentos";
 
 type FiltersBarProps = {
     busca: string;
-    status: StatusUI;
+    status: FiltroStatusLancamento;
     categoria: string;
     categorias: Categoria[];
     ordem: OrdemLista;
     pageSize: number;
-    contagem?: ResumoReceitas["contagem"];
+    contagem?: ResumoLancamentos["contagem"];
     verAtrasadas: boolean;
     onBuscaChange(valor: string): void;
-    onStatusChange(valor: StatusUI): void;
+    onStatusChange(valor: FiltroStatusLancamento): void;
     onCategoriaChange(valor: string): void;
     onOrdemChange(valor: OrdemLista): void;
     onPageSizeChange(valor: number): void;
@@ -26,9 +27,9 @@ type FiltersBarProps = {
 
 const statusOpcoes = [
     { valor: "todos", rotulo: "Todos", total: "todos" },
-    { valor: "Recebido", rotulo: "Recebido", total: "recebido" },
-    { valor: "Pendente", rotulo: "Pendente", total: "pendente" },
-    { valor: "Cancelado", rotulo: "Cancelado" },
+    { valor: "pago", rotulo: textosDoTipo("receita").pago, total: "pago" },
+    { valor: "pendente", rotulo: "Pendente", total: "pendente" },
+    { valor: "cancelado", rotulo: "Cancelado" },
 ] as const;
 
 const ordemOpcoes: Record<OrdemLista, string> = {

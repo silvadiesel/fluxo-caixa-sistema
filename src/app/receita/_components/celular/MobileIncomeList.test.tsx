@@ -1,13 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { agruparLista } from "../../utils";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import { agruparLista } from "@/lib/utils/listaLancamentos";
 import { MobileIncomeList } from "./MobileIncomeList";
 
 const hoje = "2026-12-15";
-const receita: ReceitaDadosUI = {
-    id: 1, usuarioId: 1, data: hoje, descricao: "Revisão de motor",
-    categoria: "Serviços", valor: 4800, status: "Pendente",
+const receita: ItemLista = {
+    id: 1, observacoes: "", data: hoje, descricao: "Revisão de motor",
+    categoria: "Serviços", valor: 4800, status: "pendente",
 };
 const itens = [receita, { ...receita, id: 2, data: "2026-12-14", descricao: "Troca de filtro" }];
 const dias = { [hoje]: { quantidade: 2, valor: 9600 }, "2026-12-14": { quantidade: 1, valor: 4800 } };

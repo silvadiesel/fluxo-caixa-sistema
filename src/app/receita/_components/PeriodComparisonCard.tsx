@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { mesCurto, moeda } from "@/lib/utils/resumoUtils";
-import type { ComparacaoPeriodo } from "../utils";
+import type { ComparacaoPeriodo } from "@/lib/utils/listaLancamentos";
 import { LoadingDots } from "./LoadingDots";
 
 type PeriodComparisonCardProps = {
@@ -34,13 +34,13 @@ export function PeriodComparisonCard({ umMes, comparacao, erro }: PeriodComparis
             )}
             {!!barras?.length && (
                 <ul aria-label="Recebido nos últimos seis meses" className="mt-2.5 flex gap-2.5">
-                    {barras.map(({ mes, recebido, altura, atual }) => (
+                    {barras.map(({ mes, pago, altura, atual }) => (
                         <li key={mes} className="min-w-0 flex-1 text-center text-[11px] font-bold text-muted-foreground">
                             <div className="flex h-18.5 items-end">
                                 <span aria-hidden className={cn("w-full rounded-t-lg rounded-b-[3px]", atual ? "bg-lima-forte" : "bg-lima/55")}
                                     style={{ height: `${altura}%` }} />
                             </div>
-                            <span title={moeda(recebido)} className="mt-1.25 block">{mesCurto(mes)}<span className="sr-only"> {moeda(recebido)}</span></span>
+                            <span title={moeda(pago)} className="mt-1.25 block">{mesCurto(mes)}<span className="sr-only"> {moeda(pago)}</span></span>
                         </li>
                     ))}
                 </ul>

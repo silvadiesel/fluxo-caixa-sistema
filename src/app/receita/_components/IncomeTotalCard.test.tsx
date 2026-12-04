@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { IncomeTotalCard } from "./IncomeTotalCard";
 
-const dados = { total: 6000, recebido: 4800, aReceber: 1200, quantidade: 3, media: 2000 };
+const dados = { total: 6000, pago: 4800, pendente: 1200, quantidade: 3, media: 2000 };
 
 describe("IncomeTotalCard", () => {
     it("should show the month total split into received and pending", () => {

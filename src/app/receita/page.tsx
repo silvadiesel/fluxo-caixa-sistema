@@ -15,9 +15,9 @@ import { IncomeList } from "./_components/IncomeList";
 import { ListFooter } from "./_components/ListFooter";
 import { LoadingDots } from "./_components/LoadingDots";
 import { MobileIncome } from "./_components/celular/MobileIncome";
-import { useAlturaEstavel } from "./useAlturaEstavel";
+import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useReceita } from "./useReceita";
-import { useReceitaDesktop } from "./useReceitaDesktop";
+import { useTelaLancamentosDesktop } from "@/lib/hooks/lancamento/useTelaLancamentosDesktop";
 
 export default function IncomePage() {
     return (
@@ -35,7 +35,7 @@ function IncomeContent() {
 }
 
 function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
-    const desktop = useReceitaDesktop(tela);
+    const desktop = useTelaLancamentosDesktop("receita", tela);
     const { resumo, umMes } = desktop;
     const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
     const lista = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
@@ -66,7 +66,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                     {resumo ? (
                         tela.itens.length > 0 ? (
                             <IncomeList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
-                                onReceber={desktop.selecionarParaReceber} onEditar={tela.editar} onExcluir={desktop.selecionarParaExcluir}
+                                onReceber={desktop.selecionarParaBaixar} onEditar={tela.editar} onExcluir={desktop.selecionarParaExcluir}
                             />
                         ) : <EmptyState temFiltro={tela.temFiltro} onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
                     ) : (
@@ -80,9 +80,9 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                     totalPaginas={tela.totalPaginas} onPaginaChange={tela.irParaPagina} />}
             </div>
 
-            {desktop.paraReceber && (
-                <ConfirmReceiptModal receita={desktop.paraReceber} hoje={tela.hoje}
-                    onOpenChange={desktop.mudarRecebimentoAberto} onConfirmar={desktop.confirmarRecebimento}
+            {desktop.paraBaixar && (
+                <ConfirmReceiptModal receita={desktop.paraBaixar} hoje={tela.hoje}
+                    onOpenChange={desktop.mudarBaixaAberta} onConfirmar={desktop.confirmarBaixa}
                 />
             )}
             {desktop.lancamentoParaExcluir && (

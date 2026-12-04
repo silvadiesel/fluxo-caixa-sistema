@@ -2,11 +2,12 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import dayjs from "@/lib/config/dayjs.config";
 import { cn } from "@/lib/utils";
+import { rotuloStatus } from "@/lib/utils/lancamento";
+import type { LinhaLancamento } from "@/lib/utils/listaLancamentos";
 import { moeda } from "@/lib/utils/resumoUtils";
-import type { LinhaReceita } from "../../utils";
 
 type IncomeDetailsSheetProps = {
-    linha: LinhaReceita;
+    linha: LinhaLancamento;
     onFechar(): void;
     onEditar(): void;
     onReceber(): void;
@@ -14,14 +15,15 @@ type IncomeDetailsSheetProps = {
 };
 
 const statusClasses = {
-    Recebido: "bg-lima",
-    Pendente: "bg-pendente",
+    pago: "bg-lima",
+    pendente: "bg-pendente",
     Atrasada: "bg-atrasada",
-    Cancelado: "bg-divisoria",
+    cancelado: "bg-divisoria",
 };
 
 export function IncomeDetailsSheet({ linha, onFechar, onEditar, onReceber, onExcluir }: IncomeDetailsSheetProps) {
-    const { receita: { descricao, categoria, data, valor, observacoes }, situacao, podeReceber } = linha;
+    const { item: { descricao, categoria, data, valor, observacoes, status }, atrasada, podeBaixar } = linha;
+    const situacao = atrasada ? "Atrasada" : status;
     const detalhe = "flex items-start justify-between gap-3 border-t border-divisoria py-2.5";
 
     return (
@@ -42,7 +44,7 @@ export function IncomeDetailsSheet({ linha, onFechar, onEditar, onReceber, onExc
                     </div>
                     <div className={detalhe}>
                         <dt className="text-muted-foreground">Status</dt>
-                        <dd className={cn("rounded-full px-2.5 py-0.5 text-xs", statusClasses[situacao])}>{situacao}</dd>
+                        <dd className={cn("rounded-full px-2.5 py-0.5 text-xs", statusClasses[situacao])}>{atrasada ? "Atrasada" : rotuloStatus("receita", status)}</dd>
                     </div>
                     <div className="space-y-1 border-t border-divisoria py-2.5">
                         <dt className="text-muted-foreground">Observação</dt>
@@ -58,7 +60,7 @@ export function IncomeDetailsSheet({ linha, onFechar, onEditar, onReceber, onExc
                 <button type="button" onClick={onEditar} className={cn(botaoFolhaCls, "flex items-center justify-center gap-1.5")}>
                     <Pencil aria-hidden className="size-4.5" /> Editar
                 </button>
-                {podeReceber && (
+                {podeBaixar && (
                     <button type="button" onClick={onReceber} className={cn(botaoFolhaCls, "flex-[1.5] bg-primary text-primary-foreground")}>
                         Recebi
                     </button>

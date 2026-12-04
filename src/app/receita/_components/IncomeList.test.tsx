@@ -1,19 +1,19 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { linhaDaReceita, type GrupoLista } from "../utils";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import { linhaDoLancamento, type GrupoLista } from "@/lib/utils/listaLancamentos";
 import { IncomeList } from "./IncomeList";
 
 const hoje = "2026-12-15";
-const revisao: ReceitaDadosUI = {
-    id: 1, usuarioId: 1, descricao: "Revisão", categoria: "Serviços", status: "Pendente", data: hoje, valor: 300,
+const revisao: ItemLista = {
+    id: 1, observacoes: "", descricao: "Revisão", categoria: "Serviços", status: "pendente", data: hoje, valor: 300,
 };
-const motor: ReceitaDadosUI = { ...revisao, id: 2, descricao: "Motor", data: "2026-12-18", valor: 4800 };
+const motor: ItemLista = { ...revisao, id: 2, descricao: "Motor", data: "2026-12-18", valor: 4800 };
 
 const grupos: GrupoLista[] = [
-    { bloco: "hoje", dias: [{ data: hoje, itens: [linhaDaReceita(revisao, hoje)], total: { valor: 300, quantidade: 1 } }] },
-    { bloco: "proximas", dias: [{ data: motor.data, itens: [linhaDaReceita(motor, hoje)], total: { valor: 4800, quantidade: 1 } }] },
+    { bloco: "hoje", dias: [{ data: hoje, itens: [linhaDoLancamento(revisao, hoje)], total: { valor: 300, quantidade: 1 } }] },
+    { bloco: "proximas", dias: [{ data: motor.data, itens: [linhaDoLancamento(motor, hoje)], total: { valor: 4800, quantidade: 1 } }] },
 ];
 const blocos = {
     hoje: { valor: 300, quantidade: 1 },

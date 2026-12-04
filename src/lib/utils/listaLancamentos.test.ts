@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { parcelaDe } from "@/lib/utils/lancamento";
 import {
-    agruparLista, compararPeriodos, complementoDoDia, ehAtrasada, linhaDaReceita, textoAtrasadas,
-} from "./utils";
+    agruparLista, compararPeriodos, complementoDoDia, ehAtrasada, linhaDoLancamento, textoAtrasadas,
+} from "./listaLancamentos";
 
 const hoje = "2026-12-15";
+const nomesReceita: [string, string] = ["receita", "receitas"];
+const atrasoReceita: [string, string] = ["atrasada", "atrasadas"];
+const nomesDespesa: [string, string] = ["despesa", "despesas"];
 
-function receita(data: string, status: ReceitaDadosUI["status"] = "Pendente"): ReceitaDadosUI {
-    return { id: Number(data.slice(-2)), data, status, descricao: "Revisão", categoria: "Serviços", valor: 100, usuarioId: 1 };
+function receita(data: string, status: ItemLista["status"] = "pendente"): ItemLista {
+    return { id: Number(data.slice(-2)), data, status, descricao: "Revisão", categoria: "Serviços", valor: 100, observacoes: "" };
 }
 
 describe("receita list", () => {
@@ -36,14 +39,14 @@ describe("receita list", () => {
 
         expect(agruparLista(itens, dias, hoje, "antigas")).toEqual([{
             bloco: null,
-            dias: itens.map((item) => ({ data: item.data, itens: [linhaDaReceita(item, hoje)], total: dias[item.data] })),
+            dias: itens.map((item) => ({ data: item.data, itens: [linhaDoLancamento(item, hoje)], total: dias[item.data] })),
         }]);
     });
 
     it("should mark only pending receivables dated before today as overdue", () => {
         expect(ehAtrasada(receita("2026-12-14"), hoje)).toBe(true);
         expect(ehAtrasada(receita(hoje), hoje)).toBe(false);
-        expect(ehAtrasada(receita("2026-12-01", "Recebido"), hoje)).toBe(false);
+        expect(ehAtrasada(receita("2026-12-01", "pago"), hoje)).toBe(false);
     });
 
     it("should show the installment number only when the description ends with one", () => {
@@ -56,54 +59,61 @@ describe("receita list", () => {
             quantidade: 3,
             valor: 5600,
             porMes: [{ mes: "2026-10", quantidade: 1 }, { mes: "2026-12", quantidade: 2 }],
-        })).toBe("3 receitas atrasadas · 1 de outubro, 2 de dezembro");
+        }, nomesReceita, atrasoReceita)).toBe("3 receitas atrasadas · 1 de outubro, 2 de dezembro");
+    });
+
+    it("should show overdue expenses with the count and month", () => {
+        expect(textoAtrasadas({
+            quantidade: 2,
+            valor: 300,
+            porMes: [{ mes: "2026-11", quantidade: 2 }],
+        }, nomesDespesa, ["vencida", "vencidas"])).toBe("2 despesas vencidas · 2 de novembro");
     });
 
     it("should prepare an overdue installment row with the month it fell behind", () => {
-        const linha = linhaDaReceita({ ...receita("2026-10-10"), descricao: "Revisão (2/3)" }, hoje);
+        const linha = linhaDoLancamento({ ...receita("2026-10-10"), descricao: "Revisão (2/3)" }, hoje);
 
         expect(linha).toMatchObject({
-            titulo: "Revisão", parcela: "2/3", situacao: "Atrasada", mesDoAtraso: "out", podeReceber: true,
-            categoriaComAtraso: "Serviços · atrasada de out",
+            titulo: "Revisão", parcela: "2/3", atrasada: true, mesDoAtraso: "out", podeBaixar: true,
         });
     });
 
     it("should leave the month out when the receivable fell behind this month", () => {
-        expect(linhaDaReceita(receita("2026-12-14"), hoje)).toMatchObject({
-            situacao: "Atrasada", mesDoAtraso: null, categoriaComAtraso: "Serviços · atrasada",
+        expect(linhaDoLancamento(receita("2026-12-14"), hoje)).toMatchObject({
+            atrasada: true, mesDoAtraso: null,
         });
     });
 
-    it.each(["Recebido", "Cancelado"] as const)("should not offer to receive a %s row from the past", (status) => {
-        expect(linhaDaReceita(receita("2026-10-10", status), hoje)).toMatchObject({
-            situacao: status, mesDoAtraso: null, podeReceber: false, categoriaComAtraso: "Serviços",
+    it.each(["pago", "cancelado"] as const)("should not offer to receive a %s row from the past", (status) => {
+        expect(linhaDoLancamento(receita("2026-10-10", status), hoje)).toMatchObject({
+            item: { status }, atrasada: false, mesDoAtraso: null, podeBaixar: false,
         });
     });
 
     it("should keep the full description when it is only the installment", () => {
-        expect(linhaDaReceita({ ...receita(hoje), descricao: "(1/2)" }, hoje).titulo).toBe("(1/2)");
+        expect(linhaDoLancamento({ ...receita(hoje), descricao: "(1/2)" }, hoje).titulo).toBe("(1/2)");
     });
 
     it("should compare with the previous period and size the bars by the highest month", () => {
         const comparacao = compararPeriodos({
-            comparacao: { recebido: 1500, recebidoAnterior: 1000 },
-            seisMeses: [{ mes: "2026-11", recebido: 1000 }, { mes: "2026-12", recebido: 2000 }],
+            comparacao: { pago: 1500, pagoAnterior: 1000 },
+            seisMeses: [{ mes: "2026-11", pago: 1000 }, { mes: "2026-12", pago: 2000 }],
         }, "2026-12");
 
         expect(comparacao).toEqual({
             diferenca: 500,
             variacao: 50,
             barras: [
-                { mes: "2026-11", recebido: 1000, altura: 50, atual: false },
-                { mes: "2026-12", recebido: 2000, altura: 100, atual: true },
+                { mes: "2026-11", pago: 1000, altura: 50, atual: false },
+                { mes: "2026-12", pago: 2000, altura: 100, atual: true },
             ],
         });
     });
 
     it("should not compare when nothing was received in the previous period", () => {
         const comparacao = compararPeriodos({
-            comparacao: { recebido: 1500, recebidoAnterior: 0 },
-            seisMeses: [{ mes: "2026-12", recebido: 0 }],
+            comparacao: { pago: 1500, pagoAnterior: 0 },
+            seisMeses: [{ mes: "2026-12", pago: 0 }],
         }, "2026-12");
 
         expect(comparacao).toMatchObject({ diferenca: null, variacao: null });
@@ -111,8 +121,12 @@ describe("receita list", () => {
     });
 
     it("should describe today and the distance to upcoming and past dates", () => {
-        expect(complementoDoDia(hoje, hoje, 5)).toBe("15 dez · 5 receitas");
-        expect(complementoDoDia("2026-12-20", hoje, 1)).toBe("em 5 dias");
-        expect(complementoDoDia("2026-10-15", "2026-12-03", 1)).toBe("15 out · há 49 dias");
+        expect(complementoDoDia(hoje, hoje, 5, nomesReceita)).toBe("15 dez · 5 receitas");
+        expect(complementoDoDia("2026-12-20", hoje, 1, nomesReceita)).toBe("em 5 dias");
+        expect(complementoDoDia("2026-10-15", "2026-12-03", 1, nomesReceita)).toBe("15 out · há 49 dias");
+    });
+
+    it("should describe a single expense due today", () => {
+        expect(complementoDoDia(hoje, hoje, 1, nomesDespesa)).toBe("15 dez · 1 despesa");
     });
 });

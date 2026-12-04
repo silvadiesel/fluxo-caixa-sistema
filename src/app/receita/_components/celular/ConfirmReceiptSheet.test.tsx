@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { ConfirmReceiptSheet } from "./ConfirmReceiptSheet";
 
-const receita: ReceitaDadosUI = {
-    id: 1, usuarioId: 1, data: "2026-12-14", descricao: "Revisão de motor",
-    categoria: "Serviços", valor: 4800, status: "Pendente",
+const receita: ItemLista = {
+    id: 1, observacoes: "", data: "2026-12-14", descricao: "Revisão de motor",
+    categoria: "Serviços", valor: 4800, status: "pendente",
 };
 
 function montar() {

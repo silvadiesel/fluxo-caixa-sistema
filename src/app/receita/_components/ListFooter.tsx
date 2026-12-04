@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import type { TotalQtd } from "@/lib/types/receitaLista.types";
+import type { TotalQtd } from "@/lib/types/lancamentoLista.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
 
 type ListFooterProps = {

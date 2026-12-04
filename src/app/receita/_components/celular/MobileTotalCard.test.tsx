@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { MobileTotalCard } from "./MobileTotalCard";
 
-const dados = { total: 84320, recebido: 71920, aReceber: 12400, quantidade: 23, media: 3666.09 };
+const dados = { total: 84320, pago: 71920, pendente: 12400, quantidade: 23, media: 3666.09 };
 
 describe("MobileTotalCard", () => {
     it("should show the period total split into received and to receive", () => {

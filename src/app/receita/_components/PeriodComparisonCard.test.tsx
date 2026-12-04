@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { ComparacaoPeriodo } from "../utils";
+import type { ComparacaoPeriodo } from "@/lib/utils/listaLancamentos";
 import { PeriodComparisonCard } from "./PeriodComparisonCard";
 
 const barras = [
-    { mes: "2026-11", recebido: 4000, altura: 83, atual: false },
-    { mes: "2026-12", recebido: 4800, altura: 100, atual: true },
+    { mes: "2026-11", pago: 4000, altura: 83, atual: false },
+    { mes: "2026-12", pago: 4800, altura: 100, atual: true },
 ];
 
 describe("PeriodComparisonCard", () => {

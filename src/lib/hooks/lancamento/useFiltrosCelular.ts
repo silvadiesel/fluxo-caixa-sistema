@@ -1,7 +1,7 @@
-import type { OrdemLista } from "@/lib/types/receitaLista.types";
-import type { useReceita } from "./useReceita";
+import type { OrdemLista } from "@/lib/types/lancamentoLista.types";
+import type { useTelaLancamentos } from "./useTelaLancamentos";
 
-type Tela = Pick<ReturnType<typeof useReceita>,
+type Tela = Pick<ReturnType<typeof useTelaLancamentos>,
     "ordem" | "filtroCategoria" | "setOrdem" | "setFiltroCategoria" | "limparFiltros">;
 
 /** Ordem e categoria ficam na folha "Filtrar e ordenar" do celular; `aoConcluir` fecha a folha. */
