@@ -66,7 +66,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                     {resumo ? (
                         tela.itens.length > 0 ? (
                             <EntryList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
-                                nomes={listaReceitas.nomes} sinal={listaReceitas.sinal}
+                                nomes={listaReceitas.nomes}
                                 renderLinha={(linha) => (
                                     <IncomeRow linha={linha}
                                         onReceber={() => desktop.selecionarParaBaixar(linha.item)}

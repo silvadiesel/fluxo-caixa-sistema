@@ -22,7 +22,7 @@ it("should show the receipt and explain that deletion is permanent", () => {
     expect(screen.getByRole("dialog", { name: "Excluir receita?" })).toBeVisible();
     expect(screen.getByText("Esta ação é permanente e não pode ser desfeita.")).toBeVisible();
     expect(screen.getByText("Revisão")).toBeVisible();
-    expect(screen.getByText("+ R$ 4.800,00")).toBeVisible();
+    expect(screen.getByText("R$ 4.800,00")).toBeVisible();
 });
 
 it("should close without deleting when cancelled", async () => {

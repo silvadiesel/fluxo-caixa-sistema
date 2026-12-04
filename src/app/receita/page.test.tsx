@@ -125,10 +125,10 @@ describe("IncomePage", () => {
         for (const { nome, quantidade, valor } of blocos) {
             const bloco = screen.getByRole("region", { name: nome });
             expect(within(bloco).getByText(`${quantidade} receitas`)).toBeVisible();
-            expect(within(bloco).getByText(`+ R$ ${valor}`)).toBeVisible();
+            expect(within(bloco).getByText(`R$ ${valor}`)).toBeVisible();
         }
         expect(screen.getByText("15 dez · 2 receitas")).toBeVisible();
-        expect(screen.getByText("+ R$ 3.750,00")).toBeVisible();
+        expect(screen.getByText("R$ 3.750,00")).toBeVisible();
     });
 
     it("should show the filtered total and offer pagination", async () => {

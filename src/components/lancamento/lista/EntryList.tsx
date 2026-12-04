@@ -8,13 +8,12 @@ type EntryListProps = {
     blocos: ResumoLancamentos["blocos"];
     hoje: string;
     nomes: [string, string];
-    sinal: "+" | "−";
     renderLinha(linha: LinhaLancamento): ReactNode;
 };
 
 const tituloBloco = { hoje: "Hoje", proximas: "Próximas", anteriores: "Anteriores" };
 
-export function EntryList({ grupos, blocos, hoje, nomes, sinal, renderLinha }: EntryListProps) {
+export function EntryList({ grupos, blocos, hoje, nomes, renderLinha }: EntryListProps) {
     const listaId = useId();
 
     return (
@@ -32,7 +31,7 @@ export function EntryList({ grupos, blocos, hoje, nomes, sinal, renderLinha }: E
                                     <h3 className="font-titulo text-[17px] font-extrabold tracking-[-0.02em]">{titulo}</h3>
                                     <span className="text-[12.5px] font-semibold text-muted-foreground">{complemento}</span>
                                 </div>
-                                <span className="ml-auto font-titulo text-sm font-extrabold whitespace-nowrap text-muted-foreground tabular-nums">{sinal} {moeda(total.valor)}</span>
+                                <span className="ml-auto font-titulo text-sm font-extrabold whitespace-nowrap text-muted-foreground tabular-nums">{moeda(total.valor)}</span>
                             </header>
                             <div className="divide-y-2 divide-dashed divide-divisoria">
                                 {itens.map((linha) => (
@@ -51,7 +50,7 @@ export function EntryList({ grupos, blocos, hoje, nomes, sinal, renderLinha }: E
                             <h2 id={`${listaId}-${bloco}`} className="text-foreground">{tituloBloco[bloco]}</h2>
                             <span>{plural(totalBloco.quantidade, ...nomes)}</span>
                             <span aria-hidden className="grow border-t-2 border-dashed border-divisoria" />
-                            <span className="font-titulo text-[13px] tracking-normal whitespace-nowrap normal-case tabular-nums">{sinal} {moeda(totalBloco.valor)}</span>
+                            <span className="font-titulo text-[13px] tracking-normal whitespace-nowrap normal-case tabular-nums">{moeda(totalBloco.valor)}</span>
                         </header>
                         {cartoes}
                     </section>

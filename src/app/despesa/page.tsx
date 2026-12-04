@@ -66,7 +66,7 @@ function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
                     {resumo ? (
                         tela.itens.length > 0 ? (
                             <EntryList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
-                                nomes={listaDespesas.nomes} sinal={listaDespesas.sinal}
+                                nomes={listaDespesas.nomes}
                                 renderLinha={(linha) => (
                                     <ExpenseRow linha={linha}
                                         onPagar={() => desktop.selecionarParaBaixar(linha.item)}

@@ -13,7 +13,6 @@ export const listaReceitas = {
     classeDicas: "bg-pendente text-primary hover:bg-pendente",
     rotuloLista: "Lista de receitas",
     nomes: ["receita", "receitas"] satisfies [string, string],
-    sinal: "+" as const,
     textoVazio: "Nenhuma receita neste período.",
     textoFiltro: "Nenhuma receita com esses filtros.",
     rotuloPaginacao: "Paginação das receitas",
@@ -42,7 +41,7 @@ export function opcoesBaixaReceita(receita: ItemLista) {
         textoConfirmar: "Sim, recebi",
         icone: <IncomeIcon />,
         iconeClassName: "bg-lima",
-        valor: `+ ${moeda(receita.valor)}`,
+        valor: moeda(receita.valor),
     };
 }
 

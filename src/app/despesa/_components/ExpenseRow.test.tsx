@@ -36,7 +36,7 @@ it.each([["pago", "Pago"], ["cancelado", "Cancelado"]] as const)(
 
 it("should show the expense amount, installment and note", () => {
     montarLinha();
-    expect(screen.getByText("− R$ 1.250.000,00")).toBeVisible();
+    expect(screen.getByText("R$ 1.250.000,00")).toBeVisible();
     expect(screen.getByText("Conta")).toBeVisible();
     expect(screen.getByText("parcela 2/3")).toBeVisible();
     expect(screen.getByText("Observação: Conferir recibo")).toBeVisible();

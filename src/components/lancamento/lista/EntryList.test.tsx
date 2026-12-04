@@ -24,11 +24,11 @@ const blocos = {
 
 function montar(listaGrupos = grupos) {
     const acoes = { onReceber: vi.fn(), onEditar: vi.fn(), onExcluir: vi.fn() };
-    render(<EntryList grupos={listaGrupos} blocos={blocos} hoje={hoje} nomes={["receita", "receitas"]} sinal="+"
+    render(<EntryList grupos={listaGrupos} blocos={blocos} hoje={hoje} nomes={["receita", "receitas"]}
         renderLinha={(linha) => (
             <>
                 <span>{linha.titulo}</span>
-                <span>+ {moeda(linha.item.valor)}</span>
+                <span>{moeda(linha.item.valor)}</span>
                 <button type="button" onClick={() => acoes.onReceber(linha.item)}>Recebi</button>
                 <button type="button" onClick={() => acoes.onEditar(linha.item)}>Editar</button>
                 <button type="button" onClick={() => acoes.onExcluir(linha.item)}>Excluir</button>
@@ -43,7 +43,7 @@ describe("EntryList", () => {
 
         const proximas = screen.getByRole("region", { name: "Próximas" });
         expect(within(proximas).getByText("1 receita")).toBeVisible();
-        expect(within(proximas).getAllByText("+ R$ 4.800,00")).toHaveLength(3);
+        expect(within(proximas).getAllByText("R$ 4.800,00")).toHaveLength(3);
         expect(within(proximas).getByRole("heading", { level: 3, name: "18 dez" })).toBeVisible();
         expect(within(proximas).getByText("em 3 dias")).toBeVisible();
         expect(within(screen.getByRole("region", { name: "Hoje" })).getByText("Revisão")).toBeVisible();

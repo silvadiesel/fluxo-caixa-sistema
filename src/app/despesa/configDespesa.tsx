@@ -13,7 +13,6 @@ export const listaDespesas = {
     classeDicas: "bg-pendente text-primary hover:bg-pendente",
     rotuloLista: "Lista de despesas",
     nomes: ["despesa", "despesas"] satisfies [string, string],
-    sinal: "−" as const,
     textoVazio: "Nenhuma despesa neste período.",
     textoFiltro: "Nenhuma despesa com esses filtros.",
     textoErro: "Não foi possível carregar",
@@ -37,7 +36,6 @@ export function filtrosDasDespesas(contagem?: ResumoLancamentos["contagem"]) {
 
 const icone = <ArrowDownRight aria-hidden className="size-4.5" />;
 const iconeClassName = "bg-coral";
-const valorComSinal = (valor: number) => `− ${moeda(valor)}`;
 
 export function opcoesBaixaDespesa(despesa: ItemLista) {
     return {
@@ -47,7 +45,7 @@ export function opcoesBaixaDespesa(despesa: ItemLista) {
         textoConfirmar: "Sim, paguei",
         icone,
         iconeClassName,
-        valor: valorComSinal(despesa.valor),
+        valor: moeda(despesa.valor),
     };
 }
 
@@ -80,7 +78,7 @@ export function opcoesLinhaDespesa({ item, titulo, parcela, atrasada, mesDoAtras
         status: <StatusPill className={coresStatus[atrasada ? "vencida" : item.status]}>
             {atrasada ? "Vencida" : rotuloStatus("despesa", item.status)}{mesDoAtraso && ` · ${mesDoAtraso}`}
         </StatusPill>,
-        valor: valorComSinal(item.valor),
+        valor: moeda(item.valor),
     };
 }
 

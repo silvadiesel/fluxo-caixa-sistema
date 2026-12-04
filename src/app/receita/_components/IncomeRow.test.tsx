@@ -65,8 +65,8 @@ describe("IncomeRow", () => {
         expect(onExcluir).toHaveBeenCalledOnce();
     });
 
-    it("should show the full amount with the income sign", () => {
+    it("should show the full amount without a sign", () => {
         montarReceita();
-        expect(screen.getByText("+ R$ 1.250.000,00")).toBeVisible();
+        expect(screen.getByText("R$ 1.250.000,00")).toBeVisible();
     });
 });

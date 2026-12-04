@@ -45,7 +45,7 @@ export function IncomeRow({ linha, onReceber, onEditar, onExcluir }: IncomeRowPr
             status={<StatusPill className={coresStatus[situacao]}>
                 {atrasada ? "Atrasada" : rotuloStatus("receita", receita.status)}{mesDoAtraso && ` · ${mesDoAtraso}`}
             </StatusPill>}
-            valor={`+ ${moeda(receita.valor)}`}
+            valor={moeda(receita.valor)}
             acoes={<>
                 {podeBaixar && (
                     <Button type="button" size="sm" className="cursor-pointer rounded-full bg-lima text-xs font-extrabold text-lime-800 hover:bg-lima-forte" onClick={onReceber}>
