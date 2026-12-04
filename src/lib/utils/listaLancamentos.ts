@@ -118,6 +118,16 @@ export function compararPeriodos(
   };
 }
 
+export function variacaoCategoria(
+  valor: number,
+  anterior: number,
+): { direcao: "sobe" | "cai" | "igual"; percentual: number } | null {
+  const variacao = variacaoPercentual(valor, anterior);
+  if (variacao === null) return null;
+  if (variacao === 0) return { direcao: "igual", percentual: 0 };
+  return { direcao: variacao > 0 ? "sobe" : "cai", percentual: Math.abs(variacao) };
+}
+
 export function contagemAtrasadas(quantidade: number, nomes: [string, string], atraso: [string, string]): string {
   const forma = quantidade === 1 ? 0 : 1;
   return `${quantidade} ${nomes[forma]} ${atraso[forma]}`;

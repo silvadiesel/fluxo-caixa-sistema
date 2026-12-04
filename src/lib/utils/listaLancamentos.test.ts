@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { parcelaDe } from "@/lib/utils/lancamento";
 import {
-    agruparLista, compararPeriodos, complementoDoDia, ehAtrasada, linhaDoLancamento, textoAtrasadas,
+    agruparLista, compararPeriodos, complementoDoDia, ehAtrasada, linhaDoLancamento, textoAtrasadas, variacaoCategoria,
 } from "./listaLancamentos";
 
 const hoje = "2026-12-15";
@@ -128,5 +128,16 @@ describe("receita list", () => {
 
     it("should describe a single expense due today", () => {
         expect(complementoDoDia(hoje, hoje, 1, nomesDespesa)).toBe("15 dez · 1 despesa");
+    });
+});
+
+describe("category variation", () => {
+    it.each([
+        [118, 100, { direcao: "sobe", percentual: 18 }],
+        [97, 100, { direcao: "cai", percentual: 3 }],
+        [100.4, 100, { direcao: "igual", percentual: 0 }],
+        [50, 0, null],
+    ])("should compare the category total %i to the previous total %i", (valor, anterior, esperado) => {
+        expect(variacaoCategoria(valor, anterior)).toEqual(esperado);
     });
 });
