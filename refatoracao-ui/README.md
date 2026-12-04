@@ -133,12 +133,12 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 │        │  └─────────────────────────────┘
 │        │  [ busca ] [Todos|Recebido|Pendente|Cancelado] [categoria] [ordem] [10 por página]
 │        │  ( ! 2 receitas atrasadas · R$ … ───────────────────────────── [Ver atrasadas] )
-│        │  HOJE · 5 receitas ─────────────────────────────────────────── + R$
-│        │  ┌ Hoje  15 dez · 5 receitas ───────────────────────────────── + R$ ┐
-│        │  │ ↗ descrição [parcela 1/2] [categoria]   [status]  + R$  [Recebi] ✎ 🗑 │
+│        │  HOJE · 5 receitas ───────────────────────────────────────────   R$
+│        │  ┌ Hoje  15 dez · 5 receitas ─────────────────────────────────   R$ ┐
+│        │  │ ↗ descrição [parcela 1/2] [categoria]   [status]    R$  [Recebi] ✎ 🗑 │
 │        │  └──────────────────────────────────────────────────────────────────┘
-│        │  PRÓXIMAS · 2 receitas ──────────────────────────────────────── + R$
-│        │  ANTERIORES · 4 receitas ────────────────────────────────────── + R$
+│        │  PRÓXIMAS · 2 receitas ────────────────────────────────────────   R$
+│        │  ANTERIORES · 4 receitas ──────────────────────────────────────   R$
 └────────┘  N receita(s) encontrada(s) · Página 1 de 3            [Anterior] [Próxima]
 ```
 
