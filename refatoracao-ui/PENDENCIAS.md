@@ -19,7 +19,7 @@ Marque com `[x]` conforme cada item for resolvido.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
 - [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". As outras telas continuam em aberto.
-- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"): o visual novo vale para o sistema todo a partir do PR de Receitas, mas os textos novos e a troca dos toasts de preenchimento por erro no campo entram no PR de cada tela (Login e cadastro, Configurações, Relatórios, Despesas).
+- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Faltam Login e cadastro, Configurações e Relatórios, com os textos novos e os erros de preenchimento no campo.
 
 ## 2. Decisões que dependem de você
 
@@ -43,7 +43,6 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **"Recebi" e "Paguei" nas listas**: usar a mesma confirmação do Calendário? A especificação dessas duas telas ainda diz "em um clique", mas no Calendário ficou decidido pedir confirmação. Decidido (02/12/2026): no computador, a mesma confirmação do celular, com a data e o "Desfazer".
 - [x] **"Contra o mês anterior"** quando o período é um ano inteiro ou um intervalo de meses: compara com o período anterior de mesmo tamanho, ou o bloco some? Decidido (02/12/2026): compara com o período anterior de mesmo tamanho (Jan – Mar 2026 contra Out – Dez 2025; o ano contra o ano anterior).
 - [x] **Observação recolhida** atrás do botão "+ Observação": hoje o campo fica sempre visível. Sugestão: ao editar um lançamento que já tem observação, abrir já expandido. Decidido: recolhida na criação; na edição abre expandida quando já há observação.
-- [ ] **Pagar várias de uma vez** em Despesas (marcar várias pendentes e dar baixa em todas). Ideia levantada, não desenhada.
 
 ### Dicas
 
@@ -109,10 +108,10 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Dados que as telas novas pedem e o sistema ainda não entrega
 
-- [ ] **Totais novos**: a receber, a pagar, saldo previsto, já recebido × a receber, já pago × a pagar, comparação com o mês anterior, totais dos últimos 6 meses, totais por categoria com variação. Hoje as telas somam o que vem das listas paginadas; esses números pedem consultas próprias. Parcial (PR da Tela inicial): a rota `/api/resumo` calcula no banco a receber, a pagar, saldo previsto, mês anterior e últimos 6 meses da Tela inicial. Parcial (PR de Receitas): a rota `/api/receitaApi/resumo` calcula já recebido × a receber, totais por categoria, comparação e últimos 6 meses do recebido. Falta Despesas (já pago × a pagar, por categoria com variação).
-- [ ] **Contagem por status** nos botões de filtro (Todos 23, Recebido 18…). Parcial (PR de Receitas): feita no resumo de receitas. Falta Despesas.
-- [ ] **Ordem "Hoje primeiro"** (Hoje, Próximas, Anteriores) com paginação. Parcial (PR de Receitas): `/api/receitaApi` aceita `ordem=hoje|novas|antigas` e devolve o subtotal de cada dia. Falta a API de despesas, que só ordena da mais nova para a mais antiga.
-- [ ] **Período por intervalo de meses e entre anos.** Parcial (PR de Receitas): o seletor de período e o `useFiltrosDaUrl` cobrem mês, intervalo e ano inteiro em Receitas. Falta Despesas, que ainda usa `useFilterDate.tsx` (só mês e ano).
+- [x] **Totais novos.** A Tela inicial usa `/api/resumo` para os totais a receber e a pagar, a comparação e os últimos 6 meses, e calcula o saldo previsto com esses dados. Os resumos de Receitas e Despesas calculam no banco os totais já recebido × a receber e já pago × a pagar, a comparação, os últimos 6 meses e os totais por categoria. Despesas mostra também a variação por categoria.
+- [x] **Contagem por status** nos botões de filtro. Os resumos calculam a contagem de Todos, Pendente e Recebido em Receitas ou Pago em Despesas. O botão Cancelado aparece sem número.
+- [x] **Ordem "Hoje primeiro"** (Hoje, Próximas, Anteriores) com paginação. `/api/receitaApi` e `/api/despesaApi` aceitam `ordem=hoje|novas|antigas` e devolvem o subtotal de cada dia.
+- [x] **Período por intervalo de meses e entre anos.** Receitas e Despesas usam o mesmo seletor de período, com mês, intervalo e ano inteiro. No computador, o intervalo pode atravessar anos.
 - [x] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento. Feito na rota `/api/busca` (PR da Tela inicial): descrição e observação, sem acento; a categoria ficou fora e a busca procura só no ano corrente, as duas por decisão da Larissa (02/12).
 - [ ] **Calendário**: hoje ele baixa todas as páginas de receitas e de despesas no navegador para filtrar as pendentes (`useCalendarData.tsx`). Com o volume crescendo, vale consultar só as pendentes do período.
 
@@ -132,7 +131,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [ ] **Dica "ainda não lançadas"**: como reconhecer que um lançamento do mês passado é "o mesmo" deste mês. Comparar a descrição falha quando o nome é escrito diferente a cada vez. Parcelados ("(2/6)") não devem contar como faltando.
 - [ ] **Dica "nesta altura do mês"** ("em novembro, nesta altura, eram 68%"): definir o corte (mesmo dia do mês anterior).
 - [x] **Paginação com os três blocos**: a contagem segue a ordem da tela, então um mês com muitas datas futuras empurra as anteriores para a página 2. Decidido (03/12/2026): aceito, uma paginação só na ordem da tela.
-- [ ] **"Vencida" e "próximos 7 dias"**: usar a regra que o Calendário já tem (`src/app/calendario/useCalendario.ts`: `diasRestantes < 0` e de 0 a 7), para os números baterem entre as telas.
+- [x] **"Vencida" e "próximos 7 dias".** O resumo de Despesas calcula no banco a quantidade e o total das pendentes com data anterior a hoje (vencidas). Os próximos 7 dias saíram do aviso por decisão da Larissa (04/12/2026), e a API não os calcula mais.
 
 ### Tamanhos de tela
 
