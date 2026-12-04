@@ -39,6 +39,7 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
     const itens = [receita, atrasada];
     const dados: ReturnType<typeof useReceita> = {
         hoje, larga: false, periodo: { de: "2026-12", ate: "2026-12" },
+        hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [
             { id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1 },
@@ -65,7 +66,7 @@ it("should show the mobile header, current tab, period and global search", async
 
     expect(screen.getByRole("heading", { name: "Lançamentos" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Receitas", current: "page" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Despesas" })).toHaveAttribute("href", "/despesa");
+    expect(screen.getByRole("link", { name: "Despesas" })).toHaveAttribute("href", "/despesa?mes=12&ano=2026");
     expect(screen.getByRole("button", { name: "Dicas" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Buscar em tudo" }));
     expect(abrir).toHaveBeenCalledOnce();

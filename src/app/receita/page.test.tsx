@@ -47,6 +47,7 @@ const dias = {
 function dadosDaTela(parcial: Partial<ReturnType<typeof useReceita>> = {}): ReturnType<typeof useReceita> {
     return {
         hoje, larga: true, periodo: { de: "2026-12", ate: "2026-12" },
+        hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas",
         verAtrasadas: false, temFiltro: false, categorias: [], page: 1, pageSize: 10, totalPaginas: 2,
         itens, resumo, grupos: agruparLista(itens, dias, hoje, "hoje"), carregando: false, erro: false,

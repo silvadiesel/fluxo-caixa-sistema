@@ -1,47 +1,49 @@
-import { useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { useState, type ComponentProps } from "react";
+import { ChevronDown } from "lucide-react";
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import { FolhaData } from "@/components/lancamento/FolhaData";
 import dayjs from "@/lib/config/dayjs.config";
-import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import type { ConfirmSettlementModal } from "@/components/lancamento/lista/ConfirmSettlementModal";
 import { cn } from "@/lib/utils";
-import { moeda, rotuloQuando } from "@/lib/utils/resumoUtils";
+import { rotuloQuando } from "@/lib/utils/resumoUtils";
 import { useConfirmacaoBaixa } from "@/lib/hooks/lancamento/useConfirmacaoBaixa";
 
-type ConfirmReceiptSheetProps = {
-    receita: ItemLista;
-    hoje: string;
-    onFechar(): void;
-    onConfirmar(data: string): Promise<boolean>;
-};
+type ConfirmSettlementSheetProps = ComponentProps<typeof ConfirmSettlementModal>;
 
-export function ConfirmReceiptSheet({ receita, hoje, onFechar, onConfirmar }: ConfirmReceiptSheetProps) {
-    const { data, setData, ocupado, fechar, confirmar } = useConfirmacaoBaixa({ hoje, onConfirmar, onFechar });
+export function ConfirmSettlementSheet({ item, ...props }: ConfirmSettlementSheetProps) {
+    return item && <SettlementSheetContent key={item.id} item={item} {...props} />;
+}
+
+function SettlementSheetContent({
+    item, titulo, rotuloData, textoConfirmar, icone, iconeClassName, valor, hoje, onOpenChange, onConfirmar,
+}: ConfirmSettlementSheetProps & { item: NonNullable<ConfirmSettlementSheetProps["item"]> }) {
+    const { data, setData, ocupado, fechar, confirmar } =
+        useConfirmacaoBaixa({ hoje, onConfirmar, onFechar: () => onOpenChange(false) });
     const [editandoData, setEditandoData] = useState(false);
-    const categoriaQuando = `${receita.categoria} · ${rotuloQuando(receita.data, hoje)}`;
+    const categoriaQuando = `${item.categoria} · ${rotuloQuando(item.data, hoje)}`;
     const dataVisivel = data === hoje
         ? `Hoje, ${dayjs(data).format("DD/MM")}`
         : dayjs(data).format("DD/MM/YYYY");
 
     if (editandoData) {
-        return <FolhaData titulo="Recebida em" value={data} onChange={setData} open onOpenChange={setEditandoData} />;
+        return <FolhaData titulo={rotuloData} value={data} onChange={setData} open onOpenChange={setEditandoData} />;
     }
 
     return (
-        <Folha open onOpenChange={(aberto) => { if (!aberto) fechar(); }} titulo="Marcar como recebida?">
+        <Folha open onOpenChange={(aberto) => { if (!aberto) fechar(); }} titulo={titulo}>
             <div className="flex items-center gap-2.5 rounded-[20px] bg-background p-3.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-lima">
-                    <ArrowUpRight aria-hidden className="size-4.5" />
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", iconeClassName)}>
+                    {icone}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p title={receita.descricao} className="truncate text-[15px] font-bold">{receita.descricao}</p>
+                    <p title={item.descricao} className="truncate text-[15px] font-bold">{item.descricao}</p>
                     <p title={categoriaQuando} className="truncate text-xs font-semibold text-muted-foreground">{categoriaQuando}</p>
                 </div>
-                <span className="shrink-0 font-titulo text-base font-extrabold whitespace-nowrap tabular-nums">{moeda(receita.valor)}</span>
+                <span className="shrink-0 font-titulo text-base font-extrabold whitespace-nowrap tabular-nums">{valor}</span>
             </div>
             <div className="flex items-center justify-between gap-2 px-1 py-3">
-                <span className="text-sm font-bold text-muted-foreground">Recebida em</span>
-                <button type="button" aria-label={`Recebida em ${dataVisivel}`} aria-haspopup="dialog" disabled={ocupado} onClick={() => setEditandoData(true)}
+                <span className="text-sm font-bold text-muted-foreground">{rotuloData}</span>
+                <button type="button" aria-label={`${rotuloData} ${dataVisivel}`} aria-haspopup="dialog" disabled={ocupado} onClick={() => setEditandoData(true)}
                     className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3.5 text-sm font-bold whitespace-nowrap tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50">
                     {dataVisivel}
                     <ChevronDown aria-hidden className="size-3.5" />
@@ -54,7 +56,7 @@ export function ConfirmReceiptSheet({ receita, hoje, onFechar, onConfirmar }: Co
                 <button type="button"
                     className={cn(botaoFolhaCls, "flex-[1.4] bg-primary text-primary-foreground disabled:cursor-default disabled:opacity-50")}
                     disabled={ocupado} onClick={confirmar}>
-                    Sim, recebi
+                    {textoConfirmar}
                 </button>
             </div>
         </Folha>

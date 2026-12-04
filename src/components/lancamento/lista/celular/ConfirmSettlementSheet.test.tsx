@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
-import { ConfirmReceiptSheet } from "./ConfirmReceiptSheet";
+import { ConfirmSettlementSheet } from "./ConfirmSettlementSheet";
 
 const receita: ItemLista = {
     id: 1, observacoes: "", data: "2026-12-14", descricao: "Revisão de motor",
@@ -10,12 +10,17 @@ const receita: ItemLista = {
 };
 
 function montar() {
-    const acoes = { onFechar: vi.fn(), onConfirmar: vi.fn().mockResolvedValue(true) };
-    render(<ConfirmReceiptSheet receita={receita} hoje="2026-12-15" {...acoes} />);
+    const onFechar = vi.fn();
+    const onConfirmar = vi.fn().mockResolvedValue(true);
+    render(<ConfirmSettlementSheet item={receita} hoje="2026-12-15" titulo="Marcar como recebida?"
+        subtitulo="Confira a data do recebimento." rotuloData="Recebida em" textoConfirmar="Sim, recebi"
+        icone={null} iconeClassName="bg-lima" valor="R$ 4.800,00"
+        onOpenChange={(aberto) => { if (!aberto) onFechar(); }} onConfirmar={onConfirmar} />);
+    const acoes = { onFechar, onConfirmar };
     return { ...acoes, user: userEvent.setup() };
 }
 
-describe("ConfirmReceiptSheet", () => {
+describe("ConfirmSettlementSheet", () => {
     it("should show the receipt and confirm it as received today", async () => {
         const { onConfirmar, onFechar, user } = montar();
 

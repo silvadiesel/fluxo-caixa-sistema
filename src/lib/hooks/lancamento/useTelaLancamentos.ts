@@ -7,6 +7,7 @@ import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import type { StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemLista, OrdemLista } from "@/lib/types/lancamentoLista.types";
+import { urlsDosTipos } from "@/lib/utils/filtrosUrl";
 import { agruparLista, itemParaLancamento } from "@/lib/utils/listaLancamentos";
 import { limitesDoPeriodo } from "@/lib/utils/periodo";
 import { qs } from "@/lib/utils/queryUtils";
@@ -85,6 +86,7 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
     hoje,
     larga,
     periodo,
+    hrefsTipos: urlsDosTipos(periodo),
     setPeriodo,
     ordem,
     setOrdem: (valor: OrdemLista) => {

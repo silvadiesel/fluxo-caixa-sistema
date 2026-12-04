@@ -1,14 +1,12 @@
+import { Fragment, type ReactNode } from "react";
 import dayjs from "@/lib/config/dayjs.config";
-import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { plural } from "@/lib/utils/resumoUtils";
 import type { GrupoLista, LinhaLancamento } from "@/lib/utils/listaLancamentos";
-import { MobileIncomeRow } from "./MobileIncomeRow";
 
-type MobileIncomeListProps = {
+type MobileEntryListProps = {
     grupos: GrupoLista[];
     hoje: string;
-    onAbrirConta(linha: LinhaLancamento): void;
-    onReceber(receita: ItemLista): void;
+    renderLinha(linha: LinhaLancamento): ReactNode;
 };
 
 function tituloDia(data: string, hoje: string) {
@@ -18,7 +16,7 @@ function tituloDia(data: string, hoje: string) {
     return `${rotulo}, ${dia.format("DD/MM")}`;
 }
 
-export function MobileIncomeList({ grupos, hoje, onAbrirConta, onReceber }: MobileIncomeListProps) {
+export function MobileEntryList({ grupos, hoje, renderLinha }: MobileEntryListProps) {
     return grupos.flatMap(({ dias }) => dias.map(({ data, itens, total }) => (
         <div key={data} className="space-y-1.5">
             <div className="flex flex-wrap items-baseline gap-x-2 px-1">
@@ -29,7 +27,7 @@ export function MobileIncomeList({ grupos, hoje, onAbrirConta, onReceber }: Mobi
             </div>
             <ul className="rounded-3xl border bg-card px-3 py-0.5">
                 {itens.map((linha) => (
-                    <MobileIncomeRow key={linha.item.id} {...{ linha, onAbrirConta, onReceber }} />
+                    <Fragment key={linha.item.id}>{renderLinha(linha)}</Fragment>
                 ))}
             </ul>
         </div>

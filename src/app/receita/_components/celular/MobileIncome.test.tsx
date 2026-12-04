@@ -27,6 +27,7 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
     const itens = [receita];
     const tela: ReturnType<typeof useReceita> = {
         hoje, larga: false, periodo: { de: "2026-12", ate: "2026-12" },
+        hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [{ id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1 }],
         page: 1, pageSize: 10, totalPaginas: 1, itens, resumo,
@@ -41,6 +42,13 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
 }
 
 describe("MobileIncome", () => {
+    it("should show nothing when no receipt is overdue", () => {
+        montar();
+
+        expect(screen.queryByRole("complementary", { name: "Receitas atrasadas" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Ver" })).not.toBeInTheDocument();
+    });
+
     it("should count the filters in use and clear them from the filters sheet", async () => {
         const { tela, user } = montar({ ordem: "novas", filtroCategoria: "Serviços", temFiltro: true });
 

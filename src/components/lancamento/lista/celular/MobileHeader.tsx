@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { tituloPeriodoCurto, type Periodo } from "@/lib/utils/periodo";
 
 type MobileHeaderProps = {
+    ativo: "despesa" | "receita";
+    hrefs: { despesa: string; receita: string };
     periodo: Periodo;
     filtrosAtivos: number;
     onBuscar(): void;
@@ -12,11 +14,12 @@ type MobileHeaderProps = {
 };
 
 const foco = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const redondo = `relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border bg-card ${foco}`;
-const aba = `flex min-h-11 flex-1 items-center justify-center rounded-full text-sm font-extrabold ${foco}`;
-const pilula = `inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-extrabold ${foco}`;
+const redondo = cn("relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border bg-card", foco);
+const aba = cn("flex min-h-11 flex-1 items-center justify-center rounded-full text-sm font-extrabold", foco);
+const pilula = cn("inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-extrabold", foco);
+const abas = [{ lado: "despesa", rotulo: "Despesas" }, { lado: "receita", rotulo: "Receitas" }] as const;
 
-export function MobileHeader({ periodo, filtrosAtivos, onBuscar, onAbrirFiltros, onAbrirPeriodo }: MobileHeaderProps) {
+export function MobileHeader({ ativo, hrefs, periodo, filtrosAtivos, onBuscar, onAbrirFiltros, onAbrirPeriodo }: MobileHeaderProps) {
     return (
         <header className="space-y-3">
             <div className="flex items-center gap-2.5">
@@ -37,8 +40,12 @@ export function MobileHeader({ periodo, filtrosAtivos, onBuscar, onAbrirFiltros,
                 </button>
             </div>
             <nav aria-label="Tipos de lançamento" className="flex rounded-full bg-divisoria p-1">
-                <Link href="/despesa" className={cn(aba, "text-muted-foreground")}>Despesas</Link>
-                <Link href="/receita" aria-current="page" className={cn(aba, "bg-primary text-primary-foreground")}>Receitas</Link>
+                {abas.map(({ lado, rotulo }) => (
+                    <Link key={lado} href={hrefs[lado]} aria-current={ativo === lado ? "page" : undefined}
+                        className={cn(aba, ativo === lado ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                        {rotulo}
+                    </Link>
+                ))}
             </nav>
             <div className="flex items-center justify-between gap-2">
                 <button type="button" aria-haspopup="dialog" className={pilula} onClick={onAbrirPeriodo}>

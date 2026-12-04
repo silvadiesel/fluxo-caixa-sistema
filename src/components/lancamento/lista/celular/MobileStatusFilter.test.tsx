@@ -4,9 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { MobileStatusFilter } from "./MobileStatusFilter";
 
-function montar(props: { contagem?: ResumoLancamentos["contagem"]; categoria?: string; atrasadas?: boolean } = {}) {
+function montar({ contagem, ...props }: { contagem?: ResumoLancamentos["contagem"]; categoria?: string; atrasadas?: boolean } = {}) {
     const acoes = { onStatusChange: vi.fn(), onRemoverCategoria: vi.fn(), onRemoverAtrasadas: vi.fn() };
-    render(<MobileStatusFilter status="pendente" categoria="todas" atrasadas={false} {...props} {...acoes} />);
+    render(<MobileStatusFilter status="pendente" categoria="todas" atrasadas={false} rotuloFiltroAtraso="Atrasadas ✕"
+        statusOpcoes={[
+            { valor: "todos", rotulo: "Todos", quantidade: contagem?.todos },
+            { valor: "pendente", rotulo: "Pendente", quantidade: contagem?.pendente },
+            { valor: "pago", rotulo: "Recebido", quantidade: contagem?.pago },
+            { valor: "cancelado", rotulo: "Cancelado" },
+        ]}
+        {...props} {...acoes} />);
     return { ...acoes, user: userEvent.setup() };
 }
 
