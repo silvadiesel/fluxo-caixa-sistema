@@ -27,11 +27,22 @@ describe("PeriodComparisonCard", () => {
         expect(within(meses).getByText("dez")).toBeVisible();
     });
 
+    it("should give screen readers the month and amount of each bar", () => {
+        render(<PeriodComparisonCard titulo="Comparação com o mês anterior" {...estilos} erro={false} comparacao={{ diferenca: 800, variacao: 20, barras }} />);
+
+        const meses = within(screen.getByRole("list", { name: "Recebido nos últimos seis meses" }));
+        expect(meses.getAllByRole("listitem")).toHaveLength(2);
+        expect(meses.getByText(/^novembro 2026: Recebido R\$\s4\.000,00$/)).toBeInTheDocument();
+        expect(meses.getByText(/^dezembro 2026: Recebido R\$\s4\.800,00$/)).toBeInTheDocument();
+    });
+
     it("should show the month and its amount in a tooltip on each bar", () => {
         render(<PeriodComparisonCard titulo="Comparação com o mês anterior" {...estilos} erro={false} comparacao={{ diferenca: 800, variacao: 20, barras }} />);
 
-        const dicas = within(screen.getByRole("list", { name: "Recebido nos últimos seis meses" })).getAllByRole("tooltip");
+        const meses = within(screen.getByRole("list", { name: "Recebido nos últimos seis meses" }));
+        const dicas = meses.getAllByRole("tooltip", { hidden: true });
         expect(dicas).toHaveLength(2);
+        for (const dica of dicas) expect(dica).toHaveAttribute("aria-hidden", "true");
         expect(dicas[0]).toHaveTextContent("novembro 2026Recebido R$ 4.000,00");
         expect(dicas[1]).toHaveTextContent("dezembro 2026Recebido R$ 4.800,00");
     });

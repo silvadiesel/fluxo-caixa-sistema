@@ -43,13 +43,15 @@ export function PeriodComparisonCard({ titulo, comparacao, classeSelo, classesBa
                     {barras.map(({ mes, pago, altura, atual }, i) => (
                         <li key={mes} tabIndex={0}
                             className="group relative min-w-0 flex-1 cursor-default rounded-lg text-center text-[11px] font-bold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            {/* Só leitor de tela; o tooltip repete o texto para quem vê e fica fora da árvore de acessibilidade. */}
+                            <span className="sr-only">{nomeDoMes(mes)} {mes.slice(0, 4)}: {rotuloValor} {moeda(pago)}</span>
                             <div className="flex h-18.5 items-end">
                                 <span aria-hidden className={cn("w-full rounded-t-lg rounded-b-[3px]", atual ? classesBarra.atual : classesBarra.outras)}
                                     style={{ height: `${altura}%` }} />
                             </div>
-                            <span className="mt-1.25 block">{mesCurto(mes)}</span>
+                            <span aria-hidden className="mt-1.25 block">{mesCurto(mes)}</span>
                             {/* As pontas alinham pela borda da barra para o tooltip não sair do bloco. */}
-                            <div role="tooltip" className={cn("absolute bottom-[calc(100%-20px)] z-10 hidden w-max flex-col gap-1 rounded-[14px] bg-card px-3.25 py-2.5 text-left shadow-[0_12px_30px_rgba(43,54,72,.25)] ring-1 ring-border group-hover:flex group-focus-visible:flex",
+                            <div role="tooltip" aria-hidden className={cn("absolute bottom-[calc(100%-20px)] z-10 hidden w-max flex-col gap-1 rounded-[14px] bg-card px-3.25 py-2.5 text-left shadow-[0_12px_30px_rgba(43,54,72,.25)] ring-1 ring-border group-hover:flex group-focus:flex",
                                 i < 2 ? "left-0" : i >= barras.length - 2 ? "right-0" : "left-1/2 -translate-x-1/2")}>
                                 <b className="font-titulo text-[13px] font-extrabold text-foreground capitalize">{nomeDoMes(mes)} {mes.slice(0, 4)}</b>
                                 <span className="flex items-center gap-3 text-xs font-semibold text-[#55607a]">
