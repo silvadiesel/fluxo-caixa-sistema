@@ -107,6 +107,7 @@ export function opcoesComparacaoDespesa(umMes: boolean) {
         titulo: umMes ? "Comparação com o mês anterior" : "Comparação com o período anterior",
         classesBarra: { atual: "bg-coral-forte", outras: "bg-coral/55" },
         rotuloBarras: "Pago nos últimos seis meses",
+        rotuloValor: "Pago",
         classeSelo(diferenca: number) {
             if (diferenca > 0) return "bg-coral text-orange-800";
             if (diferenca < 0) return "bg-lima text-lime-800";

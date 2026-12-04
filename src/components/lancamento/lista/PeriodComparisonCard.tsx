@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { mesCurto, moeda } from "@/lib/utils/resumoUtils";
+import { mesCurto, moeda, nomeDoMes } from "@/lib/utils/resumoUtils";
 import type { ComparacaoPeriodo } from "@/lib/utils/listaLancamentos";
 import { LoadingDots } from "./LoadingDots";
 
@@ -9,11 +9,12 @@ type PeriodComparisonCardProps = {
     classeSelo(diferenca: number): string;
     classesBarra: { atual: string; outras: string };
     rotuloBarras: string;
+    rotuloValor: string;
     comparacao?: ComparacaoPeriodo;
     erro: boolean;
 };
 
-export function PeriodComparisonCard({ titulo, comparacao, classeSelo, classesBarra, rotuloBarras, erro }: PeriodComparisonCardProps) {
+export function PeriodComparisonCard({ titulo, comparacao, classeSelo, classesBarra, rotuloBarras, rotuloValor, erro }: PeriodComparisonCardProps) {
     const tituloId = useId();
     const diferenca = comparacao?.diferenca ?? null;
     const variacao = comparacao?.variacao ?? null;
@@ -39,13 +40,23 @@ export function PeriodComparisonCard({ titulo, comparacao, classeSelo, classesBa
             )}
             {!!barras?.length && (
                 <ul aria-label={rotuloBarras} className="mt-2.5 flex gap-2.5">
-                    {barras.map(({ mes, pago, altura, atual }) => (
-                        <li key={mes} className="min-w-0 flex-1 text-center text-[11px] font-bold text-muted-foreground">
+                    {barras.map(({ mes, pago, altura, atual }, i) => (
+                        <li key={mes} tabIndex={0}
+                            className="group relative min-w-0 flex-1 cursor-default rounded-lg text-center text-[11px] font-bold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
                             <div className="flex h-18.5 items-end">
                                 <span aria-hidden className={cn("w-full rounded-t-lg rounded-b-[3px]", atual ? classesBarra.atual : classesBarra.outras)}
                                     style={{ height: `${altura}%` }} />
                             </div>
-                            <span title={moeda(pago)} className="mt-1.25 block">{mesCurto(mes)}<span className="sr-only"> {moeda(pago)}</span></span>
+                            <span className="mt-1.25 block">{mesCurto(mes)}</span>
+                            {/* As pontas alinham pela borda da barra para o tooltip não sair do bloco. */}
+                            <div role="tooltip" className={cn("absolute bottom-[calc(100%-20px)] z-10 hidden w-max flex-col gap-1 rounded-[14px] bg-card px-3.25 py-2.5 text-left shadow-[0_12px_30px_rgba(43,54,72,.25)] ring-1 ring-border group-hover:flex group-focus-visible:flex",
+                                i < 2 ? "left-0" : i >= barras.length - 2 ? "right-0" : "left-1/2 -translate-x-1/2")}>
+                                <b className="font-titulo text-[13px] font-extrabold text-foreground capitalize">{nomeDoMes(mes)} {mes.slice(0, 4)}</b>
+                                <span className="flex items-center gap-3 text-xs font-semibold text-[#55607a]">
+                                    {rotuloValor}{" "}
+                                    <em className="ml-auto font-titulo text-[12.5px] font-extrabold whitespace-nowrap text-foreground not-italic tabular-nums">{moeda(pago)}</em>
+                                </span>
+                            </div>
                         </li>
                     ))}
                 </ul>

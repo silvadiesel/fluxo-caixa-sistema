@@ -38,7 +38,7 @@ export function IncomeCards({ umMes, periodo, categorias, comparacao, selecionad
                 selecionada={selecionada} erro={erro} onSelecionar={onSelecionar} />
             <PeriodComparisonCard titulo={umMes ? "Comparação com o mês anterior" : "Comparação com o período anterior"}
                 comparacao={comparacao} classeSelo={classeSelo} classesBarra={{ atual: "bg-lima-forte", outras: "bg-lima/55" }}
-                rotuloBarras="Recebido nos últimos seis meses" erro={erro} />
+                rotuloBarras="Recebido nos últimos seis meses" rotuloValor="Recebido" erro={erro} />
         </>
     );
 }
