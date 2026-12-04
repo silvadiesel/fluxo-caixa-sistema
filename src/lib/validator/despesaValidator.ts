@@ -22,4 +22,3 @@ export {
 } from "./lancamentoListaValidator";
 
 export type DespesaInsert = typeof despesaTable.$inferInsert;
-export type DespesaSelect = typeof despesaTable.$inferSelect;
