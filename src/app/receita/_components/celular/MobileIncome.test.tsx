@@ -18,7 +18,6 @@ const resumo: ResumoLancamentos = {
     porCategoria: [], seisMeses: [], comparacao: { pago: 0, pagoAnterior: 0 },
     contagem: { todos: 1, pago: 0, pendente: 1 },
     atrasadas: { quantidade: 0, valor: 0, porMes: [] },
-    proximos7: { valor: 0, quantidade: 0 },
     encontradas: { quantidade: 1, valor: 4800 },
     blocos: { hoje: { quantidade: 1, valor: 4800 }, proximas: zero, anteriores: zero },
 };

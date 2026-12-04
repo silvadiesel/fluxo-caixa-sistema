@@ -25,7 +25,6 @@ export interface ResumoLancamentos {
     seisMeses: { mes: string; pago: number }[];
     contagem: { todos: number; pago: number; pendente: number };
     atrasadas: TotalQtd & { porMes: { mes: string; quantidade: number }[] };
-    proximos7: TotalQtd;
     encontradas: TotalQtd;
     blocos: { hoje: TotalQtd; proximas: TotalQtd; anteriores: TotalQtd };
 }

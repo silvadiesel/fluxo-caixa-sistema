@@ -77,7 +77,6 @@ const resumo: ResumoLancamentos = {
     seisMeses: [],
     contagem: { todos: 3, pago: 1, pendente: 2 },
     atrasadas: { ...zero, porMes: [] },
-    proximos7: { valor: 0, quantidade: 0 },
     encontradas: subtotal,
     blocos: { hoje: subtotal, proximas: zero, anteriores: zero },
 };

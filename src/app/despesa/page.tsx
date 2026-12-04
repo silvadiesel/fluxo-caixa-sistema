@@ -60,7 +60,7 @@ function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
             />
 
             <div ref={lista} className="flex flex-col gap-3.5">
-                {resumo && <ExpenseOverdueNotice vencidas={resumo.atrasadas} proximos7={resumo.proximos7} onVerVencidas={() => tela.setVerAtrasadas(true)} />}
+                {resumo && <ExpenseOverdueNotice vencidas={resumo.atrasadas} onVerVencidas={() => tela.setVerAtrasadas(true)} />}
 
                 <section aria-label={listaDespesas.rotuloLista} aria-busy={!resumo && !tela.erro} className="flex flex-1 flex-col">
                     {resumo ? (

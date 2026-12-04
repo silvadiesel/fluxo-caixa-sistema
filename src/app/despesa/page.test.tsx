@@ -31,7 +31,6 @@ const resumo: ResumoLancamentos = {
     seisMeses: [{ mes: "2026-11", pago: 62880 }, { mes: "2026-12", pago: 71920 }],
     contagem: { todos: 23, pago: 18, pendente: 5 },
     atrasadas: { quantidade: 2, valor: 5600, porMes: [{ mes: "2026-10", quantidade: 1 }, { mes: "2026-12", quantidade: 1 }] },
-    proximos7: { valor: 12800, quantidade: 4 },
     encontradas: { quantidade: 12, valor: 18400 },
     blocos: {
         hoje: { quantidade: 5, valor: 10200 },
@@ -110,10 +109,10 @@ describe("ExpensePage", () => {
         }
     });
 
-    it("should show overdue and upcoming expenses and toggle the overdue filter", async () => {
+    it("should show only the overdue expenses in the notice and toggle the overdue filter", async () => {
         const dados = montarTela();
         const aviso = screen.getByRole("complementary", { name: "Despesas vencidas" });
-        expect(aviso).toHaveTextContent("2 despesas vencidas · 1 de outubro, 1 de dezembro · R$ 5.600,00 · e 4 vencem nos próximos 7 dias · R$ 12.800,00");
+        expect(aviso).toHaveTextContent(/^!2 despesas vencidas · 1 de outubro, 1 de dezembro · R\$\s5\.600,00Ver vencidas$/);
 
         const user = userEvent.setup();
         await user.click(within(aviso).getByRole("button", { name: "Ver vencidas" }));

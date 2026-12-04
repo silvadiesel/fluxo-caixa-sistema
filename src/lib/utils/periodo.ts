@@ -84,7 +84,3 @@ export function periodoAnterior(de: string, ate: string): Periodo {
 export function limitesDoPeriodo(de: string, ate: string): { dataInicial: string; dataFinal: string } {
     return { dataInicial: `${de}-01`, dataFinal: dayjs(`${ate}-01`).endOf("month").format("YYYY-MM-DD") };
 }
-
-export function somarDias(data: string, n: number): string {
-    return dayjs.utc(data).add(n, "day").format("YYYY-MM-DD");
-}

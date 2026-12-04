@@ -4,7 +4,7 @@ import type { despesa } from "@/db/schema/despesa";
 import type { receita } from "@/db/schema/receita";
 import type { ResumoLancamentos, TotalQtd } from "@/lib/types/lancamentoLista.types";
 import { filtroTexto } from "@/lib/utils/busca";
-import { limitesDoPeriodo, periodoAnterior, somarDias } from "@/lib/utils/periodo";
+import { limitesDoPeriodo, periodoAnterior } from "@/lib/utils/periodo";
 import { centavos, mesesAnteriores } from "@/lib/utils/resumoUtils";
 import type { ResumoQuery } from "@/lib/validator/lancamentoListaValidator";
 
@@ -65,7 +65,6 @@ export async function resumirLancamentos(
         [contagem],
         [atrasadas],
         atrasadasPorMes,
-        [proximos7],
         [lista],
     ] = await Promise.all([
         db.select({ ...totais, pago: totaisPagos.valor, pendente: totaisPendentes.valor, media: avg(tabela.valor) })
@@ -83,8 +82,6 @@ export async function resumirLancamentos(
         db.select(totais).from(tabela).where(and(base, atraso)),
         db.select({ mes, quantidade: count() })
             .from(tabela).where(and(base, atraso)).groupBy(mes).orderBy(asc(mes)),
-        db.select(totais).from(tabela)
-            .where(and(dono, pendente, gte(tabela.data, q.hoje), lte(tabela.data, somarDias(q.hoje, 7)))),
         db.select({
             encontradas: totais,
             hoje: totaisQuando(eq(tabela.data, q.hoje)),
@@ -116,7 +113,6 @@ export async function resumirLancamentos(
         seisMeses: meses.map((mes) => ({ mes, pago: numeroEmCentavos(pagoPorMes.get(mes)) })),
         contagem,
         atrasadas: { ...totalQtd(atrasadas), porMes: atrasadasPorMes },
-        proximos7: totalQtd(proximos7),
         encontradas: totalQtd(lista.encontradas),
         blocos: {
             hoje: totalQtd(lista.hoje),

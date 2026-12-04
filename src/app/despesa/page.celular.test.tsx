@@ -35,7 +35,6 @@ const resumo: ResumoLancamentos = {
     seisMeses: [], comparacao: { pago: 51875.5, pagoAnterior: 50000 },
     contagem: { todos: 23, pago: 16, pendente: 7 },
     atrasadas: { quantidade: 2, valor: 4200, porMes: [{ mes: "2026-11", quantidade: 2 }] },
-    proximos7: { quantidade: 4, valor: 3500 },
     encontradas: { quantidade: 23, valor: 61745.5 },
     blocos: { hoje: zero, proximas: zero, anteriores: zero },
 };

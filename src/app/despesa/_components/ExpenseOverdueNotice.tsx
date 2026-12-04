@@ -4,12 +4,11 @@ import { opcoesAvisoDespesa } from "../configDespesa";
 
 type ExpenseOverdueNoticeProps = {
     vencidas: ResumoLancamentos["atrasadas"];
-    proximos7: ResumoLancamentos["proximos7"];
     onVerVencidas(): void;
 };
 
-export function ExpenseOverdueNotice({ vencidas, proximos7, onVerVencidas }: ExpenseOverdueNoticeProps) {
+export function ExpenseOverdueNotice({ vencidas, onVerVencidas }: ExpenseOverdueNoticeProps) {
     if (!vencidas.quantidade) return null;
 
-    return <OverdueNotice {...opcoesAvisoDespesa(vencidas, proximos7)} onVer={onVerVencidas} />;
+    return <OverdueNotice {...opcoesAvisoDespesa(vencidas)} onVer={onVerVencidas} />;
 }

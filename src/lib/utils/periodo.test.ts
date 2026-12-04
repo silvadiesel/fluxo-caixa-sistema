@@ -2,18 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mesesAnteriores } from "./resumoUtils";
 import {
     ehUmMes, limitesDoPeriodo, mesVizinho, mesesDoIntervalo, periodoAnterior,
-    periodoDaUrl, somarDias, tituloPeriodo, tituloPeriodoCurto,
+    periodoDaUrl, tituloPeriodo, tituloPeriodoCurto,
 } from "./periodo";
-
-describe("somarDias", () => {
-    it.each([
-        ["2026-12-15", "2026-12-22"],
-        ["2026-12-28", "2027-01-04"],
-        ["2026-02-25", "2026-03-04"],
-    ])("should advance seven days from %s to %s", (data, esperada) => {
-        expect(somarDias(data, 7)).toBe(esperada);
-    });
-});
 
 describe("period titles", () => {
     it.each([

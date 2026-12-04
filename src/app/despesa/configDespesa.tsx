@@ -123,7 +123,7 @@ export const tendenciaCategoriaDespesa = {
     classeSelo: "rounded-full px-2 py-0.5 text-center text-[11px] font-extrabold whitespace-nowrap",
 };
 
-export function opcoesAvisoDespesa(vencidas: ResumoLancamentos["atrasadas"], proximos7: ResumoLancamentos["proximos7"]) {
+export function opcoesAvisoDespesa(vencidas: ResumoLancamentos["atrasadas"]) {
     return {
         rotulo: "Despesas vencidas",
         rotuloBotao: "Ver vencidas",
@@ -132,12 +132,6 @@ export function opcoesAvisoDespesa(vencidas: ResumoLancamentos["atrasadas"], pro
         children: <>
             {textoAtrasadas(vencidas, listaDespesas.nomes, ["vencida", "vencidas"])}
             <span className="font-titulo font-extrabold whitespace-nowrap tabular-nums"> · {moeda(vencidas.valor)}</span>
-            {proximos7.quantidade > 0 && (
-                <span className="font-semibold">
-                    {" · e "}{plural(proximos7.quantidade, "vence", "vencem")} nos próximos 7 dias ·{" "}
-                    <span className="whitespace-nowrap tabular-nums">{moeda(proximos7.valor)}</span>
-                </span>
-            )}
         </>,
     };
 }
