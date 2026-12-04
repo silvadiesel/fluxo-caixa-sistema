@@ -90,12 +90,12 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
             {folha?.tipo === "baixa" && (
                 <ConfirmSettlementSheet item={folha.item} {...opcoesBaixa("despesa", folha.item)} hoje={tela.hoje}
                     onOpenChange={celular.mudarFolhaAberta}
-                    onConfirmar={(data) => tela.baixar(folha.item, data)} />
+                    onConfirmar={(data) => celular.baixar(folha.item, data)} />
             )}
             {folha?.tipo === "exclusao" && (
                 <DeleteEntrySheet lancamento={itemParaLancamento(folha.item, "despesa")}
                     onOpenChange={celular.mudarFolhaAberta}
-                    onExcluir={() => tela.excluir(folha.item)} />
+                    onExcluir={() => celular.excluir(folha.item)} />
             )}
         </main>
     );

@@ -47,13 +47,14 @@ export function useLancamentoAcoes(tipo: TipoLancamento, recarregar: () => void)
     if (desfeita) avisoNeutro("Baixa desfeita", { descricao: `A ${nome} voltou para Pendente` });
   }
 
-  async function baixar(item: ItemLista, data: string): Promise<boolean> {
+  // fecharConfirmacao: a confirmação fica aberta depois de uma falha; se o "Tentar de novo" do aviso der certo, ela fecha.
+  async function baixar(item: ItemLista, data: string, fecharConfirmacao?: () => void): Promise<boolean> {
     const original = { status: item.status, data: item.data };
     const baixou = await executar(
       () => alterarBaixa(item.id, { status: "pago", data }),
       `Não deu para marcar como ${baixada}`,
       `A ${nome} continua pendente.`,
-      () => void baixar(item, data),
+      () => void baixar(item, data, fecharConfirmacao).then((ok) => { if (ok) fecharConfirmacao?.(); }),
     );
     if (baixou) {
       const acao: AcaoAviso = { rotulo: "Desfazer", onClick: () => void desfazer(item.id, original) };
@@ -62,12 +63,12 @@ export function useLancamentoAcoes(tipo: TipoLancamento, recarregar: () => void)
     return baixou;
   }
 
-  async function excluir(item: ItemLista): Promise<boolean> {
+  async function excluir(item: ItemLista, fecharConfirmacao?: () => void): Promise<boolean> {
     const excluiu = await executar(
       () => fetch(`${endpoint}/${item.id}`, { method: "DELETE" }),
       `Não deu para excluir a ${nome}`,
       "Ela continua na lista.",
-      () => void excluir(item),
+      () => void excluir(item, fecharConfirmacao).then((ok) => { if (ok) fecharConfirmacao?.(); }),
     );
     if (excluiu) avisoOk(excluida);
     return excluiu;

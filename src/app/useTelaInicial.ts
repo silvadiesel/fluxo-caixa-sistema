@@ -32,8 +32,9 @@ export function useTelaInicial() {
 
     async function baixar(data: string) {
         if (!itemBaixa) return false;
-        const acoes = itemBaixa.tipo === "receita" ? acoesReceita : acoesDespesa;
-        return acoes.baixar(itemBaixa, data);
+        const { id, tipo } = itemBaixa;
+        const acoes = tipo === "receita" ? acoesReceita : acoesDespesa;
+        return acoes.baixar(itemBaixa, data, () => abrirBaixa((atual) => atual?.id === id && atual.tipo === tipo ? null : atual));
     }
 
     const usuarioId = user?.id;

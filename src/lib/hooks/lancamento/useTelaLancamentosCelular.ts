@@ -8,7 +8,7 @@ import { useFiltrosCelular } from "./useFiltrosCelular";
 import type { useTelaLancamentos } from "./useTelaLancamentos";
 
 type Tela = Pick<ReturnType<typeof useTelaLancamentos>,
-    "editar" | "erro" | "carregando" | "itens" | "resumo" | "periodo" | "page" | "totalPaginas">
+    "editar" | "erro" | "carregando" | "itens" | "resumo" | "periodo" | "page" | "totalPaginas" | "baixar" | "excluir">
     & Parameters<typeof useFiltrosCelular>[0];
 
 type FolhaAberta =
@@ -21,6 +21,9 @@ export function useTelaLancamentosCelular(tela: Tela) {
     const [folha, setFolha] = useState<FolhaAberta>(null);
     const { abrir: buscar } = useBusca();
     const fechar = () => setFolha(null);
+    // Fecha só se a folha aberta ainda for a mesma ação no mesmo lançamento (outra pode ter sido aberta enquanto isso).
+    const fecharFolha = (tipo: "baixa" | "exclusao", item: ItemLista) => () =>
+        setFolha((atual) => atual?.tipo === tipo && atual.item.id === item.id ? null : atual);
     const filtros = useFiltrosCelular(tela, fechar);
 
     const resumo = tela.erro ? null : tela.resumo;
@@ -53,6 +56,8 @@ export function useTelaLancamentosCelular(tela: Tela) {
         abrirConta: (linha: LinhaLancamento) => setFolha({ tipo: "conta", linha }),
         abrirBaixa: (item: ItemLista) => setFolha({ tipo: "baixa", item }),
         abrirExclusao: (item: ItemLista) => setFolha({ tipo: "exclusao", item }),
+        baixar: (item: ItemLista, data: string) => tela.baixar(item, data, fecharFolha("baixa", item)),
+        excluir: (item: ItemLista) => tela.excluir(item, fecharFolha("exclusao", item)),
         editar(item: ItemLista) {
             fechar();
             tela.editar(item);

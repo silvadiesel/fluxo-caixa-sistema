@@ -200,7 +200,7 @@ describe("IncomePage", () => {
         const confirmacao = screen.getByRole("dialog", { name: "Marcar como recebida?" });
         expect(dados.baixar).not.toHaveBeenCalled();
         await user.click(within(confirmacao).getByRole("button", { name: "Sim, recebi" }));
-        expect(dados.baixar).toHaveBeenCalledWith(itens[0], hoje);
+        expect(dados.baixar).toHaveBeenCalledWith(itens[0], hoje, expect.any(Function));
         expect(screen.queryByRole("dialog", { name: "Marcar como recebida?" })).not.toBeInTheDocument();
 
         await user.click(within(bloco).getByRole("button", { name: "Editar" }));
@@ -210,7 +210,7 @@ describe("IncomePage", () => {
         const modal = screen.getByRole("dialog", { name: "Excluir receita?" });
         expect(dados.excluir).not.toHaveBeenCalled();
         await user.click(within(modal).getByRole("button", { name: "Excluir" }));
-        expect(dados.excluir).toHaveBeenCalledExactlyOnceWith(itens[0]);
+        expect(dados.excluir).toHaveBeenCalledExactlyOnceWith(itens[0], expect.any(Function));
         expect(screen.queryByRole("dialog", { name: "Excluir receita?" })).not.toBeInTheDocument();
     });
 });

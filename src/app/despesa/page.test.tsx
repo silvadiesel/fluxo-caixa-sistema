@@ -166,7 +166,7 @@ describe("ExpensePage", () => {
         expect(modal.getByText("Paga em")).toBeVisible();
         expect(dados.baixar).not.toHaveBeenCalled();
         await user.click(modal.getByRole("button", { name: "Sim, paguei" }));
-        expect(dados.baixar).toHaveBeenCalledExactlyOnceWith(itens[0], hoje);
+        expect(dados.baixar).toHaveBeenCalledExactlyOnceWith(itens[0], hoje, expect.any(Function));
     });
 
     it("should open the expense deletion dialog from the list", async () => {
@@ -177,6 +177,6 @@ describe("ExpensePage", () => {
         const modal = within(screen.getByRole("dialog", { name: "Excluir despesa?" }));
         expect(dados.excluir).not.toHaveBeenCalled();
         await user.click(modal.getByRole("button", { name: "Excluir" }));
-        expect(dados.excluir).toHaveBeenCalledExactlyOnceWith(itens[0]);
+        expect(dados.excluir).toHaveBeenCalledExactlyOnceWith(itens[0], expect.any(Function));
     });
 });

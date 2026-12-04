@@ -85,12 +85,12 @@ export function MobileIncome({ tela }: { tela: Tela }) {
             {folha?.tipo === "baixa" && (
                 <ConfirmSettlementSheet item={folha.item} {...opcoesBaixa("receita", folha.item)} hoje={tela.hoje}
                     onOpenChange={celular.mudarFolhaAberta}
-                    onConfirmar={(data) => tela.baixar(folha.item, data)} />
+                    onConfirmar={(data) => celular.baixar(folha.item, data)} />
             )}
             {folha?.tipo === "exclusao" && (
                 <DeleteEntrySheet lancamento={itemParaLancamento(folha.item, "receita")}
                     onOpenChange={celular.mudarFolhaAberta}
-                    onExcluir={() => tela.excluir(folha.item)} />
+                    onExcluir={() => celular.excluir(folha.item)} />
             )}
         </main>
     );

@@ -50,7 +50,7 @@ describe("useTelaLancamentosDesktop", () => {
         act(() => result.current.selecionarParaBaixar(receita));
         await act(() => result.current.confirmarBaixa("2026-12-12"));
 
-        expect(tela.baixar).toHaveBeenCalledWith(receita, "2026-12-12");
+        expect(tela.baixar).toHaveBeenCalledWith(receita, "2026-12-12", expect.any(Function));
         expect(result.current.paraBaixar).toBe(receita);
         act(() => result.current.mudarBaixaAberta(false));
         expect(result.current.paraBaixar).toBeNull();
@@ -63,8 +63,42 @@ describe("useTelaLancamentosDesktop", () => {
         expect(result.current.lancamentoParaExcluir).toMatchObject({ id: 3, tipo: "receita", status: "pendente" });
         await act(() => result.current.confirmarExclusao());
 
-        expect(tela.excluir).toHaveBeenCalledWith(receita);
+        expect(tela.excluir).toHaveBeenCalledWith(receita, expect.any(Function));
         act(() => result.current.mudarExclusaoAberta(false));
         expect(result.current.lancamentoParaExcluir).toBeNull();
     });
 });
+
+    it.each([
+        ["payment", "selecionarParaBaixar", "confirmarBaixa", "baixar", "paraBaixar"],
+        ["deletion", "selecionarParaExcluir", "confirmarExclusao", "excluir", "lancamentoParaExcluir"],
+    ] as const)("should close the %s modal when a later retry succeeds, unless another entry is open", async (_, selecionar, confirmar, acao, aberto) => {
+        const { result, tela } = montar();
+        tela[acao].mockResolvedValue(false);
+        const outra: ItemLista = { ...receita, id: 4, descricao: "Troca de óleo" };
+
+        act(() => result.current[selecionar](receita));
+        await act(() => result.current[confirmar]("2026-12-12"));
+        expect(result.current[aberto]).not.toBeNull();
+        const fecharConfirmacao = tela[acao].mock.lastCall?.at(-1) as () => void;
+        act(() => fecharConfirmacao());
+        expect(result.current[aberto]).toBeNull();
+
+        act(() => result.current[selecionar](outra));
+        act(() => fecharConfirmacao());
+        expect(result.current[aberto]).toMatchObject({ id: 4 });
+    });
+
+    it("should close the payment modal reopened for the same entry after the list reloaded", async () => {
+        const { result, tela } = montar();
+        tela.baixar.mockResolvedValue(false);
+
+        act(() => result.current.selecionarParaBaixar(receita));
+        await act(() => result.current.confirmarBaixa("2026-12-12"));
+        const fecharConfirmacao = tela.baixar.mock.lastCall?.at(-1) as () => void;
+        act(() => result.current.mudarBaixaAberta(false));
+        act(() => result.current.selecionarParaBaixar({ ...receita }));
+        act(() => fecharConfirmacao());
+
+        expect(result.current.paraBaixar).toBeNull();
+    });

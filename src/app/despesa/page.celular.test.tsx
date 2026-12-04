@@ -114,7 +114,7 @@ it("should show the overdue category and open payment confirmation from the circ
     expect(folha.getByRole("button", { name: "Paga em Hoje, 15/12" })).toBeVisible();
     expect(dados.baixar).not.toHaveBeenCalled();
     await user.click(folha.getByRole("button", { name: "Sim, paguei" }));
-    expect(dados.baixar).toHaveBeenCalledExactlyOnceWith(vencida, hoje);
+    expect(dados.baixar).toHaveBeenCalledExactlyOnceWith(vencida, hoje, expect.any(Function));
 });
 
 it("should offer payment, editing and deletion in the expense details", async () => {

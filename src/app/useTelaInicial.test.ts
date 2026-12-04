@@ -156,4 +156,22 @@ describe("useTelaInicial", () => {
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     });
+
+    it("fecha a confirmação de baixa quando o Tentar de novo dá certo", async () => {
+        const item = { id: 7, tipo: "despesa" as const, descricao: "Aluguel", categoria: "Fixas", valor: 3200, data: "2026-12-10", status: "pendente" as const };
+        const { result } = renderHook(() => useTelaInicial());
+        await waitFor(() => expect(result.current.resumo).not.toBeNull());
+        fetchMock.mockImplementationOnce(async () => ({ ok: false, json: async () => ({ data: resposta }) }));
+
+        act(() => result.current.abrirBaixa(item));
+        let baixou = true;
+        await act(async () => { baixou = await result.current.baixar("2026-12-15"); });
+        expect(baixou).toBe(false);
+        expect(result.current.itemBaixa).toMatchObject({ id: 7 });
+
+        const tentarDeNovo = toastErro.mock.lastCall?.[1].action.onClick as () => void;
+        act(() => tentarDeNovo());
+        await waitFor(() => expect(result.current.itemBaixa).toBeNull());
+    });
 });
+

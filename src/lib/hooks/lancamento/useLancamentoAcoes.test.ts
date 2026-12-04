@@ -1,6 +1,7 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createElement } from "react";
+import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppToaster } from "@/components/AppToaster";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
@@ -21,7 +22,10 @@ function montar(tipo: TipoLancamento, status: number) {
     return { result, fetchMock };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+    vi.unstubAllGlobals();
+    for (const aviso of toast.getToasts()) toast.dismiss(aviso.id);
+});
 
 describe("receipt notices", () => {
     it("should update only status and date when receiving and restore both when undoing", async () => {
@@ -59,6 +63,32 @@ describe("expense notices", () => {
         const { result } = montar("despesa", 204);
         await act(async () => { await result.current.excluir(conta); });
         expect(await screen.findByText("Despesa excluída")).toBeVisible();
+    });
+
+    it.each([
+        ["payment", "Não deu para marcar como paga"],
+        ["deletion", "Não deu para excluir a despesa"],
+    ])("should close the confirmation when the %s retry from the error notice succeeds", async (acao, erro) => {
+        const fetchMock = vi.fn<typeof fetch>()
+            .mockResolvedValueOnce(new Response(null, { status: 500 }))
+            .mockResolvedValue(new Response(null, { status: 204 }));
+        vi.stubGlobal("fetch", fetchMock);
+        render(createElement(AppToaster));
+        const { result } = renderHook(() => useLancamentoAcoes("despesa", vi.fn()));
+        const fecharConfirmacao = vi.fn();
+
+        await act(async () => {
+            const ok = acao === "payment"
+                ? await result.current.baixar(conta, "2026-12-15", fecharConfirmacao)
+                : await result.current.excluir(conta, fecharConfirmacao);
+            expect(ok).toBe(false);
+        });
+        expect(await screen.findByText(erro)).toBeVisible();
+        expect(fecharConfirmacao).not.toHaveBeenCalled();
+
+        await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+        await vi.waitFor(() => expect(fecharConfirmacao).toHaveBeenCalledOnce());
+        expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
     it("should explain that the expense is still pending when payment fails", async () => {

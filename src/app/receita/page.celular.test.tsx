@@ -115,7 +115,7 @@ it("should open the confirmation from the status circle and save the selected da
     expect(dialogo().getByRole("button", { name: "Recebida em 12/12/2026" })).toBeVisible();
 
     await user.click(dialogo().getByRole("button", { name: "Sim, recebi" }));
-    expect(dados.baixar).toHaveBeenCalledWith(receita, "2026-12-12");
+    expect(dados.baixar).toHaveBeenCalledWith(receita, "2026-12-12", expect.any(Function));
     expect(screen.queryByRole("dialog", { name: "Marcar como recebida?" })).not.toBeInTheDocument();
 });
 
@@ -127,7 +127,7 @@ it("should send one request on double click and allow a retry after failure", as
     const confirmar = screen.getByRole("button", { name: "Sim, recebi" });
 
     await user.dblClick(confirmar);
-    expect(baixar).toHaveBeenCalledExactlyOnceWith(receita, hoje);
+    expect(baixar).toHaveBeenCalledExactlyOnceWith(receita, hoje, expect.any(Function));
     expect(confirmar).toBeDisabled();
     await act(() => resultado.resolve(false));
     expect(confirmar).toBeEnabled();
@@ -168,7 +168,7 @@ it("should confirm mobile deletion from the receipt details and allow a retry", 
     expect(excluir).not.toHaveBeenCalled();
 
     await user.dblClick(confirmar);
-    expect(excluir).toHaveBeenCalledExactlyOnceWith(receita);
+    expect(excluir).toHaveBeenCalledExactlyOnceWith(receita, expect.any(Function));
     expect(confirmar).toBeDisabled();
     await act(() => resultado.resolve(false));
     expect(confirmar).toBeEnabled();

@@ -20,10 +20,18 @@ export function useTelaLancamentosDesktop(tipo: TipoLancamento, tela: Tela) {
         selecionarParaBaixar: setParaBaixar,
         // O item fica selecionado até o modal fechar, inclusive durante o envio.
         mudarBaixaAberta: (aberto: boolean) => { if (!aberto) setParaBaixar(null); },
-        confirmarBaixa: (data: string) => paraBaixar ? tela.baixar(paraBaixar, data) : Promise.resolve(false),
+        confirmarBaixa(data: string) {
+            const item = paraBaixar;
+            if (!item) return Promise.resolve(false);
+            return tela.baixar(item, data, () => setParaBaixar((atual) => atual?.id === item.id ? null : atual));
+        },
         lancamentoParaExcluir: paraExcluir && itemParaLancamento(paraExcluir, tipo),
         selecionarParaExcluir: setParaExcluir,
         mudarExclusaoAberta: (aberto: boolean) => { if (!aberto) setParaExcluir(null); },
-        confirmarExclusao: () => paraExcluir ? tela.excluir(paraExcluir) : Promise.resolve(false),
+        confirmarExclusao() {
+            const item = paraExcluir;
+            if (!item) return Promise.resolve(false);
+            return tela.excluir(item, () => setParaExcluir((atual) => atual?.id === item.id ? null : atual));
+        },
     };
 }
