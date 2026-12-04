@@ -13,6 +13,7 @@ import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 import { ExpenseCards } from "./_components/ExpenseCards";
 import { ExpenseOverdueNotice } from "./_components/ExpenseOverdueNotice";
 import { ExpenseRow } from "./_components/ExpenseRow";
+import { MobileExpense } from "./_components/celular/MobileExpense";
 import { filtrosDasDespesas, listaDespesas, opcoesBaixaDespesa } from "./configDespesa";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useDespesa } from "./useDespesa";
@@ -30,6 +31,10 @@ export default function ExpensePage() {
 
 function ExpenseContent() {
     const tela = useDespesa();
+    return tela.larga ? <DesktopExpense tela={tela} /> : <MobileExpense tela={tela} />;
+}
+
+function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
     const desktop = useTelaLancamentosDesktop("despesa", tela);
     const { resumo, umMes } = desktop;
     const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);

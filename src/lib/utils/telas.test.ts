@@ -18,8 +18,9 @@ describe("estaEm", () => {
     });
 });
 
-it("should open receipts from Lançamentos and match the expense route", () => {
+it("should open expenses from Lançamentos and match both entry routes", () => {
     const lancamentos = TELAS_CELULAR.find((tela) => tela.nome === "Lançamentos")!;
-    expect(lancamentos.href).toBe("/receita");
+    expect(lancamentos.href).toBe("/despesa");
+    expect(estaEm("/receita", lancamentos.rotas ?? lancamentos.href)).toBe(true);
     expect(estaEm("/despesa", lancamentos.rotas ?? lancamentos.href)).toBe(true);
 });

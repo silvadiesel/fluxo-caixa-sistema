@@ -2,8 +2,9 @@ import { ArrowDownRight } from "lucide-react";
 import { EntryBadge } from "@/components/lancamento/lista/EntryBadge";
 import { StatusPill } from "@/components/lancamento/lista/StatusPill";
 import type { ItemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import dayjs from "@/lib/config/dayjs.config";
 import { rotuloStatus } from "@/lib/utils/lancamento";
-import { textoAtrasadas, type LinhaLancamento } from "@/lib/utils/listaLancamentos";
+import { contagemAtrasadas, textoAtrasadas, type LinhaLancamento } from "@/lib/utils/listaLancamentos";
 import { mesVizinho, type Periodo } from "@/lib/utils/periodo";
 import { moeda, nomeDoMes, plural } from "@/lib/utils/resumoUtils";
 
@@ -149,4 +150,71 @@ export function opcoesAvisoDespesa(vencidas: ResumoLancamentos["atrasadas"], pro
             )}
         </>,
     };
+}
+
+export const despesasCelular = {
+    tituloMes: "Saídas do mês",
+    tituloPeriodo: "Saídas do período",
+    rotulosTotal: { pago: "Pago", pendente: "A pagar" },
+    classesBarra: { pago: "bg-coral-forte", pendente: "bg-coral" },
+    rotuloAviso: "Despesas vencidas",
+    textoFiltro: "Nenhum lançamento com esses filtros.",
+    textoAviso: (quantidade: number) =>
+        contagemAtrasadas(quantidade, listaDespesas.nomes, ["vencida", "vencidas"]),
+};
+
+export function maiorImpactoDespesa(maior?: ResumoLancamentos["porCategoria"][number]) {
+    if (!maior) return null;
+    return (
+        <p className="mt-2.5 flex items-baseline gap-1 border-t border-divisoria pt-2.5 text-xs font-semibold">
+            <span className="shrink-0 text-muted-foreground">Maior impacto:</span>{" "}
+            <b title={maior.categoria} className="min-w-0 truncate">{maior.categoria}</b>{" "}
+            <b className="shrink-0 whitespace-nowrap tabular-nums">· {moeda(maior.valor)}</b>
+        </p>
+    );
+}
+
+export function filtrosDasDespesasCelular(contagem?: ResumoLancamentos["contagem"]) {
+    const { statusOpcoes: [todos, pago, pendente, cancelado], rotuloFiltroAtraso } = filtrosDasDespesas(contagem);
+    return { statusOpcoes: [todos, pendente, pago, cancelado], rotuloFiltroAtraso };
+}
+
+export function linhaDespesaCelular({ item, atrasada, mesDoAtraso, podeBaixar }: LinhaLancamento) {
+    const { descricao, status, categoria, valor } = item;
+    return {
+        circulo: {
+            estado: atrasada ? "atrasada" as const : status,
+            classeAtrasada: "border-2 border-coral-forte bg-coral",
+            className: status === "pago" ? "bg-lima-forte" : "bg-divisoria",
+            rotulo: podeBaixar ? `Pagar ${descricao}` : rotuloStatus("despesa", status),
+        },
+        detalhe: atrasada ? `${categoria} · vencida${mesDoAtraso ? ` de ${mesDoAtraso}` : ""}` : categoria,
+        classeDetalhe: atrasada ? "text-[#c2412d]" : undefined,
+        valor: moeda(valor),
+    };
+}
+
+export function detalhesDespesaCelular({ item, atrasada, podeBaixar }: LinhaLancamento) {
+    return {
+        rotuloTipo: "Despesa",
+        titulo: item.descricao,
+        valor: moeda(item.valor),
+        observacao: item.observacoes,
+        campos: [
+            { rotulo: "Categoria", valor: item.categoria },
+            { rotulo: "Vencimento", valor: dayjs(item.data).format("DD/MM/YYYY"), classeValor: "tabular-nums" },
+        ],
+        status: (
+            <dd>
+                <StatusPill className={coresStatus[atrasada ? "vencida" : item.status]}>
+                    {atrasada ? "Vencida" : rotuloStatus("despesa", item.status)}
+                </StatusPill>
+            </dd>
+        ),
+        rotuloBaixa: podeBaixar ? acoesLinhaDespesa.pagar : undefined,
+    };
+}
+
+export function opcoesBaixaDespesaCelular(despesa: ItemLista) {
+    return { ...opcoesBaixaDespesa(despesa), valor: moeda(despesa.valor) };
 }
