@@ -118,14 +118,34 @@ export function compararPeriodos(
   };
 }
 
-export function variacaoCategoria(
-  valor: number,
-  anterior: number,
-): { direcao: "sobe" | "cai" | "igual"; percentual: number } | null {
+export type VariacaoCategoria = { direcao: "sobe" | "cai" | "igual"; percentual: number };
+
+export function variacaoCategoria(valor: number, anterior: number): VariacaoCategoria | null {
   const variacao = variacaoPercentual(valor, anterior);
   if (variacao === null) return null;
   if (variacao === 0) return { direcao: "igual", percentual: 0 };
   return { direcao: variacao > 0 ? "sobe" : "cai", percentual: Math.abs(variacao) };
+}
+
+const MAXIMO_CATEGORIAS = 5;
+
+export type CategoriaCartao = {
+  categoria: string;
+  valor: number;
+  /** Largura da barra, em % da maior categoria. */
+  largura: number;
+  variacao: VariacaoCategoria | null;
+};
+
+/** As cinco maiores categorias (a API já manda em ordem decrescente), prontas para o cartão. */
+export function categoriasDoCartao(porCategoria: ResumoLancamentos["porCategoria"]): CategoriaCartao[] {
+  const maior = porCategoria[0]?.valor ?? 0;
+  return porCategoria.slice(0, MAXIMO_CATEGORIAS).map(({ categoria, valor, valorAnterior }) => ({
+    categoria,
+    valor,
+    largura: maior > 0 ? valor / maior * 100 : 0,
+    variacao: variacaoCategoria(valor, valorAnterior),
+  }));
 }
 
 export function contagemAtrasadas(quantidade: number, nomes: [string, string], atraso: [string, string]): string {

@@ -6,7 +6,7 @@ describe("IncomeCards", () => {
     it("should show the income breakdown, categories and comparison", () => {
         render(<IncomeCards umMes erro={false} selecionada="todas" onSelecionar={vi.fn()}
             periodo={{ total: 6000, pago: 4800, pendente: 1200, quantidade: 3, media: 2000 }}
-            categorias={[{ categoria: "Serviços", valor: 6000, valorAnterior: 0 }]}
+            categorias={[{ categoria: "Serviços", valor: 6000, largura: 100, variacao: null }]}
             comparacao={{ diferenca: 800, variacao: 20, barras: [{ mes: "2026-12", pago: 4800, altura: 100, atual: true }] }}
         />);
 

@@ -1,15 +1,14 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import type { CategoriaCartao } from "@/lib/utils/listaLancamentos";
 import { moeda } from "@/lib/utils/resumoUtils";
 import { LoadingDots } from "./LoadingDots";
 
-const MAXIMO_CATEGORIAS = 5;
-
 type CategoryBarsProps = {
     titulo: string;
-    itens?: { categoria: string; valor: number }[];
+    itens?: CategoriaCartao[];
     classeBarra: string;
-    depoisDaBarra?(categoria: string): ReactNode;
+    depoisDaBarra?(item: CategoriaCartao): ReactNode;
     selecionada: string;
     erro: boolean;
     onSelecionar(categoria: string): void;
@@ -17,15 +16,16 @@ type CategoryBarsProps = {
 
 export function CategoryBars({ titulo, itens, classeBarra, selecionada, onSelecionar, depoisDaBarra, erro }: CategoryBarsProps) {
     const tituloId = useId();
-    const maior = itens?.[0];
     return (
         <section aria-labelledby={tituloId} className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-4">
             <h2 id={tituloId} className="mb-2 font-titulo text-[17px] font-extrabold tracking-[-0.02em]">
                 {titulo}
             </h2>
-            {maior ? (
+            {itens?.length ? (
                 <div className="px-0.5">
-                        {itens.slice(0, MAXIMO_CATEGORIAS).map(({ categoria, valor }) => (
+                    {itens.map((item) => {
+                        const { categoria, valor, largura } = item;
+                        return (
                             <button key={categoria} type="button" title={categoria} aria-pressed={selecionada === categoria}
                                 onClick={() => onSelecionar(categoria)}
                                 className={cn("grid w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.25 text-left text-[12.5px] font-bold hover:bg-background focus-visible:outline-2 focus-visible:-outline-offset-2",
@@ -34,12 +34,13 @@ export function CategoryBars({ titulo, itens, classeBarra, selecionada, onSeleci
                             >
                                 <span className="truncate">{categoria}</span>{" "}
                                 <span aria-hidden className="h-2.25 overflow-hidden rounded-full bg-background">
-                                    <span className={cn("block h-full rounded-full", classeBarra)} style={{ width: `${maior.valor > 0 ? valor / maior.valor * 100 : 0}%` }} />
+                                    <span className={cn("block h-full rounded-full", classeBarra)} style={{ width: `${largura}%` }} />
                                 </span>
                                 <span className="text-right font-titulo font-extrabold whitespace-nowrap tabular-nums">{moeda(valor)}</span>
-                                {depoisDaBarra?.(categoria)}
+                                {depoisDaBarra?.(item)}
                             </button>
-                        ))}
+                        );
+                    })}
                 </div>
             ) : <p className="text-sm text-muted-foreground">{erro ? "Não foi possível carregar" : itens ? "—" : <LoadingDots />}</p>}
         </section>

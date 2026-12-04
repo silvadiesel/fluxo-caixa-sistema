@@ -1,14 +1,8 @@
 import { cn } from "@/lib/utils";
-import { variacaoCategoria } from "@/lib/utils/listaLancamentos";
+import type { VariacaoCategoria } from "@/lib/utils/listaLancamentos";
 import { tendenciaCategoriaDespesa } from "../configDespesa";
 
-type CategoryTrendProps = {
-    valor: number;
-    anterior: number;
-};
-
-export function CategoryTrend({ valor, anterior }: CategoryTrendProps) {
-    const variacao = variacaoCategoria(valor, anterior);
+export function CategoryTrend({ variacao }: { variacao: VariacaoCategoria | null }) {
     const { classeSelo, semAnterior, igual } = tendenciaCategoriaDespesa;
 
     if (!variacao) return <span className={classeSelo}>{semAnterior}</span>;

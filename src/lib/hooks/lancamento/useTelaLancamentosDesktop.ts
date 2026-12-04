@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
-import { compararPeriodos, itemParaLancamento } from "@/lib/utils/listaLancamentos";
+import { categoriasDoCartao, compararPeriodos, itemParaLancamento } from "@/lib/utils/listaLancamentos";
 import { ehUmMes } from "@/lib/utils/periodo";
 import type { useTelaLancamentos } from "./useTelaLancamentos";
 
@@ -16,6 +16,7 @@ export function useTelaLancamentosDesktop(tipo: TipoLancamento, tela: Tela) {
         resumo,
         umMes: ehUmMes(tela.periodo),
         comparacao: resumo ? compararPeriodos(resumo, tela.periodo.ate) : undefined,
+        categorias: resumo ? categoriasDoCartao(resumo.porCategoria) : undefined,
         paraBaixar,
         selecionarParaBaixar: setParaBaixar,
         // O item fica selecionado até o modal fechar, inclusive durante o envio.

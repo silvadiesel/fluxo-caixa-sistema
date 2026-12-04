@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { parcelaDe } from "@/lib/utils/lancamento";
 import {
-    agruparLista, compararPeriodos, complementoDoDia, ehAtrasada, linhaDoLancamento, textoAtrasadas, variacaoCategoria,
+    agruparLista, categoriasDoCartao, compararPeriodos, complementoDoDia, ehAtrasada, linhaDoLancamento, textoAtrasadas, variacaoCategoria,
 } from "./listaLancamentos";
 
 const hoje = "2026-12-15";
@@ -139,5 +139,23 @@ describe("category variation", () => {
         [50, 0, null],
     ])("should compare the category total %i to the previous total %i", (valor, anterior, esperado) => {
         expect(variacaoCategoria(valor, anterior)).toEqual(esperado);
+    });
+});
+
+describe("category card", () => {
+    it("should keep the five largest categories with the bar width and the variation", () => {
+        const porCategoria = ["Peças", "Salários", "Aluguel", "Combustível", "Energia", "Fretes", "Outros"]
+            .map((categoria, i) => ({ categoria, valor: 8000 - i * 1000, valorAnterior: i === 0 ? 4000 : 0 }));
+
+        const categorias = categoriasDoCartao(porCategoria);
+
+        expect(categorias.map(({ categoria }) => categoria)).toEqual(["Peças", "Salários", "Aluguel", "Combustível", "Energia"]);
+        expect(categorias.map(({ largura }) => largura)).toEqual([100, 87.5, 75, 62.5, 50]);
+        expect(categorias[0].variacao).toEqual({ direcao: "sobe", percentual: 100 });
+        expect(categorias[1].variacao).toBeNull();
+    });
+
+    it("should leave the bars empty when every category is zero", () => {
+        expect(categoriasDoCartao([{ categoria: "Peças", valor: 0, valorAnterior: 0 }])[0].largura).toBe(0);
     });
 });

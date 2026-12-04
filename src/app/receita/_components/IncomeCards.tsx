@@ -2,13 +2,13 @@ import { CategoryBars } from "@/components/lancamento/lista/CategoryBars";
 import { PeriodComparisonCard } from "@/components/lancamento/lista/PeriodComparisonCard";
 import { TotalCard } from "@/components/lancamento/lista/TotalCard";
 import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
-import type { ComparacaoPeriodo } from "@/lib/utils/listaLancamentos";
+import type { CategoriaCartao, ComparacaoPeriodo } from "@/lib/utils/listaLancamentos";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
 
 type IncomeCardsProps = {
     umMes: boolean;
     periodo?: ResumoLancamentos["periodo"];
-    categorias?: ResumoLancamentos["porCategoria"];
+    categorias?: CategoriaCartao[];
     comparacao?: ComparacaoPeriodo;
     selecionada: string;
     onSelecionar(categoria: string): void;

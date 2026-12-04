@@ -36,12 +36,24 @@ describe("useTelaLancamentosDesktop", () => {
         expect(result.current.comparacao?.barras.map(({ atual }) => atual)).toEqual([false, true]);
     });
 
+    it("should hand the category card its five largest categories", () => {
+        const porCategoria = ["Serviços", "Peças", "Óleo", "Filtros", "Pneus", "Fretes"]
+            .map((categoria, i) => ({ categoria, valor: 6000 - i * 1000, valorAnterior: 0 }));
+        const { result } = renderHook(() => useTelaLancamentosDesktop("receita", {
+            periodo: { de: "2026-12", ate: "2026-12" }, resumo: { ...resumo, porCategoria }, erro: false,
+            baixar: vi.fn(), excluir: vi.fn(),
+        }));
+
+        expect(result.current.categorias?.map(({ categoria }) => categoria)).toEqual(["Serviços", "Peças", "Óleo", "Filtros", "Pneus"]);
+    });
+
     it("should hide the summary when loading failed", () => {
         const { result } = montar({ erro: true, periodo: { de: "2026-01", ate: "2026-03" } });
 
         expect(result.current.umMes).toBe(false);
         expect(result.current.resumo).toBeNull();
         expect(result.current.comparacao).toBeUndefined();
+        expect(result.current.categorias).toBeUndefined();
     });
 
     it("should receive the selected receipt on the chosen date and keep it until the modal closes", async () => {
@@ -67,7 +79,6 @@ describe("useTelaLancamentosDesktop", () => {
         act(() => result.current.mudarExclusaoAberta(false));
         expect(result.current.lancamentoParaExcluir).toBeNull();
     });
-});
 
     it.each([
         ["payment", "selecionarParaBaixar", "confirmarBaixa", "baixar", "paraBaixar"],
@@ -102,3 +113,5 @@ describe("useTelaLancamentosDesktop", () => {
 
         expect(result.current.paraBaixar).toBeNull();
     });
+});
+

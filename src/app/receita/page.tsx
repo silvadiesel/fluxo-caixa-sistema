@@ -47,7 +47,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                 periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
             <div ref={cartoes} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
-                <IncomeCards umMes={umMes} periodo={resumo?.periodo} categorias={resumo?.porCategoria}
+                <IncomeCards umMes={umMes} periodo={resumo?.periodo} categorias={desktop.categorias}
                     comparacao={desktop.comparacao} selecionada={tela.filtroCategoria}
                     erro={tela.erro} onSelecionar={tela.setFiltroCategoria} />
             </div>
