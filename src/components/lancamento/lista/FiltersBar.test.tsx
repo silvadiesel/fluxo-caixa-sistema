@@ -11,19 +11,36 @@ function montar(props: Partial<ComponentProps<typeof FiltersBar>> = {}) {
     };
     render(
         <FiltersBar busca="" status="todos" categoria="todas" categorias={[{ id: 1, usuarioId: 1, natureza: "receita", nome: "Serviços", ativo: true }]}
-            ordem="hoje" pageSize={10} verAtrasadas={false} {...acoes} {...props} />,
+            ordem="hoje" pageSize={10} verAtrasadas={false} rotulo="Filtros de receitas"
+            rotuloFiltroAtraso="Atrasadas ✕" classeFiltroAtraso="bg-pendente text-primary hover:bg-atrasada"
+            statusOpcoes={[
+                { valor: "todos", rotulo: "Todos" },
+                { valor: "pago", rotulo: "Recebido" },
+                { valor: "pendente", rotulo: "Pendente" },
+                { valor: "cancelado", rotulo: "Cancelado" },
+            ]} {...acoes} {...props} />,
     );
     return { user: userEvent.setup(), ...acoes };
 }
 
 describe("FiltersBar", () => {
     it("should show the count per status and mark the selected one", async () => {
-        const { user, onStatusChange } = montar({ status: "pendente", contagem: { todos: 12, pago: 8, pendente: 4 } });
+        const { user, onStatusChange } = montar({ status: "pendente", statusOpcoes: [
+            { valor: "todos", rotulo: "Todos", quantidade: 12 },
+            { valor: "pago", rotulo: "Recebido", quantidade: 8 },
+            { valor: "pendente", rotulo: "Pendente", quantidade: 4 },
+            { valor: "cancelado", rotulo: "Cancelado" },
+        ] });
 
         expect(screen.getByRole("button", { name: "Pendente 4", pressed: true })).toBeVisible();
         expect(screen.getByRole("button", { name: "Todos 12", pressed: false })).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Recebido 8" }));
         expect(onStatusChange).toHaveBeenCalledExactlyOnceWith("pago");
+    });
+
+    it("should show Pago 3 when supplied as a status option", () => {
+        montar({ statusOpcoes: [{ valor: "pago", rotulo: "Pago", quantidade: 3 }] });
+        expect(screen.getByRole("button", { name: "Pago 3" })).toBeVisible();
     });
 
     it("should send each typed character of the search", async () => {

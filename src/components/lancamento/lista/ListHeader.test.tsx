@@ -2,14 +2,15 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ContextoBusca } from "@/lib/hooks/useBusca";
-import { IncomeHeader } from "./IncomeHeader";
+import { ListHeader } from "./ListHeader";
 
-describe("IncomeHeader", () => {
+describe("ListHeader", () => {
     it("should show the title and period and open a new receipt", async () => {
         const onNova = vi.fn();
         render(
             <ContextoBusca.Provider value={{ abrir: vi.fn() }}>
-                <IncomeHeader periodo={{ de: "2026-12", ate: "2026-12" }} onPeriodoChange={vi.fn()} onNova={onNova} />
+                <ListHeader titulo="Receitas" rotuloNovo="+ Nova receita" classeDicas="bg-pendente text-primary hover:bg-pendente"
+                    periodo={{ de: "2026-12", ate: "2026-12" }} onPeriodoChange={vi.fn()} onNova={onNova} />
             </ContextoBusca.Provider>,
         );
 

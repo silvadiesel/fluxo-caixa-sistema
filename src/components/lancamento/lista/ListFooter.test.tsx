@@ -5,7 +5,7 @@ import { ListFooter } from "./ListFooter";
 
 function montar(pagina: number, totalPaginas: number, quantidade = 23) {
     const onPaginaChange = vi.fn();
-    render(<ListFooter encontradas={{ quantidade, valor: 4800 }} pagina={pagina} totalPaginas={totalPaginas} onPaginaChange={onPaginaChange} />);
+    render(<ListFooter rotulo="Paginação das receitas" nomes={["receita encontrada", "receitas encontradas"]} encontradas={{ quantidade, valor: 4800 }} pagina={pagina} totalPaginas={totalPaginas} onPaginaChange={onPaginaChange} />);
     return { user: userEvent.setup(), onPaginaChange };
 }
 

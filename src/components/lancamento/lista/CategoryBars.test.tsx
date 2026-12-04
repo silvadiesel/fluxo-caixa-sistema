@@ -2,19 +2,21 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { IncomeSourcesCard } from "./IncomeSourcesCard";
+import { CategoryBars } from "./CategoryBars";
 
-function montar(props: Partial<ComponentProps<typeof IncomeSourcesCard>> = {}) {
+function montar(props: Partial<ComponentProps<typeof CategoryBars>> = {}) {
     const onSelecionar = vi.fn();
-    render(<IncomeSourcesCard selecionada="todas" erro={false} onSelecionar={onSelecionar} {...props} />);
+    render(<CategoryBars titulo="Receitas por categoria" classeBarra="bg-lima-forte" selecionada="todas"
+        nota={<>Categoria com maior receita: Serviços. Clicar numa categoria filtra a lista.</>}
+        erro={false} onSelecionar={onSelecionar} {...props} />);
     return onSelecionar;
 }
 
-describe("IncomeSourcesCard", () => {
+describe("CategoryBars", () => {
     it("should list the categories with their totals and filter by the clicked one", async () => {
         const onSelecionar = montar({
             selecionada: "Peças",
-            categorias: [{ categoria: "Serviços", valor: 4800, valorAnterior: 0 }, { categoria: "Peças", valor: 1200, valorAnterior: 0 }],
+            itens: [{ categoria: "Serviços", valor: 4800 }, { categoria: "Peças", valor: 1200 }],
         });
 
         expect(screen.getByRole("button", { name: /^Serviços R\$\s4\.800,00$/, pressed: false })).toBeVisible();
@@ -24,13 +26,23 @@ describe("IncomeSourcesCard", () => {
         expect(onSelecionar).toHaveBeenCalledExactlyOnceWith("Serviços");
     });
 
+    it("should render the content supplied for each category after its bar", () => {
+        montar({
+            itens: [{ categoria: "Serviços", valor: 4800 }, { categoria: "Peças", valor: 1200 }],
+            depoisDaBarra: (categoria) => categoria === "Serviços" ? "▲ 20%" : "▼ 10%",
+        });
+
+        expect(screen.getByRole("button", { name: /Serviços/ })).toHaveTextContent("▲ 20%");
+        expect(screen.getByRole("button", { name: /Peças/ })).toHaveTextContent("▼ 10%");
+    });
+
     it("should show loading dots while the categories are undefined", () => {
         montar();
         expect(screen.getByRole("status")).toHaveTextContent("Carregando");
     });
 
     it("should show a dash when no category has income", () => {
-        montar({ categorias: [] });
+        montar({ itens: [] });
         expect(screen.getByText("—")).toBeVisible();
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });

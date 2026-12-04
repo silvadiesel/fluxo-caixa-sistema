@@ -1,8 +1,9 @@
 import { act, render, screen } from "@testing-library/react";
+import { ArrowUpRight } from "lucide-react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
-import { ConfirmReceiptModal } from "./ConfirmReceiptModal";
+import { ConfirmSettlementModal } from "./ConfirmSettlementModal";
 
 const receita: ItemLista = {
     id: 1, observacoes: "", descricao: "Serviço Transportes Silva", categoria: "Serviços",
@@ -12,11 +13,14 @@ const receita: ItemLista = {
 function montar(onConfirmar = vi.fn<(data: string) => Promise<boolean>>().mockResolvedValue(true)) {
     const onOpenChange = vi.fn();
     const user = userEvent.setup();
-    render(<ConfirmReceiptModal receita={receita} hoje="2026-12-15" {...{ onConfirmar, onOpenChange }} />);
+    render(<ConfirmSettlementModal item={receita} hoje="2026-12-15" titulo="Marcar como recebida?"
+        subtitulo="Confira a data do recebimento." rotuloData="Recebida em" textoConfirmar="Sim, recebi"
+        icone={<ArrowUpRight aria-hidden className="size-4.5" />} iconeClassName="bg-lima" valor="+ R$ 4.800,00"
+        onConfirmar={onConfirmar} onOpenChange={onOpenChange} />);
     return { user, onConfirmar, onOpenChange };
 }
 
-describe("ConfirmReceiptModal", () => {
+describe("ConfirmSettlementModal", () => {
     it("should show the receipt details and use today as the default receipt date", async () => {
         const { user, onConfirmar, onOpenChange } = montar();
 

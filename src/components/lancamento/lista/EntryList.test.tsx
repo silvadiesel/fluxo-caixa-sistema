@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { linhaDoLancamento, type GrupoLista } from "@/lib/utils/listaLancamentos";
-import { IncomeList } from "./IncomeList";
+import { moeda } from "@/lib/utils/resumoUtils";
+import { EntryList } from "./EntryList";
 
 const hoje = "2026-12-15";
 const revisao: ItemLista = {
@@ -23,11 +24,20 @@ const blocos = {
 
 function montar(listaGrupos = grupos) {
     const acoes = { onReceber: vi.fn(), onEditar: vi.fn(), onExcluir: vi.fn() };
-    render(<IncomeList grupos={listaGrupos} blocos={blocos} hoje={hoje} {...acoes} />);
+    render(<EntryList grupos={listaGrupos} blocos={blocos} hoje={hoje} nomes={["receita", "receitas"]} sinal="+"
+        renderLinha={(linha) => (
+            <>
+                <span>{linha.titulo}</span>
+                <span>+ {moeda(linha.item.valor)}</span>
+                <button type="button" onClick={() => acoes.onReceber(linha.item)}>Recebi</button>
+                <button type="button" onClick={() => acoes.onEditar(linha.item)}>Editar</button>
+                <button type="button" onClick={() => acoes.onExcluir(linha.item)}>Excluir</button>
+            </>
+        )} />);
     return { user: userEvent.setup(), ...acoes };
 }
 
-describe("IncomeList", () => {
+describe("EntryList", () => {
     it("should show each block with its count and total, and each day with its total", () => {
         montar();
 

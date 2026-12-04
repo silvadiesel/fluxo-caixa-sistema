@@ -3,19 +3,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Categoria } from "@/lib/hooks/useCategorias";
-import type { OrdemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import type { OrdemLista } from "@/lib/types/lancamentoLista.types";
 import { cn } from "@/lib/utils";
-import { textosDoTipo } from "@/lib/utils/lancamento";
 import type { FiltroStatusLancamento } from "@/lib/hooks/lancamento/useTelaLancamentos";
 
 type FiltersBarProps = {
+    rotulo: string;
     busca: string;
     status: FiltroStatusLancamento;
     categoria: string;
     categorias: Categoria[];
     ordem: OrdemLista;
     pageSize: number;
-    contagem?: ResumoLancamentos["contagem"];
+    statusOpcoes: { valor: FiltroStatusLancamento; rotulo: string; quantidade?: number }[];
+    rotuloFiltroAtraso: string;
+    classeFiltroAtraso: string;
     verAtrasadas: boolean;
     onBuscaChange(valor: string): void;
     onStatusChange(valor: FiltroStatusLancamento): void;
@@ -24,13 +26,6 @@ type FiltersBarProps = {
     onPageSizeChange(valor: number): void;
     onRemoverAtrasadas(): void;
 };
-
-const statusOpcoes = [
-    { valor: "todos", rotulo: "Todos", total: "todos" },
-    { valor: "pago", rotulo: textosDoTipo("receita").pago, total: "pago" },
-    { valor: "pendente", rotulo: "Pendente", total: "pendente" },
-    { valor: "cancelado", rotulo: "Cancelado" },
-] as const;
 
 const ordemOpcoes: Record<OrdemLista, string> = {
     hoje: "Hoje primeiro",
@@ -41,13 +36,14 @@ const ordemOpcoes: Record<OrdemLista, string> = {
 const estiloSeletor = "max-w-full cursor-pointer rounded-full border-0 bg-background px-3.5 text-[13px] font-semibold text-muted-foreground shadow-none";
 
 export function FiltersBar({
-    busca, status, categoria, categorias, ordem, pageSize, contagem, verAtrasadas,
+    rotulo, busca, status, categoria, categorias, ordem, pageSize, statusOpcoes,
+    rotuloFiltroAtraso, classeFiltroAtraso, verAtrasadas,
     onBuscaChange, onStatusChange, onCategoriaChange, onOrdemChange, onPageSizeChange, onRemoverAtrasadas,
 }: FiltersBarProps) {
     const categoriaSelecionada = categoria === "todas" ? "Todas as categorias" : categoria;
 
     return (
-        <section aria-label="Filtros de receitas" className="flex flex-wrap items-center gap-2 rounded-bloco bg-card px-4.5 py-3.5 ring-1 ring-border">
+        <section aria-label={rotulo} className="flex flex-wrap items-center gap-2 rounded-bloco bg-card px-4.5 py-3.5 ring-1 ring-border">
             <div className="relative min-w-0 basis-full xl:flex-[1_1_12rem]">
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground" />
                 <Input type="search" aria-label="Buscar por descrição ou observação" placeholder="Buscar por descrição ou observação…"
@@ -62,7 +58,7 @@ export function FiltersBar({
                         className={cn("cursor-pointer rounded-full px-2.5 py-1.5 text-[12.5px] font-extrabold whitespace-nowrap text-muted-foreground hover:bg-border",
                             status === opcao.valor && "bg-primary text-primary-foreground hover:bg-primary/90")}
                     >
-                        {opcao.rotulo}{"total" in opcao && contagem && <> <span className="ml-0.5 opacity-70">{contagem[opcao.total]}</span></>}
+                        {opcao.rotulo}{opcao.quantidade !== undefined && <> <span className="ml-0.5 opacity-70">{opcao.quantidade}</span></>}
                     </button>
                 ))}
             </div>
@@ -98,8 +94,8 @@ export function FiltersBar({
                 </SelectContent>
             </Select>
             {verAtrasadas && (
-                <Button type="button" size="sm" className="cursor-pointer rounded-full bg-pendente font-extrabold text-primary hover:bg-atrasada" onClick={onRemoverAtrasadas}>
-                    Atrasadas ✕
+                <Button type="button" size="sm" className={cn("cursor-pointer rounded-full font-extrabold", classeFiltroAtraso)} onClick={onRemoverAtrasadas}>
+                    {rotuloFiltroAtraso}
                 </Button>
             )}
         </section>

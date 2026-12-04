@@ -3,17 +3,17 @@
 import { Suspense } from "react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { DeleteEntryModal } from "@/components/lancamento/DeleteEntryModal";
-import { OverdueNotice } from "./_components/OverdueNotice";
-import { FiltersBar } from "./_components/FiltersBar";
-import { IncomeTotalCard } from "./_components/IncomeTotalCard";
-import { IncomeHeader } from "./_components/IncomeHeader";
-import { ConfirmReceiptModal } from "./_components/ConfirmReceiptModal";
-import { PeriodComparisonCard } from "./_components/PeriodComparisonCard";
-import { IncomeSourcesCard } from "./_components/IncomeSourcesCard";
-import { EmptyState } from "./_components/EmptyState";
-import { IncomeList } from "./_components/IncomeList";
-import { ListFooter } from "./_components/ListFooter";
-import { LoadingDots } from "./_components/LoadingDots";
+import { ConfirmSettlementModal } from "@/components/lancamento/lista/ConfirmSettlementModal";
+import { EmptyState } from "@/components/lancamento/lista/EmptyState";
+import { EntryList } from "@/components/lancamento/lista/EntryList";
+import { FiltersBar } from "@/components/lancamento/lista/FiltersBar";
+import { ListFooter } from "@/components/lancamento/lista/ListFooter";
+import { ListHeader } from "@/components/lancamento/lista/ListHeader";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { IncomeCards } from "./_components/IncomeCards";
+import { IncomeOverdueNotice } from "./_components/IncomeOverdueNotice";
+import { IncomeRow } from "./_components/IncomeRow";
+import { filtrosDasReceitas, listaReceitas, opcoesBaixaReceita } from "./configReceita";
 import { MobileIncome } from "./_components/celular/MobileIncome";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useReceita } from "./useReceita";
@@ -42,33 +42,43 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
 
     return (
         <main className="space-y-3.5">
-            <IncomeHeader periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
+            <ListHeader titulo={listaReceitas.titulo} rotuloNovo={listaReceitas.rotuloNovo} classeDicas={listaReceitas.classeDicas}
+                periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
             <div ref={cartoes} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
-                <IncomeTotalCard umMes={umMes} dados={resumo?.periodo} erro={tela.erro} />
-                <IncomeSourcesCard categorias={resumo?.porCategoria} selecionada={tela.filtroCategoria}
+                <IncomeCards umMes={umMes} periodo={resumo?.periodo} categorias={resumo?.porCategoria}
+                    comparacao={desktop.comparacao} selecionada={tela.filtroCategoria}
                     erro={tela.erro} onSelecionar={tela.setFiltroCategoria} />
-                <PeriodComparisonCard umMes={umMes} comparacao={desktop.comparacao} erro={tela.erro} />
             </div>
 
-            <FiltersBar busca={tela.busca} status={tela.filtroStatus} categoria={tela.filtroCategoria}
+            <FiltersBar {...filtrosDasReceitas(resumo?.contagem)} busca={tela.busca} status={tela.filtroStatus} categoria={tela.filtroCategoria}
                 categorias={tela.categorias} ordem={tela.ordem} pageSize={tela.pageSize}
-                contagem={resumo?.contagem} verAtrasadas={tela.verAtrasadas}
+                verAtrasadas={tela.verAtrasadas}
                 onBuscaChange={tela.setBusca} onStatusChange={tela.setFiltroStatus}
                 onCategoriaChange={tela.setFiltroCategoria} onOrdemChange={tela.setOrdem}
                 onPageSizeChange={tela.setPageSize} onRemoverAtrasadas={() => tela.setVerAtrasadas(false)}
             />
 
             <div ref={lista} className="flex flex-col gap-3.5">
-                {resumo && <OverdueNotice atrasadas={resumo.atrasadas} onVerAtrasadas={() => tela.setVerAtrasadas(true)} />}
+                {resumo && <IncomeOverdueNotice atrasadas={resumo.atrasadas} onVerAtrasadas={() => tela.setVerAtrasadas(true)} />}
 
-                <section aria-label="Lista de receitas" aria-busy={!resumo && !tela.erro} className="flex flex-1 flex-col">
+                <section aria-label={listaReceitas.rotuloLista} aria-busy={!resumo && !tela.erro} className="flex flex-1 flex-col">
                     {resumo ? (
                         tela.itens.length > 0 ? (
-                            <IncomeList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
-                                onReceber={desktop.selecionarParaBaixar} onEditar={tela.editar} onExcluir={desktop.selecionarParaExcluir}
+                            <EntryList grupos={tela.grupos} blocos={resumo.blocos} hoje={tela.hoje}
+                                nomes={listaReceitas.nomes} sinal={listaReceitas.sinal}
+                                renderLinha={(linha) => (
+                                    <IncomeRow linha={linha}
+                                        onReceber={() => desktop.selecionarParaBaixar(linha.item)}
+                                        onEditar={() => tela.editar(linha.item)}
+                                        onExcluir={() => desktop.selecionarParaExcluir(linha.item)} />
+                                )}
                             />
-                        ) : <EmptyState temFiltro={tela.temFiltro} onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
+                        ) : (
+                            <EmptyState temFiltro={tela.temFiltro} textoVazio={listaReceitas.textoVazio}
+                                textoFiltro={listaReceitas.textoFiltro} rotuloNovo={listaReceitas.rotuloNovo}
+                                onLimparFiltros={tela.limparFiltros} onNova={tela.abrirNova} />
+                        )
                     ) : (
                         <div className="flex flex-1 items-start justify-center rounded-bloco bg-card p-6 text-sm font-semibold text-muted-foreground ring-1 ring-border">
                             {tela.erro ? <p role="status">Não foi possível carregar</p> : <LoadingDots />}
@@ -76,12 +86,13 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                     )}
                 </section>
 
-                {resumo && <ListFooter encontradas={resumo.encontradas} pagina={tela.page}
+                {resumo && <ListFooter rotulo={listaReceitas.rotuloPaginacao} nomes={listaReceitas.nomesEncontradas}
+                    encontradas={resumo.encontradas} pagina={tela.page}
                     totalPaginas={tela.totalPaginas} onPaginaChange={tela.irParaPagina} />}
             </div>
 
             {desktop.paraBaixar && (
-                <ConfirmReceiptModal receita={desktop.paraBaixar} hoje={tela.hoje}
+                <ConfirmSettlementModal item={desktop.paraBaixar} hoje={tela.hoje} {...opcoesBaixaReceita(desktop.paraBaixar)}
                     onOpenChange={desktop.mudarBaixaAberta} onConfirmar={desktop.confirmarBaixa}
                 />
             )}

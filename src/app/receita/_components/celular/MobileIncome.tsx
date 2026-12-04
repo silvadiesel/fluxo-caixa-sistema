@@ -16,7 +16,7 @@ import { MobileIncomeList } from "./MobileIncomeList";
 import { MobileStatusFilter } from "./MobileStatusFilter";
 import { MobileHeader } from "./MobileHeader";
 import { MobileTotalCard } from "./MobileTotalCard";
-import { LoadingDots } from "../LoadingDots";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 
 type Tela = ReturnType<typeof useReceita>;
 type FolhaAberta =

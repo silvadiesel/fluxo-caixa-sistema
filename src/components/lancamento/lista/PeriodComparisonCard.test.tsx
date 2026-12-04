@@ -3,6 +3,12 @@ import { describe, expect, it } from "vitest";
 import type { ComparacaoPeriodo } from "@/lib/utils/listaLancamentos";
 import { PeriodComparisonCard } from "./PeriodComparisonCard";
 
+const estilos = {
+    rotuloBarras: "Recebido nos últimos seis meses",
+    classesBarra: { atual: "bg-lima-forte", outras: "bg-lima/55" },
+    classeSelo: (diferenca: number) => diferenca > 0 ? "bg-lima text-lime-800" : "bg-coral text-orange-800",
+};
+
 const barras = [
     { mes: "2026-11", pago: 4000, altura: 83, atual: false },
     { mes: "2026-12", pago: 4800, altura: 100, atual: true },
@@ -10,7 +16,7 @@ const barras = [
 
 describe("PeriodComparisonCard", () => {
     it("should compare the month with the previous one", () => {
-        render(<PeriodComparisonCard umMes erro={false} comparacao={{ diferenca: 800, variacao: 20, barras }} />);
+        render(<PeriodComparisonCard titulo="Comparação com o mês anterior" {...estilos} erro={false} comparacao={{ diferenca: 800, variacao: 20, barras }} />);
 
         expect(screen.getByRole("heading", { name: "Comparação com o mês anterior" })).toBeVisible();
         expect(screen.getByText("+ R$ 800,00")).toBeVisible();
@@ -19,7 +25,7 @@ describe("PeriodComparisonCard", () => {
     });
 
     it("should show a decrease with the minus sign", () => {
-        render(<PeriodComparisonCard umMes={false} erro={false} comparacao={{ diferenca: -800, variacao: -20, barras }} />);
+        render(<PeriodComparisonCard titulo="Comparação com o período anterior" {...estilos} erro={false} comparacao={{ diferenca: -800, variacao: -20, barras }} />);
 
         expect(screen.getByRole("heading", { name: "Comparação com o período anterior" })).toBeVisible();
         expect(screen.getByText("− R$ 800,00")).toBeVisible();
@@ -28,14 +34,14 @@ describe("PeriodComparisonCard", () => {
 
     it("should show a dash without a percentage when the previous period has no base", () => {
         const semBase: ComparacaoPeriodo = { diferenca: null, variacao: null, barras };
-        render(<PeriodComparisonCard umMes erro={false} comparacao={semBase} />);
+        render(<PeriodComparisonCard titulo="Comparação com o mês anterior" {...estilos} erro={false} comparacao={semBase} />);
 
         expect(screen.getByText("—")).toBeVisible();
         expect(screen.queryByText(/%$/)).not.toBeInTheDocument();
     });
 
     it("should show loading dots until the comparison arrives", () => {
-        render(<PeriodComparisonCard umMes erro={false} />);
+        render(<PeriodComparisonCard titulo="Comparação com o mês anterior" {...estilos} erro={false} />);
         expect(screen.getByRole("status")).toHaveTextContent("Carregando");
     });
 });

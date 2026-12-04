@@ -5,7 +5,8 @@ import { EmptyState } from "./EmptyState";
 
 function montar(temFiltro: boolean) {
     const acoes = { onLimparFiltros: vi.fn(), onNova: vi.fn() };
-    render(<EmptyState temFiltro={temFiltro} {...acoes} />);
+    render(<EmptyState temFiltro={temFiltro} textoVazio="Nenhuma receita neste período."
+        textoFiltro="Nenhuma receita com esses filtros." rotuloNovo="+ Nova receita" {...acoes} />);
     return acoes;
 }
 

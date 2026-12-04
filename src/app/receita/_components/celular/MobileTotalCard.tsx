@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "../LoadingDots";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 
 type MobileTotalCardProps = {
     umMes: boolean;
