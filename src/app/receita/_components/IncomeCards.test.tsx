@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { IncomeCards } from "./IncomeCards";
 
 describe("IncomeCards", () => {
-    it("should show the income breakdown and explain which category and period are compared", () => {
+    it("should show the income breakdown, categories and comparison", () => {
         render(<IncomeCards umMes erro={false} selecionada="todas" onSelecionar={vi.fn()}
             periodo={{ total: 6000, pago: 4800, pendente: 1200, quantidade: 3, media: 2000 }}
             categorias={[{ categoria: "Serviços", valor: 6000, valorAnterior: 0 }]}
@@ -17,7 +17,8 @@ describe("IncomeCards", () => {
         expect(total.getByText("Média por receita")).toHaveTextContent("R$ 2.000,00");
 
         const categorias = within(screen.getByRole("region", { name: "Receitas por categoria" }));
-        expect(categorias.getByText(/Categoria com maior receita:/)).toHaveTextContent("Categoria com maior receita: Serviços. Clicar numa categoria filtra a lista.");
+        expect(categorias.getByRole("button", { name: /^Serviços R\$\s6\.000,00$/ })).toBeVisible();
+        expect(categorias.queryByText(/Categoria com maior receita/)).not.toBeInTheDocument();
 
         const comparacao = within(screen.getByRole("region", { name: "Comparação com o mês anterior" }));
         expect(comparacao.getByText("▲ 20%")).toBeVisible();

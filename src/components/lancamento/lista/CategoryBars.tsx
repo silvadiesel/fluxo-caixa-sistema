@@ -3,18 +3,19 @@ import { cn } from "@/lib/utils";
 import { moeda } from "@/lib/utils/resumoUtils";
 import { LoadingDots } from "./LoadingDots";
 
+const MAXIMO_CATEGORIAS = 5;
+
 type CategoryBarsProps = {
     titulo: string;
     itens?: { categoria: string; valor: number }[];
     classeBarra: string;
     depoisDaBarra?(categoria: string): ReactNode;
-    nota: ReactNode;
     selecionada: string;
     erro: boolean;
     onSelecionar(categoria: string): void;
 };
 
-export function CategoryBars({ titulo, itens, classeBarra, selecionada, onSelecionar, depoisDaBarra, nota, erro }: CategoryBarsProps) {
+export function CategoryBars({ titulo, itens, classeBarra, selecionada, onSelecionar, depoisDaBarra, erro }: CategoryBarsProps) {
     const tituloId = useId();
     const maior = itens?.[0];
     return (
@@ -23,9 +24,8 @@ export function CategoryBars({ titulo, itens, classeBarra, selecionada, onSeleci
                 {titulo}
             </h2>
             {maior ? (
-                <>
-                    <div className="max-h-27 overflow-y-auto px-0.5">
-                        {itens.map(({ categoria, valor }) => (
+                <div className="px-0.5">
+                        {itens.slice(0, MAXIMO_CATEGORIAS).map(({ categoria, valor }) => (
                             <button key={categoria} type="button" title={categoria} aria-pressed={selecionada === categoria}
                                 onClick={() => onSelecionar(categoria)}
                                 className={cn("grid w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.25 text-left text-[12.5px] font-bold hover:bg-background focus-visible:outline-2 focus-visible:-outline-offset-2",
@@ -40,11 +40,7 @@ export function CategoryBars({ titulo, itens, classeBarra, selecionada, onSeleci
                                 {depoisDaBarra?.(categoria)}
                             </button>
                         ))}
-                    </div>
-                    <p className="mt-2 px-2 text-[12.5px] font-semibold text-muted-foreground">
-                        {nota}
-                    </p>
-                </>
+                </div>
             ) : <p className="text-sm text-muted-foreground">{erro ? "Não foi possível carregar" : itens ? "—" : <LoadingDots />}</p>}
         </section>
     );

@@ -96,10 +96,7 @@ describe("ExpensePage", () => {
         const categorias = within(screen.getByRole("region", { name: "Despesas por categoria" }));
         expect(categorias.getByRole("button", { name: /Peças e insumos.*▲ 18%/ })).toBeVisible();
         expect(categorias.getByRole("button", { name: /Contas fixas.*▼ 3%/ })).toBeVisible();
-        expect(categorias.getByText((_, elemento) =>
-            elemento?.textContent?.startsWith("Categoria com maior despesa: Peças e insumos.") ?? false,
-        )).toBeVisible();
-        expect(categorias.getByText(/A seta compara com novembro/)).toBeVisible();
+        expect(categorias.queryByText(/Categoria com maior despesa/)).not.toBeInTheDocument();
 
         const comparacao = within(screen.getByRole("region", { name: "Comparação com o mês anterior" }));
         expect(comparacao.getByText("+ R$ 9.040,00")).toBeVisible();

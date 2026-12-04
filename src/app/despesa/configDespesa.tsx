@@ -5,8 +5,7 @@ import type { ItemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.t
 import dayjs from "@/lib/config/dayjs.config";
 import { rotuloStatus } from "@/lib/utils/lancamento";
 import { contagemAtrasadas, textoAtrasadas, type LinhaLancamento } from "@/lib/utils/listaLancamentos";
-import { mesVizinho, type Periodo } from "@/lib/utils/periodo";
-import { moeda, nomeDoMes, plural } from "@/lib/utils/resumoUtils";
+import { moeda, plural } from "@/lib/utils/resumoUtils";
 
 export const listaDespesas = {
     titulo: "Despesas",
@@ -100,17 +99,10 @@ export function opcoesTotalDespesa(umMes: boolean, dados?: ResumoLancamentos["pe
     };
 }
 
-export function opcoesCategoriasDespesa(periodo: Periodo, umMes: boolean, maiorCategoria?: string) {
-    return {
-        titulo: "Despesas por categoria",
-        classeBarra: "bg-coral-forte",
-        nota: <>
-            Categoria com maior despesa: <span title={maiorCategoria} className="inline-block max-w-full truncate align-bottom">{maiorCategoria}</span>.
-            {" "}A seta compara com {umMes ? nomeDoMes(mesVizinho(periodo, -1).de) : "o período anterior"}.
-            {" "}Clicar numa categoria filtra a lista.
-        </>,
-    };
-}
+export const opcoesCategoriasDespesa = {
+    titulo: "Despesas por categoria",
+    classeBarra: "bg-coral-forte",
+};
 
 export function opcoesComparacaoDespesa(umMes: boolean) {
     return {

@@ -22,8 +22,6 @@ function classeSelo(diferenca: number) {
 }
 
 export function IncomeCards({ umMes, periodo, categorias, comparacao, selecionada, onSelecionar, erro }: IncomeCardsProps) {
-    const maiorCategoria = categorias?.[0]?.categoria;
-
     return (
         <>
             <TotalCard className="bg-lima" titulo={umMes ? "Receitas do mês" : "Receitas do período"}
@@ -37,11 +35,7 @@ export function IncomeCards({ umMes, periodo, categorias, comparacao, selecionad
                 )}
             </TotalCard>
             <CategoryBars titulo="Receitas por categoria" itens={categorias} classeBarra="bg-lima-forte"
-                selecionada={selecionada} erro={erro} onSelecionar={onSelecionar}
-                nota={<>
-                    Categoria com maior receita: <span title={maiorCategoria} className="inline-block max-w-full truncate align-bottom">{maiorCategoria}</span>.
-                    {" "}Clicar numa categoria filtra a lista.
-                </>} />
+                selecionada={selecionada} erro={erro} onSelecionar={onSelecionar} />
             <PeriodComparisonCard titulo={umMes ? "Comparação com o mês anterior" : "Comparação com o período anterior"}
                 comparacao={comparacao} classeSelo={classeSelo} classesBarra={{ atual: "bg-lima-forte", outras: "bg-lima/55" }}
                 rotuloBarras="Recebido nos últimos seis meses" erro={erro} />

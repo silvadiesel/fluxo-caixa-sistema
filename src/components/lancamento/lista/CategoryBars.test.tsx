@@ -7,7 +7,6 @@ import { CategoryBars } from "./CategoryBars";
 function montar(props: Partial<ComponentProps<typeof CategoryBars>> = {}) {
     const onSelecionar = vi.fn();
     render(<CategoryBars titulo="Receitas por categoria" classeBarra="bg-lima-forte" selecionada="todas"
-        nota={<>Categoria com maior receita: Serviços. Clicar numa categoria filtra a lista.</>}
         erro={false} onSelecionar={onSelecionar} {...props} />);
     return onSelecionar;
 }
@@ -21,9 +20,19 @@ describe("CategoryBars", () => {
 
         expect(screen.getByRole("button", { name: /^Serviços R\$\s4\.800,00$/, pressed: false })).toBeVisible();
         expect(screen.getByRole("button", { name: /^Peças R\$\s1\.200,00$/, pressed: true })).toBeVisible();
-        expect(screen.getByText(/Categoria com maior receita:/)).toHaveTextContent("Categoria com maior receita: Serviços.");
         await userEvent.click(screen.getByRole("button", { name: /^Serviços R\$\s4\.800,00$/ }));
         expect(onSelecionar).toHaveBeenCalledExactlyOnceWith("Serviços");
+    });
+
+    it("should show only the five largest categories, without a note below", () => {
+        montar({
+            itens: ["Serviços", "Peças", "Óleo", "Filtros", "Pneus", "Fretes", "Outros"]
+                .map((categoria, i) => ({ categoria, valor: 7000 - i * 1000 })),
+        });
+
+        expect(screen.getAllByRole("button").map((botao) => botao.title))
+            .toEqual(["Serviços", "Peças", "Óleo", "Filtros", "Pneus"]);
+        expect(screen.queryByText(/Clicar numa categoria/)).not.toBeInTheDocument();
     });
 
     it("should render the content supplied for each category after its bar", () => {

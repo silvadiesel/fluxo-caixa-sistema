@@ -46,7 +46,7 @@ function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
                 periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
             <div ref={cartoes} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
-                <ExpenseCards umMes={umMes} periodoSelecionado={tela.periodo} periodo={resumo?.periodo} categorias={resumo?.porCategoria}
+                <ExpenseCards umMes={umMes} periodo={resumo?.periodo} categorias={resumo?.porCategoria}
                     comparacao={desktop.comparacao} selecionada={tela.filtroCategoria}
                     erro={tela.erro} onSelecionar={tela.setFiltroCategoria} />
             </div>
