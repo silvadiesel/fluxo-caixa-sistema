@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { manterAbertoAoClicarNoAviso } from "@/lib/utils/avisos";
 
 type ConfirmModalProps = {
     open: boolean;
@@ -44,7 +45,7 @@ export function ConfirmModal({
                 {/* O DialogContent do shadcn traz a própria sobreposição preta; o mockup pede a
                     tinta translúcida com desfoque, então o conteúdo é montado com o primitivo. */}
                 <DialogOverlay className="bg-primary/30 backdrop-blur-[3px]" />
-                <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-110 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-card px-7 pt-6.5 pb-5.5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
+                <DialogPrimitive.Content onInteractOutside={manterAbertoAoClicarNoAviso} className="fixed top-1/2 left-1/2 z-50 w-110 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-card px-7 pt-6.5 pb-5.5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
                     <div className="flex items-center gap-2.5">
                         <DialogTitle className="font-titulo text-2xl leading-tight font-extrabold tracking-[-0.02em]">
                             {titulo}

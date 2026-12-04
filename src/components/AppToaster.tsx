@@ -18,6 +18,9 @@ export function AppToaster() {
             mobileOffset={{ bottom: acimaDaIlha, left: 0, right: 0 }}
             gap={8}
             containerAriaLabel="Avisos"
+            // Com modal ou folha aberta o Radix desliga o clique no body; sem isto o "Tentar de novo" do aviso
+            // não recebe o clique, que cai na sobreposição e fecha a confirmação.
+            style={{ pointerEvents: "auto" }}
             icons={{
                 success: <Check role="img" aria-hidden={false} aria-label="Sucesso" size={14} strokeWidth={3} />,
                 info: <Undo2 role="img" aria-hidden={false} aria-label="Informação" size={14} strokeWidth={3} />,

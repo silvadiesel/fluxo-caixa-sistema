@@ -31,9 +31,6 @@ export function renderReceita(row: ReceitaSelect): ReceitaDadosUI {
         usuarioId: row.usuarioId,
     };
 }
-export function renderReceitas(rows: ReceitaSelect[]): ReceitaDadosUI[] {
-    return rows.map(renderReceita);
-}
 
 export function buildCreatePayloadForm(
     form: {

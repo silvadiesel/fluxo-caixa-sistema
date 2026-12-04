@@ -40,3 +40,11 @@ export function avisoErro(titulo: string, { id, descricao, acao }: OpcoesAviso =
 export function avisoCarregando(titulo: string) {
     return toast.loading(titulo);
 }
+
+/**
+ * Para o `onInteractOutside` de modal e folha: o aviso fica em outro portal, então o Radix trataria o clique
+ * nele como clique fora e fecharia a confirmação antes do "Tentar de novo" rodar.
+ */
+export function manterAbertoAoClicarNoAviso(evento: { target: EventTarget | null; preventDefault(): void }) {
+    if (evento.target instanceof Element && evento.target.closest("[data-sonner-toast]")) evento.preventDefault();
+}

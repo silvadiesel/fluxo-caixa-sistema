@@ -1,12 +1,24 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BuscaProvider } from "@/components/busca-global/BuscaProvider";
 import type { ItemResumo, ResumoTelaInicial } from "@/lib/types/resumo.types";
 import { EntrouSaiu } from "./_components/celular/EntrouSaiu";
 import { FileiraTotais } from "./_components/celular/FileiraTotais";
 import { TopoSaldo } from "./_components/celular/TopoSaldo";
 import { UltimasAtividades } from "./_components/celular/UltimasAtividades";
 import { VencimentosCelular } from "./_components/celular/VencimentosCelular";
+import HomePage from "./page";
+
+vi.mock("@/lib/hooks/useLancamento", () => ({
+    useLancamento: () => ({ abrirNovo: vi.fn(), versao: 0 }),
+}));
+
+vi.mock("@/lib/hooks/useAuth", () => ({
+    useAuth: () => ({ user: { id: 1, nome: "Larissa Silva" }, isAuthenticated: true, isLoading: false }),
+}));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const item = (dados: Partial<ItemResumo>): ItemResumo => ({
     id: 1,
@@ -158,19 +170,18 @@ describe("Tela inicial no celular", () => {
         expect(within(previsto).getByText("R$ 25.105")).toBeInTheDocument();
     });
 
-    it("os vencimentos não têm Paguei nem Recebi e levam para a agenda", () => {
+    it("should show the upcoming due dates and link to the calendar", () => {
         const t = telaInicial;
-        render(<VencimentosCelular itens={t.resumo.proximosVencimentos} hoje={t.hoje} erro={false} />);
+        render(<VencimentosCelular itens={t.resumo.proximosVencimentos} hoje={t.hoje} erro={false} onBaixar={vi.fn()} />);
 
         expect(screen.getByText("Aluguel · venceu ontem")).toBeInTheDocument();
         expect(screen.getByText("Peças e insumos · hoje")).toBeInTheDocument();
         expect(screen.getByText("Serviços · em 3 dias")).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: /Paguei|Recebi/ })).not.toBeInTheDocument();
         expect(screen.getByRole("link", { name: "ver agenda" })).toHaveAttribute("href", "/calendario");
     });
 
     it("sem pendências, os vencimentos dizem que não há nada pendente", () => {
-        render(<VencimentosCelular itens={[]} hoje="2026-12-15" erro={false} />);
+        render(<VencimentosCelular itens={[]} hoje="2026-12-15" erro={false} onBaixar={vi.fn()} />);
 
         expect(screen.getByText("Nada pendente.")).toBeInTheDocument();
     });
@@ -199,11 +210,87 @@ describe("Tela inicial no celular", () => {
     it("se o resumo falha, as listas avisam que não foi possível carregar", () => {
         render(
             <>
-                <VencimentosCelular itens={undefined} hoje="2026-12-15" erro />
+                <VencimentosCelular itens={undefined} hoje="2026-12-15" erro onBaixar={vi.fn()} />
                 <UltimasAtividades itens={undefined} hoje="2026-12-15" erro />
             </>,
         );
 
         expect(screen.getAllByText("Não foi possível carregar")).toHaveLength(2);
+    });
+});
+
+describe("Upcoming settlements on the mobile home page", () => {
+    const hoje = "2026-12-15";
+    const endpointResumo = `/api/resumo?hoje=${hoje}`;
+
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date(2026, 11, 15, 10));
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    function montar(resumoAtualizado = resumo) {
+        const buscar = vi.fn()
+            .mockResolvedValueOnce(Response.json({ data: resumo }))
+            .mockResolvedValueOnce(new Response(null, { status: 204 }))
+            .mockResolvedValueOnce(Response.json({ data: resumoAtualizado }));
+        vi.stubGlobal("fetch", buscar);
+        render(<HomePage />, { wrapper: BuscaProvider });
+        return { buscar, user: userEvent.setup() };
+    }
+
+    it.each([
+        {
+            tipo: "expense", id: 9, endpoint: "/api/despesaApi/9", botao: "Paguei",
+            descricao: "Aluguel do galpão", titulo: "Marcar como paga?", data: "Paga em", confirmar: "Sim, paguei",
+        },
+        {
+            tipo: "income", id: 11, endpoint: "/api/receitaApi/11", botao: "Recebi",
+            descricao: "Revisão frota Transvale", titulo: "Marcar como recebida?", data: "Recebida em", confirmar: "Sim, recebi",
+        },
+    ])("should open the $tipo confirmation and refresh the summary after settling it", async ({
+        id, endpoint, botao, descricao, titulo, data, confirmar,
+    }) => {
+        const { buscar, user } = montar({
+            ...resumo,
+            proximosVencimentos: resumo.proximosVencimentos.filter((item) => item.id !== id),
+        });
+        const nomeBotao = `${botao}: ${descricao}`;
+        const baixar = await screen.findByRole("button", { name: nomeBotao });
+        expect(baixar).toHaveTextContent(botao);
+        await user.click(baixar);
+
+        const folha = within(await screen.findByRole("dialog", { name: titulo }));
+        expect(folha.getByText(descricao)).toBeVisible();
+        expect(folha.getByText(data)).toBeVisible();
+        expect(folha.getByRole("button", { name: `${data} Hoje, 15/12` })).toBeVisible();
+        await user.click(folha.getByRole("button", { name: confirmar }));
+
+        await waitFor(() => {
+            expect(screen.queryByRole("dialog", { name: titulo })).not.toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: nomeBotao })).not.toBeInTheDocument();
+        });
+        expect(buscar).toHaveBeenCalledTimes(3);
+        expect(buscar).toHaveBeenNthCalledWith(1, endpointResumo);
+        expect(buscar).toHaveBeenNthCalledWith(2, endpoint, expect.objectContaining({ method: "PATCH" }));
+        expect(JSON.parse(buscar.mock.calls[1][1].body)).toEqual({ status: "pago", data: hoje });
+        expect(buscar).toHaveBeenNthCalledWith(3, endpointResumo);
+    });
+
+    it("should close the confirmation without settling when canceled", async () => {
+        const { buscar, user } = montar();
+        const nomeBotao = "Paguei: Aluguel do galpão";
+        await user.click(await screen.findByRole("button", { name: nomeBotao }));
+
+        const folha = await screen.findByRole("dialog", { name: "Marcar como paga?" });
+        await user.click(within(folha).getByRole("button", { name: "Cancelar" }));
+
+        await waitFor(() => expect(folha).not.toBeInTheDocument());
+        expect(screen.getByRole("button", { name: nomeBotao })).toBeVisible();
+        expect(buscar).toHaveBeenCalledExactlyOnceWith(endpointResumo);
     });
 });

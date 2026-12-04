@@ -6,8 +6,10 @@ import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useBusca } from "@/lib/hooks/useBusca";
 import { useLancamento } from "@/lib/hooks/useLancamento";
+import { useLancamentoAcoes } from "@/lib/hooks/lancamento/useLancamentoAcoes";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import type { ResumoTelaInicial } from "@/lib/types/resumo.types";
+import type { ItemResumo, ResumoTelaInicial } from "@/lib/types/resumo.types";
 import { centavos, mesesAnteriores, moeda, nomeDoMes, textoPendentes, variacaoPercentual } from "@/lib/utils/resumoUtils";
 
 export function useTelaInicial() {
@@ -17,6 +19,23 @@ export function useTelaInicial() {
     const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
     const [resumo, setResumo] = useState<ResumoTelaInicial | null>(null);
     const [erro, setErro] = useState(false);
+    const [itemSelecionado, abrirBaixa] = useState<ItemResumo | null>(null);
+    const [versaoResumo, setVersaoResumo] = useState(0);
+
+    function recarregar() {
+        setVersaoResumo((atual) => atual + 1);
+    }
+
+    const acoesReceita = useLancamentoAcoes("receita", recarregar);
+    const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
+    const itemBaixa = itemSelecionado && ({ ...itemSelecionado, observacoes: "" } satisfies ItemLista);
+
+    async function baixar(data: string) {
+        if (!itemBaixa) return false;
+        const { id, tipo } = itemBaixa;
+        const acoes = tipo === "receita" ? acoesReceita : acoesDespesa;
+        return acoes.baixar(itemBaixa, data, () => abrirBaixa((atual) => atual?.id === id && atual.tipo === tipo ? null : atual));
+    }
 
     const usuarioId = user?.id;
 
@@ -41,7 +60,7 @@ export function useTelaInicial() {
         return () => {
             ativo = false;
         };
-    }, [hoje, versao, usuarioId, isLoading]);
+    }, [hoje, versao, versaoResumo, usuarioId, isLoading]);
 
     const mes = hoje.slice(0, 7);
     const mesAnterior = mesesAnteriores(mes, 2)[0];
@@ -87,5 +106,9 @@ export function useTelaInicial() {
         },
         abrirNovo: (tipo: TipoLancamento) => abrirNovo(tipo),
         abrirBusca,
+        itemBaixa,
+        abrirBaixa,
+        fecharBaixa: () => abrirBaixa(null),
+        baixar,
     };
 }

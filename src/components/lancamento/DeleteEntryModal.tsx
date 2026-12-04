@@ -5,7 +5,7 @@ import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento } from "@/lib/types/lancamento.types";
 import { cn } from "@/lib/utils";
 import { detalheDoLancamento, parcelaDe } from "@/lib/utils/lancamento";
-import { dinheiroDoItem } from "@/lib/utils/resumoUtils";
+import { moeda } from "@/lib/utils/resumoUtils";
 
 export type DeleteEntryModalProps = {
     lancamento: Lancamento | null;
@@ -55,7 +55,7 @@ export function DeleteEntryCard({ lancamento }: { lancamento: Lancamento }) {
                     <p title={detalhe} className="truncate text-[12.5px] font-semibold text-muted-foreground">{detalhe}</p>
                 </div>
                 <span className="shrink-0 font-titulo text-[17px] font-extrabold whitespace-nowrap tabular-nums">
-                    {dinheiroDoItem(lancamento)}
+                    {moeda(lancamento.valor)}
                 </span>
             </div>
             {parcelaDe(descricao) && (

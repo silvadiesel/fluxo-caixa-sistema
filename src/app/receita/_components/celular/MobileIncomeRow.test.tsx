@@ -1,16 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
-import { linhaDaReceita } from "../../utils";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import { linhaDoLancamento } from "@/lib/utils/listaLancamentos";
 import { MobileIncomeRow } from "./MobileIncomeRow";
 
-function montar(dados: Partial<ReceitaDadosUI> = {}) {
-    const receita: ReceitaDadosUI = {
-        id: 1, usuarioId: 1, data: "2026-12-15", descricao: "Revisão de motor",
-        categoria: "Serviços", valor: 4800, status: "Pendente", ...dados,
+function montar(dados: Partial<ItemLista> = {}) {
+    const receita: ItemLista = {
+        id: 1, observacoes: "", data: "2026-12-15", descricao: "Revisão de motor",
+        categoria: "Serviços", valor: 4800, status: "pendente", ...dados,
     };
-    const linha = linhaDaReceita(receita, "2026-12-15");
+    const linha = linhaDoLancamento(receita, "2026-12-15");
     const acoes = { onAbrirConta: vi.fn(), onReceber: vi.fn() };
     render(<ul><MobileIncomeRow linha={linha} {...acoes} /></ul>);
     return { ...acoes, receita, linha, user: userEvent.setup() };
@@ -28,7 +28,7 @@ describe("MobileIncomeRow", () => {
     });
 
     it("should show the status instead of the receive action once received", () => {
-        montar({ status: "Recebido" });
+        montar({ status: "pago" });
 
         expect(screen.getByRole("img", { name: "Recebido" })).toBeVisible();
         expect(screen.queryByRole("button", { name: "Receber Revisão de motor" })).not.toBeInTheDocument();

@@ -7,7 +7,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Tela inicial (Dashboard) | [`tela-inicial.html`](tela-inicial.html) | Aplicada (PR `feat/tela-inicial`, computador, tablet e celular) |
 | Busca global | dentro de `tela-inicial.html` | Aplicada (PR `feat/tela-inicial`, Ctrl K e tela cheia no celular) |
 | Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aplicada (PR `feat/receitas`, computador, tablet e celular) |
-| Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aprovada em mockup |
+| Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aplicada (PR `feat/despesas`, computador, tablet e celular) |
 | Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
 | Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aprovada em mockup |
 | Calendário (quatro visões, visualização e modais) | [`calendario.html`](calendario.html) | Aprovada em mockup |
@@ -133,12 +133,12 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 │        │  └─────────────────────────────┘
 │        │  [ busca ] [Todos|Recebido|Pendente|Cancelado] [categoria] [ordem] [10 por página]
 │        │  ( ! 2 receitas atrasadas · R$ … ───────────────────────────── [Ver atrasadas] )
-│        │  HOJE · 5 receitas ─────────────────────────────────────────── + R$
-│        │  ┌ Hoje  15 dez · 5 receitas ───────────────────────────────── + R$ ┐
-│        │  │ ↗ descrição [parcela 1/2] [categoria]   [status]  + R$  [Recebi] ✎ 🗑 │
+│        │  HOJE · 5 receitas ───────────────────────────────────────────   R$
+│        │  ┌ Hoje  15 dez · 5 receitas ─────────────────────────────────   R$ ┐
+│        │  │ ↗ descrição [parcela 1/2] [categoria]   [status]    R$  [Recebi] ✎ 🗑 │
 │        │  └──────────────────────────────────────────────────────────────────┘
-│        │  PRÓXIMAS · 2 receitas ──────────────────────────────────────── + R$
-│        │  ANTERIORES · 4 receitas ────────────────────────────────────── + R$
+│        │  PRÓXIMAS · 2 receitas ────────────────────────────────────────   R$
+│        │  ANTERIORES · 4 receitas ──────────────────────────────────────   R$
 └────────┘  N receita(s) encontrada(s) · Página 1 de 3            [Anterior] [Próxima]
 ```
 
@@ -164,7 +164,7 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 | Bloco | Conteúdo | Situação |
 |---|---|---|
 | Receitas do mês | Total do período; barra "já recebido × ainda a receber"; quantidade de receitas; média por receita | Total e média já existem; a barra é nova |
-| Receitas por categoria | Categorias de receita em barras, da maior para a menor, com o valor. Clicar numa categoria filtra a lista por ela | Novo |
+| Receitas por categoria | As 5 maiores categorias de receita em barras, da maior para a menor, com o valor, sem nota embaixo (decidido em 04/12/2026, para a lista não crescer com muitas categorias; as outras ficam no filtro de categoria). Clicar numa categoria filtra a lista por ela | Novo |
 | Comparação com o mês anterior | Diferença em reais e em percentual do recebido contra o mês anterior, e barras com o recebido dos últimos 6 meses (mês atual destacado) | Novo |
 
 - **Já recebido** = soma das receitas do período com status `pago`. **Ainda a receber** = soma das com status `pendente`.
@@ -259,7 +259,7 @@ A estrutura é a mesma de Receitas, com tudo o que está descrito lá: seletor d
 |---|---|---|
 | Cor da tela | Lima | Coral (`#ffd3c4` nos blocos, `#ff9f85` nas barras) |
 | Ícone da linha | Seta para cima, quadrado lima | Seta para baixo, quadrado coral |
-| Sinal do valor | `+ R$` | `− R$` |
+| Sinal do valor | Nenhum: `R$` (decidido em 04/12/2026, nas linhas, subtotais, confirmação de baixa e exclusão; a seta do ícone já diz o tipo) | Nenhum: `R$` |
 | Status | Recebido, Pendente, Cancelado | Pago, Pendente, Cancelado |
 | Pendente com data passada | "Atrasada" | "Vencida" |
 | Botão de um clique | "Recebi" | "Paguei" |
@@ -285,13 +285,11 @@ O selo "Pago" continua em lima e o botão "Paguei" também: lima é a cor de "re
 
 ### O que é novo só em Despesas
 
-- **Seta por categoria:** no bloco "Despesas por categoria", cada categoria mostra a variação contra o mês anterior: ▲ em coral quando subiu, ▼ em lima quando caiu, "igual" quando não mudou. Serve para perceber um custo saindo do controle.
-- **Aviso com os próximos 7 dias:** a faixa amarela acima da lista mostra as vencidas (quantidade e total) e, na sequência, quantas despesas vencem nos próximos 7 dias e quanto somam. O botão é "Ver vencidas". As regras são as do Calendário (`src/app/calendario/useCalendario.ts`): vencida = pendente com `diasRestantes < 0`; próximos 7 dias = pendente com `diasRestantes` de 0 a 7.
-- **Comparação com o mês anterior:** quando as despesas sobem, o selo de percentual fica em coral (em Receitas, subir é lima).
+- **Seta por categoria** no bloco "Despesas por categoria". A seta compara o total da categoria (pago + pendente, a mesma base das barras) com o do período anterior de mesmo tamanho. Mostra ▲ em coral quando sobe e ▼ em lima quando cai. Se o percentual arredondado der 0%, mostra "igual". Se o valor anterior for zero, mostra "—".
+- **Aviso de vencidas** acima da lista, só quando há despesas vencidas. No computador, mostra a quantidade, os meses, o total e o botão "Ver vencidas". As que vencem nos próximos 7 dias não entram no aviso (decidido em 04/12/2026). No celular, mostra apenas a quantidade de vencidas e o botão "Ver". Vencida é a despesa pendente com data anterior a hoje, de qualquer mês.
+- **Comparação com o mês anterior** ("Comparação com o período anterior" quando são vários meses). Compara só o valor pago com o do período anterior de mesmo tamanho e mostra as barras dos últimos 6 meses de pagamentos, com o último mês do período destacado. O selo de percentual fica em coral quando o valor pago sobe e em lima quando cai. Se o valor pago no período anterior for zero, o bloco mostra "—" no lugar da diferença.
 
-Descartados em Despesas: faixa fixa "ainda não lançadas este mês" acima da lista (virou uma dica, ver abaixo); "73% das entradas do mês" dentro do bloco do total (virou uma dica).
-
-Ideia levantada e não desenhada: marcar várias despesas pendentes e pagar todas de uma vez.
+Descartados em Despesas: faixa fixa "ainda não lançadas este mês" acima da lista (virou uma dica, ver abaixo), "73% das entradas do mês" dentro do bloco do total (virou uma dica) e marcar várias despesas pendentes para pagar todas de uma vez.
 
 ## Calendário
 
@@ -794,7 +792,7 @@ A barra lateral do computador vira uma ilha flutuante no pé da tela, solta das 
 - **Receitas e Despesas viram uma tela só**, "Lançamentos", com um seletor Despesas / Receitas no topo.
 - **Configurações e sair** ficam no círculo escuro com as iniciais, no topo da Tela inicial.
 - **O +** abre uma folha de baixo, "O que você quer lançar?", com "Nova despesa" (coral) e "Nova receita" (lima).
-- **"Lançamentos"** abre `/receita`, no lado Receitas, enquanto Despesas não é refeita.
+- **"Lançamentos"** abre `/despesa` e fica ativo nos dois lados. Ao trocar entre Despesas e Receitas pelo seletor, o período escolhido vai junto na URL.
 
 ### Tela inicial
 

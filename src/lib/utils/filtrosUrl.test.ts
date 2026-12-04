@@ -1,5 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { lerFiltrosUrl, urlDaLista } from "./filtrosUrl";
+import { lerFiltrosUrl, urlDaLista, urlsDosTipos } from "./filtrosUrl";
+import { periodoDaUrl } from "./periodo";
+
+describe("urlsDosTipos", () => {
+    it.each([
+        {
+            periodo: { de: "2026-03", ate: "2026-05" },
+            query: "mes=3&ano=2026&ate=2026-05",
+        },
+        {
+            periodo: { de: "2026-12", ate: "2026-12" },
+            query: "mes=12&ano=2026",
+        },
+        {
+            periodo: { de: "2025-11", ate: "2026-02" },
+            query: "mes=11&ano=2025&ate=2026-02",
+        },
+    ])("should build both links and read back $query", ({ periodo, query }) => {
+        const hrefs = urlsDosTipos(periodo);
+
+        expect(hrefs).toEqual({ despesa: `/despesa?${query}`, receita: `/receita?${query}` });
+        for (const href of Object.values(hrefs)) {
+            const { searchParams } = new URL(href, "https://example.com");
+            expect(periodoDaUrl(lerFiltrosUrl(searchParams), "2026-06-15")).toEqual(periodo);
+        }
+    });
+});
 
 describe("lerFiltrosUrl", () => {
     it("should return the four filters when all are valid", () => {

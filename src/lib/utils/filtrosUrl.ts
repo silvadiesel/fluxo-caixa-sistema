@@ -1,5 +1,6 @@
 import type { StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemResumo } from "@/lib/types/resumo.types";
+import type { Periodo } from "./periodo";
 
 export interface FiltrosUrl {
     mes?: string;
@@ -45,6 +46,17 @@ export function urlDaLista(tipo: TipoLancamento, f: FiltrosUrl): string {
     if (f.status) p.set("status", f.status);
     const query = p.toString();
     return query ? `/${tipo}?${query}` : `/${tipo}`;
+}
+
+export function urlsDosTipos(periodo: Periodo): { despesa: string; receita: string } {
+    const [ano, mes] = periodo.de.split("-");
+    const filtros = {
+        mes: String(Number(mes)),
+        ano,
+        ate: periodo.ate === periodo.de ? undefined : periodo.ate,
+    };
+
+    return { despesa: urlDaLista("despesa", filtros), receita: urlDaLista("receita", filtros) };
 }
 
 /** "Ver todas": o ano corrente inteiro, filtrado pelo termo da busca. */

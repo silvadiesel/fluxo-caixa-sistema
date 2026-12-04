@@ -25,7 +25,7 @@ describe("IlhaNavegacao", () => {
 
         const destinos = {
             Início: "/",
-            Lançamentos: "/receita",
+            Lançamentos: "/despesa",
             Agenda: "/calendario",
             Relatórios: "/relatorio",
         };

@@ -3,11 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { ContextoBusca } from "@/lib/hooks/useBusca";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
-import type { ResumoReceitas } from "@/lib/types/receitaLista.types";
-import type { ReceitaDadosUI } from "@/lib/types/receitaModal.types";
+import type { ItemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import IncomePage from "./page";
 import { useReceita } from "./useReceita";
-import { agruparLista } from "./utils";
+import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useReceita");
 vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false }));
@@ -17,19 +16,19 @@ vi.mock("@/lib/hooks/useAuth", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const hoje = "2026-12-15";
-const receita: ReceitaDadosUI = {
-    id: 1, usuarioId: 1, data: hoje, descricao: "Revisão de motor",
-    categoria: "Serviços", valor: 4800, status: "Pendente",
+const receita: ItemLista = {
+    id: 1, observacoes: "", data: hoje, descricao: "Revisão de motor",
+    categoria: "Serviços", valor: 4800, status: "pendente",
 };
-const atrasada: ReceitaDadosUI = {
+const atrasada: ItemLista = {
     ...receita, id: 2, data: "2026-10-15", descricao: "Venda de turbina", categoria: "Peças",
     observacoes: "Cliente pediu que o comprovante seja enviado junto com a nota fiscal.",
 };
 const zero = { quantidade: 0, valor: 0 };
-const resumo: ResumoReceitas = {
-    periodo: { total: 84320, recebido: 71920, aReceber: 12400, quantidade: 23, media: 3666.09 },
-    porCategoria: [], seisMeses: [], comparacao: { recebido: 71920, recebidoAnterior: 62880 },
-    contagem: { todos: 23, recebido: 18, pendente: 5 },
+const resumo: ResumoLancamentos = {
+    periodo: { total: 84320, pago: 71920, pendente: 12400, quantidade: 23, media: 3666.09 },
+    porCategoria: [], seisMeses: [], comparacao: { pago: 71920, pagoAnterior: 62880 },
+    contagem: { todos: 23, pago: 18, pendente: 5 },
     atrasadas: { quantidade: 3, valor: 5600, porMes: [{ mes: "2026-10", quantidade: 1 }, { mes: "2026-12", quantidade: 2 }] },
     encontradas: { quantidade: 3, valor: 14400 },
     blocos: { hoje: { quantidade: 2, valor: 9600 }, proximas: zero, anteriores: { quantidade: 1, valor: 4800 } },
@@ -39,6 +38,7 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
     const itens = [receita, atrasada];
     const dados: ReturnType<typeof useReceita> = {
         hoje, larga: false, periodo: { de: "2026-12", ate: "2026-12" },
+        hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [
             { id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1 },
@@ -49,7 +49,7 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
         carregando: false, erro: false, setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(), setPageSize: vi.fn(),
         irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(), abrirNova: vi.fn(), editar: vi.fn(),
-        receber: vi.fn().mockResolvedValue(true), excluir: vi.fn(), ...parcial,
+        baixar: vi.fn().mockResolvedValue(true), excluir: vi.fn(), ...parcial,
     };
     const abrir = vi.fn();
     vi.mocked(useReceita).mockImplementation(function useReceitaDeTeste() {
@@ -65,7 +65,7 @@ it("should show the mobile header, current tab, period and global search", async
 
     expect(screen.getByRole("heading", { name: "Lançamentos" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Receitas", current: "page" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Despesas" })).toHaveAttribute("href", "/despesa");
+    expect(screen.getByRole("link", { name: "Despesas" })).toHaveAttribute("href", "/despesa?mes=12&ano=2026");
     expect(screen.getByRole("button", { name: "Dicas" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Buscar em tudo" }));
     expect(abrir).toHaveBeenCalledOnce();
@@ -87,7 +87,7 @@ it("should show the entry total, its breakdown and the status counts", async () 
         expect(screen.getByRole("button", { name })).toBeVisible();
     }
     await user.click(screen.getByRole("button", { name: "Pendente 5" }));
-    expect(dados.setFiltroStatus).toHaveBeenCalledWith("Pendente");
+    expect(dados.setFiltroStatus).toHaveBeenCalledWith("pendente");
 });
 
 it("should show only the overdue count before the daily list and offer to filter by it", async () => {
@@ -115,25 +115,25 @@ it("should open the confirmation from the status circle and save the selected da
     expect(dialogo().getByRole("button", { name: "Recebida em 12/12/2026" })).toBeVisible();
 
     await user.click(dialogo().getByRole("button", { name: "Sim, recebi" }));
-    expect(dados.receber).toHaveBeenCalledWith(receita, "2026-12-12");
+    expect(dados.baixar).toHaveBeenCalledWith(receita, "2026-12-12", expect.any(Function));
     expect(screen.queryByRole("dialog", { name: "Marcar como recebida?" })).not.toBeInTheDocument();
 });
 
 it("should send one request on double click and allow a retry after failure", async () => {
     const resultado = Promise.withResolvers<boolean>();
-    const receber = vi.fn().mockReturnValueOnce(resultado.promise).mockResolvedValueOnce(true);
-    const { user } = montar({ receber });
+    const baixar = vi.fn().mockReturnValueOnce(resultado.promise).mockResolvedValueOnce(true);
+    const { user } = montar({ baixar });
     await user.click(screen.getByRole("button", { name: "Receber Revisão de motor" }));
     const confirmar = screen.getByRole("button", { name: "Sim, recebi" });
 
     await user.dblClick(confirmar);
-    expect(receber).toHaveBeenCalledExactlyOnceWith(receita, hoje);
+    expect(baixar).toHaveBeenCalledExactlyOnceWith(receita, hoje, expect.any(Function));
     expect(confirmar).toBeDisabled();
     await act(() => resultado.resolve(false));
     expect(confirmar).toBeEnabled();
 
     await user.click(confirmar);
-    expect(receber).toHaveBeenCalledTimes(2);
+    expect(baixar).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("dialog", { name: "Marcar como recebida?" })).not.toBeInTheDocument();
 });
 
@@ -168,7 +168,7 @@ it("should confirm mobile deletion from the receipt details and allow a retry", 
     expect(excluir).not.toHaveBeenCalled();
 
     await user.dblClick(confirmar);
-    expect(excluir).toHaveBeenCalledExactlyOnceWith(receita);
+    expect(excluir).toHaveBeenCalledExactlyOnceWith(receita, expect.any(Function));
     expect(confirmar).toBeDisabled();
     await act(() => resultado.resolve(false));
     expect(confirmar).toBeEnabled();

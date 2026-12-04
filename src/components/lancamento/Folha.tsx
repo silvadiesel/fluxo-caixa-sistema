@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 import { Drawer, DrawerOverlay, DrawerPortal, DrawerTitle } from "@/components/ui/drawer";
+import { manterAbertoAoClicarNoAviso } from "@/lib/utils/avisos";
 
 type FolhaProps = {
     open: boolean;
@@ -20,6 +21,7 @@ export function Folha({ open, onOpenChange, titulo, children }: FolhaProps) {
                 <DrawerOverlay className="bg-primary/40 backdrop-blur-[3px]" />
                 <DrawerPrimitive.Content
                     aria-describedby={undefined}
+                    onInteractOutside={manterAbertoAoClicarNoAviso}
                     className="fixed inset-x-0 bottom-0 z-50 flex max-h-[86dvh] flex-col rounded-t-[28px] bg-card px-4.5 pt-2.5 pb-[calc(26px+env(safe-area-inset-bottom))] text-foreground outline-none"
                 >
                     <div aria-hidden className="mx-auto mb-3.5 h-1.25 w-10.5 shrink-0 rounded-full bg-[#cfd6df]" />

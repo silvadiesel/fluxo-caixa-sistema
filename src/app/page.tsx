@@ -2,6 +2,8 @@
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { CampoBusca } from "@/components/busca-global/CampoBusca";
+import { ConfirmSettlementSheet } from "@/components/lancamento/lista/celular/ConfirmSettlementSheet";
+import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { Balanca } from "./_components/Balanca";
 import { BlocoTotal } from "./_components/BlocoTotal";
 import { ContraMesAnterior } from "./_components/ContraMesAnterior";
@@ -16,7 +18,7 @@ import { useTelaInicial } from "./useTelaInicial";
 
 export default function HomePage() {
     const t = useTelaInicial();
-    const { resumo, erro, totais } = t;
+    const { resumo, erro, totais, itemBaixa } = t;
 
     return (
         <ProtectedRoute>
@@ -71,9 +73,18 @@ export default function HomePage() {
                             saldoPrevisto={resumo ? t.saldoPrevisto : null}
                             erro={erro}
                         />
-                        <VencimentosCelular itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} />
+                        <VencimentosCelular itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} onBaixar={t.abrirBaixa} />
                         <UltimasAtividades itens={resumo?.ultimasAtividades} hoje={t.hoje} erro={erro} />
                     </div>
+                    {itemBaixa && (
+                        <ConfirmSettlementSheet
+                            item={itemBaixa}
+                            {...opcoesBaixa(itemBaixa.tipo, itemBaixa)}
+                            hoje={t.hoje}
+                            onOpenChange={(aberto) => { if (!aberto) t.fecharBaixa(); }}
+                            onConfirmar={t.baixar}
+                        />
+                    )}
                 </div>
             </main>
         </ProtectedRoute>
