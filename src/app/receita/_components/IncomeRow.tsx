@@ -23,7 +23,7 @@ const coresStatus = {
 
 const botaoIcone = "cursor-pointer rounded-full bg-background text-muted-foreground hover:bg-border";
 
-export function IncomeIcon() {
+function IncomeIcon() {
     return <ArrowUpRight aria-hidden className="size-4.5" />;
 }
 

@@ -4,6 +4,7 @@ import type { useReceita } from "../../useReceita";
 import { itemParaLancamento } from "@/lib/utils/listaLancamentos";
 import { MobileOverdueNotice } from "@/components/lancamento/lista/celular/MobileOverdueNotice";
 import { ConfirmSettlementSheet } from "@/components/lancamento/lista/celular/ConfirmSettlementSheet";
+import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { EntryDetailsSheet } from "@/components/lancamento/lista/celular/EntryDetailsSheet";
 import { FiltersSheet } from "@/components/lancamento/lista/celular/FiltersSheet";
 import { PeriodSheet } from "@/components/lancamento/lista/celular/PeriodSheet";
@@ -13,7 +14,7 @@ import { MobileHeader } from "@/components/lancamento/lista/celular/MobileHeader
 import { MobileTotalCard } from "@/components/lancamento/lista/celular/MobileTotalCard";
 import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 import { cn } from "@/lib/utils";
-import { detalhesReceitaCelular, filtrosDasReceitasCelular, listaReceitas, opcoesBaixaReceitaCelular, receitasCelular } from "../../configReceita";
+import { detalhesReceitaCelular, filtrosDasReceitasCelular, listaReceitas, receitasCelular } from "../../configReceita";
 import { MobileIncomeRow } from "./MobileIncomeRow";
 
 type Tela = ReturnType<typeof useReceita>;
@@ -82,7 +83,7 @@ export function MobileIncome({ tela }: { tela: Tela }) {
                     onExcluir={() => celular.abrirExclusao(folha.linha.item)} />
             )}
             {folha?.tipo === "baixa" && (
-                <ConfirmSettlementSheet item={folha.item} {...opcoesBaixaReceitaCelular(folha.item)} hoje={tela.hoje}
+                <ConfirmSettlementSheet item={folha.item} {...opcoesBaixa("receita", folha.item)} hoje={tela.hoje}
                     onOpenChange={celular.mudarFolhaAberta}
                     onConfirmar={(data) => tela.baixar(folha.item, data)} />
             )}

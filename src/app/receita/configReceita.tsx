@@ -1,10 +1,9 @@
-import type { ItemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import dayjs from "@/lib/config/dayjs.config";
 import { cn } from "@/lib/utils";
 import { rotuloStatus } from "@/lib/utils/lancamento";
 import { contagemAtrasadas, type LinhaLancamento } from "@/lib/utils/listaLancamentos";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { IncomeIcon } from "./_components/IncomeRow";
 
 // Textos e classes que Receitas passa às peças compartilhadas de src/components/lancamento/lista.
 export const listaReceitas = {
@@ -30,18 +29,6 @@ export function filtrosDasReceitas(contagem?: ResumoLancamentos["contagem"]) {
             { valor: "pendente" as const, rotulo: "Pendente", quantidade: contagem?.pendente },
             { valor: "cancelado" as const, rotulo: "Cancelado" },
         ],
-    };
-}
-
-export function opcoesBaixaReceita(receita: ItemLista) {
-    return {
-        titulo: "Marcar como recebida?",
-        subtitulo: "Confira a data do recebimento.",
-        rotuloData: "Recebida em",
-        textoConfirmar: "Sim, recebi",
-        icone: <IncomeIcon />,
-        iconeClassName: "bg-lima",
-        valor: moeda(receita.valor),
     };
 }
 
@@ -101,6 +88,3 @@ export function detalhesReceitaCelular({ item, atrasada, podeBaixar }: LinhaLanc
     };
 }
 
-export function opcoesBaixaReceitaCelular(receita: ItemLista) {
-    return { ...opcoesBaixaReceita(receita), valor: moeda(receita.valor) };
-}

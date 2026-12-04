@@ -13,7 +13,8 @@ import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 import { IncomeCards } from "./_components/IncomeCards";
 import { IncomeOverdueNotice } from "./_components/IncomeOverdueNotice";
 import { IncomeRow } from "./_components/IncomeRow";
-import { filtrosDasReceitas, listaReceitas, opcoesBaixaReceita } from "./configReceita";
+import { filtrosDasReceitas, listaReceitas } from "./configReceita";
+import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { MobileIncome } from "./_components/celular/MobileIncome";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useReceita } from "./useReceita";
@@ -92,7 +93,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
             </div>
 
             {desktop.paraBaixar && (
-                <ConfirmSettlementModal item={desktop.paraBaixar} hoje={tela.hoje} {...opcoesBaixaReceita(desktop.paraBaixar)}
+                <ConfirmSettlementModal item={desktop.paraBaixar} hoje={tela.hoje} {...opcoesBaixa("receita", desktop.paraBaixar)}
                     onOpenChange={desktop.mudarBaixaAberta} onConfirmar={desktop.confirmarBaixa}
                 />
             )}

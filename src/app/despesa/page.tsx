@@ -14,7 +14,8 @@ import { ExpenseCards } from "./_components/ExpenseCards";
 import { ExpenseOverdueNotice } from "./_components/ExpenseOverdueNotice";
 import { ExpenseRow } from "./_components/ExpenseRow";
 import { MobileExpense } from "./_components/celular/MobileExpense";
-import { filtrosDasDespesas, listaDespesas, opcoesBaixaDespesa } from "./configDespesa";
+import { filtrosDasDespesas, listaDespesas } from "./configDespesa";
+import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useDespesa } from "./useDespesa";
 import { useTelaLancamentosDesktop } from "@/lib/hooks/lancamento/useTelaLancamentosDesktop";
@@ -92,7 +93,7 @@ function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
             </div>
 
             {desktop.paraBaixar && (
-                <ConfirmSettlementModal item={desktop.paraBaixar} hoje={tela.hoje} {...opcoesBaixaDespesa(desktop.paraBaixar)}
+                <ConfirmSettlementModal item={desktop.paraBaixar} hoje={tela.hoje} {...opcoesBaixa("despesa", desktop.paraBaixar)}
                     onOpenChange={desktop.mudarBaixaAberta} onConfirmar={desktop.confirmarBaixa}
                 />
             )}

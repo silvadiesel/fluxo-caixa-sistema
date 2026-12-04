@@ -1,7 +1,7 @@
 import { ArrowDownRight } from "lucide-react";
 import { EntryBadge } from "@/components/lancamento/lista/EntryBadge";
 import { StatusPill } from "@/components/lancamento/lista/StatusPill";
-import type { ItemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import dayjs from "@/lib/config/dayjs.config";
 import { rotuloStatus } from "@/lib/utils/lancamento";
 import { contagemAtrasadas, textoAtrasadas, type LinhaLancamento } from "@/lib/utils/listaLancamentos";
@@ -36,18 +36,6 @@ export function filtrosDasDespesas(contagem?: ResumoLancamentos["contagem"]) {
 
 const icone = <ArrowDownRight aria-hidden className="size-4.5" />;
 const iconeClassName = "bg-coral";
-
-export function opcoesBaixaDespesa(despesa: ItemLista) {
-    return {
-        titulo: "Marcar como paga?",
-        subtitulo: "Confira a data do pagamento.",
-        rotuloData: "Paga em",
-        textoConfirmar: "Sim, paguei",
-        icone,
-        iconeClassName,
-        valor: moeda(despesa.valor),
-    };
-}
 
 const coresStatus = {
     pago: "bg-lima text-lime-800",
@@ -200,6 +188,3 @@ export function detalhesDespesaCelular({ item, atrasada, podeBaixar }: LinhaLanc
     };
 }
 
-export function opcoesBaixaDespesaCelular(despesa: ItemLista) {
-    return { ...opcoesBaixaDespesa(despesa), valor: moeda(despesa.valor) };
-}

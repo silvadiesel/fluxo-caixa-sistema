@@ -3,6 +3,7 @@ import { useTelaLancamentosCelular } from "@/lib/hooks/lancamento/useTelaLancame
 import { itemParaLancamento } from "@/lib/utils/listaLancamentos";
 import { MobileOverdueNotice } from "@/components/lancamento/lista/celular/MobileOverdueNotice";
 import { ConfirmSettlementSheet } from "@/components/lancamento/lista/celular/ConfirmSettlementSheet";
+import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { EntryDetailsSheet } from "@/components/lancamento/lista/celular/EntryDetailsSheet";
 import { FiltersSheet } from "@/components/lancamento/lista/celular/FiltersSheet";
 import { PeriodSheet } from "@/components/lancamento/lista/celular/PeriodSheet";
@@ -14,7 +15,7 @@ import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 import { cn } from "@/lib/utils";
 import {
     despesasCelular, detalhesDespesaCelular, filtrosDasDespesasCelular,
-    listaDespesas, maiorImpactoDespesa, opcoesBaixaDespesaCelular,
+    listaDespesas, maiorImpactoDespesa,
 } from "../../configDespesa";
 import type { useDespesa } from "../../useDespesa";
 import { MobileExpenseRow } from "./MobileExpenseRow";
@@ -87,7 +88,7 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
                     onExcluir={() => celular.abrirExclusao(folha.linha.item)} />
             )}
             {folha?.tipo === "baixa" && (
-                <ConfirmSettlementSheet item={folha.item} {...opcoesBaixaDespesaCelular(folha.item)} hoje={tela.hoje}
+                <ConfirmSettlementSheet item={folha.item} {...opcoesBaixa("despesa", folha.item)} hoje={tela.hoje}
                     onOpenChange={celular.mudarFolhaAberta}
                     onConfirmar={(data) => tela.baixar(folha.item, data)} />
             )}
