@@ -40,6 +40,11 @@ export function usePendentesPainel(hoje: string, versao: number) {
                 if (!r.ok) throw new Error(`GET /api/despesaApi ${r.status}`);
                 const { data, meta } = (await r.json()) as ListaLancamentosResposta;
                 if (!ativo) return;
+                // Uma baixa pode esvaziar a última página: volta para a que passou a ser a última.
+                if (data.length === 0 && meta.total > 0 && pagina > 1) {
+                    setPagina(Math.ceil(meta.total / POR_PAGINA));
+                    return;
+                }
                 setResposta({ chave, itens: data, total: meta.total });
                 setErro(null);
             } catch {
@@ -49,7 +54,7 @@ export function usePendentesPainel(hoje: string, versao: number) {
         return () => {
             ativo = false;
         };
-    }, [query, chave]);
+    }, [query, chave, pagina]);
 
     const total = resposta?.total ?? 0;
     const ultimaPagina = Math.max(1, Math.ceil(total / POR_PAGINA));

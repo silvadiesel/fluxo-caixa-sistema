@@ -83,6 +83,26 @@ describe("usePendentesPainel", () => {
         expect(result.current.pagina).toBe(2);
     });
 
+    it("should go back a page when a settlement empties the last one", async () => {
+        const { result, rerender } = await montar();
+        act(() => result.current.proxima());
+        await waitFor(() => expect(result.current.pagina).toBe(2));
+
+        fetchMock.mockImplementation(async (url: string) => {
+            const pagina = new URL(url, "http://localhost").searchParams.get("page");
+            return {
+                ok: true,
+                json: async () => ({ data: pagina === "1" ? [item] : [], meta: { page: Number(pagina), pageSize: 5, total: 5 }, dias: {} }),
+            };
+        });
+        rerender({ versao: 1 });
+
+        await waitFor(() => expect(result.current.pagina).toBe(1));
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+        expect(result.current.itens).toEqual([item]);
+        expect(result.current.total).toBe(5);
+    });
+
     it("should fetch again when versao changes", async () => {
         const { rerender } = await montar();
 
