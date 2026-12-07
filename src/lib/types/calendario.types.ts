@@ -14,11 +14,17 @@ export interface ContaCalendario {
 
 export interface CalendarioResposta {
     contas: ContaCalendario[];
-    atrasadas: ContaCalendario[];
+    /** Despesas vencidas e receitas atrasadas de qualquer mês, somadas. */
+    atrasadas: TotalQtd;
     totais: {
         vencidas: TotalQtd;
         proximas7Dias: TotalQtd;
         despesasDoMes: TotalQtd;
         aReceberNoMes: TotalQtd & { atrasadas: number };
     };
+}
+
+export interface AtrasadasResposta {
+    contas: ContaCalendario[];
+    total: number;
 }

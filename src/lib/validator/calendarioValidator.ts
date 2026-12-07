@@ -19,3 +19,10 @@ export const calendarioQuerySchema = z
     });
 
 export type CalendarioQuery = z.infer<typeof calendarioQuerySchema>;
+
+export const calendarioAtrasadasQuerySchema = z
+    .object({
+        hoje: z.iso.date(),
+        limite: z.coerce.number().int().min(1).max(500),
+    })
+    .strict();

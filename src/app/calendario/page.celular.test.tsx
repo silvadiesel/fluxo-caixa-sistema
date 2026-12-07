@@ -10,8 +10,12 @@ import CalendarioPage from "./page";
 import { useCalendario } from "./useCalendario";
 
 const lancamento = vi.hoisted(() => ({ abrirNovo: vi.fn(), abrirEdicao: vi.fn(), versao: 0 }));
+const lista = vi.hoisted(() => ({
+    atual: null as unknown as ReturnType<typeof import("./useAtrasadas").useAtrasadas>,
+}));
 
 vi.mock("./useCalendario");
+vi.mock("./useAtrasadas", () => ({ useAtrasadas: () => lista.atual }));
 vi.mock("@/lib/hooks/useLancamento", () => ({ useLancamento: () => lancamento }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: 1 }, isAuthenticated: true, isLoading: false }),
@@ -40,7 +44,7 @@ const contas = [
 const totalZero = { valor: 0, quantidade: 0 };
 const dados: CalendarioResposta = {
     contas,
-    atrasadas: [garantia, internet],
+    atrasadas: { valor: 489.9, quantidade: 2 },
     totais: { vencidas: totalZero, proximas7Dias: totalZero, despesasDoMes: totalZero, aReceberNoMes: { ...totalZero, atrasadas: 0 } },
 };
 
@@ -57,6 +61,7 @@ const dia = (nome: RegExp) => screen.getByRole("button", { name: nome });
 beforeEach(() => {
     vi.clearAllMocks();
     definirTelaLarga(false);
+    lista.atual = { contas: [garantia, internet], estado: "pronto", temMais: false, verMais: vi.fn(), tentarDeNovo: vi.fn() };
 });
 
 describe("CalendarioPage on the phone (Agenda)", () => {
@@ -85,7 +90,7 @@ describe("CalendarioPage on the phone (Agenda)", () => {
     });
 
     it("should hide the overdue block when nothing is late", () => {
-        montar({ dados: { ...dados, atrasadas: [] } });
+        montar({ dados: { ...dados, atrasadas: totalZero } });
 
         expect(screen.queryByText(/Em atraso/)).not.toBeInTheDocument();
     });
@@ -151,6 +156,38 @@ describe("CalendarioPage on the phone (Agenda)", () => {
         expect(folha.getByRole("button", { name: "Recebi Garantia" })).toBeInTheDocument();
         await userEvent.click(folha.getByRole("button", { name: "Paguei Internet" }));
         expect(tela.pedirBaixa).toHaveBeenCalledWith(internet);
+    });
+
+    it("should load more overdue accounts at the end of the sheet", async () => {
+        lista.atual = { ...lista.atual, temMais: true };
+        montar();
+
+        await userEvent.click(screen.getByRole("button", { name: /Em atraso · 2/ }));
+        await userEvent.click(within(screen.getByRole("dialog", { name: "Em atraso" })).getByRole("button", { name: "Ver mais" }));
+
+        expect(lista.atual.verMais).toHaveBeenCalled();
+    });
+
+    it("should show the loading dots in the overdue sheet", async () => {
+        lista.atual = { ...lista.atual, contas: [], estado: "carregando", temMais: true };
+        montar();
+
+        await userEvent.click(screen.getByRole("button", { name: /Em atraso · 2/ }));
+        const folha = within(screen.getByRole("dialog", { name: "Em atraso" }));
+        expect(folha.getByRole("status")).toBeInTheDocument();
+        expect(folha.queryByRole("button", { name: "Ver mais" })).not.toBeInTheDocument();
+    });
+
+    it("should try again when the overdue list fails", async () => {
+        lista.atual = { ...lista.atual, contas: [], estado: "erro" };
+        montar();
+
+        await userEvent.click(screen.getByRole("button", { name: /Em atraso · 2/ }));
+        const folha = within(screen.getByRole("dialog", { name: "Em atraso" }));
+        expect(folha.getByText("Não foi possível carregar")).toBeInTheDocument();
+        await userEvent.click(folha.getByRole("button", { name: "Tentar de novo" }));
+
+        expect(lista.atual.tentarDeNovo).toHaveBeenCalled();
     });
 
     it("should show the account details with edit, delete and settle", async () => {

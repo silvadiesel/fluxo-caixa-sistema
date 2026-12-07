@@ -34,7 +34,7 @@ function respostaPara(url: string): CalendarioResposta {
     };
     return {
         contas: [conta],
-        atrasadas: [],
+        atrasadas: totalZero,
         totais: {
             vencidas: totalZero,
             proximas7Dias: totalZero,

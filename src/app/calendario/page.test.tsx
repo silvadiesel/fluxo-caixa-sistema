@@ -53,7 +53,7 @@ const aluguel: ContaCalendario = {
 
 const dados: CalendarioResposta = {
     contas: [aluguel],
-    atrasadas: [],
+    atrasadas: { valor: 0, quantidade: 0 },
     totais: {
         vencidas: { valor: 189.9, quantidade: 1 },
         proximas7Dias: { valor: 12800, quantidade: 4 },
@@ -167,7 +167,7 @@ describe("CalendarioPage › baixa e Desfazer (Foco 4)", () => {
         const mes = pendente ? { valor: 4200, quantidade: 1 } : totalZero;
         return {
             contas,
-            atrasadas: [],
+            atrasadas: totalZero,
             totais: { vencidas: totalZero, proximas7Dias: mes, despesasDoMes: mes, aReceberNoMes: { ...totalZero, atrasadas: 0 } },
         };
     }

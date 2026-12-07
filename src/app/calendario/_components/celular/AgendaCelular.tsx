@@ -58,11 +58,11 @@ export function AgendaCelular({ tela }: AgendaCelularProps) {
             <section aria-label="Totais" className="mb-3 flex gap-2">
                 <p className={cn(bloco, "bg-coral")}><span>A pagar</span>{" "}<b className={valorBloco}>{valor(totais?.aPagar)}</b></p>
                 <p className={cn(bloco, "bg-lima")}><span>A receber</span>{" "}<b className={valorBloco}>{valor(totais?.aReceber)}</b></p>
-                {agenda.atrasadas.length > 0 && (
+                {agenda.emAtraso && agenda.emAtraso.quantidade > 0 && (
                     <button type="button" aria-haspopup="dialog" onClick={agenda.abrirAtrasadas}
                         className={cn(bloco, "cursor-pointer bg-card ring-1 ring-border", foco)}>
-                        Em atraso · {agenda.atrasadas.length}{" "}
-                        <b className={valorBloco}>{moedaInteira(agenda.valorEmAtraso)}</b>
+                        Em atraso · {agenda.emAtraso.quantidade}{" "}
+                        <b className={valorBloco}>{moedaInteira(agenda.emAtraso.valor)}</b>
                     </button>
                 )}
             </section>
@@ -90,7 +90,7 @@ export function AgendaCelular({ tela }: AgendaCelularProps) {
                     onLancar={() => agenda.lancarNoDia(folha.data)} />
             )}
             {folha?.tipo === "atrasadas" && (
-                <FolhaAtrasadas contas={agenda.atrasadas} hoje={tela.hoje}
+                <FolhaAtrasadas {...agenda.atrasadas} hoje={tela.hoje}
                     onOpenChange={agenda.mudarFolhaAberta} onBaixar={agenda.pedirBaixa} />
             )}
             <FolhaNovoLancamento open={folha?.tipo === "novo"} onOpenChange={agenda.mudarFolhaAberta}

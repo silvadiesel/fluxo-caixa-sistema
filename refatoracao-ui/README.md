@@ -891,7 +891,7 @@ No celular a Agenda tem **só a visão do mês**. As visões Semana e Lista do c
 
 **Tocar num dia** abre uma folha por cima da tela: quantidade de contas, o dia no título ("Ter, 15/12"), os totais a pagar e a receber do dia e as contas, cada uma com o círculo de baixa (contorno coral para despesa, verde para receita; preenchido em coral forte ou âmbar quando está em atraso). Botões "Fechar" e "+ Lançar neste dia". Dia sem conta mostra "Nenhuma conta a pagar ou a receber neste dia."
 
-**Tocar em "Em atraso"** abre a lista das atrasadas, cada uma com o botão "Paguei" ou "Recebi".
+**Tocar em "Em atraso"** abre a lista das atrasadas, das mais antigas para as mais novas, cada uma com o botão "Paguei" ou "Recebi". A lista carrega quando a folha abre, 20 por vez, com "Ver mais" no fim (decidido em 07/12/2026: com anos de pendências velhas, a lista inteira pesaria a cada troca de mês).
 
 Dar baixa e abrir uma conta funcionam como em Lançamentos: o detalhe da conta tem a lixeira, o "Editar" e o "Paguei" ou "Recebi". Depois da baixa, a conta some da Agenda e os totais e as etiquetas se atualizam. "A pagar" e "A receber" somam os dias do mês exibido; "Em atraso" junta despesas e receitas atrasadas de qualquer mês.
 
