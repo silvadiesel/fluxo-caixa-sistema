@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { moeda } from "@/lib/utils/resumoUtils";
 import { textosCemReais, type cemReais } from "../relatorioUtils";
 
 type CemReaisProps = {
@@ -28,7 +29,11 @@ export function CemReais({ cem, periodo, className }: CemReaisProps) {
                             </div>
                         ))}
                     </div>
-                    <ul className="mt-1.75 flex gap-1 text-[11.5px] font-bold text-[#55607a]">
+                    {/* A barra e a legenda visível escondem o valor das fatias pequenas; o leitor de tela recebe a lista inteira. */}
+                    <ul className="sr-only">
+                        {textos.fatias.map((fatia) => <li key={fatia.nome}>{fatia.nome}: {moeda(fatia.valor)}</li>)}
+                    </ul>
+                    <ul aria-hidden className="mt-1.75 flex gap-1 text-[11.5px] font-bold text-[#55607a]">
                         {textos.fatias.map((fatia) => (
                             <li key={fatia.nome} title={fatia.legenda || undefined} style={{ flexGrow: fatia.valor, flexBasis: 0 }}
                                 className="min-w-0 truncate px-0.5">

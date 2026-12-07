@@ -22,6 +22,17 @@ describe("CemReais", () => {
         expect(screen.queryByText("2,60")).not.toBeInTheDocument();
     });
 
+    it("should give screen readers every slice with its value", () => {
+        render(<CemReais cem={comLucro} periodo="de dezembro" />);
+        expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+            "Imposto: R$ 6,00",
+            "Custo dos serviços: R$ 25,50",
+            "Despesas operacionais: R$ 39,10",
+            "Despesas financeiras: R$ 2,60",
+            "Lucro: R$ 26,80",
+        ]);
+    });
+
     it("should show the loss without a profit slice", () => {
         render(<CemReais periodo="de dezembro" cem={{
             fatias: comLucro.fatias.slice(0, 4).map((fatia) => ({ ...fatia, valor: fatia.valor * 1.2 })),
