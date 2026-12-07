@@ -58,10 +58,10 @@ export function DreTabela({ itens, abertosIniciais, variante = "computador", cla
                             <span className={cn("flex min-w-0 items-center gap-1.5", v === "celular" && "flex-1")}>
                                 <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !aberto && "-rotate-90")} />
                                 {v === "computador" ? (
-                                    <span className="truncate">{grupo.titulo} · {quantidade}</span>
+                                    <span title={`${grupo.titulo} · ${quantidade}`} className="truncate">{grupo.titulo} · {quantidade}</span>
                                 ) : (
                                     <span className="min-w-0 leading-tight">
-                                        <span className="block truncate">{grupo.titulo}</span>
+                                        <span className="block">{grupo.titulo}</span>
                                         <small className="block text-[11px] font-semibold text-[#8a94a6]">{quantidade}</small>
                                     </span>
                                 )}
@@ -69,7 +69,8 @@ export function DreTabela({ itens, abertosIniciais, variante = "computador", cla
                             <span className={cn(valorClasse, "font-titulo", v === "computador" ? "text-sm" : "text-[13.5px]")}>− {moeda(grupo.total)}</span>
                             <span className={percentualClasse[v]}>{formatarPercentual(grupo.percentual)}</span>
                         </button>
-                        {aberto && grupo.linhas.map((linha) => <Linha key={linha.rotulo} v={v} linha={linha} sub />)}
+                        {/* Uma categoria solta pode ter o nome de uma linha fixa ("Despesas Pessoais"): a key é a posição. */}
+                        {aberto && grupo.linhas.map((linha, j) => <Linha key={j} v={v} linha={linha} sub />)}
                     </div>
                 );
             })}
