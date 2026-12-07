@@ -489,7 +489,8 @@ Mockup: [`relatorios.html`](relatorios.html), com cinco abas: a tela, o calendá
 
 - Três colunas: descrição, Valor e "% rec. líq.".
 - **Descrição do bloco**: "Estrutura completa do resultado financeiro. Clique num grupo para abrir ou fechar.", seguida de um ícone "?" com tooltip (o do shadcn) que abre ao passar o mouse ou focar: "A coluna “% rec. líq.” mostra quanto cada linha representa da receita líquida."
-- **Linhas com respiro**: `13px` de padding vertical em cada linha e margem maior em torno dos totais. No mockup, o DRE e a coluna da direita terminam na mesma altura, sem espaço em branco sobrando.
+- **Linhas com respiro**: `13px` de padding vertical em cada linha e margem maior em torno dos totais.
+- **Coluna da direita com um DRE longo**: os três blocos da direita ficam do tamanho do conteúdo, sem esticar para acompanhar a altura do DRE. Em telas com 920px de altura ou mais, a coluna gruda no topo e acompanha a rolagem até o fim do DRE; em telas mais baixas ela não gruda, para a Evolução Mensal não ficar escondida, e o espaço que sobra fica abaixo dos blocos, no fundo da página.
 - **Totais** (Receita Líquida, Lucro Bruto, Resultado Operacional) em faixa arredondada cinza-gelo. O **Lucro** final em faixa lima, maior.
 - **Grupos**, com título, quantidade de linhas, subtotal e percentual. Clicar abre ou fecha.
 

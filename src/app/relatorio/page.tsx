@@ -73,10 +73,12 @@ function ConteudoComputador({ tela, dados }: { tela: Tela; dados: NonNullable<Te
                     </p>
                     <DreTabela itens={tela.itensDre} abertosIniciais={gruposAbertosNoComputador(tela.itensDre)} />
                 </section>
-                <div className="flex min-w-0 flex-col gap-3.5 xl:col-span-5">
+                {/* A coluna fica do tamanho do conteúdo e acompanha a rolagem de um DRE longo. Só gruda quando cabe
+                    inteira na altura da tela; senão a Evolução Mensal ficaria escondida embaixo. */}
+                <div className="flex min-w-0 flex-col gap-3.5 xl:col-span-5 xl:self-start xl:[@media(min-height:920px)]:sticky xl:[@media(min-height:920px)]:top-3.5">
                     <IndicadoresCard indicadores={dados.indicadores} receitaLiquida={dados.dre.receitaLiquida} />
                     <EvolucaoFinanceira meses={dados.evolucaoMensal} />
-                    <EvolucaoMensal meses={dados.evolucaoMensal} className="flex-1" />
+                    <EvolucaoMensal meses={dados.evolucaoMensal} />
                 </div>
             </div>
             <CemReais cem={tela.cem} periodo={tela.rotulos.deCemReais} />
