@@ -1,156 +1,114 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { useFinancialData } from "@/lib/hooks/useFinancialData";
 import { useLancamento } from "@/lib/hooks/useLancamento";
+import { useLancamentoAcoes } from "@/lib/hooks/lancamento/useLancamentoAcoes";
+import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
+import type { TipoLancamento } from "@/lib/types/lancamento.types";
+import { avisoErro } from "@/lib/utils/avisos";
+import { itemParaLancamento } from "@/lib/utils/listaLancamentos";
+import {
+    contaParaItem,
+    intervaloDaVisao,
+    moverReferencia,
+    porDia,
+    textoDoPeriodo,
+    type Visao,
+} from "./calendarioUtils";
 
 export function useCalendario() {
-  const { user } = useAuth();
-  const { versao } = useLancamento();
-  const [filtroStatus, setFiltroStatus] = useState("todas");
-  const [page, setPage] = useState(1);
-  const pageSize = 5;
+    const { user, isLoading } = useAuth();
+    const { abrirNovo, abrirEdicao, versao } = useLancamento();
+    const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
+    const [visao, setVisao] = useState<Visao>("mes");
+    const [referencia, setReferencia] = useState(hoje);
+    const [recarga, setRecarga] = useState(0);
+    const [carregado, setCarregado] = useState<{ url: string; dados: CalendarioResposta } | null>(null);
+    const [urlComErro, setUrlComErro] = useState<string | null>(null);
+    const [contaAberta, abrirConta] = useState<ContaCalendario | null>(null);
+    const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
 
-  const { despesasReceitas, loading, error, refreshData } = useFinancialData(
-    user?.id || 0
-  );
+    const { inicio, fim } = intervaloDaVisao(visao, referencia);
+    const url = `/api/calendario?inicio=${inicio}&fim=${fim}&hoje=${hoje}`;
+    const usuarioId = user?.id;
 
-  // A montagem já busca pelo useFinancialData; só recarrega quando um lançamento é salvo depois.
-  const versaoCarregada = useRef(versao);
-  useEffect(() => {
-    if (versaoCarregada.current === versao) return;
-    versaoCarregada.current = versao;
-    refreshData();
-  }, [versao, refreshData]);
+    const recarregar = () => setRecarga((n) => n + 1);
 
-  const dadosProcessados = useMemo(() => {
-    const hoje = new Date();
-
-    return despesasReceitas
-      .filter(
-        (item) =>
-          item.tipo === "despesa" && item.status.toLowerCase() === "pendente"
-      )
-      .map((item) => {
-        const dataVencimento = new Date(item.data);
-        const diasRestantes = Math.ceil(
-          (dataVencimento.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24)
-        );
-
-        return {
-          ...item,
-          valor: item.valor,
-          dataVencimento: item.data,
-          diasRestantes,
+    useEffect(() => {
+        // Sem sessão o pedido daria 401 e o aviso de erro apareceria na tela de login.
+        if (!usuarioId || isLoading) return;
+        // Uma resposta que chega depois de o intervalo mudar é descartada.
+        let ativo = true;
+        (async () => {
+            try {
+                const resposta = await fetch(url, { cache: "no-store" });
+                if (!resposta.ok) throw new Error(`GET /api/calendario ${resposta.status}`);
+                const { data } = (await resposta.json()) as { data: CalendarioResposta };
+                if (!ativo) return;
+                setCarregado({ url, dados: data });
+                setUrlComErro(null);
+            } catch {
+                if (!ativo) return;
+                setUrlComErro(url);
+                avisoErro("Não foi possível carregar o calendário", {
+                    id: "calendario-erro",
+                    acao: { rotulo: "Tentar de novo", onClick: () => setRecarga((n) => n + 1) },
+                });
+            }
+        })();
+        return () => {
+            ativo = false;
         };
-      })
-      .sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
-  }, [despesasReceitas]);
+    }, [url, versao, recarga, usuarioId, isLoading]);
 
-  const dadosFiltrados = useMemo(() => {
-    return dadosProcessados.filter((item) => {
-      if (filtroStatus === "todas") return true;
-      if (filtroStatus === "vencidas") return item.diasRestantes < 0;
-      if (filtroStatus === "proximas")
-        return item.diasRestantes >= 0 && item.diasRestantes <= 7;
-      if (filtroStatus === "futuras") return item.diasRestantes > 7;
+    const dados = carregado?.dados ?? null;
+    const contasPorDia = useMemo(() => porDia(dados?.contas ?? []), [dados]);
 
-      return true;
-    });
-  }, [dadosProcessados, filtroStatus]);
+    // Na recarga do mesmo intervalo os dados anteriores continuam na tela.
+    const estado = carregado?.url === url ? "pronto" : urlComErro === url ? "erro" : "carregando";
 
-  const totalItems = dadosFiltrados.length;
-  const totalPages = Math.ceil(totalItems / pageSize);
-  const startIndex = (page - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const dadosPaginados = dadosFiltrados.slice(startIndex, endIndex);
+    const acoesReceita = useLancamentoAcoes("receita", recarregar);
+    const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
 
-  useEffect(() => {
-    setPage(1);
-  }, [filtroStatus]);
-
-  const getStatusColor = (
-    status: string,
-    diasRestantes: number,
-    tipo: string
-  ) => {
-    if (diasRestantes < 0) return "bg-red-100 text-red-800 border-red-200";
-    if (diasRestantes <= 3)
-      return "bg-orange-100 text-orange-800 border-orange-200";
-    if (diasRestantes <= 7)
-      return "bg-yellow-100 text-yellow-800 border-yellow-200";
-    if (tipo === "receita")
-      return "bg-green-100 text-green-800 border-green-200";
-    return "bg-blue-100 text-blue-800 border-blue-200";
-  };
-
-  const getStatusIcon = (
-    status: string,
-    diasRestantes: number,
-    tipo: string
-  ) => {
-    if (diasRestantes < 0) return "AlertTriangle";
-    if (diasRestantes <= 3) return "AlertTriangle";
-    if (tipo === "receita") return "TrendingUp";
-    return "Clock";
-  };
-
-  const totalVencidas = useMemo(() => {
-    return dadosProcessados
-      .filter((d) => d.diasRestantes < 0)
-      .reduce((acc, d) => acc + d.valor, 0);
-  }, [dadosProcessados]);
-
-  const totalProximas = useMemo(() => {
-    return dadosProcessados
-      .filter((d) => d.diasRestantes >= 0 && d.diasRestantes <= 7)
-      .reduce((acc, d) => acc + d.valor, 0);
-  }, [dadosProcessados]);
-
-  const totalDespesasMes = useMemo(() => {
-    return dadosProcessados
-      .filter((d) => {
-        const dataItem = new Date(d.data);
-        const hoje = new Date();
-        return (
-          dataItem.getMonth() === hoje.getMonth() &&
-          dataItem.getFullYear() === hoje.getFullYear()
+    async function baixar(data: string): Promise<boolean> {
+        if (!paraBaixar) return false;
+        const conta = paraBaixar;
+        const acoes = conta.tipo === "receita" ? acoesReceita : acoesDespesa;
+        return acoes.baixar(contaParaItem(conta), data, () =>
+            pedirBaixa((atual) => (atual?.id === conta.id && atual.tipo === conta.tipo ? null : atual)),
         );
-      })
-      .reduce((acc, d) => acc + d.valor, 0);
-  }, [dadosProcessados]);
+    }
 
-  const handleStatusChange = (value: string) => {
-    setFiltroStatus(value);
-  };
+    return {
+        hoje,
+        visao,
+        setVisao,
+        referencia,
+        selecionarDia: setReferencia,
+        mover: (passo: -1 | 1) => setReferencia((r) => moverReferencia(visao, r, passo)),
+        irParaHoje: () => setReferencia(hoje),
+        textoPeriodo: textoDoPeriodo(visao, referencia),
 
-  const handlePreviousPage = () => {
-    setPage((p) => Math.max(1, p - 1));
-  };
+        estado,
+        dados,
+        contasPorDia,
+        contasDoDia: contasPorDia.get(referencia) ?? [],
+        tentarDeNovo() {
+            setUrlComErro(null);
+            recarregar();
+        },
 
-  const handleNextPage = () => {
-    setPage((p) => Math.min(totalPages, p + 1));
-  };
-
-  return {
-    user,
-    filtroStatus,
-    page,
-    pageSize,
-    loading,
-    error,
-    refreshData,
-    dadosPaginados,
-    totalItems,
-    totalPages,
-    startIndex,
-    endIndex,
-    totalVencidas,
-    totalProximas,
-    totalDespesasMes,
-    getStatusColor,
-    getStatusIcon,
-    handleStatusChange,
-    handlePreviousPage,
-    handleNextPage,
-  };
+        contaAberta,
+        abrirConta,
+        paraBaixar,
+        pedirBaixa,
+        baixar,
+        editar(conta: ContaCalendario) {
+            abrirConta(null);
+            abrirEdicao(itemParaLancamento(contaParaItem(conta), conta.tipo));
+        },
+        novo: (tipo: TipoLancamento) => abrirNovo(tipo, referencia),
+    };
 }

@@ -1,0 +1,70 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import dayjs from "@/lib/config/dayjs.config";
+import type { ItemLista, ListaLancamentosResposta } from "@/lib/types/lancamentoLista.types";
+
+export type FiltroPendentes = "todas" | "vencidas" | "proximas" | "futuras";
+
+const POR_PAGINA = 5;
+
+function paramsDoFiltro(filtro: FiltroPendentes, hoje: string): Record<string, string> {
+    const depois = (dias: number) => dayjs(hoje).add(dias, "day").format("YYYY-MM-DD");
+    if (filtro === "vencidas") return { atrasadas: "1", hoje };
+    if (filtro === "proximas") return { dataInicial: hoje, dataFinal: depois(7) };
+    if (filtro === "futuras") return { dataInicial: depois(8) };
+    return {};
+}
+
+/** Aba "Todas as pendentes": só despesas, como na tela antiga, paginadas no servidor. */
+export function usePendentesPainel(hoje: string, versao: number) {
+    const [filtro, setFiltroAtual] = useState<FiltroPendentes>("todas");
+    const [pagina, setPagina] = useState(1);
+    const [resposta, setResposta] = useState<{ chave: string; itens: ItemLista[]; total: number } | null>(null);
+    const [erro, setErro] = useState<string | null>(null);
+
+    const query = new URLSearchParams({
+        status: "pendente",
+        ordem: "antigas",
+        pageSize: String(POR_PAGINA),
+        page: String(pagina),
+        ...paramsDoFiltro(filtro, hoje),
+    }).toString();
+    const chave = `${query}#${versao}`;
+
+    useEffect(() => {
+        let ativo = true;
+        (async () => {
+            try {
+                const r = await fetch(`/api/despesaApi?${query}`, { cache: "no-store" });
+                if (!r.ok) throw new Error(`GET /api/despesaApi ${r.status}`);
+                const { data, meta } = (await r.json()) as ListaLancamentosResposta;
+                if (!ativo) return;
+                setResposta({ chave, itens: data, total: meta.total });
+                setErro(null);
+            } catch {
+                if (ativo) setErro(chave);
+            }
+        })();
+        return () => {
+            ativo = false;
+        };
+    }, [query, chave]);
+
+    const total = resposta?.total ?? 0;
+    const ultimaPagina = Math.max(1, Math.ceil(total / POR_PAGINA));
+
+    return {
+        filtro,
+        setFiltro(novo: FiltroPendentes) {
+            setFiltroAtual(novo);
+            setPagina(1);
+        },
+        pagina,
+        itens: resposta?.itens ?? [],
+        total,
+        anterior: () => setPagina((p) => Math.max(1, p - 1)),
+        proxima: () => setPagina((p) => Math.min(ultimaPagina, p + 1)),
+        estado: erro === chave ? "erro" : resposta?.chave === chave ? "pronto" : "carregando",
+    } as const;
+}

@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import type { ContaCalendario } from "@/lib/types/calendario.types";
+import {
+    intervaloDaVisao,
+    moverReferencia,
+    prazo,
+    situacao,
+    textoDoPeriodo,
+    textoPrazo,
+    totaisDoDia,
+    totaisDoMes,
+    valorAbreviado,
+    valorCurto,
+} from "./calendarioUtils";
+
+const hoje = "2026-12-15";
+
+let proximoId = 1;
+function conta(tipo: ContaCalendario["tipo"], data: string, valor = 100): ContaCalendario {
+    return { id: proximoId++, tipo, data, valor, descricao: "Conta", categoria: "Geral", observacoes: "" };
+}
+
+describe("intervaloDaVisao", () => {
+    it("should cover the whole month grid, from the Sunday before day 1 to the Saturday after the last day", () => {
+        expect(intervaloDaVisao("mes", hoje)).toEqual({ inicio: "2026-11-29", fim: "2027-01-02" });
+        expect(intervaloDaVisao("mes", "2027-02-10")).toEqual({ inicio: "2027-01-31", fim: "2027-03-06" });
+    });
+
+    it("should cover Sunday to Saturday in the week view", () => {
+        expect(intervaloDaVisao("semana", hoje)).toEqual({ inicio: "2026-12-13", fim: "2026-12-19" });
+    });
+
+    it("should use the month grid in the day and list views", () => {
+        expect(intervaloDaVisao("dia", hoje)).toEqual(intervaloDaVisao("mes", hoje));
+        expect(intervaloDaVisao("lista", hoje)).toEqual(intervaloDaVisao("mes", hoje));
+    });
+});
+
+describe("moverReferencia", () => {
+    it("should go from January 31 to the last day of February", () => {
+        expect(moverReferencia("mes", "2027-01-31", 1)).toBe("2027-02-28");
+    });
+
+    it("should move a week across the year", () => {
+        expect(moverReferencia("semana", "2026-12-29", 1)).toBe("2027-01-05");
+    });
+
+    it("should move a day across the year", () => {
+        expect(moverReferencia("dia", "2026-12-31", 1)).toBe("2027-01-01");
+        expect(moverReferencia("dia", "2027-01-01", -1)).toBe("2026-12-31");
+    });
+});
+
+describe("textoDoPeriodo", () => {
+    it("should show the month and year in the month view", () => {
+        expect(textoDoPeriodo("mes", hoje)).toBe("Dezembro 2026");
+    });
+
+    it("should show the week inside one month", () => {
+        expect(textoDoPeriodo("semana", hoje)).toBe("13 – 19 dez 2026");
+    });
+
+    it("should show both months when the week crosses the month", () => {
+        expect(textoDoPeriodo("semana", "2026-12-02")).toBe("29 nov – 5 dez 2026");
+    });
+
+    it("should show both years when the week crosses the year", () => {
+        expect(textoDoPeriodo("semana", "2026-12-30")).toBe("27 dez 2026 – 2 jan 2027");
+    });
+
+    it("should show the full date in the day view", () => {
+        expect(textoDoPeriodo("dia", hoje)).toBe("15 de dezembro de 2026");
+    });
+});
+
+describe("prazo e situacao", () => {
+    it("should describe how far the due date is", () => {
+        expect(prazo("2026-12-15", hoje)).toBe("Hoje");
+        expect(prazo("2026-12-16", hoje)).toBe("em 1 dia");
+        expect(prazo("2026-12-17", hoje)).toBe("em 2 dias");
+        expect(prazo("2026-12-14", hoje)).toBe("1 dia de atraso");
+        expect(prazo("2026-12-12", hoje)).toBe("3 dias de atraso");
+    });
+
+    it("should name the delay by type", () => {
+        expect(textoPrazo({ tipo: "despesa", data: "2026-12-14" }, hoje)).toBe("Vencida · 1 dia de atraso");
+        expect(textoPrazo({ tipo: "receita", data: "2026-12-12" }, hoje)).toBe("Atrasada · 3 dias de atraso");
+        expect(textoPrazo({ tipo: "despesa", data: "2026-12-17" }, hoje)).toBe("em 2 dias");
+    });
+
+    it("should not treat today as overdue, and should treat yesterday as overdue", () => {
+        expect(situacao({ tipo: "despesa", data: "2026-12-15" }, hoje)).toBe("aPagar");
+        expect(situacao({ tipo: "despesa", data: "2026-12-14" }, hoje)).toBe("vencida");
+        expect(situacao({ tipo: "receita", data: "2026-12-14" }, hoje)).toBe("atrasada");
+        expect(situacao({ tipo: "receita", data: "2026-12-16" }, hoje)).toBe("aReceber");
+    });
+});
+
+describe("totaisDoDia", () => {
+    it("should add up each type and flag the overdue expenses", () => {
+        const contas = [
+            conta("despesa", "2026-12-14", 1000),
+            ...[500, 1200.5, 800, 600, 394.5].map((v) => conta("despesa", "2026-12-15", v)),
+            conta("receita", "2026-12-15", 640),
+            conta("receita", "2026-12-15", 500),
+        ];
+
+        expect(totaisDoDia(contas, hoje)).toEqual({
+            aPagar: 4495,
+            aReceber: 1140,
+            despesas: { quantidade: 6, valor: 4495, emAtraso: true },
+            receitas: { quantidade: 2, valor: 1140, emAtraso: false },
+        });
+    });
+});
+
+describe("totaisDoMes", () => {
+    it("should ignore the grid days outside the month", () => {
+        const contas = [
+            conta("despesa", "2026-11-30", 300),
+            conta("despesa", "2026-12-15", 189.9),
+            conta("receita", "2027-01-02", 700),
+        ];
+
+        expect(totaisDoMes(contas, "2026-12")).toEqual({ aPagar: 189.9, aReceber: 0 });
+    });
+});
+
+describe("valores", () => {
+    it("should drop ,00 only when the cents are zero", () => {
+        expect(valorCurto(189.9)).toBe("189,90");
+        expect(valorCurto(4200)).toBe("4.200");
+        expect(valorCurto(125000)).toBe("125.000");
+    });
+
+    it("should abbreviate as decided for the phone", () => {
+        expect(valorAbreviado(980)).toBe("980");
+        expect(valorAbreviado(2900)).toBe("2,9 mil");
+        expect(valorAbreviado(18600)).toBe("18,6 mil");
+        expect(valorAbreviado(125000)).toBe("125 mil");
+        expect(valorAbreviado(1234567)).toBe("1,2 mi");
+    });
+});

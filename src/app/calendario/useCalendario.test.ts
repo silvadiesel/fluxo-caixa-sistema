@@ -1,43 +1,191 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
 import { useCalendario } from "./useCalendario";
 
-const lancamento = vi.hoisted(() => ({ versao: 0 }));
+const lancamento = vi.hoisted(() => ({ versao: 0, abrirNovo: vi.fn(), abrirEdicao: vi.fn() }));
+const avisos = vi.hoisted(() => ({ avisoErro: vi.fn() }));
 
 vi.mock("@/lib/hooks/useLancamento", () => ({
-    useLancamento: () => ({ abrirNovo: vi.fn(), abrirEdicao: vi.fn(), versao: lancamento.versao }),
+    useLancamento: () => lancamento,
 }));
 
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" }, isLoading: false }),
 }));
 
-const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ data: [] }) }));
+vi.mock("@/lib/utils/avisos", async (original) => ({
+    ...(await original<typeof import("@/lib/utils/avisos")>()),
+    avisoErro: avisos.avisoErro,
+}));
+
+const URL_DEZEMBRO = "/api/calendario?inicio=2026-11-29&fim=2027-01-02&hoje=2026-12-15";
+const URL_JANEIRO = "/api/calendario?inicio=2026-12-27&fim=2027-02-06&hoje=2026-12-15";
+const URL_FEVEREIRO = "/api/calendario?inicio=2027-01-31&fim=2027-03-06&hoje=2026-12-15";
+
+const totalZero = { valor: 0, quantidade: 0 };
+
+// A resposta leva uma conta no primeiro dia do intervalo, para o teste saber de qual pedido vieram os dados.
+function respostaPara(url: string): CalendarioResposta {
+    const inicio = new URL(url, "http://localhost").searchParams.get("inicio")!;
+    const conta: ContaCalendario = {
+        id: 1, tipo: "despesa", descricao: "Internet", categoria: "Contas", valor: 189.9, data: inicio, observacoes: "",
+    };
+    return {
+        contas: [conta],
+        atrasadas: [],
+        totais: {
+            vencidas: totalZero,
+            proximas7Dias: totalZero,
+            despesasDoMes: totalZero,
+            aReceberNoMes: { ...totalZero, atrasadas: 0 },
+        },
+    };
+}
+
+const respostaOk = (url: string) => ({ ok: true, json: async () => ({ data: respostaPara(url) }) });
+
+const fetchMock = vi.fn(async (url: string) => respostaOk(url));
+const urlsPedidas = () => fetchMock.mock.calls.map(([url]) => url);
 
 beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 15, 10, 0));
     lancamento.versao = 0;
+    lancamento.abrirNovo.mockClear();
+    lancamento.abrirEdicao.mockClear();
+    avisos.avisoErro.mockClear();
     fetchMock.mockClear();
+    fetchMock.mockImplementation(async (url: string) => respostaOk(url));
     vi.stubGlobal("fetch", fetchMock);
-    vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
 afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
-    vi.restoreAllMocks();
 });
 
+async function montar() {
+    const hook = renderHook(() => useCalendario());
+    await waitFor(() => expect(hook.result.current.estado).toBe("pronto"));
+    return hook;
+}
+
 describe("useCalendario", () => {
+    it("should load the month grid of today on mount", async () => {
+        const { result } = await montar();
+
+        expect(urlsPedidas()).toEqual([URL_DEZEMBRO]);
+        expect(result.current.hoje).toBe("2026-12-15");
+        expect(result.current.textoPeriodo).toBe("Dezembro 2026");
+        expect(result.current.dados?.contas[0].data).toBe("2026-11-29");
+    });
+
+    it("should request the next month when moving forward", async () => {
+        const { result } = await montar();
+
+        act(() => result.current.mover(1));
+
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+        expect(urlsPedidas()).toEqual([URL_DEZEMBRO, URL_JANEIRO]);
+        expect(result.current.textoPeriodo).toBe("Janeiro 2027");
+    });
+
+    it("should request the week when switching to the week view", async () => {
+        const { result } = await montar();
+
+        act(() => result.current.setVisao("semana"));
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+        expect(urlsPedidas()[1]).toBe("/api/calendario?inicio=2026-12-13&fim=2026-12-19&hoje=2026-12-15");
+    });
+
+    it("should not request again when switching to the day view in the same month", async () => {
+        const { result } = await montar();
+
+        act(() => result.current.setVisao("dia"));
+
+        expect(result.current.estado).toBe("pronto");
+        expect(result.current.textoPeriodo).toBe("15 de dezembro de 2026");
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("should keep the newest month when an older response arrives last", async () => {
+        const pendentes = new Map<string, () => void>();
+        const { result } = await montar();
+        fetchMock.mockImplementation(
+            (url: string) => new Promise((resolve) => pendentes.set(url, () => resolve(respostaOk(url)))),
+        );
+
+        act(() => result.current.mover(1));
+        act(() => result.current.mover(1));
+        await waitFor(() => expect(pendentes.size).toBe(2));
+
+        await act(async () => pendentes.get(URL_FEVEREIRO)!());
+        await act(async () => pendentes.get(URL_JANEIRO)!());
+
+        expect(result.current.estado).toBe("pronto");
+        expect(result.current.textoPeriodo).toBe("Fevereiro 2027");
+        expect(result.current.dados?.contas[0].data).toBe("2027-01-31");
+    });
+
+    it("should show the error and retry the same request", async () => {
+        fetchMock.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }) as never);
+        const { result } = renderHook(() => useCalendario());
+
+        await waitFor(() => expect(result.current.estado).toBe("erro"));
+        expect(avisos.avisoErro).toHaveBeenCalledWith(
+            "Não foi possível carregar o calendário",
+            expect.objectContaining({ acao: expect.objectContaining({ rotulo: "Tentar de novo" }) }),
+        );
+
+        act(() => result.current.tentarDeNovo());
+
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+        expect(urlsPedidas()).toEqual([URL_DEZEMBRO, URL_DEZEMBRO]);
+    });
+
     it("should fetch again when a lancamento is saved elsewhere (versao changes)", async () => {
-        const { result, rerender } = renderHook(() => useCalendario());
-        await waitFor(() => expect(result.current.loading).toBe(false));
-        const chamadasNaMontagem = fetchMock.mock.calls.length;
-        expect(chamadasNaMontagem).toBeGreaterThan(0);
+        const { rerender } = await montar();
 
         rerender();
-        expect(fetchMock).toHaveBeenCalledTimes(chamadasNaMontagem);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
 
         lancamento.versao = 1;
         rerender();
-        await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(chamadasNaMontagem));
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+        expect(urlsPedidas()[1]).toBe(URL_DEZEMBRO);
+    });
+
+    it("should select a day and list its accounts", async () => {
+        const { result } = await montar();
+
+        act(() => result.current.selecionarDia("2026-11-29"));
+
+        expect(result.current.referencia).toBe("2026-11-29");
+        expect(result.current.contasDoDia.map((c) => c.descricao)).toEqual(["Internet"]);
+    });
+
+    it("should open a new entry on the selected day", async () => {
+        const { result } = await montar();
+
+        act(() => result.current.selecionarDia("2026-12-22"));
+        act(() => result.current.novo("receita"));
+
+        expect(lancamento.abrirNovo).toHaveBeenCalledWith("receita", "2026-12-22");
+    });
+
+    it("should close the view and open the edit form as a pending entry", async () => {
+        const { result } = await montar();
+        const conta = result.current.dados!.contas[0];
+
+        act(() => result.current.abrirConta(conta));
+        act(() => result.current.editar(conta));
+
+        expect(result.current.contaAberta).toBeNull();
+        expect(lancamento.abrirEdicao).toHaveBeenCalledWith({
+            id: 1, tipo: "despesa", descricao: "Internet", categoria: "Contas", valor: 189.9,
+            data: "2026-11-29", status: "pendente", observacoes: "",
+        });
     });
 });
