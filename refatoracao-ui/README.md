@@ -472,7 +472,7 @@ Mockup: [`relatorios.html`](relatorios.html), com cinco abas: a tela, o calendá
 
 ### Comparação, casos sem base e erros
 
-- **Período anterior:** tem o mesmo tamanho do período escolhido, como em Receitas e Despesas. Um mês inteiro compara com o mês anterior inteiro (dezembro com 01/11 a 30/11); o trimestre e o ano, com os meses inteiros de antes; o personalizado, com os mesmos dias imediatamente antes (05/12 a 12/12 compara com 27/11 a 04/12). A `/api/relatorio` calcula o DRE desse período com o mesmo `calcularDre` e devolve a receita líquida dele em `comparacao`.
+- **Período anterior:** tem o mesmo tamanho do período escolhido, como em Receitas e Despesas. Um mês inteiro compara com o mês anterior inteiro (dezembro com 01/11 a 30/11); o trimestre e o ano, com os meses inteiros de antes; o personalizado, com os mesmos dias imediatamente antes (05/12 a 12/12 compara com 27/11 a 04/12). O personalizado que começa no dia 1 e termina no último dia de um mês conta como meses inteiros, igual aos botões de período (01/03 a 31/03 compara com fevereiro inteiro). A `/api/relatorio` calcula o DRE desse período com o mesmo `calcularDre` e devolve a receita líquida dele em `comparacao`.
 - **Texto da comparação:** no mês atual, "▲ 12% contra novembro"; nos outros períodos, "▲ 12% contra o período anterior", com as datas do período anterior no `title`. Subir fica em lima e cair em coral.
 - **Sem base:** quando a receita líquida anterior é zero ou negativa, aparece "Sem base para comparar". Sem receita líquida no período, as margens e a coluna "% rec. líq." mostram "—", e os Indicadores ficam sem classificação e sem barra.
 - **"De cada R$ 100":** a parte sem gasto no período não aparece. A fatia abaixo de R$ 5 fica sem rótulo dentro da barra, e o valor dela vai no fim da última legenda ("Lucro · e R$ 2,60 de despesas financeiras"). Com lucro negativo, a barra mostra só os gastos, proporcionais entre si e na largura toda, e embaixo aparece "Prejuízo de R$ X a cada R$ 100", em coral. Sem receita bruta, o bloco mostra "Sem receita recebida neste período.".
@@ -527,7 +527,7 @@ O mesmo visual deve valer para os campos de data dos modais de receita e despesa
 
 ### PDF
 
-Página A4, uma folha, papel branco (sem o fundo gelo pontilhado, para não gastar tinta).
+Página A4, papel branco (sem o fundo gelo pontilhado, para não gastar tinta). Cabe numa folha no caso comum; com um DRE longo (muitas categorias soltas), continua na página seguinte, sem cortar linha, e o rodapé numera "Página 2 de 2".
 
 1. Topo: nome do sistema à esquerda e "Gerado em 15/12/2026 às 14:32" à direita.
 2. Título "Relatório financeiro", subtítulo "Demonstrativo de Resultado do Exercício (DRE)" e uma pílula com o período e as datas ("Mês atual · 01/12/2026 até 31/12/2026").
