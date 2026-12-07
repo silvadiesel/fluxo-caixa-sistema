@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useBusca } from "@/lib/hooks/useBusca";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
-import { totaisDoMes } from "./calendarioUtils";
+import { totaisDoMes, type ContaNaTela } from "./calendarioUtils";
 import { useAtrasadas } from "./useAtrasadas";
 import type { useCalendario } from "./useCalendario";
 
@@ -26,13 +26,13 @@ export function useAgendaCelular(tela: Calendario) {
         // A soma vem com o mês; a lista, só quando a folha "Em atraso" abre.
         emAtraso: tela.dados?.atrasadas ?? null,
         atrasadas,
-        contasDoDiaAberto: folha?.tipo === "dia" ? tela.contasPorDia.get(folha.data) ?? [] : [],
+        diaAberto: folha?.tipo === "dia" ? tela.diaDe(folha.data) : null,
         abrirDia: (data: string) => setFolha({ tipo: "dia", data }),
         abrirAtrasadas: () => setFolha({ tipo: "atrasadas" }),
         lancarNoDia: (data: string) => setFolha({ tipo: "novo", data }),
         mudarFolhaAberta: (aberta: boolean) => { if (!aberta) fechar(); },
         // Uma folha por vez, como em Lançamentos: abrir a conta ou a baixa fecha a do dia.
-        abrirConta(conta: ContaCalendario) {
+        abrirConta(conta: ContaNaTela) {
             fechar();
             tela.abrirConta(conta);
         },

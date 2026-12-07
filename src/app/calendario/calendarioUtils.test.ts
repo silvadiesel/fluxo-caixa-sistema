@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
 import {
+    contaNaTela,
+    diasDaLista,
+    diasDaSemana,
+    diasDoCalendario,
     intervaloDaVisao,
     moverReferencia,
     prazo,
@@ -104,7 +108,7 @@ describe("totaisDoDia", () => {
             conta("receita", "2026-12-15", 500),
         ];
 
-        expect(totaisDoDia(contas, hoje)).toEqual({
+        expect(totaisDoDia(contas.map((c) => contaNaTela(c, hoje)))).toEqual({
             aPagar: 4495,
             aReceber: 1140,
             despesas: { quantidade: 6, valor: 4495, emAtraso: true },
@@ -138,5 +142,43 @@ describe("valores", () => {
         expect(valorAbreviado(18600)).toBe("18,6 mil");
         expect(valorAbreviado(125000)).toBe("125 mil");
         expect(valorAbreviado(1234567)).toBe("1,2 mi");
+    });
+});
+
+describe("contaNaTela", () => {
+    it("should carry the situation and the deadlines of the screen's today", () => {
+        expect(contaNaTela(conta("despesa", "2026-12-13"), hoje)).toMatchObject({
+            situacao: "vencida", emAtraso: true, prazo: "2 dias de atraso", textoPrazo: "Vencida · 2 dias de atraso",
+        });
+        expect(contaNaTela(conta("receita", "2026-12-18"), hoje)).toMatchObject({
+            situacao: "aReceber", emAtraso: false, prazo: "em 3 dias", textoPrazo: "em 3 dias",
+        });
+    });
+});
+
+describe("dias do calendário", () => {
+    const contas = [
+        conta("despesa", "2026-11-30", 50),
+        conta("despesa", "2026-12-20", 300),
+        conta("receita", "2026-12-14", 640),
+        conta("despesa", "2026-12-14", 189.9),
+    ];
+    const dias = diasDoCalendario(contas, hoje);
+    const diaDe = (data: string) => dias.get(data) ?? { data, contas: [], totais: totaisDoDia([]) };
+
+    it("should group the accounts by day with the day totals", () => {
+        expect(dias.get("2026-12-14")?.totais).toMatchObject({ aPagar: 189.9, aReceber: 640 });
+        expect(dias.get("2026-12-14")?.contas.every((c) => c.emAtraso)).toBe(true);
+    });
+
+    it("should list the seven days of the week, empty ones included", () => {
+        expect(diasDaSemana(hoje, diaDe).map((d) => [d.data, d.contas.length])).toEqual([
+            ["2026-12-13", 0], ["2026-12-14", 2], ["2026-12-15", 0], ["2026-12-16", 0],
+            ["2026-12-17", 0], ["2026-12-18", 0], ["2026-12-19", 0],
+        ]);
+    });
+
+    it("should list only the days of the shown month that have accounts, in order", () => {
+        expect(diasDaLista(hoje, dias).map((d) => d.data)).toEqual(["2026-12-14", "2026-12-20"]);
     });
 });

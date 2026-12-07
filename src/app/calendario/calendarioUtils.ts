@@ -3,7 +3,7 @@ import type { ContaCalendario } from "@/lib/types/calendario.types";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { formatarValor } from "@/lib/utils/lancamento";
 import { MESES } from "@/lib/utils/periodo";
-import { centavos, diasAte, plural } from "@/lib/utils/resumoUtils";
+import { centavos, diasAte, moeda, plural } from "@/lib/utils/resumoUtils";
 
 export type Visao = "mes" | "semana" | "lista";
 export type Situacao = "aPagar" | "aReceber" | "vencida" | "atrasada";
@@ -66,29 +66,71 @@ export function textoPrazo(conta: Datada, hoje: string): string {
     return prazo(conta.data, hoje);
 }
 
-export function porDia(contas: ContaCalendario[]): Map<string, ContaCalendario[]> {
-    const mapa = new Map<string, ContaCalendario[]>();
-    for (const conta of contas) {
-        const doDia = mapa.get(conta.data);
-        if (doDia) doDia.push(conta);
-        else mapa.set(conta.data, [conta]);
-    }
-    return mapa;
-}
+/** A conta com a situação e os prazos já calculados para o `hoje` da tela. */
+export type ContaNaTela = ContaCalendario & {
+    situacao: Situacao;
+    emAtraso: boolean;
+    /** "Hoje", "em 3 dias", "2 dias de atraso". */
+    prazo: string;
+    /** O prazo com "Vencida · " ou "Atrasada · " na frente quando está em atraso. */
+    textoPrazo: string;
+};
 
-function resumoDoTipo(contas: ContaCalendario[], hoje: string) {
+export function contaNaTela(conta: ContaCalendario, hoje: string): ContaNaTela {
+    const s = situacao(conta, hoje);
     return {
-        quantidade: contas.length,
-        valor: centavos(contas.reduce((soma, c) => soma + c.valor, 0)),
-        emAtraso: contas.some((c) => diasAte(c.data, hoje) < 0),
+        ...conta,
+        situacao: s,
+        emAtraso: s === "vencida" || s === "atrasada",
+        prazo: prazo(conta.data, hoje),
+        textoPrazo: textoPrazo(conta, hoje),
     };
 }
 
-export function totaisDoDia(contas: ContaCalendario[], hoje: string) {
-    const despesas = resumoDoTipo(contas.filter((c) => c.tipo === "despesa"), hoje);
-    const receitas = resumoDoTipo(contas.filter((c) => c.tipo === "receita"), hoje);
+function resumoDoTipo(contas: ContaNaTela[]) {
+    return {
+        quantidade: contas.length,
+        valor: centavos(contas.reduce((soma, c) => soma + c.valor, 0)),
+        emAtraso: contas.some((c) => c.emAtraso),
+    };
+}
+
+export function totaisDoDia(contas: ContaNaTela[]) {
+    const despesas = resumoDoTipo(contas.filter((c) => c.tipo === "despesa"));
+    const receitas = resumoDoTipo(contas.filter((c) => c.tipo === "receita"));
     return { aPagar: despesas.valor, aReceber: receitas.valor, despesas, receitas };
 }
+
+/** Um dia do calendário com as contas e os totais prontos. */
+export type DiaCalendario = { data: string; contas: ContaNaTela[]; totais: ReturnType<typeof totaisDoDia> };
+
+export const diaCalendario = (data: string, contas: ContaNaTela[] = []): DiaCalendario =>
+    ({ data, contas, totais: totaisDoDia(contas) });
+
+export function diasDoCalendario(contas: ContaCalendario[], hoje: string): Map<string, DiaCalendario> {
+    const porData = new Map<string, ContaNaTela[]>();
+    for (const conta of contas) {
+        const doDia = porData.get(conta.data);
+        if (doDia) doDia.push(contaNaTela(conta, hoje));
+        else porData.set(conta.data, [contaNaTela(conta, hoje)]);
+    }
+    return new Map([...porData].map(([data, doDia]) => [data, diaCalendario(data, doDia)]));
+}
+
+/** Os sete dias da semana da referência, de domingo a sábado. */
+export function diasDaSemana(referencia: string, diaDe: (data: string) => DiaCalendario): DiaCalendario[] {
+    const domingo = dayjs(referencia).day(0);
+    return Array.from({ length: 7 }, (_, i) => diaDe(domingo.add(i, "day").format(YMD)));
+}
+
+/** Os dias do mês da referência que têm conta, em ordem; os dias da grade de outro mês ficam de fora. */
+export function diasDaLista(referencia: string, dias: Map<string, DiaCalendario>): DiaCalendario[] {
+    const mes = referencia.slice(0, 7);
+    return [...dias.values()].filter((dia) => dia.data.startsWith(mes)).sort((a, b) => a.data.localeCompare(b.data));
+}
+
+/** "− R$ 189,90" ou "+ R$ 4.340,00". */
+export const dinheiroDaConta = (conta: ContaCalendario) => `${conta.tipo === "receita" ? "+" : "−"} ${moeda(conta.valor)}`;
 
 /** `mes` = "YYYY-MM"; os dias da grade que são de outro mês não entram. */
 export function totaisDoMes(contas: ContaCalendario[], mes: string): { aPagar: number; aReceber: number } {
@@ -142,7 +184,7 @@ export const STATUS_CONTA: Record<Situacao, readonly [string, string]> = {
     aPagar: ["Pendente", "bg-pendente text-[#7a5a00]"],
     aReceber: ["Pendente", "bg-pendente text-[#7a5a00]"],
     vencida: ["Vencida", "bg-coral text-[#9a3412]"],
-    atrasada: ["Atrasada", "bg-coral text-[#9a3412]"],
+    atrasada: ["Atrasada", "bg-atrasada text-[#7a5a00]"],
 };
 
 const SEMANA_CURTA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];

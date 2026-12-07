@@ -54,12 +54,12 @@ function CalendarioComputador({ tela }: { tela: Tela }) {
           <AreaPrincipal tela={tela} />
         </section>
         <PainelLateral aba={tela.aba} onAba={tela.setAba} estado={tela.estado} hoje={tela.hoje} referencia={tela.referencia}
-          contasDoDia={tela.contasDoDia} pendentes={pendentes} onAbrir={tela.abrirConta}
+          dia={tela.diaSelecionado} pendentes={pendentes} onAbrir={tela.abrirConta}
           onBaixar={tela.pedirBaixa} onNovo={tela.novo} />
       </div>
 
       {tela.contaAberta && (
-        <VisualizacaoConta conta={tela.contaAberta} hoje={tela.hoje} onFechar={() => tela.abrirConta(null)}
+        <VisualizacaoConta conta={tela.contaAberta} onFechar={() => tela.abrirConta(null)}
           onEditar={tela.editar}
           onBaixar={(conta) => {
             tela.abrirConta(null);
@@ -89,15 +89,14 @@ function AreaPrincipal({ tela }: { tela: Tela }) {
   if (tela.estado === "carregando") {
     return <div className="grid min-h-60 place-items-center text-muted-foreground xl:flex-1"><LoadingDots /></div>;
   }
-  const { visao, referencia, hoje, contasPorDia, selecionarDia, abrirConta, pedirBaixa } = tela;
+  const { visao, referencia, hoje, selecionarDia, abrirConta, pedirBaixa } = tela;
   if (visao === "semana") {
-    return <VisaoSemana referencia={referencia} hoje={hoje} contasPorDia={contasPorDia}
+    return <VisaoSemana referencia={referencia} hoje={hoje} semana={tela.semana}
       onSelecionarDia={selecionarDia} onAbrirConta={abrirConta} />;
   }
   if (visao === "lista") {
-    return <VisaoLista referencia={referencia} hoje={hoje} contasPorDia={contasPorDia}
-      onAbrirConta={abrirConta} onBaixar={pedirBaixa} />;
+    return <VisaoLista hoje={hoje} dias={tela.lista} onAbrirConta={abrirConta} onBaixar={pedirBaixa} />;
   }
-  return <VisaoMes referencia={referencia} hoje={hoje} contasPorDia={contasPorDia}
+  return <VisaoMes referencia={referencia} hoje={hoje} diaDe={tela.diaDe}
     onSelecionarDia={selecionarDia} onAbrirConta={abrirConta} />;
 }

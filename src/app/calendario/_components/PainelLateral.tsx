@@ -2,11 +2,9 @@ import { useId, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
-import type { ContaCalendario } from "@/lib/types/calendario.types";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { diaDaSemana, tituloDoDia, totaisDoDia } from "../calendarioUtils";
+import { diaDaSemana, tituloDoDia, type ContaNaTela, type DiaCalendario } from "../calendarioUtils";
 import type { FiltroPendentes, usePendentesPainel } from "../usePendentesPainel";
 import { LinhaConta } from "./LinhaConta";
 
@@ -17,11 +15,11 @@ type PainelLateralProps = {
     estado: "pronto" | "carregando" | "erro";
     hoje: string;
     referencia: string;
-    contasDoDia: ContaCalendario[];
+    dia: DiaCalendario;
     pendentes: ReturnType<typeof usePendentesPainel>;
     onAba(aba: Aba): void;
-    onAbrir(conta: ContaCalendario): void;
-    onBaixar(conta: ContaCalendario): void;
+    onAbrir(conta: ContaNaTela): void;
+    onBaixar(conta: ContaNaTela): void;
     onNovo(tipo: TipoLancamento): void;
 };
 
@@ -34,12 +32,7 @@ const FILTROS: [FiltroPendentes, string][] = [
     ["futuras", "Futuras (+ de 7 dias)"],
 ];
 
-const POR_PAGINA = 5;
-
 const pilula = "cursor-pointer rounded-full font-extrabold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-white aria-selected:bg-foreground aria-selected:text-white";
-
-const despesaDaLista = ({ id, descricao, categoria, valor, data, observacoes }: ItemLista): ContaCalendario =>
-    ({ id, descricao, categoria, valor, data, observacoes, tipo: "despesa" });
 
 export function PainelLateral({ aba, onAba, ...props }: PainelLateralProps) {
     const id = useId();
@@ -61,8 +54,7 @@ export function PainelLateral({ aba, onAba, ...props }: PainelLateralProps) {
     );
 }
 
-function DiaSelecionado({ estado, hoje, referencia, contasDoDia, onAbrir, onBaixar, onNovo }: Omit<PainelLateralProps, "aba" | "onAba">) {
-    const totais = totaisDoDia(contasDoDia, hoje);
+function DiaSelecionado({ estado, hoje, referencia, dia: { contas: contasDoDia, totais }, onAbrir, onBaixar, onNovo }: Omit<PainelLateralProps, "aba" | "onAba">) {
     // Enquanto o mês carrega ou se ele falhou, o dia ainda não tem contas conhecidas: nem zero nem "nada pendente".
     const semDados = estado === "carregando" ? <LoadingDots /> : estado === "erro" ? "—" : null;
     return (
@@ -79,7 +71,7 @@ function DiaSelecionado({ estado, hoje, referencia, contasDoDia, onAbrir, onBaix
                 {contasDoDia.length > 0 ? (
                     <ul>
                         {contasDoDia.map((conta) => (
-                            <LinhaConta key={`${conta.tipo}-${conta.id}`} conta={conta} hoje={hoje}
+                            <LinhaConta key={`${conta.tipo}-${conta.id}`} conta={conta}
                                 onAbrir={() => onAbrir(conta)} onBaixar={() => onBaixar(conta)} />
                         ))}
                     </ul>
@@ -122,10 +114,8 @@ function BotoesNovo({ onNovo }: { onNovo(tipo: TipoLancamento): void }) {
     );
 }
 
-function TodasPendentes({ hoje, pendentes, onAbrir, onBaixar }: Omit<PainelLateralProps, "aba" | "onAba">) {
-    const { filtro, setFiltro, pagina, itens, total, anterior, proxima, estado } = pendentes;
-    const inicio = (pagina - 1) * POR_PAGINA + 1;
-    const fim = Math.min(pagina * POR_PAGINA, total);
+function TodasPendentes({ pendentes, onAbrir, onBaixar }: Omit<PainelLateralProps, "aba" | "onAba">) {
+    const { filtro, setFiltro, pagina, contas, total, inicio, fim, anterior, proxima, estado, tentarDeNovo } = pendentes;
 
     return (
         <>
@@ -137,11 +127,11 @@ function TodasPendentes({ hoje, pendentes, onAbrir, onBaixar }: Omit<PainelLater
                     </button>
                 ))}
             </div>
-            {estado === "pronto" && itens.length > 0 ? (
+            {estado === "pronto" && contas.length > 0 ? (
                 <>
                     <ul>
-                        {itens.map(despesaDaLista).map((conta) => (
-                            <LinhaConta key={conta.id} conta={conta} hoje={hoje}
+                        {contas.map((conta) => (
+                            <LinhaConta key={conta.id} conta={conta}
                                 onAbrir={() => onAbrir(conta)} onBaixar={() => onBaixar(conta)} />
                         ))}
                     </ul>
@@ -153,11 +143,14 @@ function TodasPendentes({ hoje, pendentes, onAbrir, onBaixar }: Omit<PainelLater
                         </span>
                     </div>
                 </>
+            ) : estado === "erro" ? (
+                <div className="flex items-center gap-3 px-1.5 py-5 text-sm font-semibold text-muted-foreground">
+                    Não foi possível carregar
+                    <span className="ml-auto"><BotaoPagina onClick={tentarDeNovo}>Tentar de novo</BotaoPagina></span>
+                </div>
             ) : (
                 <p className="px-1.5 py-6.5 text-sm font-semibold text-muted-foreground">
-                    {estado === "carregando" ? <LoadingDots />
-                        : estado === "erro" ? "Não foi possível carregar"
-                            : "Nenhuma despesa pendente com esse filtro."}
+                    {estado === "carregando" ? <LoadingDots /> : "Nenhuma despesa pendente com esse filtro."}
                 </p>
             )}
         </>

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
-import { porDia } from "../calendarioUtils";
+import { diasDaLista, diasDoCalendario } from "../calendarioUtils";
 import { VisaoLista } from "./VisaoLista";
 
 const hoje = "2026-12-15";
@@ -15,7 +15,7 @@ function conta(dados: Partial<ContaCalendario>): ContaCalendario {
 }
 
 function renderizar(contas: ContaCalendario[]) {
-    render(<VisaoLista referencia={hoje} hoje={hoje} contasPorDia={porDia(contas)}
+    render(<VisaoLista hoje={hoje} dias={diasDaLista(hoje, diasDoCalendario(contas, hoje))}
         onAbrirConta={vi.fn()} onBaixar={vi.fn()} />);
 }
 

@@ -1,24 +1,17 @@
 import { ArrowDownRight, ArrowUpRight, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ContaCalendario } from "@/lib/types/calendario.types";
 import { formatDateBR } from "@/lib/utils/dateUtils";
-import { moeda } from "@/lib/utils/resumoUtils";
-import { CORES, situacao, textoPrazo } from "../calendarioUtils";
+import { CORES, dinheiroDaConta, type ContaNaTela } from "../calendarioUtils";
 
 type LinhaContaProps = {
-    conta: ContaCalendario;
-    hoje: string;
+    conta: ContaNaTela;
     /** Linha da visão Lista: ícone do tipo e o valor ao lado do botão. */
     larga?: boolean;
     onAbrir(): void;
     onBaixar(): void;
 };
 
-export const dinheiroDaConta = (conta: ContaCalendario) => `${conta.tipo === "receita" ? "+" : "−"} ${moeda(conta.valor)}`;
-
-export function LinhaConta({ conta, hoje, larga = false, onAbrir, onBaixar }: LinhaContaProps) {
-    const s = situacao(conta, hoje);
-    const emAtraso = s === "vencida" || s === "atrasada";
+export function LinhaConta({ conta, larga = false, onAbrir, onBaixar }: LinhaContaProps) {
     const receita = conta.tipo === "receita";
     const Icone = receita ? ArrowUpRight : ArrowDownRight;
 
@@ -30,16 +23,16 @@ export function LinhaConta({ conta, hoje, larga = false, onAbrir, onBaixar }: Li
                         <Icone className="size-4.5" />
                     </span>
                 ) : (
-                    <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", CORES[s].bolinha)} />
+                    <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", CORES[conta.situacao].bolinha)} />
                 )}
                 <span className="min-w-0 flex-1">
                     <span title={conta.descricao} className={cn("block truncate font-bold", larga ? "text-[15px]" : "text-[13.5px]")}>{conta.descricao}</span>
                     <small title={`${conta.categoria} · ${formatDateBR(conta.data)}`}
                         className={cn("block truncate font-medium text-muted-foreground", larga ? "text-[12.5px]" : "text-[11.5px]")}>
                         {conta.categoria} ·{" "}
-                        {emAtraso
-                            ? <b className="font-extrabold text-[#c2412d]">{textoPrazo(conta, hoje)}</b>
-                            : textoPrazo(conta, hoje)}
+                        {conta.emAtraso
+                            ? <b className="font-extrabold text-[#c2412d]">{conta.textoPrazo}</b>
+                            : conta.textoPrazo}
                     </small>
                 </span>
             </button>

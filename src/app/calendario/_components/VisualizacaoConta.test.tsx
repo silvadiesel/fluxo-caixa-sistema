@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
+import { contaNaTela } from "../calendarioUtils";
 import { VisualizacaoConta } from "./VisualizacaoConta";
 
 const hoje = "2026-12-15";
@@ -13,9 +14,11 @@ const internet: ContaCalendario = {
 
 function renderizar(conta: ContaCalendario) {
     const handlers = { onFechar: vi.fn(), onEditar: vi.fn(), onBaixar: vi.fn() };
-    render(<VisualizacaoConta conta={conta} hoje={hoje} {...handlers} />);
+    render(<VisualizacaoConta conta={contaNaTela(conta, hoje)} {...handlers} />);
     return handlers;
 }
+
+const caixa = () => within(screen.getByRole("dialog"));
 
 describe("VisualizacaoConta", () => {
     it("should show every field of the account", () => {
@@ -24,20 +27,20 @@ describe("VisualizacaoConta", () => {
         const caixa = screen.getByRole("dialog", { name: "Internet" });
         expect(caixa).toHaveTextContent("Despesa");
         expect(caixa).toHaveTextContent("− R$ 189,90");
-        expect(screen.getByText("Data").nextSibling).toHaveTextContent("14 de dezembro de 2026 · 1 dia de atraso");
-        expect(screen.getByText("Categoria").nextSibling).toHaveTextContent("Contas fixas");
-        expect(screen.getByText("Status").nextSibling).toHaveTextContent("Vencida");
-        expect(screen.getByText("Observações").nextSibling).toHaveTextContent("Boleto chega por e-mail");
+        for (const texto of ["Data", "14 de dezembro de 2026 · 1 dia de atraso", "Categoria", "Contas fixas",
+            "Status", "Vencida", "Observações", "Boleto chega por e-mail"]) {
+            expect(within(caixa).getByText(texto)).toBeInTheDocument();
+        }
     });
 
     it("should close, edit and settle", async () => {
         const { onFechar, onEditar, onBaixar } = renderizar(internet);
 
         await userEvent.click(screen.getByRole("button", { name: "Editar" }));
-        expect(onEditar).toHaveBeenCalledWith(internet);
+        expect(onEditar).toHaveBeenCalledWith(contaNaTela(internet, hoje));
 
         await userEvent.click(screen.getByRole("button", { name: "Paguei" }));
-        expect(onBaixar).toHaveBeenCalledWith(internet);
+        expect(onBaixar).toHaveBeenCalledWith(contaNaTela(internet, hoje));
 
         await userEvent.click(screen.getAllByRole("button", { name: "Fechar" })[0]);
         expect(onFechar).toHaveBeenCalled();
@@ -48,8 +51,8 @@ describe("VisualizacaoConta", () => {
 
         expect(screen.getByRole("button", { name: "Recebi" })).toBeInTheDocument();
         expect(screen.getByRole("dialog")).toHaveTextContent("+ R$ 189,90");
-        expect(screen.getByText("Data").nextSibling).toHaveTextContent("17 de dezembro de 2026 · em 2 dias");
-        expect(screen.getByText("Status").nextSibling).toHaveTextContent("Pendente");
-        expect(screen.getByText("Observações").nextSibling).toHaveTextContent("—");
+        expect(caixa().getByText("17 de dezembro de 2026 · em 2 dias")).toBeInTheDocument();
+        expect(caixa().getByText("Pendente")).toBeInTheDocument();
+        expect(caixa().getByText("—")).toBeInTheDocument();
     });
 });

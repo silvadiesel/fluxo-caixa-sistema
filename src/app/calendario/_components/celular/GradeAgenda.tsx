@@ -6,16 +6,15 @@ import { ptBR } from "react-day-picker/locale";
 import { Calendar } from "@/components/ui/calendar";
 import dayjs from "@/lib/config/dayjs.config";
 import { cn } from "@/lib/utils";
-import type { ContaCalendario } from "@/lib/types/calendario.types";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { tituloDoDia, totaisDoDia, valorAbreviado } from "../../calendarioUtils";
+import { diaCalendario, tituloDoDia, valorAbreviado, type DiaCalendario } from "../../calendarioUtils";
 import { LegendaCores } from "../LegendaCores";
 
 const DIAS_DA_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-const ContextoAgenda = createContext<{ hoje: string; contasPorDia: Map<string, ContaCalendario[]> }>({
+const ContextoAgenda = createContext<{ hoje: string; diaDe(data: string): DiaCalendario }>({
     hoje: "",
-    contasPorDia: new Map(),
+    diaDe: diaCalendario,
 });
 
 const paraData = (data: string) => dayjs(data).toDate();
@@ -23,14 +22,14 @@ const paraData = (data: string) => dayjs(data).toDate();
 type GradeAgendaProps = {
     referencia: string;
     hoje: string;
-    contasPorDia: Map<string, ContaCalendario[]>;
+    diaDe(data: string): DiaCalendario;
     onAbrirDia(data: string): void;
 };
 
 /** O mês da Agenda: o dia inteiro é o botão, com o total a pagar e o a receber dentro. */
-export function GradeAgenda({ referencia, hoje, contasPorDia, onAbrirDia }: GradeAgendaProps) {
+export function GradeAgenda({ referencia, hoje, diaDe, onAbrirDia }: GradeAgendaProps) {
     return (
-        <ContextoAgenda value={{ hoje, contasPorDia }}>
+        <ContextoAgenda value={{ hoje, diaDe }}>
             <Calendar
                 locale={ptBR}
                 month={paraData(referencia)}
@@ -63,8 +62,8 @@ export function GradeAgenda({ referencia, hoje, contasPorDia, onAbrirDia }: Grad
 const etiqueta = "w-full rounded-md py-0.5 text-center text-[10.5px] font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums";
 
 function DiaAgenda({ day, modifiers, className, children, ...props }: DayButtonProps) {
-    const { hoje, contasPorDia } = useContext(ContextoAgenda);
-    const { despesas, receitas } = totaisDoDia(contasPorDia.get(day.isoDate) ?? [], hoje);
+    const { hoje, diaDe } = useContext(ContextoAgenda);
+    const { despesas, receitas } = diaDe(day.isoDate).totais;
     const ref = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         if (modifiers.focused) ref.current?.focus();

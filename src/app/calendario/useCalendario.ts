@@ -12,17 +12,22 @@ import { avisoErro } from "@/lib/utils/avisos";
 import { itemParaLancamento } from "@/lib/utils/listaLancamentos";
 import {
     contaParaItem,
+    diaCalendario,
+    diasDaLista,
+    diasDaSemana,
+    diasDoCalendario,
     intervaloDaVisao,
     moverReferencia,
-    porDia,
     textoDoPeriodo,
+    type ContaNaTela,
     type Visao,
 } from "./calendarioUtils";
 
 export function useCalendario() {
     const { user, isLoading } = useAuth();
     const { abrirNovo, abrirEdicao, versao } = useLancamento();
-    const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
+    // Recalculado a cada render, como em Lançamentos: com a página aberta na virada do dia, a baixa não sugere ontem.
+    const hoje = dayjs().format("YYYY-MM-DD");
     const [visaoEscolhida, setVisao] = useState<Visao>("mes");
     // Abaixo de 1024px a Agenda só tem o mês; a escolha volta quando a tela alarga.
     const visao: Visao = useTelaLarga() ? visaoEscolhida : "mes";
@@ -30,7 +35,7 @@ export function useCalendario() {
     const [recarga, setRecarga] = useState(0);
     const [carregado, setCarregado] = useState<{ url: string; dados: CalendarioResposta } | null>(null);
     const [urlComErro, setUrlComErro] = useState<string | null>(null);
-    const [contaAberta, abrirConta] = useState<ContaCalendario | null>(null);
+    const [contaAberta, abrirConta] = useState<ContaNaTela | null>(null);
     const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
     const [paraExcluir, pedirExclusao] = useState<ContaCalendario | null>(null);
     const [aba, setAba] = useState<"dia" | "pendentes">("dia");
@@ -68,12 +73,14 @@ export function useCalendario() {
         };
     }, [url, versao, recarga, usuarioId, isLoading]);
 
-    // Na recarga do mesmo intervalo os dados anteriores continuam na tela.
-    const estado: "pronto" | "erro" | "carregando" = carregado?.url === url ? "pronto" : urlComErro === url ? "erro" : "carregando";
+    // Na recarga do mesmo intervalo os dados anteriores continuam na tela; se ela falhar, vale o erro.
+    const estado: "pronto" | "erro" | "carregando" =
+        urlComErro === url ? "erro" : carregado?.url === url ? "pronto" : "carregando";
     // Totais e atrasadas não dependem do intervalo; as contas, sim: outro intervalo só mostra as dele.
     const dados = carregado?.dados ?? null;
     const contasDoIntervalo = estado === "pronto" ? dados?.contas : undefined;
-    const contasPorDia = useMemo(() => porDia(contasDoIntervalo ?? []), [contasDoIntervalo]);
+    const dias = useMemo(() => diasDoCalendario(contasDoIntervalo ?? [], hoje), [contasDoIntervalo, hoje]);
+    const diaDe = (data: string) => dias.get(data) ?? diaCalendario(data);
 
     const acoesReceita = useLancamentoAcoes("receita", recarregar);
     const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
@@ -117,8 +124,10 @@ export function useCalendario() {
 
         estado,
         dados,
-        contasPorDia,
-        contasDoDia: contasPorDia.get(referencia) ?? [],
+        diaDe,
+        diaSelecionado: diaDe(referencia),
+        semana: diasDaSemana(referencia, diaDe),
+        lista: diasDaLista(referencia, dias),
         tentarDeNovo() {
             setUrlComErro(null);
             recarregar();

@@ -79,15 +79,15 @@ export function AgendaCelular({ tela }: AgendaCelularProps) {
                 ) : carregando ? (
                     <div className="grid min-h-60 place-items-center text-muted-foreground"><LoadingDots /></div>
                 ) : (
-                    <GradeAgenda referencia={tela.referencia} hoje={tela.hoje} contasPorDia={tela.contasPorDia}
+                    <GradeAgenda referencia={tela.referencia} hoje={tela.hoje} diaDe={tela.diaDe}
                         onAbrirDia={agenda.abrirDia} />
                 )}
             </div>
 
-            {folha?.tipo === "dia" && (
-                <FolhaDia data={folha.data} hoje={tela.hoje} contas={agenda.contasDoDiaAberto}
+            {agenda.diaAberto && (
+                <FolhaDia dia={agenda.diaAberto} hoje={tela.hoje}
                     onOpenChange={agenda.mudarFolhaAberta} onAbrirConta={agenda.abrirConta} onBaixar={agenda.pedirBaixa}
-                    onLancar={() => agenda.lancarNoDia(folha.data)} />
+                    onLancar={() => agenda.lancarNoDia(agenda.diaAberto!.data)} />
             )}
             {folha?.tipo === "atrasadas" && (
                 <FolhaAtrasadas {...agenda.atrasadas} hoje={tela.hoje}
@@ -97,7 +97,7 @@ export function AgendaCelular({ tela }: AgendaCelularProps) {
                 dataInicial={folha?.tipo === "novo" ? folha.data : undefined} />
 
             {tela.contaAberta && (
-                <EntryDetailsSheet {...detalhesContaCelular(tela.contaAberta, tela.hoje)}
+                <EntryDetailsSheet {...detalhesContaCelular(tela.contaAberta)}
                     onFechar={() => tela.abrirConta(null)}
                     onEditar={() => tela.editar(tela.contaAberta!)}
                     onBaixar={() => {

@@ -7,7 +7,7 @@ import { BuscaProvider } from "@/components/busca-global/BuscaProvider";
 import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
 import { definirTelaLarga } from "../../../vitest.setup";
 import { calendarioFalso, type Calendario } from "./calendarioDeTeste";
-import { porDia } from "./calendarioUtils";
+import { contaNaTela } from "./calendarioUtils";
 import CalendarioPage from "./page";
 import type { usePendentesPainel } from "./usePendentesPainel";
 
@@ -63,8 +63,8 @@ const dados: CalendarioResposta = {
 };
 
 const pendentesFalso: Pendentes = {
-    filtro: "todas", setFiltro: vi.fn(), pagina: 1, itens: [], total: 0,
-    anterior: vi.fn(), proxima: vi.fn(), estado: "pronto",
+    filtro: "todas", setFiltro: vi.fn(), pagina: 1, contas: [], total: 0, inicio: 1, fim: 0,
+    anterior: vi.fn(), proxima: vi.fn(), tentarDeNovo: vi.fn(), estado: "pronto",
 };
 
 function renderizar() {
@@ -90,7 +90,7 @@ afterEach(() => {
 
 describe("CalendarioPage", () => {
     it("should show the header and move between periods", async () => {
-        const calendario = calendarioFalso({ dados, contasPorDia: porDia(dados.contas) });
+        const calendario = calendarioFalso({ dados, contas: dados.contas });
         falsos.calendario = calendario;
         renderizar();
 
@@ -112,7 +112,7 @@ describe("CalendarioPage", () => {
     });
 
     it("should show the four blocks with the texts of the mockup", () => {
-        falsos.calendario = calendarioFalso({ dados, contasPorDia: porDia(dados.contas) });
+        falsos.calendario = calendarioFalso({ dados, contas: dados.contas });
         renderizar();
 
         const blocos = within(screen.getByRole("region", { name: "Totais" }));
@@ -146,7 +146,7 @@ describe("CalendarioPage", () => {
     });
 
     it("should open the account view and go from it to the settlement", async () => {
-        const calendario = calendarioFalso({ dados, contasPorDia: porDia(dados.contas), contaAberta: aluguel });
+        const calendario = calendarioFalso({ dados, contas: dados.contas, contaAberta: contaNaTela(aluguel, hoje) });
         falsos.calendario = calendario;
         renderizar();
 
@@ -154,7 +154,7 @@ describe("CalendarioPage", () => {
         await userEvent.click(caixa.getByRole("button", { name: "Paguei" }));
 
         expect(calendario.abrirConta).toHaveBeenCalledWith(null);
-        expect(calendario.pedirBaixa).toHaveBeenCalledWith(aluguel);
+        expect(calendario.pedirBaixa).toHaveBeenCalledWith(contaNaTela(aluguel, hoje));
     });
 });
 

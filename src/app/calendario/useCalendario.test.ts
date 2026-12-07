@@ -133,17 +133,39 @@ describe("useCalendario", () => {
 
     it("should not show the previous range's accounts while the next one loads or fails", async () => {
         const { result } = await montar();
-        expect(result.current.contasPorDia.size).toBe(1);
+        expect(result.current.diaDe("2026-11-29").contas.length).toBe(1);
 
         fetchMock.mockImplementation(() => new Promise(() => {}));
         act(() => result.current.mover(1));
         expect(result.current.estado).toBe("carregando");
-        expect(result.current.contasPorDia.size).toBe(0);
+        expect(result.current.diaDe("2026-11-29").contas.length).toBe(0);
 
         fetchMock.mockImplementation(async () => ({ ok: false, status: 500, json: async () => ({}) }) as never);
         act(() => result.current.mover(1));
         await waitFor(() => expect(result.current.estado).toBe("erro"));
-        expect(result.current.contasPorDia.size).toBe(0);
+        expect(result.current.diaDe("2026-11-29").contas.length).toBe(0);
+    });
+
+    it("should show the error when reloading the same range fails, not the old data as current", async () => {
+        const { result, rerender } = await montar();
+
+        fetchMock.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }) as never);
+        lancamento.versao = 1;
+        rerender();
+
+        await waitFor(() => expect(result.current.estado).toBe("erro"));
+        expect(result.current.diaDe("2026-11-29").contas).toEqual([]);
+    });
+
+    it("should follow the turn of the day while the page stays open", async () => {
+        const { result, rerender } = await montar();
+        expect(result.current.hoje).toBe("2026-12-15");
+
+        vi.setSystemTime(new Date(2026, 11, 16, 0, 5));
+        rerender();
+
+        expect(result.current.hoje).toBe("2026-12-16");
+        expect(result.current.referencia).toBe("2026-12-15");
     });
 
     it("should show the error and retry the same request", async () => {
@@ -182,7 +204,7 @@ describe("useCalendario", () => {
         expect(result.current.referencia).toBe("2026-11-01");
         await waitFor(() => expect(result.current.estado).toBe("pronto"));
 
-        expect(result.current.contasDoDia.map((c) => c.descricao)).toEqual(["Internet"]);
+        expect(result.current.diaSelecionado.contas.map((c) => c.descricao)).toEqual(["Internet"]);
     });
 
     it("should go back to the selected day tab when a day is picked", async () => {
@@ -215,7 +237,7 @@ describe("useCalendario", () => {
 
     it("should close the view and open the edit form as a pending entry", async () => {
         const { result } = await montar();
-        const conta = result.current.dados!.contas[0];
+        const conta = result.current.diaDe("2026-11-29").contas[0];
 
         act(() => result.current.abrirConta(conta));
         act(() => result.current.editar(conta));

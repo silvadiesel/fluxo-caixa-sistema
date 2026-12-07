@@ -3,15 +3,13 @@
 import { createContext, useContext, useEffect, useRef } from "react";
 import type { DayButtonProps, DayProps } from "react-day-picker";
 import { cn } from "@/lib/utils";
-import type { ContaCalendario } from "@/lib/types/calendario.types";
 import { plural } from "@/lib/utils/resumoUtils";
-import { CORES, situacao, totaisDoDia, valorCurto, type Situacao } from "../calendarioUtils";
+import { CORES, valorCurto, type ContaNaTela, type DiaCalendario, type Situacao } from "../calendarioUtils";
 
 type ContextoMes = {
-    hoje: string;
-    contasPorDia: Map<string, ContaCalendario[]>;
+    diaDe(data: string): DiaCalendario;
     onSelecionarDia(data: string): void;
-    onAbrirConta(conta: ContaCalendario): void;
+    onAbrirConta(conta: ContaNaTela): void;
 };
 
 // O react-day-picker monta a célula; as contas e os cliques chegam por aqui.
@@ -37,10 +35,9 @@ function Etiqueta({ situacao: s, titulo, valor, texto, onClick }: {
 
 /** O `Day` do `Calendar`: o número (botão do react-day-picker) e, ao lado, as etiquetas das contas. */
 export function CelulaDia({ day, modifiers, children, className, ...props }: DayProps) {
-    const { hoje, contasPorDia, onSelecionarDia, onAbrirConta } = useContextoMes();
+    const { diaDe, onSelecionarDia, onAbrirConta } = useContextoMes();
     const data = day.isoDate;
-    const contas = contasPorDia.get(data) ?? [];
-    const totais = totaisDoDia(contas, hoje);
+    const { contas, totais } = diaDe(data);
 
     return (
         <td {...props} className={cn(className, "h-24.5 rounded-[14px] bg-background px-2 py-1.75 align-top xl:h-21",
@@ -51,7 +48,7 @@ export function CelulaDia({ day, modifiers, children, className, ...props }: Day
                 {children}
                 {contas.length <= 2
                     ? contas.map((conta) => (
-                        <Etiqueta key={`${conta.tipo}-${conta.id}`} situacao={situacao(conta, hoje)} titulo={conta.descricao}
+                        <Etiqueta key={`${conta.tipo}-${conta.id}`} situacao={conta.situacao} titulo={conta.descricao}
                             valor={conta.valor} texto={conta.descricao} onClick={() => onAbrirConta(conta)} />
                     ))
                     : (

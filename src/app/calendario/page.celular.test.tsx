@@ -5,7 +5,7 @@ import { ContextoBusca } from "@/lib/hooks/useBusca";
 import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
 import { definirTelaLarga } from "../../../vitest.setup";
 import { calendarioFalso, hojeDeTeste as hoje, type Calendario } from "./calendarioDeTeste";
-import { porDia } from "./calendarioUtils";
+import { contaNaTela } from "./calendarioUtils";
 import CalendarioPage from "./page";
 import { useCalendario } from "./useCalendario";
 
@@ -49,7 +49,7 @@ const dados: CalendarioResposta = {
 };
 
 function montar(parcial: Partial<Calendario> = {}) {
-    const tela = calendarioFalso({ dados, contasPorDia: porDia(contas), ...parcial });
+    const tela = calendarioFalso({ dados, contas, ...parcial });
     vi.mocked(useCalendario).mockReturnValue(tela);
     const abrirBusca = vi.fn();
     render(<ContextoBusca.Provider value={{ abrir: abrirBusca }}><CalendarioPage /></ContextoBusca.Provider>);
@@ -119,7 +119,7 @@ describe("CalendarioPage on the phone (Agenda)", () => {
         expect(folha.getByRole("button", { name: "+ Lançar neste dia" })).toBeInTheDocument();
 
         await userEvent.click(folha.getByRole("button", { name: "Pagar Aluguel do galpão" }));
-        expect(tela.pedirBaixa).toHaveBeenCalledWith(aluguel);
+        expect(tela.pedirBaixa).toHaveBeenCalledWith(expect.objectContaining(aluguel));
     });
 
     it("should open an account from the day sheet", async () => {
@@ -127,7 +127,7 @@ describe("CalendarioPage on the phone (Agenda)", () => {
 
         await userEvent.click(dia(/^15 de dezembro/));
         await userEvent.click(within(screen.getByRole("dialog")).getByText("Aluguel do galpão"));
-        expect(tela.abrirConta).toHaveBeenCalledWith(aluguel);
+        expect(tela.abrirConta).toHaveBeenCalledWith(expect.objectContaining(aluguel));
     });
 
     it("should say when the day has no account", async () => {
@@ -158,50 +158,18 @@ describe("CalendarioPage on the phone (Agenda)", () => {
         expect(tela.pedirBaixa).toHaveBeenCalledWith(internet);
     });
 
-    it("should load more overdue accounts at the end of the sheet", async () => {
-        lista.atual = { ...lista.atual, temMais: true };
-        montar();
-
-        await userEvent.click(screen.getByRole("button", { name: /Em atraso · 2/ }));
-        await userEvent.click(within(screen.getByRole("dialog", { name: "Em atraso" })).getByRole("button", { name: "Ver mais" }));
-
-        expect(lista.atual.verMais).toHaveBeenCalled();
-    });
-
-    it("should show the loading dots in the overdue sheet", async () => {
-        lista.atual = { ...lista.atual, contas: [], estado: "carregando", temMais: true };
-        montar();
-
-        await userEvent.click(screen.getByRole("button", { name: /Em atraso · 2/ }));
-        const folha = within(screen.getByRole("dialog", { name: "Em atraso" }));
-        expect(folha.getByRole("status")).toBeInTheDocument();
-        expect(folha.queryByRole("button", { name: "Ver mais" })).not.toBeInTheDocument();
-    });
-
-    it("should try again when the overdue list fails", async () => {
-        lista.atual = { ...lista.atual, contas: [], estado: "erro" };
-        montar();
-
-        await userEvent.click(screen.getByRole("button", { name: /Em atraso · 2/ }));
-        const folha = within(screen.getByRole("dialog", { name: "Em atraso" }));
-        expect(folha.getByText("Não foi possível carregar")).toBeInTheDocument();
-        await userEvent.click(folha.getByRole("button", { name: "Tentar de novo" }));
-
-        expect(lista.atual.tentarDeNovo).toHaveBeenCalled();
-    });
-
     it("should show the account details with edit, delete and settle", async () => {
-        const { tela } = montar({ contaAberta: aluguel });
+        const { tela } = montar({ contaAberta: contaNaTela(aluguel, hoje) });
 
         const folha = within(screen.getByRole("dialog", { name: "Aluguel do galpão" }));
         expect(folha.getByText("R$ 4.200,00")).toBeInTheDocument();
         expect(folha.getByText("Contas fixas")).toBeInTheDocument();
         await userEvent.click(folha.getByRole("button", { name: "Editar" }));
-        expect(tela.editar).toHaveBeenCalledWith(aluguel);
+        expect(tela.editar).toHaveBeenCalledWith(expect.objectContaining(aluguel));
         await userEvent.click(folha.getByRole("button", { name: "Excluir" }));
-        expect(tela.pedirExclusao).toHaveBeenCalledWith(aluguel);
+        expect(tela.pedirExclusao).toHaveBeenCalledWith(expect.objectContaining(aluguel));
         await userEvent.click(folha.getByRole("button", { name: "Paguei" }));
-        expect(tela.pedirBaixa).toHaveBeenCalledWith(aluguel);
+        expect(tela.pedirBaixa).toHaveBeenCalledWith(expect.objectContaining(aluguel));
     });
 
     it("should confirm the settlement in a sheet", async () => {

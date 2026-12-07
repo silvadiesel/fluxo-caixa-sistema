@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
-import { porDia } from "../calendarioUtils";
+import { diaCalendario, diasDoCalendario } from "../calendarioUtils";
 import { VisaoMes } from "./VisaoMes";
 
 const hoje = "2026-12-15";
@@ -26,8 +26,9 @@ const diaCheio = [
 function renderizar(contas: ContaCalendario[], referencia = hoje) {
     const onSelecionarDia = vi.fn();
     const onAbrirConta = vi.fn();
+    const dias = diasDoCalendario(contas, hoje);
     render(
-        <VisaoMes referencia={referencia} hoje={hoje} contasPorDia={porDia(contas)}
+        <VisaoMes referencia={referencia} hoje={hoje} diaDe={(data) => dias.get(data) ?? diaCalendario(data)}
             onSelecionarDia={onSelecionarDia} onAbrirConta={onAbrirConta} />,
     );
     return { onSelecionarDia, onAbrirConta };
@@ -76,7 +77,7 @@ describe("VisaoMes", () => {
 
         await userEvent.click(screen.getByRole("button", { name: "189,90 Internet" }));
 
-        expect(onAbrirConta).toHaveBeenCalledWith(internet);
+        expect(onAbrirConta).toHaveBeenCalledWith(expect.objectContaining(internet));
         expect(onSelecionarDia).not.toHaveBeenCalled();
     });
 

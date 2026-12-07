@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
-import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import { contaNaTela, diaCalendario } from "../calendarioUtils";
 import { PainelLateral } from "./PainelLateral";
 
 const hoje = "2026-12-15";
@@ -18,21 +18,24 @@ function conta(dados: Partial<ContaCalendario>): ContaCalendario {
 const internet = conta({ descricao: "Internet", categoria: "Contas fixas", valor: 189.9 });
 const retifica = conta({ tipo: "receita", descricao: "Retífica de cabeçote (3/3)", categoria: "Serviços", valor: 4340 });
 
-const vencida: ItemLista = {
-    id: 90, descricao: "Internet", categoria: "Contas fixas", valor: 189.9, data: "2026-12-14", status: "pendente", observacoes: "",
-};
+const vencida = contaNaTela(
+    { id: 90, tipo: "despesa", descricao: "Internet", categoria: "Contas fixas", valor: 189.9, data: "2026-12-14", observacoes: "" },
+    hoje,
+);
+
+const dia = (contas: ContaCalendario[], data = hoje) => diaCalendario(data, contas.map((c) => contaNaTela(c, hoje)));
 
 function pendentes(dados: Partial<Parameters<typeof PainelLateral>[0]["pendentes"]> = {}) {
     return {
-        filtro: "todas" as const, setFiltro: vi.fn(), pagina: 1, itens: [vencida], total: 8,
-        anterior: vi.fn(), proxima: vi.fn(), estado: "pronto" as const, ...dados,
+        filtro: "todas" as const, setFiltro: vi.fn(), pagina: 1, contas: [vencida], total: 8, inicio: 1, fim: 5,
+        anterior: vi.fn(), proxima: vi.fn(), tentarDeNovo: vi.fn(), estado: "pronto" as const, ...dados,
     };
 }
 
 function renderizar(props: Partial<Parameters<typeof PainelLateral>[0]> = {}) {
     const handlers = { onAba: vi.fn(), onAbrir: vi.fn(), onBaixar: vi.fn(), onNovo: vi.fn() };
     render(
-        <PainelLateral aba="dia" estado="pronto" hoje={hoje} referencia={hoje} contasDoDia={[internet, retifica]}
+        <PainelLateral aba="dia" estado="pronto" hoje={hoje} referencia={hoje} dia={dia([internet, retifica])}
             pendentes={pendentes()} {...handlers} {...props} />,
     );
     return handlers;
@@ -54,14 +57,14 @@ describe("PainelLateral › Dia selecionado", () => {
     });
 
     it("should say when nothing is pending on the day", () => {
-        renderizar({ contasDoDia: [], referencia: "2026-12-16" });
+        renderizar({ dia: dia([], "2026-12-16"), referencia: "2026-12-16" });
 
         expect(screen.getByRole("heading", { name: "16 de dezembro" })).toBeInTheDocument();
         expect(screen.getByText("Nada pendente neste dia.")).toBeInTheDocument();
     });
 
     it("should show the loading dots, not an empty day, while the calendar loads", () => {
-        renderizar({ estado: "carregando", contasDoDia: [] });
+        renderizar({ estado: "carregando", dia: dia([]) });
 
         expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
         expect(screen.queryByText("Nada pendente neste dia.")).not.toBeInTheDocument();
@@ -69,7 +72,7 @@ describe("PainelLateral › Dia selecionado", () => {
     });
 
     it("should say the calendar failed to load, not that the day is empty", () => {
-        renderizar({ estado: "erro", contasDoDia: [] });
+        renderizar({ estado: "erro", dia: dia([]) });
 
         expect(screen.getByText("Não foi possível carregar")).toBeInTheDocument();
         expect(screen.queryByText("Nada pendente neste dia.")).not.toBeInTheDocument();
@@ -77,7 +80,7 @@ describe("PainelLateral › Dia selecionado", () => {
     });
 
     it("should tell to scroll when the day has more than 3 accounts", () => {
-        renderizar({ contasDoDia: Array.from({ length: 8 }, () => conta({})) });
+        renderizar({ dia: dia(Array.from({ length: 8 }, () => conta({}))) });
 
         expect(screen.getByText("8 contas neste dia · role para ver todas")).toBeInTheDocument();
     });
@@ -86,10 +89,10 @@ describe("PainelLateral › Dia selecionado", () => {
         const { onAbrir, onBaixar, onNovo } = renderizar();
 
         await userEvent.click(screen.getByRole("button", { name: /^Internet/ }));
-        expect(onAbrir).toHaveBeenCalledWith(internet);
+        expect(onAbrir).toHaveBeenCalledWith(expect.objectContaining(internet));
 
         await userEvent.click(screen.getByRole("button", { name: "Recebi Retífica de cabeçote (3/3)" }));
-        expect(onBaixar).toHaveBeenCalledWith(retifica);
+        expect(onBaixar).toHaveBeenCalledWith(expect.objectContaining(retifica));
 
         await userEvent.click(screen.getByRole("button", { name: "Adicionar despesa" }));
         expect(onNovo).toHaveBeenCalledWith("despesa");
@@ -126,14 +129,24 @@ describe("PainelLateral › Todas as pendentes", () => {
     });
 
     it("should say when the filter has no results", () => {
-        renderizar({ aba: "pendentes", pendentes: pendentes({ filtro: "futuras", itens: [], total: 0 }) });
+        renderizar({ aba: "pendentes", pendentes: pendentes({ filtro: "futuras", contas: [], total: 0 }) });
 
         expect(screen.getByText("Nenhuma despesa pendente com esse filtro.")).toBeInTheDocument();
     });
 
     it("should show the loading dots while the list loads", () => {
-        renderizar({ aba: "pendentes", pendentes: pendentes({ estado: "carregando", itens: [], total: 0 }) });
+        renderizar({ aba: "pendentes", pendentes: pendentes({ estado: "carregando", contas: [], total: 0 }) });
 
         expect(within(screen.getByRole("tabpanel")).getByRole("status")).toBeInTheDocument();
+    });
+
+    it("should try again when the list fails to load", async () => {
+        const lista = pendentes({ estado: "erro", contas: [], total: 0 });
+        renderizar({ aba: "pendentes", pendentes: lista });
+
+        expect(screen.getByText("Não foi possível carregar")).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+
+        expect(lista.tentarDeNovo).toHaveBeenCalled();
     });
 });

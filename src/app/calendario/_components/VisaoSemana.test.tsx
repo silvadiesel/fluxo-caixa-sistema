@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
-import { porDia } from "../calendarioUtils";
+import { diaCalendario, diasDaSemana, diasDoCalendario } from "../calendarioUtils";
 import { VisaoSemana } from "./VisaoSemana";
 
 const hoje = "2026-12-15";
@@ -21,7 +21,9 @@ const frete = conta({ descricao: "Frete de peças", valor: 340, data: "2026-12-1
 
 function renderizar(contas: ContaCalendario[], referencia = hoje) {
     const handlers = { onSelecionarDia: vi.fn(), onAbrirConta: vi.fn() };
-    render(<VisaoSemana referencia={referencia} hoje={hoje} contasPorDia={porDia(contas)} {...handlers} />);
+    const dias = diasDoCalendario(contas, hoje);
+    const semana = diasDaSemana(referencia, (data) => dias.get(data) ?? diaCalendario(data));
+    render(<VisaoSemana referencia={referencia} hoje={hoje} semana={semana} {...handlers} />);
     return handlers;
 }
 
@@ -68,7 +70,7 @@ describe("VisaoSemana", () => {
         const { onSelecionarDia, onAbrirConta } = renderizar([internet]);
 
         await userEvent.click(screen.getByRole("button", { name: /^Internet/ }));
-        expect(onAbrirConta).toHaveBeenCalledWith(internet);
+        expect(onAbrirConta).toHaveBeenCalledWith(expect.objectContaining(internet));
         expect(onSelecionarDia).not.toHaveBeenCalled();
 
         await userEvent.click(screen.getByRole("button", { name: /16 de dezembro/ }));

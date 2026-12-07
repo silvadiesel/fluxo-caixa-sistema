@@ -1,28 +1,24 @@
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import { MobileEntryRow } from "@/components/lancamento/lista/celular/MobileEntryRow";
 import { cn } from "@/lib/utils";
-import type { ContaCalendario } from "@/lib/types/calendario.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
-import { diaCurto, situacao, totaisDoDia } from "../../calendarioUtils";
-import { dinheiroDaConta } from "../LinhaConta";
+import { diaCurto, dinheiroDaConta, type ContaNaTela, type DiaCalendario } from "../../calendarioUtils";
 
 type FolhaDiaProps = {
-    data: string;
+    dia: DiaCalendario;
     hoje: string;
-    contas: ContaCalendario[];
     onOpenChange(aberta: boolean): void;
-    onAbrirConta(conta: ContaCalendario): void;
-    onBaixar(conta: ContaCalendario): void;
+    onAbrirConta(conta: ContaNaTela): void;
+    onBaixar(conta: ContaNaTela): void;
     onLancar(): void;
 };
 
 const total = "flex-1 rounded-[14px] px-3 py-2 text-[11.5px] font-bold text-[#55607a]";
 const valorTotal = "block font-titulo text-[15px] font-extrabold text-foreground tabular-nums";
 
-function linhaDaConta(conta: ContaCalendario, hoje: string) {
+function linhaDaConta(conta: ContaNaTela) {
     const receita = conta.tipo === "receita";
-    const s = situacao(conta, hoje);
-    const emAtraso = s === "vencida" || s === "atrasada";
+    const { emAtraso } = conta;
     return {
         circulo: {
             estado: emAtraso ? "atrasada" as const : "pendente" as const,
@@ -36,8 +32,7 @@ function linhaDaConta(conta: ContaCalendario, hoje: string) {
 }
 
 /** A folha que abre ao tocar num dia da Agenda. */
-export function FolhaDia({ data, hoje, contas, onOpenChange, onAbrirConta, onBaixar, onLancar }: FolhaDiaProps) {
-    const { aPagar, aReceber } = totaisDoDia(contas, hoje);
+export function FolhaDia({ dia: { data, contas, totais: { aPagar, aReceber } }, hoje, onOpenChange, onAbrirConta, onBaixar, onLancar }: FolhaDiaProps) {
 
     return (
         <Folha open onOpenChange={onOpenChange} titulo={`${diaCurto(data, hoje)}${data === hoje ? " · hoje" : ""}`}
@@ -59,7 +54,7 @@ export function FolhaDia({ data, hoje, contas, onOpenChange, onAbrirConta, onBai
                         </div>
                         <ul>
                             {contas.map((conta) => {
-                                const { circulo, ...linha } = linhaDaConta(conta, hoje);
+                                const { circulo, ...linha } = linhaDaConta(conta);
                                 return (
                                     <MobileEntryRow key={`${conta.tipo}-${conta.id}`} {...linha}
                                         circulo={{ ...circulo, onBaixar: () => onBaixar(conta) }}

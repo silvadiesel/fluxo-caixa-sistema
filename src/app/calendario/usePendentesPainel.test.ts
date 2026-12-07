@@ -9,10 +9,12 @@ const item: ItemLista = {
     id: 7, descricao: "Internet", categoria: "Contas", valor: 189.9, data: "2026-12-14", status: "pendente", observacoes: "",
 };
 
-const fetchMock = vi.fn<(url: string) => Promise<unknown>>(async () => ({
+const respostaPadrao = async () => ({
     ok: true,
     json: async () => ({ data: [item], meta: { page: 1, pageSize: 5, total: 8 }, dias: {} }),
-}));
+});
+
+const fetchMock = vi.fn<(url: string) => Promise<unknown>>(respostaPadrao);
 
 function ultimaBusca() {
     const url = new URL(fetchMock.mock.calls.at(-1)![0], "http://localhost");
@@ -23,6 +25,7 @@ const base = { status: "pendente", ordem: "antigas", pageSize: "5" };
 
 beforeEach(() => {
     fetchMock.mockClear();
+    fetchMock.mockImplementation(respostaPadrao);
     vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -43,8 +46,11 @@ describe("usePendentesPainel", () => {
         const { result } = await montar();
 
         expect(ultimaBusca()).toEqual({ caminho: "/api/despesaApi", params: { ...base, page: "1" } });
-        expect(result.current.itens).toEqual([item]);
+        expect(result.current.contas).toEqual([expect.objectContaining({
+            id: 7, tipo: "despesa", descricao: "Internet", situacao: "vencida", textoPrazo: "Vencida · 1 dia de atraso",
+        })]);
         expect(result.current.total).toBe(8);
+        expect([result.current.inicio, result.current.fim]).toEqual([1, 5]);
     });
 
     it("should request the URL of each filter", async () => {
@@ -101,7 +107,7 @@ describe("usePendentesPainel", () => {
 
         await waitFor(() => expect(result.current.pagina).toBe(1));
         await waitFor(() => expect(result.current.estado).toBe("pronto"));
-        expect(result.current.itens).toEqual([item]);
+        expect(result.current.contas.map((c) => c.id)).toEqual([item.id]);
         expect(result.current.total).toBe(5);
     });
 
@@ -125,7 +131,39 @@ describe("usePendentesPainel", () => {
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
         expect(result.current.estado).toBe("pronto");
-        expect(result.current.itens).toEqual([item]);
+        expect(result.current.contas.map((c) => c.id)).toEqual([item.id]);
+    });
+
+    it("should go back a page when a settlement lands between the count and the page query", async () => {
+        const { result, rerender } = await montar();
+        act(() => result.current.proxima());
+        await waitFor(() => expect(result.current.pagina).toBe(2));
+
+        // A contagem ainda vê 6 (a página 2 existiria), mas a página já veio vazia.
+        fetchMock.mockImplementation(async (url: string) => {
+            const pagina = new URL(url, "http://localhost").searchParams.get("page");
+            return {
+                ok: true,
+                json: async () => ({ data: pagina === "1" ? [item] : [], meta: { page: Number(pagina), pageSize: 5, total: 6 }, dias: {} }),
+            };
+        });
+        rerender({ versao: 1, aberta: true });
+
+        await waitFor(() => expect(result.current.pagina).toBe(1));
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+    });
+
+    it("should show the error when the reload fails, and try again", async () => {
+        const { result, rerender } = await montar();
+
+        fetchMock.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }));
+        rerender({ versao: 1, aberta: true });
+        await waitFor(() => expect(result.current.estado).toBe("erro"));
+
+        act(() => result.current.tentarDeNovo());
+
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+        expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
     it("should fetch again when versao changes", async () => {
