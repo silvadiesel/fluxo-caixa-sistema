@@ -127,7 +127,7 @@ describe("useRelatorio", () => {
     it("should confirm every successful generation", async () => {
         const { result } = renderHook(() => useRelatorio());
         await waitFor(() => expect(avisos.avisoOk).toHaveBeenCalledTimes(1));
-        expect(avisos.avisoOk).toHaveBeenCalledWith("Relatório gerado com sucesso!");
+        expect(avisos.avisoOk).toHaveBeenCalledWith("Relatório gerado com sucesso!", expect.anything());
 
         act(() => result.current.escolherPeriodo("ano"));
         await waitFor(() => expect(avisos.avisoOk).toHaveBeenCalledTimes(2));
@@ -147,6 +147,18 @@ describe("useRelatorio", () => {
         act(() => result.current.tentarDeNovo());
         await waitFor(() => expect(result.current.estado).toBe("pronto"));
         expect(urls()[1]).toBe(urls()[0]);
+    });
+
+    it("should replace the error warning when the retry works", async () => {
+        api.falhar = true;
+        const { result } = renderHook(() => useRelatorio());
+        await waitFor(() => expect(result.current.estado).toBe("erro"));
+        const { id } = avisos.avisoErro.mock.calls[0][1] as { id: string };
+
+        api.falhar = false;
+        act(() => result.current.tentarDeNovo());
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+        expect(avisos.avisoOk).toHaveBeenCalledWith("Relatório gerado com sucesso!", { id });
     });
 
     it("should retry from the warning action", async () => {

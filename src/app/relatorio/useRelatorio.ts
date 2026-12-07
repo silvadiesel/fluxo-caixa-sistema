@@ -61,7 +61,8 @@ export function useRelatorio() {
                 if (controller.signal.aborted) return;
                 setDados({ ...resultado, periodo: consulta });
                 setEstado("pronto");
-                avisoOk("Relatório gerado com sucesso!");
+                // Mesmo id do aviso de erro: depois de um "Tentar de novo" que deu certo, o erro sai da tela.
+                avisoOk("Relatório gerado com sucesso!", { id: "gerar-relatorio" });
             } catch {
                 if (controller.signal.aborted) return;
                 setEstado("erro");
