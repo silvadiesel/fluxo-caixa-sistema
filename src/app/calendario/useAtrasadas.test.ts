@@ -73,6 +73,30 @@ describe("useAtrasadas", () => {
         await waitFor(() => expect(urls().at(-1)).toContain("limite=20"));
     });
 
+    it("should show only the first 20 while it reloads after opening again", async () => {
+        const { result, rerender } = montar();
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+        act(() => result.current.verMais());
+        await waitFor(() => expect(result.current.contas).toHaveLength(40));
+
+        fetchMock.mockImplementationOnce(() => new Promise(() => {}));
+        rerender({ versao: 0, aberta: false });
+        rerender({ versao: 0, aberta: true });
+
+        expect(result.current.contas).toHaveLength(20);
+    });
+
+    it("should show the error when the list fails after opening again", async () => {
+        const { result, rerender } = montar();
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+
+        fetchMock.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }));
+        rerender({ versao: 0, aberta: false });
+        rerender({ versao: 0, aberta: true });
+
+        await waitFor(() => expect(result.current.estado).toBe("erro"));
+    });
+
     it("should reload when data changes elsewhere, keeping the list on screen", async () => {
         const { result, rerender } = montar();
         await waitFor(() => expect(result.current.estado).toBe("pronto"));
