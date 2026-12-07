@@ -19,12 +19,12 @@ export function VisaoSemana({ referencia, hoje, contasPorDia, onSelecionarDia, o
     const dias = Array.from({ length: 7 }, (_, i) => domingo.add(i, "day").format("YYYY-MM-DD"));
 
     return (
-        <ul className="grid grid-cols-7 gap-2">
+        <ul className="grid grid-cols-7 gap-2 xl:min-h-107.5 xl:flex-1">
             {dias.map((data, i) => {
                 const contas = contasPorDia.get(data) ?? [];
                 const totais = totaisDoDia(contas, hoje);
                 return (
-                    <li key={data} className={cn("flex h-107.5 min-w-0 flex-col gap-1.5 rounded-2xl bg-background p-2.5",
+                    <li key={data} className={cn("flex h-107.5 min-w-0 flex-col xl:h-auto gap-1.5 rounded-2xl bg-background p-1.5 2xl:p-2.5",
                         data === referencia && "ring-[2.5px] ring-foreground ring-inset")}>
                         <button type="button" onClick={() => onSelecionarDia(data)}
                             aria-label={`${diaDaSemana(data)}, ${tituloDoDia(data, "")}`}
@@ -43,10 +43,11 @@ export function VisaoSemana({ referencia, hoje, contasPorDia, onSelecionarDia, o
                                 const s = situacao(conta, hoje);
                                 return (
                                     <button key={`${conta.tipo}-${conta.id}`} type="button" onClick={() => onAbrirConta(conta)}
-                                        className={cn("cursor-pointer rounded-[11px] px-2.25 py-1.75 text-left text-xs leading-tight font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        className={cn("@container cursor-pointer rounded-[11px] px-1.5 py-1.75 2xl:px-2.25 text-left text-xs leading-tight font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                             CORES[s].etiqueta)}>
                                         <span title={conta.descricao} className="block truncate">{conta.descricao}</span>
-                                        <b className="mt-px block font-titulo text-[13px] font-extrabold whitespace-nowrap tabular-nums">
+                                        {/* A fonte acompanha a largura da etiqueta para o valor nunca ser cortado nas colunas estreitas. */}
+                                        <b className="mt-px block font-titulo text-[clamp(10px,17cqi,13px)] font-extrabold whitespace-nowrap tabular-nums">
                                             {conta.tipo === "receita" ? "+" : "−"} {formatarValor(conta.valor)}
                                         </b>
                                         {(s === "vencida" || s === "atrasada") && (

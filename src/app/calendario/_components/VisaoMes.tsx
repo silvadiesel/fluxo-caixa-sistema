@@ -32,13 +32,13 @@ export function VisaoMes({ referencia, hoje, contasPorDia, onSelecionarDia, onAb
                 modifiers={{ selecionado: paraData(referencia) }}
                 formatters={{ formatWeekdayName: (dia) => DIAS_DA_SEMANA[dia.getDay()] }}
                 components={{ Day: CelulaDia, DayButton: NumeroDia }}
-                className="w-full bg-transparent p-0"
+                className="w-full bg-transparent p-0 xl:min-h-0 xl:flex-1"
                 classNames={{
-                    root: "w-full",
-                    months: "flex",
+                    root: "w-full xl:flex xl:flex-col",
+                    months: "flex xl:flex-1",
                     month: "flex w-full flex-col",
                     month_caption: "sr-only",
-                    month_grid: "-my-1.5 w-full table-fixed border-separate border-spacing-1.5",
+                    month_grid: "-my-1.5 w-full table-fixed border-separate border-spacing-1.5 xl:flex-1",
                     weekdays: "",
                     weekday: "px-1 pb-0.5 text-left text-[11px] font-extrabold tracking-[0.07em] text-muted-foreground uppercase",
                     week: "",

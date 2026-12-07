@@ -27,15 +27,15 @@ export function BlocosCalendario({ totais, erro }: BlocosCalendarioProps) {
     ];
 
     return (
-        <section aria-label="Totais" className="flex gap-3.5">
+        <section aria-label="Totais" className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
             {blocos.map(({ titulo, cor, valor, texto }) => (
-                <div key={titulo} className={cn("min-w-0 flex-1 rounded-[22px] px-4.5 py-3.5", cor)}>
+                <div key={titulo} className={cn("min-w-0 rounded-[22px] px-4.5 py-3.5", cor)}>
                     <h2 className="truncate text-[11.5px] font-extrabold tracking-[0.07em] uppercase opacity-70" title={titulo}>{titulo}</h2>
                     <p className="mt-1 font-titulo text-[21px] font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums">
                         {valor !== undefined ? moeda(valor) : erro ? "—" : <LoadingDots />}
                     </p>
                     {/* O espaço fixo segura a altura do bloco enquanto carrega. */}
-                    <p className="truncate text-[12.5px] font-semibold opacity-70">{totais ? texto : " "}</p>
+                    <p className="truncate text-[12.5px] font-semibold opacity-70" title={totais ? texto || undefined : undefined}>{totais ? texto : " "}</p>
                 </div>
             ))}
         </section>

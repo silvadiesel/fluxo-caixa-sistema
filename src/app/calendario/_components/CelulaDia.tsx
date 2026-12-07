@@ -43,10 +43,11 @@ export function CelulaDia({ day, modifiers, children, className, ...props }: Day
     const totais = totaisDoDia(contas, hoje);
 
     return (
-        <td {...props} className={cn(className, "h-24.5 rounded-[14px] bg-background px-2 py-1.75 align-top",
+        <td {...props} className={cn(className, "h-24.5 rounded-[14px] bg-background px-2 py-1.75 align-top xl:h-21",
             modifiers.outside && "opacity-45", modifiers.selecionado && "ring-[2.5px] ring-foreground ring-inset")}>
-            {/* 98px da célula menos o padding: a altura não muda com ou sem contas. */}
-            <div className="flex h-21 min-w-0 flex-col gap-0.75 overflow-hidden">
+            {/* 98px da célula menos o padding: a altura não muda com ou sem contas. De 1280px para cima as semanas
+                dividem a altura do calendário, e a célula de tabela usa o `h-21` como mínimo. */}
+            <div className="flex h-21 min-w-0 flex-col gap-0.75 overflow-hidden xl:h-auto">
                 {children}
                 {contas.length <= 2
                     ? contas.map((conta) => (
