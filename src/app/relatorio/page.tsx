@@ -54,8 +54,9 @@ function ConteudoComputador({ tela, dados }: { tela: Tela; dados: NonNullable<Te
     return (
         <>
             <TotaisRelatorio dre={dados.dre} indicadores={dados.indicadores} comparacao={tela.comparacao} />
+            {/* Metade para cada lado até 1536px: com 5 de 12, os valores da Evolução Mensal não cabem a 1280–1440px. */}
             <div className="grid gap-3.5 xl:grid-cols-12">
-                <section aria-labelledby="dre-titulo" className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-7">
+                <section aria-labelledby="dre-titulo" className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-6 2xl:col-span-7">
                     <h2 id="dre-titulo" className="mb-0.5 font-titulo text-[17px] font-extrabold tracking-[-0.02em]">Demonstrativo de Resultado (DRE)</h2>
                     <p className="mb-1.5 text-[12.5px] font-semibold text-muted-foreground">
                         Estrutura completa do resultado financeiro. Clique num grupo para abrir ou fechar.
@@ -75,7 +76,7 @@ function ConteudoComputador({ tela, dados }: { tela: Tela; dados: NonNullable<Te
                 </section>
                 {/* A coluna fica do tamanho do conteúdo e acompanha a rolagem de um DRE longo. Só gruda quando cabe
                     inteira na altura da tela; senão a Evolução Mensal ficaria escondida embaixo. */}
-                <div className="flex min-w-0 flex-col gap-3.5 xl:col-span-5 xl:self-start xl:[@media(min-height:920px)]:sticky xl:[@media(min-height:920px)]:top-3.5">
+                <div className="flex min-w-0 flex-col gap-3.5 xl:col-span-6 xl:self-start 2xl:col-span-5 xl:[@media(min-height:920px)]:sticky xl:[@media(min-height:920px)]:top-3.5">
                     <IndicadoresCard indicadores={dados.indicadores} receitaLiquida={dados.dre.receitaLiquida} />
                     <EvolucaoFinanceira meses={dados.evolucaoMensal} />
                     <EvolucaoMensal meses={dados.evolucaoMensal} />

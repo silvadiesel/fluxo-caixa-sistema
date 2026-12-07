@@ -482,7 +482,7 @@ Mockup: [`relatorios.html`](relatorios.html), com cinco abas: a tela, o calendá
 
 1. Cabeçalho: título e subtítulo, botões de período, busca global, Exportar PDF.
 2. Os quatro blocos de totais.
-3. Duas colunas: à esquerda o DRE; à direita Indicadores de Performance, Evolução Financeira e Evolução Mensal.
+3. Duas colunas: à esquerda o DRE; à direita Indicadores de Performance, Evolução Financeira e Evolução Mensal. De 1280 a 1535px as duas dividem a largura ao meio, para os valores da Evolução Mensal caberem; a partir de 1536px o DRE fica mais largo (7 de 12 partes). Abaixo de 1280px a coluna da direita vai para baixo do DRE.
 4. "De cada R$ 100 que entraram", por último, porque é o dado menos importante.
 
 ### DRE
