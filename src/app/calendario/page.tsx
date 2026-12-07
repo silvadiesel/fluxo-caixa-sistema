@@ -8,7 +8,11 @@ import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { BlocosCalendario } from "./_components/BlocosCalendario";
 import { CalendarioHeader } from "./_components/CalendarioHeader";
 import { PainelLateral } from "./_components/PainelLateral";
+import { MesPequeno } from "./_components/MesPequeno";
+import { VisaoDia } from "./_components/VisaoDia";
+import { VisaoLista } from "./_components/VisaoLista";
 import { VisaoMes } from "./_components/VisaoMes";
+import { VisaoSemana } from "./_components/VisaoSemana";
 import { VisualizacaoConta } from "./_components/VisualizacaoConta";
 import { contaParaItem } from "./calendarioUtils";
 import { useCalendario } from "./useCalendario";
@@ -43,7 +47,8 @@ function CalendarioTela() {
           <AreaPrincipal tela={tela} />
         </section>
         {tela.visao === "dia" ? (
-          <section className="rounded-bloco bg-card p-5.5 text-sm font-semibold text-muted-foreground ring-1 ring-border">Em breve</section>
+          <MesPequeno referencia={tela.referencia} hoje={tela.hoje} contasPorDia={tela.contasPorDia}
+            onSelecionarDia={tela.selecionarDia} />
         ) : (
           <PainelLateral aba={tela.aba} onAba={tela.setAba} hoje={tela.hoje} referencia={tela.referencia}
             contasDoDia={tela.contasDoDia} pendentes={pendentes} onAbrir={tela.abrirConta}
@@ -82,11 +87,19 @@ function AreaPrincipal({ tela }: { tela: Tela }) {
   if (tela.estado === "carregando") {
     return <div className="grid min-h-60 place-items-center text-muted-foreground"><LoadingDots /></div>;
   }
-  if (tela.visao === "mes") {
-    return (
-      <VisaoMes referencia={tela.referencia} hoje={tela.hoje} contasPorDia={tela.contasPorDia}
-        onSelecionarDia={tela.selecionarDia} onAbrirConta={tela.abrirConta} />
-    );
+  const { visao, referencia, hoje, contasPorDia, selecionarDia, abrirConta, pedirBaixa } = tela;
+  if (visao === "semana") {
+    return <VisaoSemana referencia={referencia} hoje={hoje} contasPorDia={contasPorDia}
+      onSelecionarDia={selecionarDia} onAbrirConta={abrirConta} />;
   }
-  return <p className="py-6 text-sm font-semibold text-muted-foreground">Em breve</p>;
+  if (visao === "dia") {
+    return <VisaoDia referencia={referencia} hoje={hoje} contas={tela.contasDoDia}
+      onAbrirConta={abrirConta} onBaixar={pedirBaixa} onNovo={tela.novo} />;
+  }
+  if (visao === "lista") {
+    return <VisaoLista referencia={referencia} hoje={hoje} contasPorDia={contasPorDia}
+      onAbrirConta={abrirConta} onBaixar={pedirBaixa} />;
+  }
+  return <VisaoMes referencia={referencia} hoje={hoje} contasPorDia={contasPorDia}
+    onSelecionarDia={selecionarDia} onAbrirConta={abrirConta} />;
 }
