@@ -71,13 +71,18 @@ export interface CategoriaDetalhada {
 export interface RelatorioPayload {
   success: boolean;
   periodo: {
-    tipo: string;
+    tipo: PeriodoPreset;
     dataInicial: string;
     dataFinal: string;
   };
   dre: DREDetalhado;
   indicadores: Indicadores;
   evolucaoMensal: EvolucaoMensalItem[];
+  comparacao: {
+    receitaLiquidaAnterior: number;
+    dataInicial: string;
+    dataFinal: string;
+  };
   topReceitas?: TopCategoriaItem[];
   topDespesas?: TopCategoriaItem[];
   detalhamento?: {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mesesAnteriores } from "./resumoUtils";
 import {
     ehUmMes, limitesDoPeriodo, mesVizinho, mesesDoIntervalo, periodoAnterior,
-    periodoDaUrl, tituloPeriodo, tituloPeriodoCurto,
+    periodoAnteriorDoRelatorio, periodoDaUrl, tituloPeriodo, tituloPeriodoCurto,
 } from "./periodo";
 
 describe("period titles", () => {
@@ -97,5 +97,19 @@ describe("limitesDoPeriodo", () => {
         expect(limitesDoPeriodo("2026-11", "2026-11").dataFinal).toBe("2026-11-30");
         expect(limitesDoPeriodo("2026-01", "2026-02").dataFinal).toBe("2026-02-28");
         expect(limitesDoPeriodo("2028-02", "2028-02").dataFinal).toBe("2028-02-29");
+    });
+});
+
+describe("periodoAnteriorDoRelatorio", () => {
+    it.each([
+        ["2026-12-01", "2026-12-31", "2026-11-01", "2026-11-30"],
+        ["2026-03-01", "2026-03-31", "2026-02-01", "2026-02-28"],
+        ["2026-10-01", "2026-12-31", "2026-07-01", "2026-09-30"],
+        ["2026-01-01", "2026-12-31", "2025-01-01", "2025-12-31"],
+        ["2026-12-05", "2026-12-12", "2026-11-27", "2026-12-04"],
+        ["2026-12-28", "2027-01-03", "2026-12-21", "2026-12-27"],
+        ["2026-12-07", "2026-12-07", "2026-12-06", "2026-12-06"],
+    ])("should compare %s through %s with %s through %s", (inicial, final, dataInicial, dataFinal) => {
+        expect(periodoAnteriorDoRelatorio(inicial, final)).toEqual({ dataInicial, dataFinal });
     });
 });
