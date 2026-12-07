@@ -10,7 +10,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aplicada (PR `feat/despesas`, computador, tablet e celular) |
 | Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
 | Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aplicada (PR `feat/relatorios`, computador, tablet e celular) |
-| Calendário (quatro visões, visualização e modais) | [`calendario.html`](calendario.html) | Aprovada em mockup |
+| Calendário (visões, visualização e modais) | [`calendario.html`](calendario.html) | Aplicada (PR `feat/calendario`, computador, tablet e celular) |
 | Configurações (categorias, grupos do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aprovada em mockup |
 | Avisos de ok e erro (toast) e erros de preenchimento | [`avisos.html`](avisos.html) | Aprovado em mockup (opção A) |
 | Modal de exclusão (um só para o sistema todo) | [`modais-de-exclusao.html`](modais-de-exclusao.html) | Aprovado em mockup |
@@ -298,7 +298,7 @@ Mockup: [`calendario.html`](calendario.html). É a tela que os usuários mais us
 No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para selecionar um dia cheio, clique no número do dia.
 
 ```
-┌────────┐  Calendário [‹ Dezembro 2026 ›] [Hoje] [Mês|Semana|Dia|Lista]   [ Buscar em tudo… ]
+┌────────┐  Calendário [‹ Dezembro 2026 ›] [Hoje] [Mês|Semana|Lista]   [ Buscar em tudo… ]
 │ menu   │  ┌ VENCIDAS ┐┌ PRÓXIMAS (7 DIAS) ┐┌ TOTAL DO MÊS ┐┌ A RECEBER NO MÊS ┐
 │        │  └──────────┘└───────────────────┘└──────────────┘└──────────────────┘
 │        │  ┌ dom seg ter qua qui sex sáb ─────────────┐┌ [Dia selecionado|Todas as pendentes] ┐
@@ -306,7 +306,7 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 │        │  │  6   7   8   9  10  11  12               ││ [A pagar R$] [A receber R$]           │
 │        │  │ 13  14 (15) 16  17  18  19               ││ • conta ............ − R$   [Paguei]  │
 │        │  │ 20  21  22  23  24  25  26               ││ • conta ............ + R$   [Recebi]  │
-│        │  │ 27  28  29  30  31   1   2               ││ [+ Despesa neste dia][+ Receita…]     │
+│        │  │ 27  28  29  30  31   1   2               ││ [+ Adicionar despesa][+ Adicionar…]   │
 └────────┘  └──────────────────────────────────────────┘└───────────────────────────────────────┘
 ```
 
@@ -319,7 +319,7 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 | Card Próximas (7 dias) | Bloco amarelo no topo |
 | Card Total de Despesas do Mês (pendentes do mês atual) | Bloco neutro no topo |
 | Calendário com despesas pendentes e receitas pendentes | Mesmos dados: despesa em coral, receita em lima |
-| Visões Mês, Semana, Dia e Lista | Botões lado a lado ao lado do título |
+| Visões Mês, Semana, Dia e Lista | Mês, Semana e Lista, em botões lado a lado ao lado do título. A visão Dia saiu (decisão de 07/12/2026): o dia é visto no painel "Dia selecionado" |
 | Setas de anterior e próximo, botão Hoje | Pílula com setas e botão "Hoje" |
 | "+ mais" quando o dia tem muitas contas | Resumo por tipo (ver "Dia cheio") |
 | Clicar numa conta abre uma caixa com tipo, título, data, categoria, status, valor e observações | Abre a visualização (ver abaixo), com os mesmos dados |
@@ -331,18 +331,17 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 - **Bloco "A receber no mês"** no topo: total e quantidade de receitas pendentes, e quantas estão atrasadas.
 - **Painel do dia selecionado**, ao lado do calendário: data, dia da semana, total a pagar e a receber do dia, e as contas do dia.
 - **"Paguei" e "Recebi"** em cada conta, para dar baixa sem sair do Calendário, com confirmação (ver "Dar baixa").
-- **"Despesa neste dia" e "Receita neste dia"**: abrem o modal de cadastro com a data já preenchida com o dia selecionado. No mockup o campo de data fica destacado e com o selo "já preenchida".
+- **"Adicionar despesa" e "Adicionar receita"** (no mockup, "Despesa neste dia" e "Receita neste dia"; renomeados em 07/12/2026): abrem o modal de cadastro com a data já preenchida com o dia selecionado. No mockup o campo de data fica destacado e com o selo "já preenchida".
 - **"Editar"** a partir da visualização da conta.
 
 ### Cabeçalho
 
-Título, pílula de período com setas, botão "Hoje", botões das quatro visões e a busca global.
+Título, pílula de período com setas, botão "Hoje", botões das visões (Mês, Semana e Lista) e a busca global.
 
 | Visão | Texto do período | O que as setas fazem |
 |---|---|---|
 | Mês | "Dezembro 2026" | Mês anterior e seguinte |
 | Semana | "13 – 19 dez 2026" | Uma semana |
-| Dia | "15 de dezembro de 2026" | Um dia |
 | Lista | "Dezembro 2026" | Mês anterior e seguinte |
 
 "Hoje" volta para o dia atual em qualquer visão. No mockup, as setas não trocam de mês (só há dados de dezembro).
@@ -350,13 +349,13 @@ Título, pílula de período com setas, botão "Hoje", botões das quatro visõe
 ### Visão Mês
 
 - Grade de 7 colunas, de domingo a sábado, com os dias do mês anterior e do seguinte esmaecidos.
-- **Todos os dias têm a mesma altura (`98px`), com ou sem contas.** O calendário nunca muda de tamanho.
+- **Todos os dias têm a mesma altura, com ou sem contas.** O calendário nunca muda de tamanho. Decisão de 07/12/2026: de 1280px para cima, o calendário vai até o pé da tela e fica nessa altura; as semanas dividem a altura (mínimo de `84px` por dia, e o que não cabe rola dentro do calendário). Na Semana, as colunas esticam até o pé; na Lista, a lista rola dentro do calendário. Abaixo de 1280px, os dias têm `98px` e a Semana `430px`, como no mockup.
 - Cada conta é uma etiqueta: o valor primeiro, em negrito, e depois o nome, cortado com reticências.
 - **Entrada e saída têm o mesmo tamanho de texto.** Só a cor distingue: coral para despesa, lima para receita.
 - Hoje: número do dia numa pílula escura. Dia selecionado: contorno escuro.
 - Clicar no dia seleciona e atualiza o painel lateral. Clicar numa etiqueta abre a visualização da conta.
 
-**Dia cheio:** com até 2 contas, o dia mostra as etiquetas. Com 3 ou mais, mostra um resumo por tipo no lugar: uma etiqueta coral "4.495 6 despesas" e uma lima "1.140 2 receitas", com o total e a quantidade. As contas aparecem uma a uma no painel lateral.
+**Dia cheio:** com até 2 contas, o dia mostra as etiquetas. Com 3 ou mais, mostra um resumo por tipo no lugar: uma etiqueta coral "4.495 6 despesas" e uma lima "1.140 2 receitas", com o total e a quantidade. As contas aparecem uma a uma no painel lateral. O resumo de despesas fica em coral forte (`#ff8f73`) quando alguma do dia está vencida, e o de receitas em âmbar (`#ffd75e`) quando alguma está atrasada (decisão de 07/12/2026).
 
 ### Visão Semana
 
@@ -370,17 +369,13 @@ Título, pílula de período com setas, botão "Hoje", botões das quatro visõe
 
 ### Visão Dia
 
-- O dia ocupa a área principal: título com a data ("· hoje" quando for o caso) e o dia da semana, os totais a pagar e a receber, e as contas em linhas largas.
-- Cada linha: ícone do tipo, nome, categoria e prazo, valor e botão "Paguei" ou "Recebi".
-- Embaixo, "Despesa neste dia" e "Receita neste dia".
-- No lugar do painel lateral fica um mês pequeno, com um ponto nos dias que têm conta (coral, lima, ou metade de cada), para pular de dia. Hoje tem contorno; o dia aberto fica preenchido.
-- Dia cheio: a página rola.
+Saiu (decisão de 07/12/2026). O mockup tem uma visão Dia, com o dia na área principal e um mês pequeno no lugar do painel; o painel "Dia selecionado" já mostra o mesmo conteúdo ao lado do Mês, da Semana e da Lista.
 
 ### Visão Lista
 
 - Todas as pendentes do mês em sequência, agrupadas por dia.
 - Cabeçalho de cada dia: data, dia da semana ("· hoje" quando for o caso) e o total do dia à direita.
-- As linhas são as mesmas da visão Dia.
+- Cada linha: ícone do tipo, nome, categoria e prazo, valor e botão "Paguei" ou "Recebi".
 - O painel lateral é o mesmo da visão Mês.
 
 ### Painel lateral
@@ -403,7 +398,7 @@ Despesa pendente com data passada é "Vencida"; receita é "Atrasada". O atraso 
 
 - Embaixo da grade do mês há uma legenda com as quatro cores.
 - Na visão Semana, o item em atraso mostra também a palavra "vencida" ou "atrasada" embaixo do valor.
-- Nas linhas (Dia, Lista, painel), o prazo vira "Vencida · 1 dia de atraso" em vermelho-tijolo (`#c2412d`).
+- Nas linhas (Lista e painel), o prazo vira "Vencida · 1 dia de atraso" em vermelho-tijolo (`#c2412d`).
 - A receita atrasada é âmbar, e não um verde mais forte, porque verde forte passaria a ideia de "tudo certo".
 - Descartados: faixa lateral vermelha na etiqueta; selo "!" em círculo escuro antes do nome.
 
@@ -415,17 +410,24 @@ Clicar numa conta em qualquer visão abre primeiro uma caixa só de leitura (lar
 - nome da conta;
 - valor em destaque, em bloco coral ou lima, com o sinal;
 - Data (com o prazo: "1 dia de atraso", "hoje", "em 2 dias"), Categoria, Status e Observações, uma por linha;
-- rodapé com três botões: "Fechar" à esquerda; "Editar" (neutro, com ícone de lápis) e "Paguei" ou "Recebi" (verde, com ícone de confirmação) à direita.
+- rodapé com três botões: "Fechar" à esquerda; "Editar" (neutro, com ícone de lápis) e "Paguei" ou "Recebi" (verde, com ícone de confirmação) à direita. "Paguei" e "Recebi" fecham a visualização e abrem a confirmação de baixa (ver "Dar baixa").
 
 "Editar" fecha a visualização e abre o modal de edição preenchido. Abrir a edição direto no clique foi descartado.
 
 ### Dar baixa
 
-- "Paguei" (despesa) ou "Recebi" (receita) troca o rodapé da visualização por uma confirmação: "Confirmar que pagou R$ 189,90?" e, embaixo, "A despesa «Internet» passa para Pago e sai da lista de pendentes." Botões "Voltar" e "Sim, paguei" (ou "Sim, recebi").
-- Ao confirmar: a caixa fecha, a conta sai do calendário (ele só mostra pendentes) e aparece por cerca de 2 segundos um aviso na base da tela: "Despesa marcada como paga" ou "Receita marcada como recebida".
-- "Voltar" retorna aos três botões.
-- Os botões "Paguei" e "Recebi" das linhas (painel lateral, visão Dia, visão Lista) abrem a mesma caixa já na etapa de confirmação.
-- A baixa muda só o status (`pago`); a data do lançamento não muda.
+Decisão de 07/12/2026: a baixa é a mesma de Receitas e Despesas, no lugar da confirmação dentro da visualização que o mockup mostra.
+
+- "Paguei" ou "Recebi" (na visualização ou nas linhas do painel e da Lista) abre o modal "Marcar como paga?" ou "Marcar como recebida?", com a conta, a data da baixa (hoje, e dá para trocar) e "Cancelar" / "Sim, paguei" (ou "Sim, recebi").
+- A data escolhida fica gravada no lançamento.
+- Ao confirmar, a conta sai do calendário (ele só mostra pendentes), os blocos do topo se atualizam e aparece o aviso "Internet marcada como paga" com "Desfazer". "Desfazer" devolve a conta para Pendente, com a data de antes.
+
+### Carregando, erro e vazio
+
+- **Carregando:** três pontinhos nos blocos do topo e no lugar do calendário, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", o mesmo na lista.
+- **Erro:** o aviso de erro com "Tentar de novo" e, no lugar do calendário, "Não foi possível carregar" com o botão "Tentar de novo".
+- **Mês sem pendências:** a grade normal, os blocos em R$ 0,00 e, no painel, "Nada pendente neste dia.". Na Lista, "Nada pendente neste mês.".
+- **Filtro de "Todas as pendentes" sem resultado:** "Nenhuma despesa pendente com esse filtro."
 
 ### Modais
 
@@ -872,17 +874,17 @@ Receitas e Despesas numa tela só. De cima para baixo:
 
 ### Agenda
 
-No celular a Agenda tem **só a visão do mês**. As visões Semana, Dia e Lista do computador não existem aqui: o dia é visto na folha que abre ao tocar, e a lista corrida é a tela de Lançamentos.
+No celular a Agenda tem **só a visão do mês**. As visões Semana e Lista do computador não existem aqui: o dia é visto na folha que abre ao tocar, e a lista corrida é a tela de Lançamentos. Próximas (7 dias), Total de despesas do mês e a lista filtrada de "Todas as pendentes" também ficam só no computador (decisão de 07/12/2026).
 
 | Parte | Conteúdo |
 |---|---|
 | Título | "Agenda" e a lupa |
 | Mês | "Dezembro 2026" centralizado, com uma seta de cada lado |
 | Totais | Três blocos lado a lado, com valores sem centavos: "A pagar" (coral claro), "A receber" (lima) e "Em atraso · 2" (neutro, só aparece se houver atraso) |
-| Grade | Sete colunas (Dom a Sáb), dias com `72px` de altura. Dentro do dia: o número e, embaixo, uma etiqueta com o total a pagar (coral claro) e outra com o total a receber (lima) |
+| Grade | Sete colunas (Dom a Sáb), dias com `84px` de altura (o mockup tinha `72px`; aumentado em 07/12/2026). Dentro do dia: o número e, embaixo, uma etiqueta com o total a pagar (coral claro) e outra com o total a receber (lima) |
 | Legenda | A pagar, A receber, Vencida, Atrasada |
 
-- **Valor abreviado na etiqueta:** a partir de mil, "2,9 mil", "18,6 mil"; abaixo disso, o número inteiro ("980").
+- **Valor abreviado na etiqueta** (decisão de 07/12/2026): abaixo de mil, o número inteiro ("980"); de mil a 99,9 mil, uma casa ("2,9 mil"); de 100 mil a 999 mil, sem casa ("125 mil"); a partir de 1 milhão, uma casa ("1,2 mi").
 - **Hoje:** o número do dia num círculo escuro.
 - **Dias de outro mês:** número em cinza claro, mas as etiquetas aparecem normalmente.
 - **Atraso:** o dia não ganha fundo nem contorno. Só a etiqueta muda de cor: coral forte (`#ff8f73`) para despesa vencida e âmbar (`#ffd75e`) para receita atrasada.
@@ -891,7 +893,7 @@ No celular a Agenda tem **só a visão do mês**. As visões Semana, Dia e Lista
 
 **Tocar em "Em atraso"** abre a lista das atrasadas, cada uma com o botão "Paguei" ou "Recebi".
 
-Dar baixa e abrir uma conta funcionam como em Lançamentos. Depois da baixa, a conta some da Agenda e os totais e as etiquetas se atualizam.
+Dar baixa e abrir uma conta funcionam como em Lançamentos: o detalhe da conta tem a lixeira, o "Editar" e o "Paguei" ou "Recebi". Depois da baixa, a conta some da Agenda e os totais e as etiquetas se atualizam. "A pagar" e "A receber" somam os dias do mês exibido; "Em atraso" junta despesas e receitas atrasadas de qualquer mês.
 
 ### Relatórios
 
