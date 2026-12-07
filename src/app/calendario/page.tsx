@@ -35,7 +35,7 @@ function CalendarioTela() {
 }
 
 function CalendarioComputador({ tela }: { tela: Tela }) {
-  const pendentes = usePendentesPainel(tela.hoje, tela.versaoDados);
+  const pendentes = usePendentesPainel(tela.hoje, tela.versaoDados, tela.aba === "pendentes");
   const area = useAlturaEstavel<HTMLElement>(tela.estado === "carregando");
   const itemBaixa = tela.paraBaixar && contaParaItem(tela.paraBaixar);
 

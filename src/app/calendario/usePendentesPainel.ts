@@ -16,11 +16,11 @@ function paramsDoFiltro(filtro: FiltroPendentes, hoje: string): Record<string, s
     return {};
 }
 
-/** Aba "Todas as pendentes": só despesas, como na tela antiga, paginadas no servidor. */
-export function usePendentesPainel(hoje: string, versao: number) {
+/** Aba "Todas as pendentes": só despesas, como na tela antiga, paginadas no servidor. Só busca com a aba aberta. */
+export function usePendentesPainel(hoje: string, versao: number, aberta: boolean) {
     const [filtro, setFiltroAtual] = useState<FiltroPendentes>("todas");
     const [pagina, setPagina] = useState(1);
-    const [resposta, setResposta] = useState<{ chave: string; itens: ItemLista[]; total: number } | null>(null);
+    const [resposta, setResposta] = useState<{ query: string; itens: ItemLista[]; total: number } | null>(null);
     const [erro, setErro] = useState<string | null>(null);
 
     const query = new URLSearchParams({
@@ -30,9 +30,9 @@ export function usePendentesPainel(hoje: string, versao: number) {
         page: String(pagina),
         ...paramsDoFiltro(filtro, hoje),
     }).toString();
-    const chave = `${query}#${versao}`;
 
     useEffect(() => {
+        if (!aberta) return;
         let ativo = true;
         (async () => {
             try {
@@ -45,16 +45,16 @@ export function usePendentesPainel(hoje: string, versao: number) {
                     setPagina(Math.ceil(meta.total / POR_PAGINA));
                     return;
                 }
-                setResposta({ chave, itens: data, total: meta.total });
+                setResposta({ query, itens: data, total: meta.total });
                 setErro(null);
             } catch {
-                if (ativo) setErro(chave);
+                if (ativo) setErro(query);
             }
         })();
         return () => {
             ativo = false;
         };
-    }, [query, chave, pagina]);
+    }, [query, versao, aberta, pagina]);
 
     const total = resposta?.total ?? 0;
     const ultimaPagina = Math.max(1, Math.ceil(total / POR_PAGINA));
@@ -70,6 +70,7 @@ export function usePendentesPainel(hoje: string, versao: number) {
         total,
         anterior: () => setPagina((p) => Math.max(1, p - 1)),
         proxima: () => setPagina((p) => Math.min(ultimaPagina, p + 1)),
-        estado: erro === chave ? "erro" : resposta?.chave === chave ? "pronto" : "carregando",
+        // Depois de uma baixa ou edição, a mesma página recarrega com a lista anterior na tela, sem piscar.
+        estado: resposta?.query === query ? "pronto" : erro === query ? "erro" : "carregando",
     } as const;
 }

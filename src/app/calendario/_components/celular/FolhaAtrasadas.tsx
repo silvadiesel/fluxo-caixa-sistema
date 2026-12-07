@@ -29,7 +29,7 @@ export function FolhaAtrasadas({ contas, hoje, onOpenChange, onBaixar }: FolhaAt
                                 </div>
                                 <span className="shrink-0 font-titulo text-[17px] font-extrabold whitespace-nowrap tabular-nums">{moeda(conta.valor)}</span>
                             </div>
-                            <button type="button" onClick={() => onBaixar(conta)}
+                            <button type="button" onClick={() => onBaixar(conta)} aria-label={`${receita ? "Recebi" : "Paguei"} ${conta.descricao}`}
                                 className={cn(botaoFolhaCls, "block w-full bg-primary text-primary-foreground")}>
                                 {receita ? "Recebi" : "Paguei"}
                             </button>

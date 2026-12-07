@@ -148,8 +148,8 @@ describe("CalendarioPage on the phone (Agenda)", () => {
         await userEvent.click(screen.getByRole("button", { name: /Em atraso · 2/ }));
         const folha = within(screen.getByRole("dialog", { name: "Em atraso" }));
         expect(folha.getByText("Garantia")).toBeInTheDocument();
-        expect(folha.getByRole("button", { name: "Recebi" })).toBeInTheDocument();
-        await userEvent.click(folha.getByRole("button", { name: "Paguei" }));
+        expect(folha.getByRole("button", { name: "Recebi Garantia" })).toBeInTheDocument();
+        await userEvent.click(folha.getByRole("button", { name: "Paguei Internet" }));
         expect(tela.pedirBaixa).toHaveBeenCalledWith(internet);
     });
 

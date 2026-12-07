@@ -24,8 +24,8 @@ vi.mock("./useCalendario", async (original) => {
 vi.mock("./usePendentesPainel", async (original) => {
     const real = await original<typeof import("./usePendentesPainel")>();
     return {
-        usePendentesPainel: (hoje: string, versao: number) =>
-            (falsos.pendentes as Pendentes | null) ?? real.usePendentesPainel(hoje, versao),
+        usePendentesPainel: (...args: Parameters<typeof real.usePendentesPainel>) =>
+            (falsos.pendentes as Pendentes | null) ?? real.usePendentesPainel(...args),
     };
 });
 
@@ -196,7 +196,7 @@ describe("CalendarioPage › baixa e Desfazer (Foco 4)", () => {
         const painel = () => within(screen.getByRole("tabpanel"));
 
         await waitFor(() => expect(totalDoMes()).toHaveTextContent("R$ 4.200,00"));
-        await userEvent.click(painel().getByRole("button", { name: "Paguei" }));
+        await userEvent.click(painel().getByRole("button", { name: "Paguei Aluguel do galpão" }));
         await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sim, paguei" }));
 
         await waitFor(() => expect(painel().getByText("Nada pendente neste dia.")).toBeInTheDocument());

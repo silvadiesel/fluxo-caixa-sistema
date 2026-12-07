@@ -47,7 +47,7 @@ export function LinhaConta({ conta, hoje, larga = false, onAbrir, onBaixar }: Li
                 <span className={cn("font-titulo font-extrabold whitespace-nowrap tabular-nums", larga ? "min-w-37.5 text-right text-[17px]" : "text-sm")}>
                     {dinheiroDaConta(conta)}
                 </span>
-                <button type="button" onClick={onBaixar}
+                <button type="button" onClick={onBaixar} aria-label={`${receita ? "Recebi" : "Paguei"} ${conta.descricao}`}
                     className="flex h-7 cursor-pointer items-center gap-1.25 rounded-full bg-lima pr-2.5 pl-1.75 text-[11.5px] font-extrabold text-[#3f6212] outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <Check aria-hidden className="size-3.75" />
                     {receita ? "Recebi" : "Paguei"}

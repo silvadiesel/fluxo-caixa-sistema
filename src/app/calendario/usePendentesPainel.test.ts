@@ -31,7 +31,9 @@ afterEach(() => {
 });
 
 async function montar() {
-    const hook = renderHook(({ versao }) => usePendentesPainel(hoje, versao), { initialProps: { versao: 0 } });
+    const hook = renderHook(({ versao, aberta }) => usePendentesPainel(hoje, versao, aberta), {
+        initialProps: { versao: 0, aberta: true },
+    });
     await waitFor(() => expect(hook.result.current.estado).toBe("pronto"));
     return hook;
 }
@@ -95,7 +97,7 @@ describe("usePendentesPainel", () => {
                 json: async () => ({ data: pagina === "1" ? [item] : [], meta: { page: Number(pagina), pageSize: 5, total: 5 }, dias: {} }),
             };
         });
-        rerender({ versao: 1 });
+        rerender({ versao: 1, aberta: true });
 
         await waitFor(() => expect(result.current.pagina).toBe(1));
         await waitFor(() => expect(result.current.estado).toBe("pronto"));
@@ -103,10 +105,33 @@ describe("usePendentesPainel", () => {
         expect(result.current.total).toBe(5);
     });
 
+    it("should only fetch while the tab is open", async () => {
+        const { result, rerender } = renderHook(({ versao, aberta }) => usePendentesPainel(hoje, versao, aberta), {
+            initialProps: { versao: 0, aberta: false },
+        });
+        rerender({ versao: 1, aberta: false });
+        expect(fetchMock).not.toHaveBeenCalled();
+
+        rerender({ versao: 1, aberta: true });
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("should keep the list on screen while it reloads after a change", async () => {
+        const { result, rerender } = await montar();
+
+        fetchMock.mockImplementationOnce(() => new Promise(() => {}));
+        rerender({ versao: 1, aberta: true });
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+        expect(result.current.estado).toBe("pronto");
+        expect(result.current.itens).toEqual([item]);
+    });
+
     it("should fetch again when versao changes", async () => {
         const { rerender } = await montar();
 
-        rerender({ versao: 1 });
+        rerender({ versao: 1, aberta: true });
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     });

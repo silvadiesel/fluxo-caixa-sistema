@@ -49,8 +49,8 @@ describe("PainelLateral › Dia selecionado", () => {
         expect(screen.getByText("Internet")).toBeInTheDocument();
         expect(screen.getByText("− R$ 189,90")).toBeInTheDocument();
         expect(screen.getByText("+ R$ 4.340,00")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Paguei" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Recebi" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Paguei Internet" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Recebi Retífica de cabeçote (3/3)" })).toBeInTheDocument();
     });
 
     it("should say when nothing is pending on the day", () => {
@@ -88,7 +88,7 @@ describe("PainelLateral › Dia selecionado", () => {
         await userEvent.click(screen.getByRole("button", { name: /^Internet/ }));
         expect(onAbrir).toHaveBeenCalledWith(internet);
 
-        await userEvent.click(screen.getByRole("button", { name: "Recebi" }));
+        await userEvent.click(screen.getByRole("button", { name: "Recebi Retífica de cabeçote (3/3)" }));
         expect(onBaixar).toHaveBeenCalledWith(retifica);
 
         await userEvent.click(screen.getByRole("button", { name: "Adicionar despesa" }));
