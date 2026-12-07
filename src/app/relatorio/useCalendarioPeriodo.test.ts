@@ -54,15 +54,13 @@ describe("useCalendarioPeriodo", () => {
         expect(result.current.podeGerar).toBe(true);
     });
 
-    it("should start on the given month and move by one month", () => {
+    it("should start on the given month and show the month the calendar moved to", () => {
         const { result } = montar();
         expect(result.current.mesVisivel).toBe("2026-11");
-        act(() => result.current.mudarMes(1));
+        act(() => result.current.mudarMes("2026-12"));
         expect(result.current.mesVisivel).toBe("2026-12");
-        act(() => result.current.mudarMes(1));
-        expect(result.current.mesVisivel).toBe("2027-01");
-        act(() => result.current.mudarMes(-1));
-        expect(result.current.mesVisivel).toBe("2026-12");
+        act(() => result.current.mudarMes("2027-11"));
+        expect(result.current.mesVisivel).toBe("2027-11");
     });
 
     it("should clear both dates", () => {

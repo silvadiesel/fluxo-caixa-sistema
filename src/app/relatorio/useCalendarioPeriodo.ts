@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { mesVizinho } from "@/lib/utils/periodo";
 import { diasAte } from "@/lib/utils/resumoUtils";
 
 type Selecao = { inicial: string | null; final: string | null };
@@ -19,10 +18,6 @@ export function useCalendarioPeriodo(mesInicial: string) {
         });
     }
 
-    function mudarMes(passo: -1 | 1) {
-        setMesVisivel((atual) => mesVizinho({ de: atual, ate: atual }, passo).de);
-    }
-
     const dias = inicial && final ? diasAte(final, inicial) + 1 : null;
     const texto: "inicial" | "final" | "pronto" = !inicial ? "inicial" : !final ? "final" : "pronto";
 
@@ -31,7 +26,8 @@ export function useCalendarioPeriodo(mesInicial: string) {
         final,
         mesVisivel,
         clicar,
-        mudarMes,
+        /** Recebe o mês de destino ("YYYY-MM"): pelo teclado o calendário pula um ano de uma vez. */
+        mudarMes: setMesVisivel,
         dias,
         podeGerar: dias !== null,
         texto,

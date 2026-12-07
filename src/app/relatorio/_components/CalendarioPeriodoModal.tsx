@@ -2,6 +2,7 @@
 
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -18,11 +19,15 @@ type CalendarioPeriodoModalProps = {
 };
 
 export function CalendarioPeriodoModal({ aberto, hoje, onOpenChange, onGerar }: CalendarioPeriodoModalProps) {
+    // Sem DialogTrigger, o Radix não sabe para onde devolver o foco ao fechar: guarda quem abriu (o "Personalizado").
+    const quemAbriu = useRef<HTMLElement | null>(null);
     return (
         <Dialog open={aberto} onOpenChange={onOpenChange}>
             <DialogPortal>
                 <DialogOverlay className="bg-primary/30 backdrop-blur-[3px]" />
                 <DialogPrimitive.Content onInteractOutside={manterAbertoAoClicarNoAviso}
+                    onOpenAutoFocus={() => { quemAbriu.current = document.activeElement as HTMLElement | null; }}
+                    onCloseAutoFocus={(evento) => { evento.preventDefault(); quemAbriu.current?.focus(); }}
                     className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100%-2rem)] w-170 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-[28px] bg-card px-6.5 pt-6 pb-5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
                     {/* O conteúdo desmonta ao fechar, então cada abertura começa sem datas marcadas. */}
                     <ConteudoDoModal hoje={hoje} onGerar={onGerar} />

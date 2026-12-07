@@ -55,7 +55,7 @@ export function GradeDoPeriodo({ selecao, hoje, meses }: { selecao: Selecao; hoj
             numberOfMonths={meses}
             showOutsideDays={false}
             month={visivel}
-            onMonthChange={(mes) => mudarMes(mes < visivel ? -1 : 1)}
+            onMonthChange={(mes) => mudarMes(dayjs(mes).format("YYYY-MM"))}
             onDayClick={(dia) => clicar(dayjs(dia).format("YYYY-MM-DD"))}
             modifiers={{
                 ponta: [inicio, fim].filter((dia): dia is Date => dia !== undefined),

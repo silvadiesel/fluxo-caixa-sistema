@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarioPeriodoModal } from "./CalendarioPeriodoModal";
 
@@ -48,5 +49,35 @@ describe("CalendarioPeriodoModal", () => {
         const { onOpenChange } = montar();
         await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
         expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it("should show the month a year ahead after the keyboard year jump", async () => {
+        montar();
+        await userEvent.click(screen.getByRole("button", { name: /\b15 de dezembro de 2026/ }));
+        await userEvent.keyboard("{Shift>}{PageDown}{/Shift}");
+        expect(await screen.findByText("dezembro 2027")).toBeVisible();
+        expect(screen.getByRole("button", { name: /\b15 de dezembro de 2027/ })).toHaveFocus();
+    });
+
+    it("should give the focus back to the button that opened it", async () => {
+        function ComBotao() {
+            const [aberto, setAberto] = useState(false);
+            return (
+                <>
+                    <button type="button" onClick={() => setAberto(true)}>Personalizado</button>
+                    <CalendarioPeriodoModal aberto={aberto} hoje="2026-12-15" onOpenChange={setAberto} onGerar={vi.fn()} />
+                </>
+            );
+        }
+        render(<ComBotao />);
+        const personalizado = screen.getByRole("button", { name: "Personalizado" });
+
+        await userEvent.click(personalizado);
+        await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+        await waitFor(() => expect(personalizado).toHaveFocus());
+
+        await userEvent.click(personalizado);
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(personalizado).toHaveFocus());
     });
 });
