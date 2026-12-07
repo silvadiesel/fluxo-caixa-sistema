@@ -15,18 +15,18 @@ Marque com `[x]` conforme cada item for resolvido.
   - [x] Visualizar, editar e excluir um lançamento.
   - [x] Agenda (só a visão do mês).
   - [x] Relatórios (três abas e calendário de período).
-  - [ ] PDF e tela de carregamento do relatório no celular: não foram desenhados; a princípio são os mesmos do computador.
+  - [x] PDF e tela de carregamento do relatório no celular: não foram desenhados; a princípio são os mesmos do computador. Decidido (07/12/2026): iguais aos do computador.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
-- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". As outras telas continuam em aberto.
-- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Faltam Login e cadastro, Configurações e Relatórios, com os textos novos e os erros de preenchimento no campo.
+- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". Decidido para Relatórios (07/12/2026): continua o aviso "Relatório gerado com sucesso!"; na falha, aviso "Não deu para gerar o relatório" com "Tentar de novo" e, no lugar do conteúdo, "Não foi possível carregar o relatório." com o mesmo botão. As outras telas continuam em aberto.
+- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Parcial (PR de Relatórios): "Relatório gerado com sucesso!", "Não deu para gerar o relatório" com "Tentar de novo" e "Não deu para gerar o PDF". Faltam Login e cadastro e Configurações, com os textos novos e os erros de preenchimento no campo.
 
 ## 2. Decisões que dependem de você
 
 ### Geral
 
 - [x] **Nome do sistema.** Decidido: **Mabi Finanças**. Ícone e logo em `marca.html`.
-- [ ] **Qual versão do logo vai em cada lugar** (barra lateral, login, PDF do relatório). As três foram aprovadas; falta distribuir.
+- [ ] **Qual versão do logo vai em cada lugar** (barra lateral, login, PDF do relatório). As três foram aprovadas; falta distribuir. Parcial (07/12/2026): no PDF do relatório vai o da barra lateral (ícone da carteira + "mabi finanças").
 - [x] **Lançamentos cancelados** ficam fora de todos os totais novos (a receber, a pagar, saldo previsto, dicas)? Decidido: ficam fora de todos os totais, inclusive Entradas e Saídas do mês, que hoje somam os cancelados.
 
 ### Tela inicial
@@ -59,9 +59,9 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Relatórios
 
-- [ ] **Base da coluna "% rec. líq."**: receita líquida (como está, com a Receita Bruta em 106,4%) ou receita bruta?
-- [ ] **Comparação do bloco de Receita líquida** quando o período é Trimestre, Ano ou personalizado: contra qual período?
-- [ ] **Lucro no tooltip** do gráfico: é um acréscimo; hoje o tooltip mostra receitas e despesas. Manter?
+- [x] **Base da coluna "% rec. líq."**: receita líquida (como está, com a Receita Bruta em 106,4%) ou receita bruta? Decidido (07/12/2026): receita líquida, como no mockup.
+- [x] **Comparação do bloco de Receita líquida** quando o período é Trimestre, Ano ou personalizado: contra qual período? Decidido (07/12/2026): o período anterior de mesmo tamanho, como em Receitas e Despesas. A `/api/relatorio` passa a calcular o DRE do período anterior com o mesmo `calcularDre`, sem mudar o cálculo.
+- [x] **Lucro no tooltip** do gráfico: é um acréscimo; hoje o tooltip mostra receitas e despesas. Manter? Decidido (07/12/2026): sim, mostra o lucro.
 - [ ] **Indicadores de Performance**: testar com dados reais antes de fechar o formato (pedido seu).
 
 ### Configurações e modal de exclusão
@@ -143,18 +143,18 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **Rodapé fixo nos modais**: com muitas parcelas, só a lista de parcelas rola. Nos mockups o modal inteiro rola e os botões saem da tela. Feito no modal novo de lançamento (`LancamentoModal`) e no pé fixo da tela cheia do celular (PR da Tela inicial).
 - [x] **Calendário de data única** no visual do sistema para os campos de data dos modais e das parcelas. Os mockups do computador usam o campo de data do navegador só por simplificação; o modelo é o calendário de data única do formulário do celular (`celular.html`, atalho "Nova despesa", campo Data). Feito: `CampoData` (`Popover` + `Calendar` do shadcn) no computador e `FolhaData` (folha com botão "Hoje") no celular, na data do lançamento e de cada parcela.
 - [x] **Seleção de categoria com busca** (há usuários com mais de 30 categorias). Feito: `CategoriaCombobox` (`Popover` + `Command`, busca sem acento) no computador e `FolhaCategoria` no celular.
-- [ ] **Fontes** Bricolage Grotesque e Figtree: carregar no sistema e registrar no gerador de PDF (`@react-pdf/renderer`). Parcial (PR da Tela inicial): carregadas no sistema com `next/font`. Falta registrar no gerador de PDF, no PR de Relatórios.
-- [ ] **"De cada R$ 100"**: a fatia de despesas financeiras é estreita demais para ter rótulo; hoje aparece só na legenda.
+- [x] **Fontes** Bricolage Grotesque e Figtree: carregar no sistema e registrar no gerador de PDF (`@react-pdf/renderer`). Parcial (PR da Tela inicial): carregadas no sistema com `next/font`. Feito (PR de Relatórios): registradas no PDF a partir de TTF estáticos em `public/fonts/` (Figtree 500 a 800 e Bricolage Grotesque 800, com a licença OFL).
+- [x] **"De cada R$ 100"**: a fatia de despesas financeiras é estreita demais para ter rótulo; hoje aparece só na legenda. Feito (PR de Relatórios): a fatia abaixo de R$ 5 fica sem rótulo na barra, e o valor dela vai no fim da última legenda ("Lucro · e R$ 2,60 de despesas financeiras"); a parte sem gasto no período não aparece. Decidido (07/12/2026) para o prejuízo: a barra mostra só os gastos, proporcionais e na largura toda, e a legenda termina com "Prejuízo de R$ X a cada R$ 100" em coral.
 - [ ] **Versão do Next**: o `AGENTS.md` do projeto avisa que esta versão tem mudanças em relação ao que é conhecido. Ler o guia em `node_modules/next/dist/docs/` antes de escrever código.
 
 ## 4. Problemas do sistema atual encontrados no caminho
 
 Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmente se a tela for refeita; ficam registrados para não se repetirem.
 
-- [ ] **Relatórios**: o card de Receita Líquida mostra "+8% vs mês anterior" fixo no código (`src/app/relatorio/page.tsx`); não é calculado.
+- [x] **Relatórios**: o card de Receita Líquida mostra "+8% vs mês anterior" fixo no código (`src/app/relatorio/page.tsx`); não é calculado. Corrigido (PR de Relatórios): a `/api/relatorio` calcula o período anterior de mesmo tamanho, e o bloco mostra a variação real ("▲ 12% contra novembro") ou "Sem base para comparar".
 - [ ] **Calendário**: selecionar uma data abre um `alert` do navegador com "Data selecionada" e a caixa de detalhes da conta é montada à mão, fora do visual do sistema (`src/components/calendar.tsx`).
 - [x] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`). Feito: o lançamento novo usa "Ex: Conta de luz, Compra de peças..." na despesa (`textosDoTipo`); o modal antigo foi apagado.
-- [ ] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`).
+- [x] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`). Corrigido (PR de Relatórios): o `console.log` saiu, sem mudar o cálculo.
 - [x] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`). Feito: o menu antigo foi apagado e a ilha de navegação leva a Início, Lançamentos, Agenda e Relatórios; Configurações abre pelo círculo das iniciais no topo da Tela inicial.
 - [ ] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`).
 - [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. A tela de login ainda diz "FluxoCaixa" e muda no PR do Login.
