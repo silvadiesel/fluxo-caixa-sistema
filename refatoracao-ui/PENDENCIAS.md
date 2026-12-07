@@ -18,7 +18,7 @@ Marque com `[x]` conforme cada item for resolvido.
   - [x] PDF e tela de carregamento do relatório no celular: não foram desenhados; a princípio são os mesmos do computador. Decidido (07/12/2026): iguais aos do computador.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
-- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". Decidido para Relatórios (07/12/2026): continua o aviso "Relatório gerado com sucesso!"; na falha, aviso "Não deu para gerar o relatório" com "Tentar de novo" e, no lugar do conteúdo, "Não foi possível carregar o relatório." com o mesmo botão. As outras telas continuam em aberto.
+- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". Decidido para Relatórios (07/12/2026): continua o aviso "Relatório gerado com sucesso!"; na falha, aviso "Não deu para gerar o relatório" com "Tentar de novo" e, no lugar do conteúdo, "Não foi possível carregar o relatório." com o mesmo botão. Decidido para o Calendário (07/12/2026): o modelo de Receitas, com três pontinhos nos blocos e no calendário, "Não foi possível carregar" com "Tentar de novo" e o mês vazio com a grade normal e R$ 0,00; se em produção passar de ~1 s, usar a tela de carregamento do Relatório. As outras telas continuam em aberto.
 - [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Parcial (PR de Relatórios): "Relatório gerado com sucesso!", "Não deu para gerar o relatório" com "Tentar de novo" e "Não deu para gerar o PDF". Faltam Login e cadastro e Configurações, com os textos novos e os erros de preenchimento no campo.
 
 ## 2. Decisões que dependem de você
@@ -52,9 +52,10 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Calendário
 
-- [ ] **Número da semana**: hoje aparece na lateral da visão Mês; o mockup não tem. Alguém usa?
-- [ ] **Grade de horas** nas visões Semana e Dia: hoje existe (8h às 19h); o mockup tirou, porque as contas não têm horário. Confirmar.
-- [ ] **Dia cheio** (resumo "6 despesas" na visão Mês): indicar quando alguma delas está vencida? Hoje só o painel lateral mostra.
+- [x] **Baixa no Calendário**: o README do Calendário põe a confirmação dentro da visualização, sem data e sem Desfazer. Decidido (07/12/2026): a mesma baixa de Receitas e Despesas, com a data (gravada no lançamento) e o "Desfazer".
+- [x] **Número da semana**: hoje aparece na lateral da visão Mês; o mockup não tem. Alguém usa? Decidido (07/12/2026): sai, como no mockup.
+- [x] **Grade de horas** nas visões Semana e Dia: hoje existe (8h às 19h); o mockup tirou, porque as contas não têm horário. Confirmar. Decidido (07/12/2026): sai, como no mockup.
+- [x] **Dia cheio** (resumo "6 despesas" na visão Mês): indicar quando alguma delas está vencida? Hoje só o painel lateral mostra. Decidido (07/12/2026): sim, o resumo de despesas fica em coral forte quando alguma está vencida, e o de receitas em âmbar quando alguma está atrasada.
 - [x] **Cor de atraso**: ficou coral forte para despesa vencida e âmbar para receita atrasada. Alternativa não testada: uma cor única de atraso para os dois tipos. Decidido (03/12/2026): âmbar para receita atrasada em todo o sistema, inclusive na pílula de status de Receitas (o README de Receitas dizia coral).
 
 ### Relatórios
@@ -79,7 +80,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **"Desfazer" e a data na confirmação**: existem só no celular. Levar para o computador também? Decidido (02/12/2026): sim, o computador usa a mesma confirmação do celular.
 - [x] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador também (ver Tela inicial).
 - [ ] **Lançamentos no celular**: três simplificações a confirmar com o uso: "Vencida" dentro de "Pendente", período sem atravessar anos e a busca só pela lupa global.
-- [ ] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal).
+- [x] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal). Decidido (07/12/2026): abaixo de mil, inteiro ("980"); de mil a 99,9 mil, uma casa ("2,9 mil"); de 100 mil a 999 mil, sem casa ("125 mil"); a partir de 1 milhão, uma casa ("1,2 mi").
 - [ ] **E-mail no cartão da pessoa**, em Configurações: o mockup mostra nome e e-mail; hoje a tela não mostra o e-mail. Confirmar.
 - [x] **Login do computador**: decidido, passa a ter "Bem-vindo" sem subtítulo e o logo da Mabi Finanças, como o celular.
 - [ ] **Subtítulo do cadastro**: tirei também "Crie sua conta para começar a usar o sistema", no celular e no computador, para os dois estados ficarem iguais. Confirmar.
@@ -113,7 +114,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **Ordem "Hoje primeiro"** (Hoje, Próximas, Anteriores) com paginação. `/api/receitaApi` e `/api/despesaApi` aceitam `ordem=hoje|novas|antigas` e devolvem o subtotal de cada dia.
 - [x] **Período por intervalo de meses e entre anos.** Receitas e Despesas usam o mesmo seletor de período, com mês, intervalo e ano inteiro. No computador, o intervalo pode atravessar anos.
 - [x] **Busca global**: uma consulta que procure em receitas e despesas ao mesmo tempo, por descrição, observação e categoria, sem acento. Feito na rota `/api/busca` (PR da Tela inicial): descrição e observação, sem acento; a categoria ficou fora e a busca procura só no ano corrente, as duas por decisão da Larissa (02/12).
-- [ ] **Calendário**: hoje ele baixa todas as páginas de receitas e de despesas no navegador para filtrar as pendentes (`useCalendarData.tsx`). Com o volume crescendo, vale consultar só as pendentes do período.
+- [x] **Calendário**: hoje ele baixa todas as páginas de receitas e de despesas no navegador para filtrar as pendentes (`useCalendarData.tsx`). Com o volume crescendo, vale consultar só as pendentes do período. Feito (PR do Calendário): a rota `/api/calendario` devolve só as pendentes do intervalo visível, as atrasadas e os totais do topo, calculados no banco; o `useCalendarData.tsx` foi apagado.
 
 ### Marca
 
@@ -152,7 +153,7 @@ Marque com `[x]` conforme cada item for resolvido.
 Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmente se a tela for refeita; ficam registrados para não se repetirem.
 
 - [x] **Relatórios**: o card de Receita Líquida mostra "+8% vs mês anterior" fixo no código (`src/app/relatorio/page.tsx`); não é calculado. Corrigido (PR de Relatórios): a `/api/relatorio` calcula o período anterior de mesmo tamanho, e o bloco mostra a variação real ("▲ 12% contra novembro") ou "Sem base para comparar".
-- [ ] **Calendário**: selecionar uma data abre um `alert` do navegador com "Data selecionada" e a caixa de detalhes da conta é montada à mão, fora do visual do sistema (`src/components/calendar.tsx`).
+- [x] **Calendário**: selecionar uma data abre um `alert` do navegador com "Data selecionada" e a caixa de detalhes da conta é montada à mão, fora do visual do sistema (`src/components/calendar.tsx`). Feito (PR do Calendário): o FullCalendar e o `calendar.tsx` saíram; selecionar um dia atualiza o painel "Dia selecionado" (no celular, abre a folha do dia) e a conta abre na visualização do sistema.
 - [x] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`). Feito: o lançamento novo usa "Ex: Conta de luz, Compra de peças..." na despesa (`textosDoTipo`); o modal antigo foi apagado.
 - [x] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`). Corrigido (PR de Relatórios): o `console.log` saiu, sem mudar o cálculo.
 - [x] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`). Feito: o menu antigo foi apagado e a ilha de navegação leva a Início, Lançamentos, Agenda e Relatórios; Configurações abre pelo círculo das iniciais no topo da Tela inicial.

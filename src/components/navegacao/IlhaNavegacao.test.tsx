@@ -71,7 +71,7 @@ describe("IlhaNavegacao", () => {
         await userEvent.click(screen.getByRole("button", { name: "Novo lançamento" }));
         await userEvent.click(screen.getByRole("button", { name: /Nova receita/ }));
 
-        expect(abrirNovo).toHaveBeenCalledWith("receita");
+        expect(abrirNovo).toHaveBeenCalledWith("receita", undefined);
         expect(
             screen.queryByRole("dialog", { name: "O que você quer lançar?" }),
         ).not.toBeInTheDocument();
