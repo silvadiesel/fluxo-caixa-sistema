@@ -166,6 +166,25 @@ describe("useCalendario", () => {
         expect(result.current.contasDoDia.map((c) => c.descricao)).toEqual(["Internet"]);
     });
 
+    it("should go back to the selected day tab when a day is picked", async () => {
+        const { result } = await montar();
+        expect(result.current.aba).toBe("dia");
+
+        act(() => result.current.setAba("pendentes"));
+        act(() => result.current.selecionarDia("2026-12-22"));
+
+        expect(result.current.aba).toBe("dia");
+    });
+
+    it("should change versaoDados when the data is reloaded, so the side panel reloads too", async () => {
+        const { result } = await montar();
+        const antes = result.current.versaoDados;
+
+        act(() => result.current.tentarDeNovo());
+
+        expect(result.current.versaoDados).not.toBe(antes);
+    });
+
     it("should open a new entry on the selected day", async () => {
         const { result } = await montar();
 

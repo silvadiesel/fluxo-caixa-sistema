@@ -126,3 +126,12 @@ export const CORES: Record<Situacao, { etiqueta: string; bolinha: string }> = {
     vencida: { etiqueta: "bg-vencida", bolinha: "bg-[#ff5a36]" },
     atrasada: { etiqueta: "bg-atrasada", bolinha: "bg-[#f2b600]" },
 };
+
+/** "15 de dezembro", com " · hoje" quando é o dia de hoje. */
+export function tituloDoDia(data: string, hoje: string): string {
+    const d = dayjs(data);
+    return `${d.date()} de ${nomeDoMes(d).toLowerCase()}${data === hoje ? " · hoje" : ""}`;
+}
+
+/** "terça-feira". */
+export const diaDaSemana = (data: string) => dayjs(data).format("dddd");

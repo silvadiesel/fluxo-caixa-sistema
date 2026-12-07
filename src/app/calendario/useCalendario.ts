@@ -29,6 +29,7 @@ export function useCalendario() {
     const [urlComErro, setUrlComErro] = useState<string | null>(null);
     const [contaAberta, abrirConta] = useState<ContaCalendario | null>(null);
     const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
+    const [aba, setAba] = useState<"dia" | "pendentes">("dia");
 
     const { inicio, fim } = intervaloDaVisao(visao, referencia);
     const url = `/api/calendario?inicio=${inicio}&fim=${fim}&hoje=${hoje}`;
@@ -86,10 +87,17 @@ export function useCalendario() {
         visao,
         setVisao,
         referencia,
-        selecionarDia: setReferencia,
+        selecionarDia(data: string) {
+            setReferencia(data);
+            setAba("dia");
+        },
         mover: (passo: -1 | 1) => setReferencia((r) => moverReferencia(visao, r, passo)),
         irParaHoje: () => setReferencia(hoje),
         textoPeriodo: textoDoPeriodo(visao, referencia),
+        aba,
+        setAba,
+        // Muda sempre que o calendário recarrega, para o painel "Todas as pendentes" recarregar junto.
+        versaoDados: versao + recarga,
 
         estado,
         dados,

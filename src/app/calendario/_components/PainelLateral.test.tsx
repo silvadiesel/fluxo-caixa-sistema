@@ -1,0 +1,123 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { ContaCalendario } from "@/lib/types/calendario.types";
+import type { ItemLista } from "@/lib/types/lancamentoLista.types";
+import { PainelLateral } from "./PainelLateral";
+
+const hoje = "2026-12-15";
+
+let proximoId = 1;
+function conta(dados: Partial<ContaCalendario>): ContaCalendario {
+    return {
+        id: proximoId++, tipo: "despesa", descricao: "Conta", categoria: "Geral", valor: 100,
+        data: hoje, observacoes: "", ...dados,
+    };
+}
+
+const internet = conta({ descricao: "Internet", categoria: "Contas fixas", valor: 189.9 });
+const retifica = conta({ tipo: "receita", descricao: "Retífica de cabeçote (3/3)", categoria: "Serviços", valor: 4340 });
+
+const vencida: ItemLista = {
+    id: 90, descricao: "Internet", categoria: "Contas fixas", valor: 189.9, data: "2026-12-14", status: "pendente", observacoes: "",
+};
+
+function pendentes(dados: Partial<Parameters<typeof PainelLateral>[0]["pendentes"]> = {}) {
+    return {
+        filtro: "todas" as const, setFiltro: vi.fn(), pagina: 1, itens: [vencida], total: 8,
+        anterior: vi.fn(), proxima: vi.fn(), estado: "pronto" as const, ...dados,
+    };
+}
+
+function renderizar(props: Partial<Parameters<typeof PainelLateral>[0]> = {}) {
+    const handlers = { onAba: vi.fn(), onAbrir: vi.fn(), onBaixar: vi.fn(), onNovo: vi.fn() };
+    render(
+        <PainelLateral aba="dia" hoje={hoje} referencia={hoje} contasDoDia={[internet, retifica]}
+            pendentes={pendentes()} {...handlers} {...props} />,
+    );
+    return handlers;
+}
+
+describe("PainelLateral › Dia selecionado", () => {
+    it("should show the date, the weekday, the totals and the accounts", () => {
+        renderizar();
+
+        expect(screen.getByRole("heading", { name: "15 de dezembro · hoje" })).toBeInTheDocument();
+        expect(screen.getByText("terça-feira")).toBeInTheDocument();
+        expect(screen.getByText("A pagar").parentElement).toHaveTextContent("R$ 189,90");
+        expect(screen.getByText("A receber").parentElement).toHaveTextContent("R$ 4.340,00");
+        expect(screen.getByText("Internet")).toBeInTheDocument();
+        expect(screen.getByText("− R$ 189,90")).toBeInTheDocument();
+        expect(screen.getByText("+ R$ 4.340,00")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Paguei" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Recebi" })).toBeInTheDocument();
+    });
+
+    it("should say when nothing is pending on the day", () => {
+        renderizar({ contasDoDia: [], referencia: "2026-12-16" });
+
+        expect(screen.getByRole("heading", { name: "16 de dezembro" })).toBeInTheDocument();
+        expect(screen.getByText("Nada pendente neste dia.")).toBeInTheDocument();
+    });
+
+    it("should tell to scroll when the day has more than 3 accounts", () => {
+        renderizar({ contasDoDia: Array.from({ length: 8 }, () => conta({})) });
+
+        expect(screen.getByText("8 contas neste dia · role para ver todas")).toBeInTheDocument();
+    });
+
+    it("should open the account, settle it and add a new entry on the day", async () => {
+        const { onAbrir, onBaixar, onNovo } = renderizar();
+
+        await userEvent.click(screen.getByRole("button", { name: /^Internet/ }));
+        expect(onAbrir).toHaveBeenCalledWith(internet);
+
+        await userEvent.click(screen.getByRole("button", { name: "Recebi" }));
+        expect(onBaixar).toHaveBeenCalledWith(retifica);
+
+        await userEvent.click(screen.getByRole("button", { name: "Despesa neste dia" }));
+        expect(onNovo).toHaveBeenCalledWith("despesa");
+        await userEvent.click(screen.getByRole("button", { name: "Receita neste dia" }));
+        expect(onNovo).toHaveBeenCalledWith("receita");
+    });
+
+    it("should switch tabs", async () => {
+        const { onAba } = renderizar();
+
+        await userEvent.click(screen.getByRole("tab", { name: "Todas as pendentes" }));
+
+        expect(onAba).toHaveBeenCalledWith("pendentes");
+    });
+});
+
+describe("PainelLateral › Todas as pendentes", () => {
+    it("should show the filters, the page and the row with category, delay and full date", async () => {
+        const lista = pendentes();
+        renderizar({ aba: "pendentes", pendentes: lista });
+
+        for (const nome of ["Todas pendentes", "Vencidas", "Próximas (7 dias)", "Futuras (+ de 7 dias)"]) {
+            expect(screen.getByRole("button", { name: nome })).toBeInTheDocument();
+        }
+        expect(screen.getByRole("button", { name: "Todas pendentes" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByText("Mostrando 1 a 5 de 8 itens")).toBeInTheDocument();
+        const prazo = screen.getByText("Vencida · 1 dia de atraso");
+        expect(prazo.closest("[title]")).toHaveAttribute("title", "Contas fixas · 14/12/2026");
+
+        await userEvent.click(screen.getByRole("button", { name: "Vencidas" }));
+        expect(lista.setFiltro).toHaveBeenCalledWith("vencidas");
+        await userEvent.click(screen.getByRole("button", { name: "Próxima" }));
+        expect(lista.proxima).toHaveBeenCalled();
+    });
+
+    it("should say when the filter has no results", () => {
+        renderizar({ aba: "pendentes", pendentes: pendentes({ filtro: "futuras", itens: [], total: 0 }) });
+
+        expect(screen.getByText("Nenhuma despesa pendente com esse filtro.")).toBeInTheDocument();
+    });
+
+    it("should show the loading dots while the list loads", () => {
+        renderizar({ aba: "pendentes", pendentes: pendentes({ estado: "carregando", itens: [], total: 0 }) });
+
+        expect(within(screen.getByRole("tabpanel")).getByRole("status")).toBeInTheDocument();
+    });
+});
