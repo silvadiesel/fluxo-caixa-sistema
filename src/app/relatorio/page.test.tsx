@@ -68,6 +68,19 @@ describe("RelatorioPage", () => {
         expect(screen.getByText("Sem base para comparar")).toBeVisible();
     });
 
+    it("should explain the percentage column in a tooltip on the help icon", async () => {
+        montarTela();
+
+        const dre = within(screen.getByRole("region", { name: "Demonstrativo de Resultado (DRE)" }));
+        expect(dre.getByText(/Clique num grupo para abrir ou fechar\./)).toBeVisible();
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+        await userEvent.hover(dre.getByRole("button", { name: "O que é a coluna % rec. líq." }));
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(
+            "A coluna “% rec. líq.” mostra quanto cada linha representa da receita líquida.",
+        );
+    });
+
     it("should show the DRE with open and closed groups", async () => {
         montarTela();
 

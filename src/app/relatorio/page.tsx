@@ -1,6 +1,8 @@
 "use client";
 
+import { CircleHelp } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import { CalendarioPeriodoModal } from "./_components/CalendarioPeriodoModal";
 import { CarregandoRelatorio } from "./_components/CarregandoRelatorio";
@@ -57,7 +59,17 @@ function ConteudoComputador({ tela, dados }: { tela: Tela; dados: NonNullable<Te
                     <h2 id="dre-titulo" className="mb-0.5 font-titulo text-[17px] font-extrabold tracking-[-0.02em]">Demonstrativo de Resultado (DRE)</h2>
                     <p className="mb-1.5 text-[12.5px] font-semibold text-muted-foreground">
                         Estrutura completa do resultado financeiro. Clique num grupo para abrir ou fechar.
-                        A coluna “% rec. líq.” mostra quanto cada linha representa da receita líquida.
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger aria-label="O que é a coluna % rec. líq."
+                                    className="ml-1 inline-grid size-5 cursor-help place-items-center rounded-full align-middle text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                                    <CircleHelp aria-hidden className="size-4" />
+                                </TooltipTrigger>
+                                <TooltipContent side="top" className="max-w-64 text-[12.5px] font-semibold">
+                                    A coluna “% rec. líq.” mostra quanto cada linha representa da receita líquida.
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
                     </p>
                     <DreTabela itens={tela.itensDre} abertosIniciais={gruposAbertosNoComputador(tela.itensDre)} />
                 </section>
