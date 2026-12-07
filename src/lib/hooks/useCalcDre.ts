@@ -218,17 +218,6 @@ export async function calcularDre({
     (d) => d.categoria === "Despesa Água/luz"
   );
 
-  console.log(
-    `[DRE] Contas em "Despesa Água/luz" (${dataInicial} → ${dataFinal}):`,
-    aguaLuzItems.map((d) => ({
-      id: d.id,
-      categoria: d.categoria,
-      descricao: d.descricao,
-      valor: d.valor,
-      dreSubgrupo: d.dreSubgrupo,
-    }))
-  );
-
   const aguaLuz = sum(aguaLuzItems.map((d) => d.valor));
 
   const internetTelefone = sum(
