@@ -56,20 +56,7 @@ export interface EvolucaoMensalItem {
   lucro: number;
 }
 
-export interface TopCategoriaItem {
-  categoria: string;
-  total: number;
-}
-
-export interface CategoriaDetalhada {
-  categoria: string;
-  total: number;
-  quantidade: number;
-  tipo: string;
-}
-
 export interface RelatorioPayload {
-  success: boolean;
   periodo: {
     tipo: PeriodoPreset;
     dataInicial: string;
@@ -82,11 +69,5 @@ export interface RelatorioPayload {
     receitaLiquidaAnterior: number;
     dataInicial: string;
     dataFinal: string;
-  };
-  topReceitas?: TopCategoriaItem[];
-  topDespesas?: TopCategoriaItem[];
-  detalhamento?: {
-    receitas: CategoriaDetalhada[];
-    despesas: CategoriaDetalhada[];
   };
 }

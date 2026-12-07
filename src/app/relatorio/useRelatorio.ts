@@ -57,9 +57,9 @@ export function useRelatorio() {
                     signal: controller.signal,
                 });
                 if (!resposta.ok) throw new Error(`GET /api/relatorio ${resposta.status}`);
-                const resultado = (await resposta.json()) as Omit<RelatorioPayload, "periodo" | "success">;
+                const resultado = (await resposta.json()) as Omit<RelatorioPayload, "periodo">;
                 if (controller.signal.aborted) return;
-                setDados({ ...resultado, success: true, periodo: consulta });
+                setDados({ ...resultado, periodo: consulta });
                 setEstado("pronto");
                 avisoOk("Relatório gerado com sucesso!");
             } catch {
@@ -87,6 +87,17 @@ export function useRelatorio() {
         setCalendarioAberto(false);
     }
 
+    async function exportarPdf() {
+        if (!dados) return;
+        try {
+            // O @react-pdf/renderer só carrega quando alguém pede o PDF.
+            const { baixarRelatorioPdf } = await import("./_components/RelatorioPdf");
+            await baixarRelatorioPdf(dados);
+        } catch {
+            avisoErro("Não deu para gerar o PDF");
+        }
+    }
+
     const comparacao = dados && {
         variacao: comparacaoReceita(dados.dre.receitaLiquida, dados.comparacao.receitaLiquidaAnterior),
         rotulo: rotuloComparacao(dados.periodo.tipo, dados.comparacao.dataInicial),
@@ -107,6 +118,7 @@ export function useRelatorio() {
         setCalendarioAberto,
         gerarPersonalizado,
         tentarDeNovo: () => setRevisao((atual) => atual + 1),
+        exportarPdf,
         animacao,
     };
 }

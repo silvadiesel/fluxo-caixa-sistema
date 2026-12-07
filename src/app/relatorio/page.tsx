@@ -29,11 +29,12 @@ export default function RelatorioPage() {
 function RelatorioConteudo() {
     const tela = useRelatorio();
     const telaLarga = useTelaLarga();
-    if (!telaLarga) return <RelatorioCelular tela={tela} />;
+    if (!telaLarga) return <RelatorioCelular tela={tela} onExportar={tela.exportarPdf} />;
     return (
         <main className="space-y-3.5">
             <RelatorioHeader periodo={tela.periodo} rotuloPersonalizado={tela.rotulos.botao}
-                podeExportar={tela.estado === "pronto" && !!tela.dados} onPeriodo={tela.escolherPeriodo} />
+                podeExportar={tela.estado === "pronto" && !!tela.dados} onPeriodo={tela.escolherPeriodo}
+                onExportar={tela.exportarPdf} />
             {tela.estado === "carregando" ? (
                 <CarregandoRelatorio animacao={tela.animacao} />
             ) : tela.estado === "erro" || !tela.dados ? (

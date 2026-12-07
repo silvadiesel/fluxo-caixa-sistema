@@ -39,6 +39,8 @@ describe("RelatorioPage", () => {
 
         await userEvent.click(periodos.getByRole("button", { name: "Ano atual" }));
         expect(tela.escolherPeriodo).toHaveBeenCalledWith("ano");
+        await userEvent.click(screen.getByRole("button", { name: "Exportar PDF" }));
+        expect(tela.exportarPdf).toHaveBeenCalled();
     });
 
     it("should show the custom range on the custom period button", () => {

@@ -16,6 +16,9 @@ vi.mock("@/lib/hooks/useAuth", () => ({
 
 vi.mock("@/lib/utils/avisos", () => avisos);
 
+const baixarRelatorioPdf = vi.hoisted(() => vi.fn());
+vi.mock("./_components/RelatorioPdf", () => ({ baixarRelatorioPdf }));
+
 const payload = {
     dre: {
         receitaBruta: 1000,
@@ -53,6 +56,7 @@ beforeEach(() => {
     fetchMock.mockClear();
     avisos.avisoOk.mockClear();
     avisos.avisoErro.mockClear();
+    baixarRelatorioPdf.mockReset();
     vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -185,5 +189,23 @@ describe("useRelatorio", () => {
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
         expect(urls()[2]).toBe(urls()[1]);
         expect(urls()[2]).toContain("dataInicial=2026-01-01");
+    });
+
+    it("should download the PDF of the report on screen", async () => {
+        const { result } = renderHook(() => useRelatorio());
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+
+        await act(() => result.current.exportarPdf());
+        expect(baixarRelatorioPdf).toHaveBeenCalledWith(result.current.dados);
+        expect(avisos.avisoErro).not.toHaveBeenCalled();
+    });
+
+    it("should warn when the PDF fails", async () => {
+        baixarRelatorioPdf.mockRejectedValue(new Error("fonte"));
+        const { result } = renderHook(() => useRelatorio());
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
+
+        await act(() => result.current.exportarPdf());
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para gerar o PDF");
     });
 });

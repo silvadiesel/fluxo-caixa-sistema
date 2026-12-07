@@ -25,13 +25,15 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("RelatorioPage on the phone", () => {
     it("should show the title with the period, search and the PDF button", async () => {
-        const { abrirBusca } = montarTela();
+        const { tela, abrirBusca } = montarTela();
 
         expect(screen.getByRole("heading", { level: 1, name: /Relatórios/ })).toBeVisible();
         expect(screen.getByText("DRE · dezembro de 2026")).toBeVisible();
         expect(screen.getByRole("button", { name: "Exportar PDF" })).toBeVisible();
         await userEvent.click(screen.getByRole("button", { name: "Buscar em tudo" }));
         expect(abrirBusca).toHaveBeenCalled();
+        await userEvent.click(screen.getByRole("button", { name: "Exportar PDF" }));
+        expect(tela.exportarPdf).toHaveBeenCalled();
     });
 
     it("should list the periods and choose one", async () => {

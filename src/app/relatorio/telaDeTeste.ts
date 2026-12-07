@@ -7,7 +7,6 @@ import type { useRelatorio } from "./useRelatorio";
 export type TelaRelatorio = ReturnType<typeof useRelatorio>;
 
 export const payloadExemplo: RelatorioPayload = {
-    success: true,
     periodo: { tipo: "mes-atual", dataInicial: "2026-12-01", dataFinal: "2026-12-31" },
     dre: {
         receitaBruta: 84320,
@@ -59,6 +58,7 @@ export function telaDeTeste(parcial: Partial<TelaRelatorio> = {}, dados: Relator
         setCalendarioAberto: vi.fn(),
         gerarPersonalizado: vi.fn(),
         tentarDeNovo: vi.fn(),
+        exportarPdf: vi.fn(),
         animacao: "barras",
         ...parcial,
     };
