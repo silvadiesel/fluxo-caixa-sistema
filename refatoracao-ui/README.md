@@ -9,7 +9,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aplicada (PR `feat/receitas`, computador, tablet e celular) |
 | Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aplicada (PR `feat/despesas`, computador, tablet e celular) |
 | Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
-| Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aprovada em mockup |
+| Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aplicada (PR `feat/relatorios`, computador, tablet e celular) |
 | Calendário (quatro visões, visualização e modais) | [`calendario.html`](calendario.html) | Aprovada em mockup |
 | Configurações (categorias, grupos do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aprovada em mockup |
 | Avisos de ok e erro (toast) e erros de preenchimento | [`avisos.html`](avisos.html) | Aprovado em mockup (opção A) |
@@ -470,17 +470,27 @@ Mockup: [`relatorios.html`](relatorios.html), com cinco abas: a tela, o calendá
 - **"De cada R$ 100 que entraram"**: barra dividida em imposto, custo dos serviços, despesas operacionais, despesas financeiras e lucro.
 - **Lucro no tooltip** do gráfico, além de receitas e despesas.
 
+### Comparação, casos sem base e erros
+
+- **Período anterior:** tem o mesmo tamanho do período escolhido, como em Receitas e Despesas. Um mês inteiro compara com o mês anterior inteiro (dezembro com 01/11 a 30/11); o trimestre e o ano, com os meses inteiros de antes; o personalizado, com os mesmos dias imediatamente antes (05/12 a 12/12 compara com 27/11 a 04/12). O personalizado que começa no dia 1 e termina no último dia de um mês conta como meses inteiros, igual aos botões de período (01/03 a 31/03 compara com fevereiro inteiro). A `/api/relatorio` calcula o DRE desse período com o mesmo `calcularDre` e devolve a receita líquida dele em `comparacao`.
+- **Texto da comparação:** no mês atual, "▲ 12% contra novembro"; nos outros períodos, "▲ 12% contra o período anterior", com as datas do período anterior no `title`. Subir fica em lima e cair em coral.
+- **Sem base:** quando a receita líquida anterior é zero ou negativa, aparece "Sem base para comparar". Sem receita líquida no período, as margens e a coluna "% rec. líq." mostram "—", e os Indicadores ficam sem classificação e sem barra.
+- **"De cada R$ 100":** a parte sem gasto no período não aparece. A fatia abaixo de R$ 5 fica sem rótulo dentro da barra, e o valor dela vai no fim da última legenda ("Lucro · e R$ 2,60 de despesas financeiras"). Com lucro negativo, a barra mostra só os gastos, proporcionais entre si e na largura toda, e embaixo aparece "Prejuízo de R$ X a cada R$ 100", em coral. Sem receita bruta, o bloco mostra "Sem receita recebida neste período.".
+- **Avisos:** cada geração confirma com "Relatório gerado com sucesso!". Se falhar, o aviso "Não deu para gerar o relatório" traz "Tentar de novo", que repete a última geração, e no lugar do conteúdo aparece "Não foi possível carregar o relatório." com o mesmo botão. Se o PDF falhar, o aviso é "Não deu para gerar o PDF"; quando dá certo, o próprio download confirma.
+
 ### Ordem da tela
 
 1. Cabeçalho: título e subtítulo, botões de período, busca global, Exportar PDF.
 2. Os quatro blocos de totais.
-3. Duas colunas: à esquerda o DRE; à direita Indicadores de Performance, Evolução Financeira e Evolução Mensal.
+3. Duas colunas: à esquerda o DRE; à direita Indicadores de Performance, Evolução Financeira e Evolução Mensal. De 1280 a 1535px as duas dividem a largura ao meio, para os valores da Evolução Mensal caberem; a partir de 1536px o DRE fica mais largo (7 de 12 partes). Abaixo de 1280px a coluna da direita vai para baixo do DRE.
 4. "De cada R$ 100 que entraram", por último, porque é o dado menos importante.
 
 ### DRE
 
 - Três colunas: descrição, Valor e "% rec. líq.".
-- **Linhas com respiro**: `13px` de padding vertical em cada linha e margem maior em torno dos totais. No mockup, o DRE e a coluna da direita terminam na mesma altura, sem espaço em branco sobrando.
+- **Descrição do bloco**: "Estrutura completa do resultado financeiro. Clique num grupo para abrir ou fechar.", seguida de um ícone "?" com tooltip (o do shadcn) que abre ao passar o mouse ou focar: "A coluna “% rec. líq.” mostra quanto cada linha representa da receita líquida."
+- **Linhas com respiro**: `13px` de padding vertical em cada linha e margem maior em torno dos totais.
+- **Coluna da direita com um DRE longo**: os três blocos da direita ficam do tamanho do conteúdo, sem esticar para acompanhar a altura do DRE. Em telas com 920px de altura ou mais, a coluna gruda no topo e acompanha a rolagem até o fim do DRE; em telas mais baixas ela não gruda, para a Evolução Mensal não ficar escondida, e o espaço que sobra fica abaixo dos blocos, no fundo da página.
 - **Totais** (Receita Líquida, Lucro Bruto, Resultado Operacional) em faixa arredondada cinza-gelo. O **Lucro** final em faixa lima, maior.
 - **Grupos**, com título, quantidade de linhas, subtotal e percentual. Clicar abre ou fecha.
 
@@ -517,7 +527,7 @@ O mesmo visual deve valer para os campos de data dos modais de receita e despesa
 
 ### PDF
 
-Página A4, uma folha, papel branco (sem o fundo gelo pontilhado, para não gastar tinta).
+Página A4, papel branco (sem o fundo gelo pontilhado, para não gastar tinta). Cabe numa folha no caso comum; com um DRE longo (muitas categorias soltas), continua na página seguinte, sem cortar linha, e o rodapé numera "Página 2 de 2".
 
 1. Topo: nome do sistema à esquerda e "Gerado em 15/12/2026 às 14:32" à direita.
 2. Título "Relatório financeiro", subtítulo "Demonstrativo de Resultado do Exercício (DRE)" e uma pílula com o período e as datas ("Mês atual · 01/12/2026 até 31/12/2026").

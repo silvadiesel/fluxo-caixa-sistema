@@ -4,6 +4,7 @@ import { db } from "@/db/connection";
 import { user } from "@/db/schema/user";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/guard";
+import { periodoAnteriorDoRelatorio } from "@/lib/utils/periodo";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 
@@ -91,7 +92,16 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const evolucaoMensal = await Promise.all(evolucaoMensalPromises);
+  const anterior = periodoAnteriorDoRelatorio(dataInicial, dataFinal);
+  const [evolucaoMensal, dreAnterior] = await Promise.all([
+    Promise.all(evolucaoMensalPromises),
+    calcularDre({ usuarioId, ...anterior }),
+  ]);
 
-  return NextResponse.json({ dre, indicadores, evolucaoMensal });
+  const comparacao = {
+    receitaLiquidaAnterior: dreAnterior.receitaLiquida,
+    ...anterior,
+  };
+
+  return NextResponse.json({ dre, indicadores, evolucaoMensal, comparacao });
 }

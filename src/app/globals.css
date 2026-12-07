@@ -89,6 +89,17 @@
     --radius-bloco: 26px;
     --font-sans: var(--font-figtree);
     --font-titulo: var(--font-bricolage);
+    --animate-barra-relatorio: barra-relatorio 1.1s ease-in-out infinite backwards;
+    --animate-bolinha-relatorio: bolinha-relatorio 1.25s ease-in-out infinite backwards;
+
+    @keyframes barra-relatorio {
+        0%, 100% { height: 22%; }
+        50% { height: 100%; }
+    }
+    @keyframes bolinha-relatorio {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-62px); }
+    }
 }
 
 @layer base {
