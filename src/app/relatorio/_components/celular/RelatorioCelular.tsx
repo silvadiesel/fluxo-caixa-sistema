@@ -59,7 +59,7 @@ export function RelatorioCelular({ tela, onExportar }: { tela: Tela; onExportar?
                 </button>
             </header>
 
-            <div role="group" aria-label="Período" className="-mx-4 mb-3 flex scrollbar-hide gap-1.75 overflow-x-auto px-4 py-px">
+            <div role="group" aria-label="Período" className="-mx-3.5 mb-3 flex scrollbar-hide gap-1.75 overflow-x-auto px-3.5 py-px">
                 {PERIODOS.map(({ valor, nome }) => (
                     <button key={valor} type="button" aria-pressed={tela.periodo === valor} onClick={() => tela.escolherPeriodo(valor)}
                         className={cn("min-h-10 shrink-0 cursor-pointer rounded-full px-3.25 text-[13px] font-bold whitespace-nowrap tabular-nums", foco,
