@@ -25,6 +25,7 @@ const sortearAnimacao = (): Animacao => (Math.random() < 0.5 ? "barras" : "bolin
 export function useRelatorio() {
     const { user, isLoading } = useAuth();
     const { versao } = useLancamento();
+    const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
     const [consulta, setConsulta] = useState<Consulta>(() => consultaDoPreset("mes-atual"));
     const [revisao, setRevisao] = useState(0);
     const [estado, setEstado] = useState<EstadoRelatorio>("carregando");
@@ -98,6 +99,7 @@ export function useRelatorio() {
         itensDre: dados ? montarDre(dados.dre) : [],
         cem: dados ? cemReais(dados.dre) : null,
         comparacao,
+        hoje,
         periodo: consulta.tipo,
         rotulos: rotuloPeriodo(consulta.tipo, consulta.dataInicial, consulta.dataFinal),
         escolherPeriodo,

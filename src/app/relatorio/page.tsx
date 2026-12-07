@@ -1,18 +1,68 @@
 "use client";
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { CalendarioPeriodoModal } from "./_components/CalendarioPeriodoModal";
+import { CarregandoRelatorio } from "./_components/CarregandoRelatorio";
+import { CemReais } from "./_components/CemReais";
+import { DreTabela } from "./_components/DreTabela";
+import { ErroRelatorio } from "./_components/ErroRelatorio";
+import { EvolucaoFinanceira } from "./_components/EvolucaoFinanceira";
+import { EvolucaoMensal } from "./_components/EvolucaoMensal";
+import { IndicadoresCard } from "./_components/IndicadoresCard";
+import { RelatorioHeader } from "./_components/RelatorioHeader";
+import { TotaisRelatorio } from "./_components/TotaisRelatorio";
+import { gruposAbertosNoComputador } from "./relatorioUtils";
+import { useRelatorio } from "./useRelatorio";
 
-// Provisória até a tela nova (Task 3 de docs/superpowers/plans/2026-12-07-relatorios.md).
+type Tela = ReturnType<typeof useRelatorio>;
+
 export default function RelatorioPage() {
-  return (
-    <ProtectedRoute>
-      <header className="bg-card border-b border-border p-6">
-        <h1 className="text-2xl font-bold text-foreground">Relatórios Financeiros</h1>
-        <p className="text-muted-foreground">Demonstrativo de Resultado do Exercício (DRE)</p>
-      </header>
-      <main className="p-6">
-        <p className="text-muted-foreground">Relatório em refatoração</p>
-      </main>
-    </ProtectedRoute>
-  );
+    return (
+        <ProtectedRoute>
+            <RelatorioConteudo />
+        </ProtectedRoute>
+    );
+}
+
+function RelatorioConteudo() {
+    const tela = useRelatorio();
+    return (
+        <main className="space-y-3.5">
+            <RelatorioHeader periodo={tela.periodo} rotuloPersonalizado={tela.rotulos.botao}
+                podeExportar={tela.estado === "pronto" && !!tela.dados} onPeriodo={tela.escolherPeriodo} />
+            {tela.estado === "carregando" ? (
+                <CarregandoRelatorio animacao={tela.animacao} />
+            ) : tela.estado === "erro" || !tela.dados ? (
+                <ErroRelatorio onTentarDeNovo={tela.tentarDeNovo} />
+            ) : (
+                <ConteudoComputador tela={tela} dados={tela.dados} />
+            )}
+            <CalendarioPeriodoModal aberto={tela.calendarioAberto} hoje={tela.hoje}
+                onOpenChange={tela.setCalendarioAberto} onGerar={tela.gerarPersonalizado} />
+        </main>
+    );
+}
+
+function ConteudoComputador({ tela, dados }: { tela: Tela; dados: NonNullable<Tela["dados"]> }) {
+    return (
+        <>
+            <TotaisRelatorio dre={dados.dre} indicadores={dados.indicadores} comparacao={tela.comparacao} />
+            <div className="grid gap-3.5 xl:grid-cols-12">
+                <section aria-labelledby="dre-titulo" className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-7">
+                    <h2 id="dre-titulo" className="mb-0.5 font-titulo text-[17px] font-extrabold tracking-[-0.02em]">Demonstrativo de Resultado (DRE)</h2>
+                    <p className="mb-1.5 text-[12.5px] font-semibold text-muted-foreground">
+                        Estrutura completa do resultado financeiro. Clique num grupo para abrir ou fechar.
+                        A coluna “% rec. líq.” mostra quanto cada linha representa da receita líquida.
+                    </p>
+                    <DreTabela itens={tela.itensDre} abertosIniciais={gruposAbertosNoComputador(tela.itensDre)} />
+                </section>
+                <div className="flex min-w-0 flex-col gap-3.5 xl:col-span-5">
+                    <IndicadoresCard indicadores={dados.indicadores} receitaLiquida={dados.dre.receitaLiquida} />
+                    <EvolucaoFinanceira meses={dados.evolucaoMensal} />
+                    <EvolucaoMensal meses={dados.evolucaoMensal} className="flex-1" />
+                </div>
+            </div>
+            <CemReais cem={tela.cem} periodo={tela.rotulos.deCemReais} />
+        </>
+    );
 }

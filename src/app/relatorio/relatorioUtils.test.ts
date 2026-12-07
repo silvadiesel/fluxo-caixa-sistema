@@ -173,3 +173,10 @@ describe("rotuloPeriodo", () => {
         );
     });
 });
+
+describe("rotuloPeriodo for the R$ 100 split", () => {
+    it("should name the month for the current month and the period otherwise", () => {
+        expect(rotuloPeriodo("mes-atual", "2026-12-01", "2026-12-31").deCemReais).toBe("de dezembro");
+        expect(rotuloPeriodo("ano", "2026-01-01", "2026-12-31").deCemReais).toBe("do período");
+    });
+});
