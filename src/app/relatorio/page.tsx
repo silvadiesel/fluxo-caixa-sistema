@@ -1,8 +1,10 @@
 "use client";
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import { CalendarioPeriodoModal } from "./_components/CalendarioPeriodoModal";
 import { CarregandoRelatorio } from "./_components/CarregandoRelatorio";
+import { RelatorioCelular } from "./_components/celular/RelatorioCelular";
 import { CemReais } from "./_components/CemReais";
 import { DreTabela } from "./_components/DreTabela";
 import { ErroRelatorio } from "./_components/ErroRelatorio";
@@ -26,6 +28,8 @@ export default function RelatorioPage() {
 
 function RelatorioConteudo() {
     const tela = useRelatorio();
+    const telaLarga = useTelaLarga();
+    if (!telaLarga) return <RelatorioCelular tela={tela} />;
     return (
         <main className="space-y-3.5">
             <RelatorioHeader periodo={tela.periodo} rotuloPersonalizado={tela.rotulos.botao}
