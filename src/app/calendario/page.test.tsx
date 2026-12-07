@@ -6,12 +6,11 @@ import { AppToaster } from "@/components/AppToaster";
 import { BuscaProvider } from "@/components/busca-global/BuscaProvider";
 import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
 import { definirTelaLarga } from "../../../vitest.setup";
+import { calendarioFalso, type Calendario } from "./calendarioDeTeste";
 import { porDia } from "./calendarioUtils";
 import CalendarioPage from "./page";
-import type { useCalendario } from "./useCalendario";
 import type { usePendentesPainel } from "./usePendentesPainel";
 
-type Calendario = ReturnType<typeof useCalendario>;
 type Pendentes = ReturnType<typeof usePendentesPainel>;
 
 // Cada teste escolhe: hooks falsos (o que a tela mostra) ou os reais com o fetch simulado (a baixa).
@@ -63,17 +62,6 @@ const dados: CalendarioResposta = {
     },
 };
 
-function calendarioFalso(dados: Partial<Calendario> = {}): Calendario {
-    const base = {
-        hoje, visao: "mes", setVisao: vi.fn(), referencia: hoje, selecionarDia: vi.fn(), mover: vi.fn(),
-        irParaHoje: vi.fn(), textoPeriodo: "Dezembro 2026", aba: "dia", setAba: vi.fn(), versaoDados: 0,
-        estado: "pronto", dados: null, contasPorDia: new Map(), contasDoDia: [], tentarDeNovo: vi.fn(),
-        contaAberta: null, abrirConta: vi.fn(), paraBaixar: null, pedirBaixa: vi.fn(),
-        baixar: vi.fn(), editar: vi.fn(), novo: vi.fn(),
-    } satisfies Calendario;
-    return { ...base, ...dados };
-}
-
 const pendentesFalso: Pendentes = {
     filtro: "todas", setFiltro: vi.fn(), pagina: 1, itens: [], total: 0,
     anterior: vi.fn(), proxima: vi.fn(), estado: "pronto",
@@ -108,7 +96,7 @@ describe("CalendarioPage", () => {
 
         expect(screen.getByRole("heading", { level: 1, name: "Calendário" })).toBeInTheDocument();
         expect(screen.getByText("Dezembro 2026")).toBeInTheDocument();
-        for (const visao of ["Mês", "Semana", "Dia", "Lista"]) {
+        for (const visao of ["Mês", "Semana", "Lista"]) {
             expect(screen.getByRole("button", { name: visao })).toBeInTheDocument();
         }
         expect(screen.getByRole("button", { name: "Mês" })).toHaveAttribute("aria-pressed", "true");

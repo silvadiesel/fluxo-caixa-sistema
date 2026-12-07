@@ -8,7 +8,7 @@ import { CORES, situacao, textoPrazo } from "../calendarioUtils";
 type LinhaContaProps = {
     conta: ContaCalendario;
     hoje: string;
-    /** Linha da visão Dia e da Lista: ícone do tipo e o valor ao lado do botão. */
+    /** Linha da visão Lista: ícone do tipo e o valor ao lado do botão. */
     larga?: boolean;
     onAbrir(): void;
     onBaixar(): void;

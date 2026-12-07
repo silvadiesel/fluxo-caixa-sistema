@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
 import { manterAbertoAoClicarNoAviso } from "@/lib/utils/avisos";
 import { formatarValor } from "@/lib/utils/lancamento";
-import { prazo, situacao, textoDoPeriodo } from "../calendarioUtils";
+import { dataPorExtenso, prazo, situacao, STATUS_CONTA } from "../calendarioUtils";
 
 type VisualizacaoContaProps = {
     conta: ContaCalendario;
@@ -18,22 +18,15 @@ type VisualizacaoContaProps = {
     onBaixar(conta: ContaCalendario): void;
 };
 
-const STATUS = {
-    aPagar: ["Pendente", "bg-pendente text-[#7a5a00]"],
-    aReceber: ["Pendente", "bg-pendente text-[#7a5a00]"],
-    vencida: ["Vencida", "bg-coral text-[#9a3412]"],
-    atrasada: ["Atrasada", "bg-coral text-[#9a3412]"],
-} as const;
-
 const botao = "inline-flex h-auto cursor-pointer items-center gap-1.75 rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** A caixa só de leitura que abre ao clicar numa conta, em qualquer visão. */
 export function VisualizacaoConta({ conta, hoje, onFechar, onEditar, onBaixar }: VisualizacaoContaProps) {
     const receita = conta.tipo === "receita";
     const cor = receita ? "bg-lima" : "bg-coral";
-    const [status, corStatus] = STATUS[situacao(conta, hoje)];
+    const [status, corStatus] = STATUS_CONTA[situacao(conta, hoje)];
     const campos: [string, ReactNode][] = [
-        ["Data", `${textoDoPeriodo("dia", conta.data)} · ${prazo(conta.data, hoje).toLowerCase()}`],
+        ["Data", `${dataPorExtenso(conta.data)} · ${prazo(conta.data, hoje).toLowerCase()}`],
         ["Categoria", conta.categoria],
         ["Status", <span key="status" className={cn("rounded-full px-2.5 py-1 text-[11.5px] font-extrabold whitespace-nowrap", corStatus)}>{status}</span>],
         ["Observações", conta.observacoes || "—"],

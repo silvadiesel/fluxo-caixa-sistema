@@ -5,6 +5,8 @@ type MobileEntryRowProps = {
     circulo: {
         estado: "pendente" | "pago" | "atrasada" | "cancelado";
         classeAtrasada: string;
+        /** Contorno do círculo pendente; sem ele, cinza. */
+        classePendente?: string;
         className?: string;
         rotulo: string;
         onBaixar?(): void;
@@ -20,7 +22,7 @@ type MobileEntryRowProps = {
 export function MobileEntryRow({ circulo, titulo, observacao, detalhe, classeDetalhe, valor, onAbrir }: MobileEntryRowProps) {
     const pago = circulo.estado === "pago";
     const indicadorBaixa = <span aria-hidden className={cn("size-7.5 rounded-full",
-        circulo.estado === "atrasada" ? circulo.classeAtrasada : "border-2 border-muted-foreground/45")} />;
+        circulo.estado === "atrasada" ? circulo.classeAtrasada : circulo.classePendente ?? "border-2 border-muted-foreground/45")} />;
     const indicador = circulo.estado === "pendente" || circulo.estado === "atrasada" ? indicadorBaixa : (
         <span aria-hidden className={cn("grid size-7.5 place-items-center rounded-full", circulo.className)}>
             {pago ? <Check className="size-4 stroke-3" /> : <Minus className="size-4" />}

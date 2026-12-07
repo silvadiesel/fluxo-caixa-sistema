@@ -3,7 +3,7 @@ import { CampoBusca } from "@/components/busca-global/CampoBusca";
 import { cn } from "@/lib/utils";
 import type { Visao } from "../calendarioUtils";
 
-const VISOES: [Visao, string][] = [["mes", "Mês"], ["semana", "Semana"], ["dia", "Dia"], ["lista", "Lista"]];
+const VISOES: [Visao, string][] = [["mes", "Mês"], ["semana", "Semana"], ["lista", "Lista"]];
 
 type CalendarioHeaderProps = {
     textoPeriodo: string;

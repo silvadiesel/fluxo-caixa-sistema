@@ -5,6 +5,7 @@ import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useLancamentoAcoes } from "@/lib/hooks/lancamento/useLancamentoAcoes";
+import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { avisoErro } from "@/lib/utils/avisos";
@@ -22,13 +23,16 @@ export function useCalendario() {
     const { user, isLoading } = useAuth();
     const { abrirNovo, abrirEdicao, versao } = useLancamento();
     const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
-    const [visao, setVisao] = useState<Visao>("mes");
+    const [visaoEscolhida, setVisao] = useState<Visao>("mes");
+    // Abaixo de 1024px a Agenda só tem o mês; a escolha volta quando a tela alarga.
+    const visao: Visao = useTelaLarga() ? visaoEscolhida : "mes";
     const [referencia, setReferencia] = useState(hoje);
     const [recarga, setRecarga] = useState(0);
     const [carregado, setCarregado] = useState<{ url: string; dados: CalendarioResposta } | null>(null);
     const [urlComErro, setUrlComErro] = useState<string | null>(null);
     const [contaAberta, abrirConta] = useState<ContaCalendario | null>(null);
     const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
+    const [paraExcluir, pedirExclusao] = useState<ContaCalendario | null>(null);
     const [aba, setAba] = useState<"dia" | "pendentes">("dia");
 
     const { inicio, fim } = intervaloDaVisao(visao, referencia);
@@ -64,11 +68,12 @@ export function useCalendario() {
         };
     }, [url, versao, recarga, usuarioId, isLoading]);
 
-    const dados = carregado?.dados ?? null;
-    const contasPorDia = useMemo(() => porDia(dados?.contas ?? []), [dados]);
-
     // Na recarga do mesmo intervalo os dados anteriores continuam na tela.
-    const estado = carregado?.url === url ? "pronto" : urlComErro === url ? "erro" : "carregando";
+    const estado: "pronto" | "erro" | "carregando" = carregado?.url === url ? "pronto" : urlComErro === url ? "erro" : "carregando";
+    // Totais e atrasadas não dependem do intervalo; as contas, sim: outro intervalo só mostra as dele.
+    const dados = carregado?.dados ?? null;
+    const contasDoIntervalo = estado === "pronto" ? dados?.contas : undefined;
+    const contasPorDia = useMemo(() => porDia(contasDoIntervalo ?? []), [contasDoIntervalo]);
 
     const acoesReceita = useLancamentoAcoes("receita", recarregar);
     const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
@@ -80,6 +85,17 @@ export function useCalendario() {
         return acoes.baixar(contaParaItem(conta), data, () =>
             pedirBaixa((atual) => (atual?.id === conta.id && atual.tipo === conta.tipo ? null : atual)),
         );
+    }
+
+    async function excluir(): Promise<boolean> {
+        if (!paraExcluir) return false;
+        const conta = paraExcluir;
+        const acoes = conta.tipo === "receita" ? acoesReceita : acoesDespesa;
+        const fechar = () =>
+            pedirExclusao((atual) => (atual?.id === conta.id && atual.tipo === conta.tipo ? null : atual));
+        const excluiu = await acoes.excluir(contaParaItem(conta), fechar);
+        if (excluiu) fechar();
+        return excluiu;
     }
 
     return {
@@ -113,6 +129,9 @@ export function useCalendario() {
         paraBaixar,
         pedirBaixa,
         baixar,
+        paraExcluir,
+        pedirExclusao,
+        excluir,
         editar(conta: ContaCalendario) {
             abrirConta(null);
             abrirEdicao(itemParaLancamento(contaParaItem(conta), conta.tipo));

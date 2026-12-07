@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
+import { definirTelaLarga } from "../../../vitest.setup";
 import { useCalendario } from "./useCalendario";
 
 const lancamento = vi.hoisted(() => ({ versao: 0, abrirNovo: vi.fn(), abrirEdicao: vi.fn() }));
@@ -61,6 +62,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    definirTelaLarga(true);
     vi.useRealTimers();
     vi.unstubAllGlobals();
 });
@@ -100,13 +102,13 @@ describe("useCalendario", () => {
         expect(urlsPedidas()[1]).toBe("/api/calendario?inicio=2026-12-13&fim=2026-12-19&hoje=2026-12-15");
     });
 
-    it("should not request again when switching to the day view in the same month", async () => {
+    it("should not request again when switching to the list view in the same month", async () => {
         const { result } = await montar();
 
-        act(() => result.current.setVisao("dia"));
+        act(() => result.current.setVisao("lista"));
 
         expect(result.current.estado).toBe("pronto");
-        expect(result.current.textoPeriodo).toBe("15 de dezembro de 2026");
+        expect(result.current.textoPeriodo).toBe("Dezembro 2026");
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
@@ -127,6 +129,21 @@ describe("useCalendario", () => {
         expect(result.current.estado).toBe("pronto");
         expect(result.current.textoPeriodo).toBe("Fevereiro 2027");
         expect(result.current.dados?.contas[0].data).toBe("2027-01-31");
+    });
+
+    it("should not show the previous range's accounts while the next one loads or fails", async () => {
+        const { result } = await montar();
+        expect(result.current.contasPorDia.size).toBe(1);
+
+        fetchMock.mockImplementation(() => new Promise(() => {}));
+        act(() => result.current.mover(1));
+        expect(result.current.estado).toBe("carregando");
+        expect(result.current.contasPorDia.size).toBe(0);
+
+        fetchMock.mockImplementation(async () => ({ ok: false, status: 500, json: async () => ({}) }) as never);
+        act(() => result.current.mover(1));
+        await waitFor(() => expect(result.current.estado).toBe("erro"));
+        expect(result.current.contasPorDia.size).toBe(0);
     });
 
     it("should show the error and retry the same request", async () => {
@@ -160,9 +177,11 @@ describe("useCalendario", () => {
     it("should select a day and list its accounts", async () => {
         const { result } = await montar();
 
-        act(() => result.current.selecionarDia("2026-11-29"));
+        // Um dia de novembro troca o mês exibido; as contas dele chegam com a carga de novembro.
+        act(() => result.current.selecionarDia("2026-11-01"));
+        expect(result.current.referencia).toBe("2026-11-01");
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
 
-        expect(result.current.referencia).toBe("2026-11-29");
         expect(result.current.contasDoDia.map((c) => c.descricao)).toEqual(["Internet"]);
     });
 
@@ -206,5 +225,30 @@ describe("useCalendario", () => {
             id: 1, tipo: "despesa", descricao: "Internet", categoria: "Contas", valor: 189.9,
             data: "2026-11-29", status: "pendente", observacoes: "",
         });
+    });
+    it("should stay on the month grid on a narrow screen, whatever view was chosen", async () => {
+        const { result } = await montar();
+
+        act(() => result.current.setVisao("semana"));
+        act(() => definirTelaLarga(false));
+
+        expect(result.current.visao).toBe("mes");
+        expect(result.current.textoPeriodo).toBe("Dezembro 2026");
+        expect(urlsPedidas().at(-1)).toBe(URL_DEZEMBRO);
+    });
+
+    it("should delete the account asked for and reload the calendar", async () => {
+        const { result } = await montar();
+        const conta = result.current.dados!.contas[0];
+
+        act(() => result.current.pedirExclusao(conta));
+        let excluiu = false;
+        await act(async () => { excluiu = await result.current.excluir(); });
+
+        expect(excluiu).toBe(true);
+        expect(fetchMock).toHaveBeenCalledWith("/api/despesaApi/1", { method: "DELETE" });
+        expect(result.current.paraExcluir).toBeNull();
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+        expect(urlsPedidas()[2]).toBe(URL_DEZEMBRO);
     });
 });

@@ -28,14 +28,16 @@ const opcoes = [
 type FolhaNovoLancamentoProps = {
     open: boolean;
     onOpenChange(v: boolean): void;
+    /** Data que o formulário já abre preenchida ("+ Lançar neste dia" da Agenda). */
+    dataInicial?: string;
 };
 
-export function FolhaNovoLancamento({ open, onOpenChange }: FolhaNovoLancamentoProps) {
+export function FolhaNovoLancamento({ open, onOpenChange, dataInicial }: FolhaNovoLancamentoProps) {
     const { abrirNovo } = useLancamento();
 
     function escolher(tipo: TipoLancamento) {
         onOpenChange(false);
-        abrirNovo(tipo);
+        abrirNovo(tipo, dataInicial);
     }
 
     return (

@@ -32,7 +32,7 @@ function pendentes(dados: Partial<Parameters<typeof PainelLateral>[0]["pendentes
 function renderizar(props: Partial<Parameters<typeof PainelLateral>[0]> = {}) {
     const handlers = { onAba: vi.fn(), onAbrir: vi.fn(), onBaixar: vi.fn(), onNovo: vi.fn() };
     render(
-        <PainelLateral aba="dia" hoje={hoje} referencia={hoje} contasDoDia={[internet, retifica]}
+        <PainelLateral aba="dia" estado="pronto" hoje={hoje} referencia={hoje} contasDoDia={[internet, retifica]}
             pendentes={pendentes()} {...handlers} {...props} />,
     );
     return handlers;
@@ -60,6 +60,22 @@ describe("PainelLateral › Dia selecionado", () => {
         expect(screen.getByText("Nada pendente neste dia.")).toBeInTheDocument();
     });
 
+    it("should show the loading dots, not an empty day, while the calendar loads", () => {
+        renderizar({ estado: "carregando", contasDoDia: [] });
+
+        expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
+        expect(screen.queryByText("Nada pendente neste dia.")).not.toBeInTheDocument();
+        expect(screen.queryByText("R$ 0,00")).not.toBeInTheDocument();
+    });
+
+    it("should say the calendar failed to load, not that the day is empty", () => {
+        renderizar({ estado: "erro", contasDoDia: [] });
+
+        expect(screen.getByText("Não foi possível carregar")).toBeInTheDocument();
+        expect(screen.queryByText("Nada pendente neste dia.")).not.toBeInTheDocument();
+        expect(screen.queryByText("R$ 0,00")).not.toBeInTheDocument();
+    });
+
     it("should tell to scroll when the day has more than 3 accounts", () => {
         renderizar({ contasDoDia: Array.from({ length: 8 }, () => conta({})) });
 
@@ -75,9 +91,9 @@ describe("PainelLateral › Dia selecionado", () => {
         await userEvent.click(screen.getByRole("button", { name: "Recebi" }));
         expect(onBaixar).toHaveBeenCalledWith(retifica);
 
-        await userEvent.click(screen.getByRole("button", { name: "Despesa neste dia" }));
+        await userEvent.click(screen.getByRole("button", { name: "Adicionar despesa" }));
         expect(onNovo).toHaveBeenCalledWith("despesa");
-        await userEvent.click(screen.getByRole("button", { name: "Receita neste dia" }));
+        await userEvent.click(screen.getByRole("button", { name: "Adicionar receita" }));
         expect(onNovo).toHaveBeenCalledWith("receita");
     });
 

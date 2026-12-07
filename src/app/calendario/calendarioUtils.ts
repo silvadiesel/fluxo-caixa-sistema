@@ -5,14 +5,14 @@ import { formatarValor } from "@/lib/utils/lancamento";
 import { MESES } from "@/lib/utils/periodo";
 import { centavos, diasAte, plural } from "@/lib/utils/resumoUtils";
 
-export type Visao = "mes" | "semana" | "dia" | "lista";
+export type Visao = "mes" | "semana" | "lista";
 export type Situacao = "aPagar" | "aReceber" | "vencida" | "atrasada";
 
 type Datada = Pick<ContaCalendario, "tipo" | "data">;
 
 const YMD = "YYYY-MM-DD";
 
-/** Mês, Dia e Lista pedem a grade inteira do mês; a Semana, de domingo a sábado. */
+/** Mês e Lista pedem a grade inteira do mês; a Semana, de domingo a sábado. */
 export function intervaloDaVisao(visao: Visao, referencia: string): { inicio: string; fim: string } {
     const ref = dayjs(referencia);
     if (visao === "semana") {
@@ -28,7 +28,6 @@ export function intervaloDaVisao(visao: Visao, referencia: string): { inicio: st
 export function moverReferencia(visao: Visao, referencia: string, passo: -1 | 1): string {
     const ref = dayjs(referencia);
     if (visao === "semana") return ref.add(7 * passo, "day").format(YMD);
-    if (visao === "dia") return ref.add(passo, "day").format(YMD);
     return ref.add(passo, "month").format(YMD);
 }
 
@@ -37,7 +36,6 @@ const mesCurto = (d: dayjs.Dayjs) => nomeDoMes(d).slice(0, 3).toLowerCase();
 
 export function textoDoPeriodo(visao: Visao, referencia: string): string {
     const ref = dayjs(referencia);
-    if (visao === "dia") return `${ref.date()} de ${nomeDoMes(ref).toLowerCase()} de ${ref.year()}`;
     if (visao !== "semana") return `${nomeDoMes(ref)} ${ref.year()}`;
 
     const inicio = ref.day(0);
@@ -127,10 +125,32 @@ export const CORES: Record<Situacao, { etiqueta: string; bolinha: string }> = {
     atrasada: { etiqueta: "bg-atrasada", bolinha: "bg-[#f2b600]" },
 };
 
+/** "15 de dezembro de 2026". */
+export function dataPorExtenso(data: string): string {
+    const d = dayjs(data);
+    return `${d.date()} de ${nomeDoMes(d).toLowerCase()} de ${d.year()}`;
+}
+
 /** "15 de dezembro", com " · hoje" quando é o dia de hoje. */
 export function tituloDoDia(data: string, hoje: string): string {
     const d = dayjs(data);
     return `${d.date()} de ${nomeDoMes(d).toLowerCase()}${data === hoje ? " · hoje" : ""}`;
+}
+
+/** Selo de status da conta aberta, no computador e no celular. */
+export const STATUS_CONTA: Record<Situacao, readonly [string, string]> = {
+    aPagar: ["Pendente", "bg-pendente text-[#7a5a00]"],
+    aReceber: ["Pendente", "bg-pendente text-[#7a5a00]"],
+    vencida: ["Vencida", "bg-coral text-[#9a3412]"],
+    atrasada: ["Atrasada", "bg-coral text-[#9a3412]"],
+};
+
+const SEMANA_CURTA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+/** "Ter, 15/12"; o ano aparece quando não é o de hoje ("Sex, 20/11/2025"). */
+export function diaCurto(data: string, hoje: string): string {
+    const d = dayjs(data);
+    return `${SEMANA_CURTA[d.day()]}, ${d.format(d.year() === dayjs(hoje).year() ? "DD/MM" : "DD/MM/YYYY")}`;
 }
 
 /** "terça-feira". */

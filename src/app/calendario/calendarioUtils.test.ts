@@ -6,6 +6,7 @@ import {
     prazo,
     situacao,
     textoDoPeriodo,
+    dataPorExtenso,
     textoPrazo,
     totaisDoDia,
     totaisDoMes,
@@ -30,8 +31,7 @@ describe("intervaloDaVisao", () => {
         expect(intervaloDaVisao("semana", hoje)).toEqual({ inicio: "2026-12-13", fim: "2026-12-19" });
     });
 
-    it("should use the month grid in the day and list views", () => {
-        expect(intervaloDaVisao("dia", hoje)).toEqual(intervaloDaVisao("mes", hoje));
+    it("should use the month grid in the list view", () => {
         expect(intervaloDaVisao("lista", hoje)).toEqual(intervaloDaVisao("mes", hoje));
     });
 });
@@ -45,10 +45,6 @@ describe("moverReferencia", () => {
         expect(moverReferencia("semana", "2026-12-29", 1)).toBe("2027-01-05");
     });
 
-    it("should move a day across the year", () => {
-        expect(moverReferencia("dia", "2026-12-31", 1)).toBe("2027-01-01");
-        expect(moverReferencia("dia", "2027-01-01", -1)).toBe("2026-12-31");
-    });
 });
 
 describe("textoDoPeriodo", () => {
@@ -68,8 +64,11 @@ describe("textoDoPeriodo", () => {
         expect(textoDoPeriodo("semana", "2026-12-30")).toBe("27 dez 2026 – 2 jan 2027");
     });
 
-    it("should show the full date in the day view", () => {
-        expect(textoDoPeriodo("dia", hoje)).toBe("15 de dezembro de 2026");
+});
+
+describe("dataPorExtenso", () => {
+    it("should write the day, the month and the year", () => {
+        expect(dataPorExtenso(hoje)).toBe("15 de dezembro de 2026");
     });
 });
 

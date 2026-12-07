@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
@@ -14,6 +14,7 @@ export type Aba = "dia" | "pendentes";
 
 type PainelLateralProps = {
     aba: Aba;
+    estado: "pronto" | "carregando" | "erro";
     hoje: string;
     referencia: string;
     contasDoDia: ContaCalendario[];
@@ -60,13 +61,15 @@ export function PainelLateral({ aba, onAba, ...props }: PainelLateralProps) {
     );
 }
 
-function DiaSelecionado({ hoje, referencia, contasDoDia, onAbrir, onBaixar, onNovo }: Omit<PainelLateralProps, "aba" | "onAba">) {
+function DiaSelecionado({ estado, hoje, referencia, contasDoDia, onAbrir, onBaixar, onNovo }: Omit<PainelLateralProps, "aba" | "onAba">) {
     const totais = totaisDoDia(contasDoDia, hoje);
+    // Enquanto o mês carrega ou se ele falhou, o dia ainda não tem contas conhecidas: nem zero nem "nada pendente".
+    const semDados = estado === "carregando" ? <LoadingDots /> : estado === "erro" ? "—" : null;
     return (
         <>
             <h3 className="font-titulo text-xl font-extrabold tracking-[-0.02em]">{tituloDoDia(referencia, hoje)}</h3>
             <p className="text-[12.5px] font-semibold capitalize opacity-70">{diaDaSemana(referencia)}</p>
-            <TotaisDoDia aPagar={totais.aPagar} aReceber={totais.aReceber} />
+            <TotaisDoDia aPagar={semDados ?? moeda(totais.aPagar)} aReceber={semDados ?? moeda(totais.aReceber)} />
             {contasDoDia.length > 3 && (
                 <p className="mt-2 mb-0.5 text-xs font-bold text-muted-foreground">
                     {contasDoDia.length} contas neste dia · role para ver todas
@@ -81,7 +84,9 @@ function DiaSelecionado({ hoje, referencia, contasDoDia, onAbrir, onBaixar, onNo
                         ))}
                     </ul>
                 ) : (
-                    <p className="px-1.5 py-3.5 text-sm font-semibold text-muted-foreground">Nada pendente neste dia.</p>
+                    <p className="px-1.5 py-3.5 text-sm font-semibold text-muted-foreground">
+                        {estado === "erro" ? "Não foi possível carregar" : semDados ?? "Nada pendente neste dia."}
+                    </p>
                 )}
             </div>
             <BotoesNovo onNovo={onNovo} />
@@ -89,26 +94,27 @@ function DiaSelecionado({ hoje, referencia, contasDoDia, onAbrir, onBaixar, onNo
     );
 }
 
-export function TotaisDoDia({ aPagar, aReceber, className }: { aPagar: number; aReceber: number; className?: string }) {
+function TotaisDoDia({ aPagar, aReceber }: { aPagar: ReactNode; aReceber: ReactNode }) {
     return (
-        <div className={cn("mt-2.5 mb-1.5 flex gap-2", className)}>
+        <div className="mt-2.5 mb-1.5 flex gap-2">
             {([["A pagar", aPagar, "bg-coral"], ["A receber", aReceber, "bg-lima"]] as const).map(([rotulo, valor, cor]) => (
                 <div key={rotulo} className={cn("flex-1 rounded-[14px] px-3 py-2.25 text-[11.5px] font-bold", cor)}>
                     <span>{rotulo}</span>
-                    <b className="block font-titulo text-base font-extrabold whitespace-nowrap tabular-nums">{moeda(valor)}</b>
+                    <b className="block font-titulo text-base font-extrabold whitespace-nowrap tabular-nums">{valor}</b>
                 </div>
             ))}
         </div>
     );
 }
 
-export function BotoesNovo({ onNovo, className }: { onNovo(tipo: TipoLancamento): void; className?: string }) {
+function BotoesNovo({ onNovo }: { onNovo(tipo: TipoLancamento): void }) {
     return (
-        <div className={cn("mt-3 flex gap-2", className)}>
-            {([["despesa", "Despesa neste dia"], ["receita", "Receita neste dia"]] as const).map(([tipo, rotulo]) => (
+        <div className="mt-3 flex gap-2">
+            {([["despesa", "Adicionar despesa"], ["receita", "Adicionar receita"]] as const).map(([tipo, rotulo]) => (
                 <button key={tipo} type="button" onClick={() => onNovo(tipo)}
                     className="flex flex-1 cursor-pointer items-center justify-center gap-1.75 rounded-full bg-background py-2.25 text-[12.5px] font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <Plus aria-hidden className="size-4.5" />
+                    {/* O "+" do lucide é desenhado com 5/24 de folga dentro do ícone; a margem negativa iguala o respiro visual dos dois lados. */}
+                    <Plus aria-hidden className="-ml-1 size-4.5" />
                     {rotulo}
                 </button>
             ))}
