@@ -1,0 +1,96 @@
+import { useId } from "react";
+import { cn } from "@/lib/utils";
+import type { CampoLogin, useLogin } from "../useLogin";
+
+type Login = ReturnType<typeof useLogin>;
+
+const CAMPOS: Record<CampoLogin, { rotulo: string; exemplo: string; tipo: "text" | "email" | "senha" }> = {
+    nome: { rotulo: "Nome completo", exemplo: "Seu nome completo", tipo: "text" },
+    email: { rotulo: "Email", exemplo: "seu@email.com", tipo: "email" },
+    senha: { rotulo: "Senha", exemplo: "Sua senha", tipo: "senha" },
+    confirmarSenha: { rotulo: "Confirmar senha", exemplo: "Confirme sua senha", tipo: "senha" },
+};
+
+const TEXTOS = {
+    entrar: {
+        titulo: "Bem-vindo",
+        campos: ["email", "senha"] as CampoLogin[],
+        botao: "Entrar",
+        enviando: "Entrando…",
+        pergunta: "Não tem uma conta?",
+        troca: "Criar conta",
+    },
+    criar: {
+        titulo: "Criar conta",
+        campos: ["nome", "email", "senha", "confirmarSenha"] as CampoLogin[],
+        botao: "Criar conta",
+        enviando: "Criando conta…",
+        pergunta: "Já tem uma conta?",
+        troca: "Fazer login",
+    },
+};
+
+function autoComplete(campo: CampoLogin, criando: boolean) {
+    if (campo === "nome") return "name";
+    if (campo === "email") return "email";
+    return criando ? "new-password" : "current-password";
+}
+
+export function FormularioLogin({ login, variante }: { login: Login; variante: "computador" | "celular" }) {
+    const id = useId();
+    const { modo, valores, erros, mudar, mostrarSenha, alternarSenha, enviando, enviar, trocarModo } = login;
+    const textos = TEXTOS[modo];
+
+    return (
+        <div className={cn(variante === "computador" &&
+            "w-100 rounded-[28px] bg-card px-7.5 pt-7.5 pb-6 shadow-[0_30px_70px_rgba(43,54,72,0.28)]")}>
+            <h1 className="mb-4.5 font-titulo text-[26px] font-extrabold tracking-[-0.02em]">{textos.titulo}</h1>
+
+            <form noValidate onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
+                {textos.campos.map((campo) => {
+                    const { rotulo, exemplo, tipo } = CAMPOS[campo];
+                    const erro = erros[campo];
+                    const ehSenha = tipo === "senha";
+                    return (
+                        <div key={campo} className="mb-3.25">
+                            <label htmlFor={`${id}-${campo}`}
+                                className="mb-1.5 block text-[11.5px] font-extrabold tracking-[0.07em] text-[#55607a] uppercase">
+                                {rotulo}
+                            </label>
+                            <div className="relative">
+                                <input id={`${id}-${campo}`} type={ehSenha ? (mostrarSenha ? "text" : "password") : tipo}
+                                    autoComplete={autoComplete(campo, modo === "criar")} placeholder={exemplo}
+                                    value={valores[campo]} onChange={(e) => mudar(campo, e.target.value)}
+                                    aria-invalid={!!erro || undefined} aria-describedby={erro ? `${id}-${campo}-erro` : undefined}
+                                    className={cn("w-full min-w-0 rounded-[14px] bg-background px-3.5 py-3 text-[14.5px] font-semibold outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-lima-forte",
+                                        campo === "senha" && "pr-20",
+                                        erro && "ring-2 ring-[#e2543a]")} />
+                                {campo === "senha" && (
+                                    <button type="button" onClick={alternarSenha}
+                                        className="absolute top-1/2 right-1 -translate-y-1/2 cursor-pointer rounded-[10px] px-2 py-2 text-[12px] font-extrabold text-muted-foreground hover:text-foreground">
+                                        {mostrarSenha ? "ocultar" : "mostrar"}
+                                    </button>
+                                )}
+                            </div>
+                            {erro && <p id={`${id}-${campo}-erro`} className="mt-1 text-[12px] font-semibold text-[#c2412d]">{erro}</p>}
+                        </div>
+                    );
+                })}
+
+                <button type="submit" disabled={enviando}
+                    className={cn("flex w-full cursor-pointer justify-center rounded-full bg-primary p-3.5 text-[15px] font-extrabold text-primary-foreground disabled:cursor-default disabled:opacity-70",
+                        modo === "criar" && "mt-1.5")}>
+                    {enviando ? textos.enviando : textos.botao}
+                </button>
+            </form>
+
+            <p className="mt-3.5 text-center text-[13.5px] font-semibold text-muted-foreground">
+                {textos.pergunta}{" "}
+                <button type="button" onClick={trocarModo}
+                    className="cursor-pointer font-extrabold text-foreground underline">
+                    {textos.troca}
+                </button>
+            </p>
+        </div>
+    );
+}

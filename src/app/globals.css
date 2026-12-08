@@ -53,6 +53,27 @@
     }
 }
 
+/* Login no computador: frase (44 + 420px), arco centralizado (400px) e formulário (400 + 56px) só cabem
+   com 24px de folga entre eles numa largura de ~1376px; abaixo disso a tela inteira encolhe. */
+:root {
+    --zoom-login: 0.73;
+}
+@media (min-width: 1152px) {
+    :root {
+        --zoom-login: 0.83;
+    }
+}
+@media (min-width: 1280px) {
+    :root {
+        --zoom-login: 0.92;
+    }
+}
+@media (min-width: 1376px) {
+    :root {
+        --zoom-login: 1;
+    }
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -141,6 +162,41 @@ input[type="number"]::-webkit-outer-spin-button {
 @utility scrollbar-hide {
     &::-webkit-scrollbar {
         display: none;
+    }
+}
+
+/* Planta do login: cresce uma vez ao abrir (vaso, caules, folhas). Tempos de login.html, regras .plw.a1. */
+.planta-animada {
+    overflow: visible;
+}
+.planta-animada .vaso {
+    animation: planta-vaso 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.planta-animada .caule {
+    animation: planta-caule 0.55s ease-out both;
+    animation-delay: calc(0.35s + var(--i) * 0.07s);
+}
+.planta-animada .folha {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: planta-folha 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    animation-delay: calc(0.75s + var(--i) * 0.11s);
+}
+@keyframes planta-vaso {
+    from { transform: translateY(46px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+@keyframes planta-caule {
+    from { stroke-dashoffset: 140; }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes planta-folha {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .planta-animada * {
+        animation: none !important;
     }
 }
 
