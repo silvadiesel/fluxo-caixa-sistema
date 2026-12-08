@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { irParaUrl } from "@/lib/utils/filtrosUrl";
 import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useResultadosBusca } from "@/lib/hooks/useResultadosBusca";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
@@ -34,7 +35,7 @@ export function usePaletaBusca(fechar: () => void) {
 
     const ir: Ir = (href) => () => {
         fechar();
-        router.push(href);
+        irParaUrl((destino) => router.push(destino), href);
     };
 
     const itemDoGrupo = (grupo: string) => (item: ItemResumo) => opcaoDoItem(item, { grupo, anoAtual, carregando, ir });

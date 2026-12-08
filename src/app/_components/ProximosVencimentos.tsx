@@ -1,11 +1,13 @@
 import { cn } from "@/lib/utils";
 import type { ItemResumo } from "@/lib/types/resumo.types";
 import { diasAte, dinheiroDoItem, mesCurto } from "@/lib/utils/resumoUtils";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 
 type Props = {
     itens: ItemResumo[] | undefined;
     hoje: string;
     erro: boolean;
+    carregando: boolean;
 };
 
 function Vencimento({ item, hoje }: { item: ItemResumo; hoje: string }) {
@@ -41,14 +43,16 @@ function Vencimento({ item, hoje }: { item: ItemResumo; hoje: string }) {
     );
 }
 
-export function ProximosVencimentos({ itens, hoje, erro }: Props) {
+export function ProximosVencimentos({ itens, hoje, erro, carregando }: Props) {
     return (
-        <section className="col-span-12 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-7">
+        <section className={cn("col-span-12 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-7", carregando && "min-h-45.25")}>
             <h2 className="mb-2 font-titulo text-[17px] font-extrabold tracking-[-0.02em]">
                 Próximos vencimentos
             </h2>
             {erro ? (
                 <p className="text-[13.5px] font-semibold text-muted-foreground">Não foi possível carregar</p>
+            ) : carregando ? (
+                <LoadingDots />
             ) : itens && itens.length === 0 ? (
                 <p className="text-[13.5px] font-semibold text-muted-foreground">Nada pendente.</p>
             ) : (

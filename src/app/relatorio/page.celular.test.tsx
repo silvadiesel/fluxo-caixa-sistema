@@ -68,7 +68,7 @@ describe("RelatorioPage on the phone", () => {
         const grupos = ["Custo dos serviços", "Despesas operacionais", "Despesas financeiras"]
             .map((nome) => screen.getByRole("button", { name: new RegExp(nome) }));
         for (const grupo of grupos) expect(grupo).toHaveAttribute("aria-expanded", "false");
-        expect(screen.getByText("11 linhas")).toBeVisible();
+        for (const grupo of grupos) expect(grupo).not.toHaveTextContent(/linhas?/);
         expect(screen.queryByText("(-) Fornecedores")).not.toBeInTheDocument();
 
         await userEvent.click(grupos[0]);

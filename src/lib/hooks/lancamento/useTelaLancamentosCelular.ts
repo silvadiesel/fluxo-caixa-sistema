@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useBusca } from "@/lib/hooks/useBusca";
+import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import type { LinhaLancamento } from "@/lib/utils/listaLancamentos";
 import { ehUmMes } from "@/lib/utils/periodo";
@@ -17,7 +18,7 @@ type FolhaAberta =
     | { tipo: "baixa" | "exclusao"; item: ItemLista }
     | null;
 
-export function useTelaLancamentosCelular(tela: Tela) {
+export function useTelaLancamentosCelular(tela: Tela, tipo: TipoLancamento) {
     const [folha, setFolha] = useState<FolhaAberta>(null);
     const { abrir: buscar } = useBusca();
     const fechar = () => setFolha(null);
@@ -31,8 +32,8 @@ export function useTelaLancamentosCelular(tela: Tela) {
     // Ao trocar filtro, o resumo some um instante antes de `carregando` ligar.
     const aguardando = !resumo && !tela.erro;
     const carregando = tela.carregando || aguardando;
-    const refTotal = useAlturaEstavel<HTMLElement>(aguardando);
-    const refLista = useAlturaEstavel<HTMLDivElement>(aguardando);
+    const refTotal = useAlturaEstavel<HTMLElement>(aguardando, `${tipo}:celular:total`);
+    const refLista = useAlturaEstavel<HTMLDivElement>(aguardando, `${tipo}:celular:lista`);
 
     return {
         ...filtros,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 import { iniciais, moeda, moedaInteira } from "@/lib/utils/resumoUtils";
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
     saldoMes: number | null;
     diferencaSaldo: number | null;
     erro: boolean;
+    carregando: boolean;
     onAbrirBusca?: () => void;
 };
 
@@ -30,6 +32,7 @@ export function TopoSaldo({
     saldoMes,
     diferencaSaldo,
     erro,
+    carregando,
     onAbrirBusca,
 }: Props) {
     const negativo = saldoMes !== null && saldoMes < 0;
@@ -87,8 +90,10 @@ export function TopoSaldo({
                     className="mt-1 mb-1.5 font-titulo leading-none font-extrabold tracking-[-0.035em] whitespace-nowrap tabular-nums"
                     style={{ fontSize: `min(40px, calc(100cqi / ${valor.length * 0.6}))` }}
                 >
-                    {valor}
+                    {carregando ? <LoadingDots /> : valor}
                 </p>
+                {/* Enquanto carrega, a linha da comparação guarda o lugar, para o topo não crescer depois. */}
+                {carregando && <p aria-hidden className="invisible text-[13px] font-bold">.</p>}
                 {texto && (
                     <p className={cn("text-[13px] font-bold", negativo ? "text-[#9a3412]" : "text-[#3d4a2a]")}>
                         {texto}

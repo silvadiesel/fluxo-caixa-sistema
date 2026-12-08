@@ -3,6 +3,7 @@
 import { ptBR } from "react-day-picker/locale";
 import { Calendar } from "@/components/ui/calendar";
 import dayjs from "@/lib/config/dayjs.config";
+import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ContaNaTela, DiaCalendario } from "../calendarioUtils";
 import { CelulaDia, ContextoMes, NumeroDia } from "./CelulaDia";
 import { LegendaCores } from "./LegendaCores";
@@ -17,11 +18,12 @@ type VisaoMesProps = {
     diaDe(data: string): DiaCalendario;
     onSelecionarDia(data: string): void;
     onAbrirConta(conta: ContaNaTela): void;
+    onAbrirLista(lista: { data: string; tipo: TipoLancamento }): void;
 };
 
-export function VisaoMes({ referencia, hoje, diaDe, onSelecionarDia, onAbrirConta }: VisaoMesProps) {
+export function VisaoMes({ referencia, hoje, diaDe, onSelecionarDia, onAbrirConta, onAbrirLista }: VisaoMesProps) {
     return (
-        <ContextoMes value={{ diaDe, onSelecionarDia, onAbrirConta }}>
+        <ContextoMes value={{ diaDe, onAbrirConta, onAbrirLista }}>
             <Calendar
                 locale={ptBR}
                 month={paraData(referencia)}

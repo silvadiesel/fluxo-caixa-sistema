@@ -82,6 +82,7 @@ function Topo(props: Partial<Parameters<typeof TopoSaldo>[0]> = {}) {
             saldoMes={t.saldoMes}
             diferencaSaldo={6310}
             erro={false}
+            carregando={false}
             {...props}
         />
     );
@@ -143,6 +144,7 @@ describe("Tela inicial no celular", () => {
                 variacaoEntradas={t.variacaoEntradas}
                 variacaoSaidas={t.variacaoSaidas}
                 erro={false}
+                carregando={false}
             />,
         );
 
@@ -160,6 +162,7 @@ describe("Tela inicial no celular", () => {
                 aPagar={t.resumo.aPagar}
                 saldoPrevisto={t.saldoPrevisto}
                 erro={false}
+                carregando={false}
             />,
         );
 
@@ -172,7 +175,7 @@ describe("Tela inicial no celular", () => {
 
     it("should show the upcoming due dates and link to the calendar", () => {
         const t = telaInicial;
-        render(<VencimentosCelular itens={t.resumo.proximosVencimentos} hoje={t.hoje} erro={false} onBaixar={vi.fn()} />);
+        render(<VencimentosCelular itens={t.resumo.proximosVencimentos} hoje={t.hoje} erro={false} carregando={false} onBaixar={vi.fn()} />);
 
         expect(screen.getByText("Aluguel · venceu ontem")).toBeInTheDocument();
         expect(screen.getByText("Peças e insumos · hoje")).toBeInTheDocument();
@@ -181,14 +184,14 @@ describe("Tela inicial no celular", () => {
     });
 
     it("sem pendências, os vencimentos dizem que não há nada pendente", () => {
-        render(<VencimentosCelular itens={[]} hoje="2026-12-15" erro={false} onBaixar={vi.fn()} />);
+        render(<VencimentosCelular itens={[]} hoje="2026-12-15" erro={false} carregando={false} onBaixar={vi.fn()} />);
 
         expect(screen.getByText("Nada pendente.")).toBeInTheDocument();
     });
 
     it("as últimas atividades misturam receitas e despesas e levam para a lista", () => {
         const t = telaInicial;
-        render(<UltimasAtividades itens={t.resumo.ultimasAtividades} hoje={t.hoje} erro={false} />);
+        render(<UltimasAtividades itens={t.resumo.ultimasAtividades} hoje={t.hoje} erro={false} carregando={false} />);
 
         const linhas = screen.getAllByRole("listitem");
         expect(linhas).toHaveLength(4);
@@ -202,7 +205,7 @@ describe("Tela inicial no celular", () => {
 
     it("descrição longa leva o texto inteiro no title", () => {
         const longa = "Revisão completa ".repeat(8).slice(0, 120);
-        render(<UltimasAtividades itens={[item({ descricao: longa })]} hoje="2026-12-15" erro={false} />);
+        render(<UltimasAtividades itens={[item({ descricao: longa })]} hoje="2026-12-15" erro={false} carregando={false} />);
 
         expect(screen.getByTitle(longa)).toHaveTextContent(longa);
     });
@@ -210,8 +213,8 @@ describe("Tela inicial no celular", () => {
     it("se o resumo falha, as listas avisam que não foi possível carregar", () => {
         render(
             <>
-                <VencimentosCelular itens={undefined} hoje="2026-12-15" erro onBaixar={vi.fn()} />
-                <UltimasAtividades itens={undefined} hoje="2026-12-15" erro />
+                <VencimentosCelular itens={undefined} hoje="2026-12-15" erro carregando={false} onBaixar={vi.fn()} />
+                <UltimasAtividades itens={undefined} hoje="2026-12-15" erro carregando={false} />
             </>,
         );
 

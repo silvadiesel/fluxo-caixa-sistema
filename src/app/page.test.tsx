@@ -205,3 +205,16 @@ describe("Tela inicial", () => {
         expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
     });
 });
+
+describe("HomePage while the summary loads", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("should show the loading dots in place of the dashes, on the computer and on the phone", () => {
+        vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+        render(<HomePage />, { wrapper: BuscaProvider });
+
+        // Computador e celular estão os dois no DOM; o CSS escolhe qual aparece.
+        expect(screen.queryByText("—")).toBeNull();
+        expect(screen.getAllByRole("status").length).toBeGreaterThanOrEqual(17);
+    });
+});

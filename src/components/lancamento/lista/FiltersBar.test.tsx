@@ -59,6 +59,18 @@ describe("FiltersBar", () => {
         expect(onCategoriaChange).toHaveBeenCalledExactlyOnceWith("Serviços");
     });
 
+    it("should show the selected category as a removable chip", async () => {
+        const { user, onCategoriaChange } = montar({ categoria: "Serviços" });
+
+        await user.click(screen.getByRole("button", { name: "Serviços ✕" }));
+        expect(onCategoriaChange).toHaveBeenCalledExactlyOnceWith("todas");
+    });
+
+    it("should not show a category chip when all categories are shown", () => {
+        montar();
+        expect(screen.queryByRole("button", { name: /✕/ })).not.toBeInTheDocument();
+    });
+
     it("should let the user remove the overdue filter", async () => {
         const { user, onRemoverAtrasadas } = montar({ verAtrasadas: true });
 

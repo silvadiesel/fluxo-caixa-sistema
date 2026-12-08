@@ -12,6 +12,7 @@ import {
     textoDoPeriodo,
     dataPorExtenso,
     textoPrazo,
+    tiposResumidos,
     totaisDoDia,
     totaisDoMes,
     valorAbreviado,
@@ -96,6 +97,19 @@ describe("prazo e situacao", () => {
         expect(situacao({ tipo: "despesa", data: "2026-12-14" }, hoje)).toBe("vencida");
         expect(situacao({ tipo: "receita", data: "2026-12-14" }, hoje)).toBe("atrasada");
         expect(situacao({ tipo: "receita", data: "2026-12-16" }, hoje)).toBe("aReceber");
+    });
+});
+
+describe("tiposResumidos", () => {
+    it("should summarize only the type with more than 2 accounts", () => {
+        expect(tiposResumidos(3, 1)).toEqual({ despesa: true, receita: false });
+        expect(tiposResumidos(1, 4)).toEqual({ despesa: false, receita: true });
+        expect(tiposResumidos(2, 1)).toEqual({ despesa: false, receita: false });
+    });
+
+    it("should summarize the type with more accounts when the day would pass 3 labels", () => {
+        expect(tiposResumidos(2, 2)).toEqual({ despesa: true, receita: false });
+        expect(tiposResumidos(3, 2)).toEqual({ despesa: true, receita: false });
     });
 });
 

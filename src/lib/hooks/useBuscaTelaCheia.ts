@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useResultadosBusca } from "@/lib/hooks/useResultadosBusca";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import { urlDaLista } from "@/lib/utils/filtrosUrl";
+import { irParaUrl, urlDaLista } from "@/lib/utils/filtrosUrl";
 import {
     casa,
     opcaoDaTela,
@@ -31,11 +31,11 @@ export function useBuscaTelaCheia(fechar: () => void) {
 
     const ir: Ir = (href) => () => {
         fechar();
-        router.push(href);
+        irParaUrl((destino) => router.push(destino), href);
     };
 
     const rapidas: BuscaRapida[] = [
-        { titulo: "Vencidas", escolher: ir("/calendario") },
+        { titulo: "Vencidas", escolher: ir(urlDaLista("despesa", { atrasadas: true })) },
         { titulo: "Pendentes", escolher: ir(urlDaLista("despesa", { mes: "todos", status: "pendente" })) },
     ];
 

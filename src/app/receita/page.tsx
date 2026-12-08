@@ -38,8 +38,8 @@ function IncomeContent() {
 function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
     const desktop = useTelaLancamentosDesktop("receita", tela);
     const { resumo, umMes } = desktop;
-    const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
-    const lista = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
+    const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro, "receita:cartoes");
+    const lista = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro, "receita:lista");
 
     return (
         <main className="space-y-3.5">

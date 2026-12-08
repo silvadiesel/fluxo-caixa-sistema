@@ -9,6 +9,7 @@ import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import { AgendaCelular } from "./_components/celular/AgendaCelular";
 import { BlocosCalendario } from "./_components/BlocosCalendario";
 import { CalendarioHeader } from "./_components/CalendarioHeader";
+import { ListaDoDia } from "./_components/ListaDoDia";
 import { PainelLateral } from "./_components/PainelLateral";
 import { VisaoLista } from "./_components/VisaoLista";
 import { VisaoMes } from "./_components/VisaoMes";
@@ -66,6 +67,17 @@ function CalendarioComputador({ tela }: { tela: Tela }) {
             tela.pedirBaixa(conta);
           }} />
       )}
+      {tela.listaAberta && (
+        <ListaDoDia {...tela.listaAberta} hoje={tela.hoje} onFechar={() => tela.abrirLista(null)}
+          onAbrir={(conta) => {
+            tela.abrirLista(null);
+            tela.abrirConta(conta);
+          }}
+          onBaixar={(conta) => {
+            tela.abrirLista(null);
+            tela.pedirBaixa(conta);
+          }} />
+      )}
       {itemBaixa && tela.paraBaixar && (
         <ConfirmSettlementModal item={itemBaixa} hoje={tela.hoje} {...opcoesBaixa(tela.paraBaixar.tipo, itemBaixa)}
           onOpenChange={(aberto) => { if (!aberto) tela.pedirBaixa(null); }} onConfirmar={tela.baixar} />
@@ -89,7 +101,7 @@ function AreaPrincipal({ tela }: { tela: Tela }) {
   if (tela.estado === "carregando") {
     return <div className="grid min-h-60 place-items-center text-muted-foreground xl:flex-1"><LoadingDots /></div>;
   }
-  const { visao, referencia, hoje, selecionarDia, abrirConta, pedirBaixa } = tela;
+  const { visao, referencia, hoje, selecionarDia, abrirConta, abrirLista, pedirBaixa } = tela;
   if (visao === "semana") {
     return <VisaoSemana referencia={referencia} hoje={hoje} semana={tela.semana}
       onSelecionarDia={selecionarDia} onAbrirConta={abrirConta} />;
@@ -98,5 +110,5 @@ function AreaPrincipal({ tela }: { tela: Tela }) {
     return <VisaoLista hoje={hoje} dias={tela.lista} onAbrirConta={abrirConta} onBaixar={pedirBaixa} />;
   }
   return <VisaoMes referencia={referencia} hoje={hoje} diaDe={tela.diaDe}
-    onSelecionarDia={selecionarDia} onAbrirConta={abrirConta} />;
+    onSelecionarDia={selecionarDia} onAbrirConta={abrirConta} onAbrirLista={abrirLista} />;
 }

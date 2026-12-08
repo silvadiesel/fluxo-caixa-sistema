@@ -8,6 +8,8 @@ export interface FiltrosUrl {
     ate?: string;
     texto?: string;
     status?: StatusLancamento;
+    /** Só as vencidas (despesa) ou atrasadas (receita), de qualquer mês. */
+    atrasadas?: boolean;
 }
 
 const STATUS_VALIDOS: readonly StatusLancamento[] = ["pago", "pendente", "cancelado"];
@@ -34,6 +36,8 @@ export function lerFiltrosUrl(p: URLSearchParams): FiltrosUrl {
         filtros.status = status as StatusLancamento;
     }
 
+    if (p.get("atrasadas") === "1") filtros.atrasadas = true;
+
     return filtros;
 }
 
@@ -44,8 +48,25 @@ export function urlDaLista(tipo: TipoLancamento, f: FiltrosUrl): string {
     if (f.ate) p.set("ate", f.ate);
     if (f.texto) p.set("texto", f.texto);
     if (f.status) p.set("status", f.status);
+    if (f.atrasadas) p.set("atrasadas", "1");
     const query = p.toString();
     return query ? `/${tipo}?${query}` : `/${tipo}`;
+}
+
+/** Avisa a lista aberta para voltar aos filtros da URL em que ela já está. */
+export const EVENTO_REAPLICAR_FILTROS = "filtros-da-url:reaplicar";
+
+/**
+ * Navegação da busca global. Se a tela já está em `href` (a pessoa tirou o filtro de Vencidas e escolheu Vencidas de
+ * novo), o push não muda a URL e a lista não saberia: em vez dele, a lista recebe o aviso e reaplica os filtros da URL.
+ */
+export function irParaUrl(push: (href: string) => void, href: string) {
+    const destino = new URL(href, window.location.href);
+    if (destino.pathname === window.location.pathname && destino.search === window.location.search) {
+        window.dispatchEvent(new Event(EVENTO_REAPLICAR_FILTROS));
+        return;
+    }
+    push(href);
 }
 
 export function urlsDosTipos(periodo: Periodo): { despesa: string; receita: string } {
