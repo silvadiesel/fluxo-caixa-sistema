@@ -2,8 +2,11 @@ import { db } from "@/db/connection";
 import { categorias } from "@/db/schema/categorias";
 import { despesa } from "@/db/schema/despesa";
 import { parteMigrada, partesLegadas } from "@/lib/utils/partesLegadas";
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
+// Em produção: `--gravar --producao` logo antes do merge na `main` (categoria criada ou renomeada
+// antes disso ficaria sem a parte certa) e só `--conferir` depois do deploy. Com a tela nova no ar,
+// `--gravar` recalcularia a parte pelo nome e desfaria a escolha feita em Configurações.
 const DATABASE_DE_DEV = "libsql://controle-fluxo-caixa-dev-larialves.aws-us-east-1.turso.io";
 const args = process.argv.slice(2);
 const gravar = args.includes("--gravar");
