@@ -33,7 +33,7 @@ export function IlhaNavegacao() {
                                     ativo && "grow bg-primary px-4 text-white",
                                 )}
                             >
-                                <Icone className={cn("size-5.5 shrink-0 transition-colors duration-300", ativo && "text-lima")} />
+                                <Icone className={cn("size-5.5 shrink-0 transition-colors duration-300 motion-reduce:transition-none", ativo && "text-lima")} />
                                 {ativo && (
                                     <span className="animate-in duration-300 fade-in-0 slide-in-from-left-1 motion-reduce:animate-none">
                                         {nome}
