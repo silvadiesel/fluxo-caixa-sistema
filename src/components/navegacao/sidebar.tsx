@@ -50,14 +50,11 @@ export const Sidebar = () => {
                 })}
             </nav>
 
-            <div className="mt-auto flex items-center gap-1.5">
+            <div className={cn("mt-auto flex items-center gap-2.5 rounded-full p-2.5", emConfiguracao && "bg-lima")}>
                 <Link
                     href={CONFIGURACOES.href}
                     aria-current={emConfiguracao ? "page" : undefined}
-                    className={cn(
-                        "flex min-w-0 flex-1 items-center gap-2.5 rounded-full p-2.5 text-[13px] font-bold",
-                        emConfiguracao && "bg-lima",
-                    )}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full text-[13px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <span
                         aria-hidden
@@ -87,7 +84,10 @@ export const Sidebar = () => {
                     aria-label="Sair"
                     title="Sair"
                     onClick={() => setSairAberto(true)}
-                    className="grid size-8.5 shrink-0 cursor-pointer place-items-center rounded-full bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className={cn(
+                        "grid size-8.5 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        emConfiguracao ? "bg-white/70" : "bg-background",
+                    )}
                 >
                     <LogOut className="size-4.25" />
                 </button>
