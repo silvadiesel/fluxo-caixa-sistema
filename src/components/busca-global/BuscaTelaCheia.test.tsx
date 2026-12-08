@@ -135,10 +135,10 @@ describe("BuscaTelaCheia", () => {
         ]);
     });
 
-    it("should open the calendar from Vencidas", async () => {
+    it("should open the overdue expenses list from Vencidas", async () => {
         const user = await abrirBusca();
         await user.click(screen.getByRole("button", { name: "Vencidas" }));
-        expect(mocks.push).toHaveBeenCalledWith("/calendario");
+        expect(mocks.push).toHaveBeenCalledWith("/despesa?atrasadas=1");
         expect(screen.queryByRole("dialog")).toBeNull();
     });
 

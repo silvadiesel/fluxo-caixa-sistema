@@ -55,6 +55,18 @@ describe("useTelaLancamentos filters from the url", () => {
         expect(result.current.filtroStatus).toBe("cancelado");
     });
 
+    it("should start with the overdue filter on from the url and turn it off when the url changes", () => {
+        estado.params = new URLSearchParams("atrasadas=1");
+        const { result, rerender } = renderHook(() => useTelaLancamentos("receita"));
+        expect(result.current.verAtrasadas).toBe(true);
+        expect(result.current.temFiltro).toBe(true);
+
+        estado.params = new URLSearchParams("mes=todos&status=pendente");
+        rerender();
+
+        expect(result.current.verAtrasadas).toBe(false);
+    });
+
     it("should keep the filter the person chose while the url stays the same", () => {
         estado.params = new URLSearchParams("mes=12&ano=2026&texto=Internet&status=pendente");
         const { result, rerender } = renderHook(() => useTelaLancamentos("receita"));

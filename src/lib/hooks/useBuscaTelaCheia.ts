@@ -35,7 +35,7 @@ export function useBuscaTelaCheia(fechar: () => void) {
     };
 
     const rapidas: BuscaRapida[] = [
-        { titulo: "Vencidas", escolher: ir("/calendario") },
+        { titulo: "Vencidas", escolher: ir(urlDaLista("despesa", { atrasadas: true })) },
         { titulo: "Pendentes", escolher: ir(urlDaLista("despesa", { mes: "todos", status: "pendente" })) },
     ];
 

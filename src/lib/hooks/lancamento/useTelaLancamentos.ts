@@ -28,12 +28,12 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
   const [paginacao, setPaginacao] = useState<PaginacaoLancamentos>(primeiraPagina);
   const [pageSize, salvarPageSize] = useState(10);
   const [ordem, salvarOrdem] = useState<OrdemLista>("hoje");
-  const [verAtrasadas, salvarVerAtrasadas] = useState(false);
   const voltarParaPrimeira = () => setPaginacao(primeiraPagina);
   const {
     periodo, setPeriodo,
     busca, setBusca: salvarBusca, debouncedBusca,
     filtroStatus, setFiltroStatus: salvarStatus,
+    verAtrasadas, setVerAtrasadas: salvarVerAtrasadas,
     filtroCategoria, setFiltroCategoria: salvarCategoria,
   } = useFiltrosDaUrl<FiltroStatusLancamento>(
     (status) => status ?? "todos",

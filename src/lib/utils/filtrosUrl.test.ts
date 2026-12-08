@@ -53,6 +53,11 @@ describe("lerFiltrosUrl", () => {
         expect(lerFiltrosUrl(new URLSearchParams("mes=0&ano=20260"))).toEqual({});
     });
 
+    it("should read the overdue filter only when it is 1", () => {
+        expect(lerFiltrosUrl(new URLSearchParams("atrasadas=1"))).toEqual({ atrasadas: true });
+        expect(lerFiltrosUrl(new URLSearchParams("atrasadas=sim"))).toEqual({});
+    });
+
     it("should return nothing for an empty query", () => {
         expect(lerFiltrosUrl(new URLSearchParams(""))).toEqual({});
     });

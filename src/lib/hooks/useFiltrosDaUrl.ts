@@ -7,7 +7,7 @@ import { useDebounce } from "@/lib/hooks/useDebounce";
 import { periodoDaUrl, type Periodo } from "@/lib/utils/periodo";
 
 /**
- * Filtros de período, busca, status e categoria das listas de Receitas e Despesas,
+ * Filtros de período, busca, status, atraso e categoria das listas de Receitas e Despesas,
  * começando pelos valores da URL e acompanhando a URL quando ela muda com a tela aberta.
  */
 export function useFiltrosDaUrl<S extends string>(
@@ -25,9 +25,11 @@ export function useFiltrosDaUrl<S extends string>(
   };
   const textoUrl = daUrl.texto ?? "";
   const statusUrl = statusDaTela(daUrl.status);
+  const atrasadasUrl = daUrl.atrasadas ?? false;
 
   const [filtroCategoria, setFiltroCategoria] = useState<string>("todas");
   const [filtroStatus, setFiltroStatus] = useState<S>(statusUrl);
+  const [verAtrasadas, setVerAtrasadas] = useState(atrasadasUrl);
   const [datas, setDatas] = useState(datasUrl);
   const periodo = useMemo(() => periodoDaUrl(datas, hoje), [datas, hoje]);
   const [busca, setBusca] = useState<string>(textoUrl);
@@ -40,6 +42,7 @@ export function useFiltrosDaUrl<S extends string>(
     setUrlAplicada(chaveUrl);
     setFiltroCategoria("todas");
     setFiltroStatus(statusUrl);
+    setVerAtrasadas(atrasadasUrl);
     setDatas(datasUrl);
     setBusca(textoUrl);
     aplicarBusca(textoUrl);
@@ -56,6 +59,8 @@ export function useFiltrosDaUrl<S extends string>(
     setFiltroCategoria,
     filtroStatus,
     setFiltroStatus,
+    verAtrasadas,
+    setVerAtrasadas,
     filtroMes: datas.mes,
     setFiltroMes: (mes: string) => setDatas((atual) => ({ ...atual, mes, ate: undefined })),
     filtroAno: datas.ano,
