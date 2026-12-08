@@ -36,6 +36,10 @@ function autoComplete(campo: CampoLogin, criando: boolean) {
     return criando ? "new-password" : "current-password";
 }
 
+// No computador em tela de toque (tablet deitado) o zoom encolhe "mostrar" e o link de troca para menos de 44px:
+// um ::after invisível dá a área de toque sem mexer no visual. O cálculo desfaz o zoom da raiz.
+const TOQUE_NO_ZOOM = "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:h-[calc(44px/var(--zoom-login))] pointer-coarse:after:w-[max(100%,calc(44px/var(--zoom-login)))] pointer-coarse:after:-translate-1/2";
+
 export function FormularioLogin({ login, variante }: { login: Login; variante: "computador" | "celular" }) {
     const id = useId();
     const { modo, valores, erros, mudar, mostrarSenha, alternarSenha, enviando, enviar, trocarModo } = login;
@@ -72,7 +76,7 @@ export function FormularioLogin({ login, variante }: { login: Login; variante: "
                                 {campo === "senha" && (
                                     <button type="button" onClick={alternarSenha}
                                         className={cn("absolute top-1/2 right-1 -translate-y-1/2 cursor-pointer rounded-[10px] px-2 py-2 text-[12px] font-extrabold text-muted-foreground hover:text-foreground",
-                                            celular && "min-h-11")}>
+                                            celular ? "min-h-11" : TOQUE_NO_ZOOM)}>
                                         {mostrarSenha ? "ocultar" : "mostrar"}
                                     </button>
                                 )}
@@ -93,8 +97,8 @@ export function FormularioLogin({ login, variante }: { login: Login; variante: "
             <p className={cn("mt-3.5 text-center font-semibold text-muted-foreground", celular ? "text-[14px]" : "text-[13.5px]")}>
                 {textos.pergunta}{" "}
                 {/* No celular, -my-3 devolve à linha a altura que o py-3 acrescenta: a área de toque cresce sem mexer no texto. */}
-                <button type="button" onClick={trocarModo}
-                    className={cn("cursor-pointer font-extrabold text-foreground underline", celular && "-my-3 py-3")}>
+                <button type="button" onClick={trocarModo} disabled={enviando}
+                    className={cn("cursor-pointer font-extrabold text-foreground underline disabled:cursor-default", celular ? "-my-3 py-3" : `relative ${TOQUE_NO_ZOOM}`)}>
                     {textos.troca}
                 </button>
             </p>
