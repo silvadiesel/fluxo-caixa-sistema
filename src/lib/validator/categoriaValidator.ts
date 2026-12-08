@@ -27,8 +27,9 @@ export const updateCategoriaSchema = z
 export const listCategoriasQuerySchema = z.object({
   usuarioId: z.coerce.number().int().positive(),
   natureza: z.enum(["despesa", "receita"]).optional(),
-  incluirInativas: z.coerce.boolean().optional().default(false),
-  incluirUso: z.coerce.boolean().optional().default(false),
+  // stringbool: com coerce.boolean, "false" vira true (string não vazia).
+  incluirInativas: z.stringbool().optional().default(false),
+  incluirUso: z.stringbool().optional().default(false),
 });
 
 export type CreateCategoriaInput = z.infer<typeof createCategoriaSchema>;
