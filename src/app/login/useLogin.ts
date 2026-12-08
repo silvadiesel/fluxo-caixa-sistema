@@ -1,118 +1,133 @@
-import { useState, useEffect } from "react";
-import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { toast } from "sonner";
+import { avisoErro, avisoOk, fecharAviso } from "@/lib/utils/avisos";
+
+export type ModoLogin = "entrar" | "criar";
+export type CampoLogin = "nome" | "email" | "senha" | "confirmarSenha";
+type Valores = Record<CampoLogin, string>;
+type Erros = Partial<Record<CampoLogin, string>>;
+
+const VAZIOS: Valores = { nome: "", email: "", senha: "", confirmarSenha: "" };
+const OBRIGATORIOS: Record<ModoLogin, CampoLogin[]> = {
+    entrar: ["email", "senha"],
+    criar: ["nome", "email", "senha", "confirmarSenha"],
+};
+
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Para entrar basta o @: o formulário antigo aceitava domínio sem ponto (ana@localhost) e a conta pode existir.
+const EMAIL_COM_ARROBA = /^[^\s@]+@[^\s@]+$/;
+
+function validar(modo: ModoLogin, v: Valores): Erros {
+    const erros: Erros = {};
+    for (const campo of OBRIGATORIOS[modo]) if (!v[campo]) erros[campo] = "Preencha este campo";
+    if (v.email && !(modo === "criar" ? EMAIL_VALIDO : EMAIL_COM_ARROBA).test(v.email)) erros.email = "Informe um email válido.";
+    if (modo === "criar") {
+        if (v.senha && v.senha.length < 6) erros.senha = "A senha deve ter pelo menos 6 caracteres.";
+        if (v.senha && v.confirmarSenha && v.senha !== v.confirmarSenha) {
+            erros.confirmarSenha = "As senhas não são iguais.";
+        }
+    }
+    return erros;
+}
 
 export function useLogin() {
-  const router = useRouter();
-  const { login, isAuthenticated } = useAuth();
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLogin, setIsLogin] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-    confirmPassword: "",
-    name: "",
-  });
+    const router = useRouter();
+    const { login, isAuthenticated } = useAuth();
+    const [modo, setModo] = useState<ModoLogin>("entrar");
+    const [valores, setValores] = useState<Valores>(VAZIOS);
+    const [erros, setErros] = useState<Erros>({});
+    const [mostrarSenha, setMostrarSenha] = useState(false);
+    const [enviando, setEnviando] = useState(false);
+    // O state só atualiza no próximo render; o ref barra o segundo envio disparado antes dele.
+    const emEnvio = useRef(false);
+    const avisoFalha = useRef<string | number | null>(null);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.push("/");
+    useEffect(() => {
+        if (isAuthenticated) router.push("/");
+    }, [isAuthenticated, router]);
+
+    function trocarModo() {
+        if (emEnvio.current) return;
+        setModo((atual) => (atual === "entrar" ? "criar" : "entrar"));
+        setErros({});
     }
-  }, [isAuthenticated, router]);
 
-  const togglePasswordVisibility = () => setShowPassword(!showPassword);
-  const toggleMode = () => setIsLogin(!isLogin);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    try {
-      if (isLogin) {
-        const response = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: formData.email,
-            senha: formData.password,
-          }),
+    function mudar(campo: CampoLogin, valor: string) {
+        setValores((atual) => ({ ...atual, [campo]: valor }));
+        setErros((atual) => {
+            const resto = { ...atual };
+            delete resto[campo];
+            return resto;
         });
-
-        const data = await response.json();
-
-        if (response.ok) {
-          toast.success("Login realizado com sucesso!");
-          login(data.user);
-          router.push("/");
-        } else {
-          toast.error(data.error || "Erro ao fazer login");
-        }
-      } else {
-        if (formData.password !== formData.confirmPassword) {
-          toast.error("As senhas não coincidem");
-          return;
-        }
-
-        if (formData.password.length < 6) {
-          toast.error("A senha deve ter pelo menos 6 caracteres");
-          return;
-        }
-
-        const response = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            nome: formData.name,
-            email: formData.email,
-            senha: formData.password,
-          }),
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-          toast.success("Conta criada com sucesso!");
-          setFormData({
-            email: "",
-            password: "",
-            confirmPassword: "",
-            name: "",
-          });
-          setIsLogin(true);
-        } else {
-          toast.error(data.error || "Erro ao criar conta");
-        }
-      }
-    } catch (error) {
-      console.error("Erro:", error);
-      toast.error("Erro interno. Tente novamente.");
-    } finally {
-      setIsLoading(false);
     }
-  };
 
-  return {
-    showPassword,
-    isLogin,
-    isLoading,
-    formData,
-    togglePasswordVisibility,
-    toggleMode,
-    handleInputChange,
-    handleSubmit,
-  };
+    async function enviar() {
+        if (emEnvio.current) return;
+        // O aviso de erro só fecha no ✕: cada tentativa fecha o da anterior, mesmo quando para num erro de campo.
+        if (avisoFalha.current !== null) fecharAviso(avisoFalha.current);
+        avisoFalha.current = null;
+        const invalidos = validar(modo, valores);
+        if (Object.keys(invalidos).length > 0) {
+            setErros(invalidos);
+            return;
+        }
+        emEnvio.current = true;
+        setErros({});
+        setEnviando(true);
+        const entrando = modo === "entrar";
+        // Depois de entrar o botão segue ocupado até a rota / carregar, para um segundo clique não mandar outro POST.
+        let liberar = true;
+        try {
+            const resposta = await fetch(entrando ? "/api/auth/login" : "/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(
+                    entrando
+                        ? { email: valores.email, senha: valores.senha }
+                        : { nome: valores.nome, email: valores.email, senha: valores.senha },
+                ),
+            });
+            if (resposta.ok) {
+                if (entrando) {
+                    const data = await resposta.json();
+                    login(data.user);
+                    liberar = false;
+                    router.push("/");
+                } else {
+                    avisoOk("Conta criada", { descricao: "Entre com seu email e senha" });
+                    setValores(VAZIOS);
+                    setMostrarSenha(false);
+                    setModo("entrar");
+                }
+                return;
+            }
+            if (entrando && resposta.status === 401) setErros({ senha: "Email ou senha incorretos." });
+            else if (!entrando && resposta.status === 409) setErros({ email: "Já existe uma conta com esse email." });
+            else avisoFalha.current = falhar(entrando);
+        } catch {
+            avisoFalha.current = falhar(entrando);
+        } finally {
+            if (liberar) {
+                emEnvio.current = false;
+                setEnviando(false);
+            }
+        }
+    }
+
+    return {
+        modo,
+        trocarModo,
+        valores,
+        erros,
+        mudar,
+        mostrarSenha,
+        alternarSenha: () => setMostrarSenha((atual) => !atual),
+        enviando,
+        enviar,
+    };
+}
+
+function falhar(entrando: boolean) {
+    return avisoErro(entrando ? "Não deu para entrar" : "Não deu para criar a conta", { descricao: "Tente de novo." });
 }

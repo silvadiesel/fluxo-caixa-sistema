@@ -14,10 +14,10 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Configurações (categorias, partes do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aplicada (PR `feat/configuracoes`, computador, tablet e celular; sem a criação de grupos) |
 | Avisos de ok e erro (toast) e erros de preenchimento | [`avisos.html`](avisos.html) | Aprovado em mockup (opção A) |
 | Modal de exclusão (um só para o sistema todo) | [`modais-de-exclusao.html`](modais-de-exclusao.html) | Aprovado em mockup |
-| Login e cadastro | [`login.html`](login.html) | Aprovada em mockup |
+| Login e cadastro | [`login.html`](login.html) | Aplicada (PR `feat/login`, computador, tablet e celular) |
 | Celular: navegação, Tela inicial, Lançamentos, formulário, Agenda, Relatórios, Configurações, sair, busca e dar baixa | [`celular.html`](celular.html) | Aprovada em mockup |
 | Modal de sair | [`modal-de-sair.html`](modal-de-sair.html) | Aplicado no computador (PR `feat/tela-inicial`) |
-| Celular: login e cadastro | [`celular-login.html`](celular-login.html) | Aprovada em mockup |
+| Celular: login e cadastro | [`celular-login.html`](celular-login.html) | Aplicada (PR `feat/login`, computador, tablet e celular) |
 | Marca (nome, ícone e logo) | [`marca.html`](marca.html) | Ícone e as três versões do logo aprovados |
 
 O que ficou em aberto está em [`PENDENCIAS.md`](PENDENCIAS.md). O estilo de desenho da planta do login e do ícone está em [`ILUSTRACAO.md`](ILUSTRACAO.md).
@@ -764,10 +764,8 @@ Quando a tela abre, a planta **cresce**, uma vez só:
 |---|---|---|
 | Título | "Bem-vindo" | "Criar conta" |
 | Campos | Email, Senha | Nome completo, Email, Senha, Confirmar senha |
-| Link | "Esqueceu sua senha?", alinhado à direita | — |
 | Botão | "Entrar" | "Criar conta" |
 | Troca | "Não tem uma conta? Criar conta" | "Já tem uma conta? Fazer login" |
-| Rodapé | "Ao continuar, você concorda com nossos Termos de Uso e Política de Privacidade" | igual |
 
 - **Rótulos:** maiúsculas, `11.5px`, peso 800, espaçamento `.07em`, cor `#55607a`.
 - **Campos:** fundo `#eaeef3`, sem borda, raio `14px`, respiro `12px 14px`; em foco, contorno de `2px` em `#9fd43c`.
@@ -778,13 +776,17 @@ Quando a tela abre, a planta **cresce**, uma vez só:
 ### O que já existe hoje e continua
 
 - Login e cadastro na mesma tela, com troca sem recarregar.
-- Todos os campos, os textos dos títulos, subtítulos e exemplos, mostrar/ocultar senha, o link "Esqueceu sua senha?" e o texto dos termos.
-- Mensagens de erro e o estado de carregando do botão: continuam, mas **não foram desenhados** (ver pendências).
+- Todos os campos, os textos dos títulos e exemplos e mostrar/ocultar senha.
+- Mensagens de erro no campo e o estado de carregando do botão: continuam e agora têm texto definido. Campo obrigatório vazio: "Preencha este campo". Email sem `@`: "Informe um email válido.". Criar conta, senha com menos de 6 caracteres: "A senha deve ter pelo menos 6 caracteres." e confirmação diferente: "As senhas não são iguais.". Entrar com dados errados: "Email ou senha incorretos." no campo da senha. Criar conta com email já cadastrado: "Já existe uma conta com esse email." no campo do email.
+- Falha ao entrar ou ao criar: aviso de erro, "Não deu para entrar · Tente de novo." ou "Não deu para criar a conta · Tente de novo.". Conta criada: aviso de ok, "Conta criada · Entre com seu email e senha", e a tela volta para Entrar. Entrar com sucesso não mostra aviso.
+- Botão em espera: "Entrando…" ou "Criando conta…", desabilitado.
+- Escala entre 1024 e 1376px: o login do computador inteiro encolhe com `zoom` em degraus (`.73` a partir de 1024px, `.83` a partir de 1152px, `.92` a partir de 1280px e `1` a partir de 1376px), para a frase, a planta e o formulário caberem lado a lado. Abaixo de 1024px vale o layout do celular (o tablet em pé recebe o zoom de 1,25 do sistema).
 
 ### O que muda
 
 - O título do login passa de "Bem-vindo de volta" para "Bem-vindo", e os subtítulos ("Entre com suas credenciais…" e "Crie sua conta…") saem.
-- A lista de três recursos do painel lateral de hoje ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados") sai; no lugar entram a frase e a planta. **É a única coisa removida; confirmar** (está nas pendências).
+- A lista de três recursos do painel lateral de hoje ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados") sai; no lugar entram a frase e a planta.
+- Saem também o link "Esqueceu sua senha?", o rodapé dos termos ("Ao continuar, você concorda…"), o "ou" separador e o nome "FluxoCaixa" na tela de login (o logo da Mabi Finanças ocupa o lugar). Decidido por Larissa (08/12/2026): as páginas desses links nunca existiram, então a regra "Nada é removido" não os mantém.
 - A frase "Cuidar do caixa não precisa ser chato." é nova.
 
 ### Ideias descartadas no Login
@@ -1000,7 +1002,7 @@ De cima para baixo:
 
 - **Título centralizado, sem subtítulo:** "Bem-vindo" no login e "Criar conta" no cadastro.
 - **Campos:** os mesmos do computador (Email e Senha; no cadastro, Nome completo, Email, Senha e Confirmar senha), com `14px` de respiro e texto de `15.5px`.
-- **"Esqueceu sua senha?"**, o botão principal, a troca entre login e cadastro e o texto dos termos continuam.
+- O botão principal e a troca entre login e cadastro continuam. "Esqueceu sua senha?" e o texto dos termos saem, como no computador.
 
 **Em "Criar conta"** a planta some e a faixa verde fica só com o logo, para os quatro campos caberem sem rolar.
 
