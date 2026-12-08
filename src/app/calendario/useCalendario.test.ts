@@ -207,6 +207,16 @@ describe("useCalendario", () => {
         expect(result.current.diaSelecionado.contas.map((c) => c.descricao)).toEqual(["Internet"]);
     });
 
+    it("should open the list of one type of a day and drop it when no account of that type is left", async () => {
+        const { result } = await montar();
+
+        act(() => result.current.abrirLista({ data: "2026-11-29", tipo: "despesa" }));
+        expect(result.current.listaAberta?.contas.map((c) => c.descricao)).toEqual(["Internet"]);
+
+        act(() => result.current.abrirLista({ data: "2026-11-29", tipo: "receita" }));
+        expect(result.current.listaAberta).toBeNull();
+    });
+
     it("should go back to the selected day tab when a day is picked", async () => {
         const { result } = await montar();
         expect(result.current.aba).toBe("dia");

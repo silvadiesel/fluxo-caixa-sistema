@@ -36,6 +36,7 @@ export function useCalendario() {
     const [carregado, setCarregado] = useState<{ url: string; dados: CalendarioResposta } | null>(null);
     const [urlComErro, setUrlComErro] = useState<string | null>(null);
     const [contaAberta, abrirConta] = useState<ContaNaTela | null>(null);
+    const [lista, abrirLista] = useState<{ data: string; tipo: TipoLancamento } | null>(null);
     const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
     const [paraExcluir, pedirExclusao] = useState<ContaCalendario | null>(null);
     const [aba, setAba] = useState<"dia" | "pendentes">("dia");
@@ -81,6 +82,8 @@ export function useCalendario() {
     const contasDoIntervalo = estado === "pronto" ? dados?.contas : undefined;
     const dias = useMemo(() => diasDoCalendario(contasDoIntervalo ?? [], hoje), [contasDoIntervalo, hoje]);
     const diaDe = (data: string) => dias.get(data) ?? diaCalendario(data);
+    // As contas vêm dos dados de agora: depois de uma baixa a conta sai da lista, e a lista fecha quando esvazia.
+    const contasDaLista = lista ? diaDe(lista.data).contas.filter((c) => c.tipo === lista.tipo) : [];
 
     const acoesReceita = useLancamentoAcoes("receita", recarregar);
     const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
@@ -135,6 +138,8 @@ export function useCalendario() {
 
         contaAberta,
         abrirConta,
+        listaAberta: lista && contasDaLista.length > 0 ? { ...lista, contas: contasDaLista } : null,
+        abrirLista,
         paraBaixar,
         pedirBaixa,
         baixar,

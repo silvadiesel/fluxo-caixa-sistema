@@ -2,14 +2,15 @@
 
 import { createContext, useContext, useEffect, useRef } from "react";
 import type { DayButtonProps, DayProps } from "react-day-picker";
+import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { cn } from "@/lib/utils";
 import { plural } from "@/lib/utils/resumoUtils";
 import { CORES, valorCurto, type ContaNaTela, type DiaCalendario, type Situacao } from "../calendarioUtils";
 
 type ContextoMes = {
     diaDe(data: string): DiaCalendario;
-    onSelecionarDia(data: string): void;
     onAbrirConta(conta: ContaNaTela): void;
+    onAbrirLista(lista: { data: string; tipo: TipoLancamento }): void;
 };
 
 // O react-day-picker monta a célula; as contas e os cliques chegam por aqui.
@@ -35,7 +36,7 @@ function Etiqueta({ situacao: s, titulo, valor, texto, onClick }: {
 
 /** O `Day` do `Calendar`: o número (botão do react-day-picker) e, ao lado, as etiquetas das contas. */
 export function CelulaDia({ day, modifiers, children, className, ...props }: DayProps) {
-    const { diaDe, onSelecionarDia, onAbrirConta } = useContextoMes();
+    const { diaDe, onAbrirConta, onAbrirLista } = useContextoMes();
     const data = day.isoDate;
     const { contas, totais } = diaDe(data);
 
@@ -55,11 +56,11 @@ export function CelulaDia({ day, modifiers, children, className, ...props }: Day
                         <>
                             {totais.despesas.quantidade > 0 && (
                                 <Etiqueta situacao={totais.despesas.emAtraso ? "vencida" : "aPagar"} valor={totais.aPagar}
-                                    texto={plural(totais.despesas.quantidade, "despesa", "despesas")} onClick={() => onSelecionarDia(data)} />
+                                    texto={plural(totais.despesas.quantidade, "despesa", "despesas")} onClick={() => onAbrirLista({ data, tipo: "despesa" })} />
                             )}
                             {totais.receitas.quantidade > 0 && (
                                 <Etiqueta situacao={totais.receitas.emAtraso ? "atrasada" : "aReceber"} valor={totais.aReceber}
-                                    texto={plural(totais.receitas.quantidade, "receita", "receitas")} onClick={() => onSelecionarDia(data)} />
+                                    texto={plural(totais.receitas.quantidade, "receita", "receitas")} onClick={() => onAbrirLista({ data, tipo: "receita" })} />
                             )}
                         </>
                     )}

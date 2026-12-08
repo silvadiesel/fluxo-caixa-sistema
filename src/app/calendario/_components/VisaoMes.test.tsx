@@ -26,12 +26,13 @@ const diaCheio = [
 function renderizar(contas: ContaCalendario[], referencia = hoje) {
     const onSelecionarDia = vi.fn();
     const onAbrirConta = vi.fn();
+    const onAbrirLista = vi.fn();
     const dias = diasDoCalendario(contas, hoje);
     render(
         <VisaoMes referencia={referencia} hoje={hoje} diaDe={(data) => dias.get(data) ?? diaCalendario(data)}
-            onSelecionarDia={onSelecionarDia} onAbrirConta={onAbrirConta} />,
+            onSelecionarDia={onSelecionarDia} onAbrirConta={onAbrirConta} onAbrirLista={onAbrirLista} />,
     );
-    return { onSelecionarDia, onAbrirConta };
+    return { onSelecionarDia, onAbrirConta, onAbrirLista };
 }
 
 const celula = (data: string) => document.querySelector(`[data-day="${data}"]`) as HTMLElement;
@@ -81,12 +82,15 @@ describe("VisaoMes", () => {
         expect(onSelecionarDia).not.toHaveBeenCalled();
     });
 
-    it("should select the day when a full-day summary is clicked", async () => {
-        const { onSelecionarDia, onAbrirConta } = renderizar(diaCheio);
+    it("should open the list of that type when a full-day summary is clicked", async () => {
+        const { onSelecionarDia, onAbrirConta, onAbrirLista } = renderizar(diaCheio);
 
         await userEvent.click(screen.getByRole("button", { name: "1.140 2 receitas" }));
+        expect(onAbrirLista).toHaveBeenCalledExactlyOnceWith({ data: "2026-12-22", tipo: "receita" });
 
-        expect(onSelecionarDia).toHaveBeenCalledWith("2026-12-22");
+        await userEvent.click(screen.getByRole("button", { name: "4.495 6 despesas" }));
+        expect(onAbrirLista).toHaveBeenLastCalledWith({ data: "2026-12-22", tipo: "despesa" });
+        expect(onSelecionarDia).not.toHaveBeenCalled();
         expect(onAbrirConta).not.toHaveBeenCalled();
     });
 

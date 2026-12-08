@@ -18,7 +18,7 @@ export function calendarioFalso({ contas = [], ...dados }: Partial<Calendario> &
         irParaHoje: vi.fn(), textoPeriodo: "Dezembro 2026", aba: "dia", setAba: vi.fn(), versaoDados: 0,
         estado: "pronto", dados: null, diaDe, diaSelecionado: diaDe(referencia), semana: diasDaSemana(referencia, diaDe),
         lista: diasDaLista(referencia, dias), tentarDeNovo: vi.fn(),
-        contaAberta: null, abrirConta: vi.fn(), paraBaixar: null, pedirBaixa: vi.fn(),
+        contaAberta: null, abrirConta: vi.fn(), listaAberta: null, abrirLista: vi.fn(), paraBaixar: null, pedirBaixa: vi.fn(),
         baixar: vi.fn(), paraExcluir: null, pedirExclusao: vi.fn(), excluir: vi.fn(), editar: vi.fn(), novo: vi.fn(),
     } satisfies Calendario;
     return { ...base, ...dados };

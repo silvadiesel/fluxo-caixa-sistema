@@ -355,7 +355,7 @@ Título, pílula de período com setas, botão "Hoje", botões das visões (Mês
 - Hoje: número do dia numa pílula escura. Dia selecionado: contorno escuro.
 - Clicar no dia seleciona e atualiza o painel lateral. Clicar numa etiqueta abre a visualização da conta.
 
-**Dia cheio:** com até 2 contas, o dia mostra as etiquetas. Com 3 ou mais, mostra um resumo por tipo no lugar: uma etiqueta coral "4.495 6 despesas" e uma lima "1.140 2 receitas", com o total e a quantidade. As contas aparecem uma a uma no painel lateral. O resumo de despesas fica em coral forte (`#ff8f73`) quando alguma do dia está vencida, e o de receitas em âmbar (`#ffd75e`) quando alguma está atrasada (decisão de 07/12/2026).
+**Dia cheio:** com até 2 contas, o dia mostra as etiquetas. Com 3 ou mais, mostra um resumo por tipo no lugar: uma etiqueta coral "4.495 6 despesas" e uma lima "1.140 2 receitas", com o total e a quantidade. Clicar num resumo abre uma caixa, igual à da conta, com as contas daquele tipo no dia; clicar numa delas abre a conta. O resumo de despesas fica em coral forte (`#ff8f73`) quando alguma do dia está vencida, e o de receitas em âmbar (`#ffd75e`) quando alguma está atrasada (decisão de 07/12/2026).
 
 ### Visão Semana
 
