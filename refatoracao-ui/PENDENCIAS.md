@@ -158,7 +158,7 @@ Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmen
 - [x] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`). Corrigido (PR de Relatórios): o `console.log` saiu, sem mudar o cálculo.
 - [x] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`). Feito: o menu antigo foi apagado e a ilha de navegação leva a Início, Lançamentos, Agenda e Relatórios; Configurações abre pelo círculo das iniciais no topo da Tela inicial.
 - [x] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`). Decidido (08/12/2026): o link sai, junto com os termos (as páginas nunca existiram).
-- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. Decidido (08/12/2026): a tela de login já diz Mabi Finanças. Falta `src/app/manifest.ts`, que ainda diz "FluxoCaixa" (nome do app quando instalado).
+- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. Decidido (08/12/2026): a tela de login já diz Mabi Finanças. Feito (08/12/2026): `src/app/manifest.ts` diz "Mabi Finanças" (nome do app quando instalado).
 
 ## 5. Limites dos mockups
 
