@@ -14,7 +14,7 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
     }
 
     return (
-        <div className="flex h-screen gap-3.5 bg-pontilhado lg:py-3.5 lg:pl-3.5">
+        <div className="flex h-(--altura-tela) gap-3.5 bg-pontilhado lg:py-3.5 lg:pl-3.5">
             <div className="hidden lg:block">
                 <Sidebar />
             </div>

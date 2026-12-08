@@ -27,7 +27,7 @@ export function BuscaDialog({ open, onOpenChange }: Props) {
                 <DialogOverlay className="bg-primary/30 backdrop-blur-[3px]" />
                 <DialogPrimitive.Content
                     aria-describedby={undefined}
-                    className="fixed top-24 left-1/2 z-50 flex max-h-[calc(100dvh-130px)] w-160 max-w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-bloco bg-card text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+                    className="fixed top-24 left-1/2 z-50 flex max-h-[calc(var(--altura-tela)-130px)] w-160 max-w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-bloco bg-card text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
                 >
                     <DialogTitle className="sr-only">Busca global</DialogTitle>
                     <Paleta fechar={() => onOpenChange(false)} />

@@ -34,7 +34,7 @@ export function VisualizacaoConta({ conta, onFechar, onEditar, onBaixar }: Visua
         <Dialog open onOpenChange={(aberto) => { if (!aberto) onFechar(); }}>
             <DialogPortal>
                 <DialogOverlay className="bg-primary/30 backdrop-blur-[3px]" />
-                <DialogPrimitive.Content onInteractOutside={manterAbertoAoClicarNoAviso} className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-115 max-w-[calc(100%-2rem)] -translate-x-1/2 flex-col -translate-y-1/2 rounded-[28px] bg-card px-7 pt-6.5 pb-5.5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
+                <DialogPrimitive.Content onInteractOutside={manterAbertoAoClicarNoAviso} className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(var(--altura-tela)-2rem)] w-115 max-w-[calc(100%-2rem)] -translate-x-1/2 flex-col -translate-y-1/2 rounded-[28px] bg-card px-7 pt-6.5 pb-5.5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
                     <span className={cn("mb-2 self-start rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-[0.07em] uppercase", cor)}>
                         {receita ? "Receita" : "Despesa"}
                     </span>

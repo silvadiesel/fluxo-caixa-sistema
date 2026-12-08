@@ -38,6 +38,19 @@
     --sidebar-accent-foreground: #2b3648;
     --sidebar-border: #dbe2ea;
     --sidebar-ring: #9fd43c;
+    --zoom-tela: 1;
+    /* Altura da janela no tamanho já sem o zoom do tablet: 100dvh dentro do zoom passaria do pé da tela. */
+    --altura-tela: calc(100dvh / var(--zoom-tela));
+    --largura-tela: calc(100vw / var(--zoom-tela));
+}
+
+/* Tablet (640 a 1023px): o layout do celular cresce 25% por inteiro (texto, ícones, cartões e a ilha),
+   em vez de sobrar espaço dos lados. Medidas da janela usam --altura-tela e --largura-tela, não vh/dvh/vw. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    :root {
+        --zoom-tela: 1.25;
+        zoom: var(--zoom-tela);
+    }
 }
 
 @theme inline {

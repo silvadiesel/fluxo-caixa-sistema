@@ -24,7 +24,7 @@ export function Folha({ open, onOpenChange, titulo, sobretitulo, children }: Fol
                 <DrawerPrimitive.Content
                     aria-describedby={undefined}
                     onInteractOutside={manterAbertoAoClicarNoAviso}
-                    className="fixed inset-x-0 bottom-0 z-50 flex max-h-[86dvh] flex-col rounded-t-[28px] bg-card px-4.5 pt-2.5 pb-[calc(26px+env(safe-area-inset-bottom))] text-foreground outline-none"
+                    className="fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(var(--altura-tela)*0.86)] flex-col rounded-t-[28px] bg-card px-4.5 pt-2.5 pb-[calc(26px+env(safe-area-inset-bottom))] text-foreground outline-none"
                 >
                     <div aria-hidden className="mx-auto mb-3.5 h-1.25 w-10.5 shrink-0 rounded-full bg-[#cfd6df]" />
                     {sobretitulo && (

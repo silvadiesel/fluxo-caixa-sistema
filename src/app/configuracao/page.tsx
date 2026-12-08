@@ -101,7 +101,7 @@ function CategoriaSection({
               Nenhuma categoria cadastrada ainda.
             </p>
           ) : (
-            <div className="mt-2 space-y-2 max-h-[400px] overflow-y-auto">
+            <div className="mt-2 space-y-2 max-h-100 overflow-y-auto">
               {categoriasOrdenadas.map((categoria) => (
                 <div
                   key={categoria.id}
@@ -220,7 +220,7 @@ export default function ConfiguracoesPage() {
   } = useConfig();
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-(--altura-tela) bg-background">
       <div className="flex-1 overflow-auto">
         <header className="bg-card border-b border-border p-6">
           <div className="flex items-center justify-between">
