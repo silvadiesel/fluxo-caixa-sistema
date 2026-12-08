@@ -6,39 +6,18 @@ export interface Periodo {
   dataFinal: string;
 }
 
+export type LinhaCategoria = { categoria: string; total: number };
+export type ParteDre = { linhas: LinhaCategoria[]; total: number };
+
 export interface DREDetalhado {
   receitaBruta: number;
-  deducoes: {
-    imposto: number;
-  };
+  deducoes: ParteDre;
   receitaLiquida: number;
-  custoServicos: {
-    fornecedores: number;
-    servicosTerceiros: number;
-    fretes: number;
-    total: number;
-  };
+  custoServicos: ParteDre;
   lucroBruto: number;
-  despesasOperacionais: {
-    salarios: number;
-    impostoSalarios: number;
-    despesasPessoal: number;
-    contadorOutros: number;
-    aguaLuz: number;
-    internetTelefone: number;
-    despesasOficina: number;
-    despesasPessoais: number;
-    proLabore: number;
-    outros: { categoria: string; total: number }[];
-    total: number;
-  };
+  despesasOperacionais: ParteDre;
   resultadoOperacional: number;
-  despesasFinanceiras: {
-    emprestimos: number;
-    jurosTaxas: number;
-    total: number;
-  };
-  jurosPagos: number;
+  despesasFinanceiras: ParteDre;
   lucro: number;
 }
 

@@ -30,6 +30,18 @@ describe("LayoutContent", () => {
         expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeInTheDocument();
     });
 
+    it("should hide the navigation island on /configuracao and show it on /", () => {
+        navegacao.pathname = "/configuracao";
+        const { unmount } = render(<LayoutContent><h1>Configurações</h1></LayoutContent>);
+        expect(screen.queryByRole("navigation", { name: "Navegação principal" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Novo lançamento" })).not.toBeInTheDocument();
+        unmount();
+
+        navegacao.pathname = "/";
+        render(<LayoutContent><h1>Início</h1></LayoutContent>);
+        expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeInTheDocument();
+    });
+
     it("should show only the page content on the login page", () => {
         navegacao.pathname = "/login";
         render(<LayoutContent><h1>Entrar</h1></LayoutContent>);

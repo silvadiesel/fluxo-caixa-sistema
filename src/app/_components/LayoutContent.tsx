@@ -4,6 +4,7 @@ import type React from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/navegacao/sidebar";
 import { IlhaNavegacao } from "@/components/navegacao/IlhaNavegacao";
+import { CONFIGURACOES } from "@/lib/utils/telas";
 
 export function LayoutContent({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -26,7 +27,8 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
                 aumentam a altura da página e criam uma segunda rolagem. */}
             <div className="relative min-w-0 flex-1 overflow-auto p-3.5 pb-30 lg:p-0 lg:pr-3.5">{children}</div>
 
-            <IlhaNavegacao />
+            {/* Em Configurações o botão fixo da seção ocupa o pé e a volta é pela seta do topo. */}
+            {pathname !== CONFIGURACOES.href && <IlhaNavegacao />}
         </div>
     );
 }

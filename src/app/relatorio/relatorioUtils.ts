@@ -1,4 +1,4 @@
-import type { DREDetalhado, PeriodoPreset } from "@/lib/types/relatorio.types";
+import type { DREDetalhado, ParteDre, PeriodoPreset } from "@/lib/types/relatorio.types";
 import { formatDateBR } from "@/lib/utils/dateUtils";
 import { formatarValor } from "@/lib/utils/lancamento";
 import { mesCurto, nomeDoMes, variacaoPercentual } from "@/lib/utils/resumoUtils";
@@ -27,45 +27,26 @@ export function montarDre(dre: DREDetalhado): ItemDre[] {
     const total = (rotulo: string, valor: number, final?: boolean): ItemDre =>
         ({ tipo: "total", linha: linha(rotulo, valor), ...(final && { final }) });
     const grupo = (
-        id: GrupoDre["id"], titulo: string, linhas: [string, number][], valor: number, abertoNoComputador: boolean,
+        id: GrupoDre["id"], titulo: string, parte: ParteDre, abertoNoComputador: boolean,
     ): ItemDre => ({
         tipo: "grupo",
         grupo: {
             id, titulo, abertoNoComputador,
-            linhas: linhas.map(([rotulo, v]) => linha(`(-) ${rotulo}`, v)),
-            total: valor,
-            percentual: percentual(valor),
+            linhas: parte.linhas.map(({ categoria, total: v }) => linha(`(-) ${categoria}`, v)),
+            total: parte.total,
+            percentual: percentual(parte.total),
         },
     });
 
-    const { custoServicos: custo, despesasOperacionais: op, despesasFinanceiras: fin } = dre;
     return [
         { tipo: "linha", linha: linha("Receita Bruta", dre.receitaBruta), destaque: "receitaBruta" },
-        { tipo: "linha", linha: linha("(-) Imposto", dre.deducoes.imposto) },
+        { tipo: "linha", linha: linha("(-) Imposto", dre.deducoes.total) },
         total("Receita Líquida", dre.receitaLiquida),
-        grupo("custo", "Custo dos serviços", [
-            ["Fornecedores", custo.fornecedores],
-            ["Serviços de Terceiros", custo.servicosTerceiros],
-            ["Fretes", custo.fretes],
-        ], custo.total, true),
+        grupo("custo", "Custo dos serviços", dre.custoServicos, true),
         total("Lucro Bruto", dre.lucroBruto),
-        grupo("operacionais", "Despesas operacionais", [
-            ["Salários", op.salarios],
-            ["Imposto s/ Salários", op.impostoSalarios],
-            ["Despesas com Pessoal", op.despesasPessoal],
-            ["Contador e Outros", op.contadorOutros],
-            ["Água e Luz", op.aguaLuz],
-            ["Internet e Telefone", op.internetTelefone],
-            ["Despesas Oficina", op.despesasOficina],
-            ["Despesas Pessoais", op.despesasPessoais],
-            ["Pró-labore", op.proLabore],
-            ...op.outros.map(({ categoria, total }): [string, number] => [categoria, total]),
-        ], op.total, false),
+        grupo("operacionais", "Despesas operacionais", dre.despesasOperacionais, false),
         total("Resultado Operacional", dre.resultadoOperacional),
-        grupo("financeiras", "Despesas financeiras", [
-            ["Empréstimos", fin.emprestimos],
-            ["Juros/Taxas Bancárias", fin.jurosTaxas],
-        ], fin.total, true),
+        grupo("financeiras", "Despesas financeiras", dre.despesasFinanceiras, true),
         total("Lucro", dre.lucro, true),
     ];
 }
@@ -77,7 +58,7 @@ export function cemReais(dre: DREDetalhado): { fatias: FatiaCem[]; prejuizo: num
     if (dre.receitaBruta <= 0) return null;
     const porCem = (valor: number) => (valor / dre.receitaBruta) * 100;
     const fatias: FatiaCem[] = [
-        { nome: "Imposto", valor: porCem(dre.deducoes.imposto), classe: "bg-pendente" },
+        { nome: "Imposto", valor: porCem(dre.deducoes.total), classe: "bg-pendente" },
         { nome: "Custo dos serviços", valor: porCem(dre.custoServicos.total), classe: "bg-coral" },
         { nome: "Despesas operacionais", valor: porCem(dre.despesasOperacionais.total), classe: "bg-coral-forte" },
         { nome: "Despesas financeiras", valor: porCem(dre.despesasFinanceiras.total), classe: "bg-divisoria" },
