@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { DreGrupo } from "@/lib/types/dre.types";
 
 export interface Categoria {
   id: number;
@@ -8,18 +9,22 @@ export interface Categoria {
   natureza: "despesa" | "receita";
   nome: string;
   ativo: boolean;
+  dreGrupo: DreGrupo;
+  emUso?: number;
 }
 
 interface UseCategoriasOptions {
   natureza?: "despesa" | "receita";
   usuarioId?: number;
   incluirInativas?: boolean;
+  incluirUso?: boolean;
 }
 
 export function useCategorias({
   natureza,
   usuarioId,
   incluirInativas = false,
+  incluirUso = false,
 }: UseCategoriasOptions = {}) {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [loading, setLoading] = useState(false);
@@ -47,6 +52,10 @@ export function useCategorias({
         params.append("incluirInativas", "true");
       }
 
+      if (incluirUso) {
+        params.append("incluirUso", "true");
+      }
+
       const response = await fetch(`/api/categoriaApi?${params.toString()}`);
 
       if (!response.ok) {
@@ -67,7 +76,7 @@ export function useCategorias({
   useEffect(() => {
     fetchCategorias();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usuarioId, natureza, incluirInativas]);
+  }, [usuarioId, natureza, incluirInativas, incluirUso]);
 
   return {
     categorias,

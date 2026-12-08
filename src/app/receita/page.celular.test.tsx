@@ -41,8 +41,8 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [
-            { id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1 },
-            { id: 2, nome: "Peças", natureza: "receita", ativo: true, usuarioId: 1 },
+            { id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA" },
+            { id: 2, nome: "Peças", natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA" },
         ],
         page: 1, pageSize: 10, totalPaginas: 2, itens, resumo,
         grupos: agruparLista(itens, { [hoje]: resumo.blocos.hoje, [atrasada.data]: resumo.blocos.anteriores }, hoje, "hoje"),

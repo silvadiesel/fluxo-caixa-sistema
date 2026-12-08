@@ -7,6 +7,7 @@ import { receita } from "@/db/schema/receita";
 import { badRequest, notFound, ok, parseId, readJson } from "@/lib/https";
 import { requireUser } from "@/lib/auth/guard";
 import { updateCategoriaSchema } from "@/lib/validator/categoriaValidator";
+import type { ParteDespesa } from "@/lib/types/dre.types";
 import { normalizeCategoriaNome } from "@/lib/utils/normalizeCategoria";
 
 export async function PATCH(
@@ -35,7 +36,15 @@ export async function PATCH(
       return notFound();
     }
 
-    const updateData: { nome?: string; ativo?: boolean } = {};
+    if (data.dreGrupo !== undefined && existing.natureza === "receita") {
+      return badRequest("Categoria de receita entra sempre em Receita bruta");
+    }
+
+    const updateData: {
+      nome?: string;
+      ativo?: boolean;
+      dreGrupo?: ParteDespesa;
+    } = {};
 
     if (data.nome !== undefined) {
       const nomeNormalizado = normalizeCategoriaNome(data.nome);
@@ -66,6 +75,10 @@ export async function PATCH(
 
     if (data.ativo !== undefined) {
       updateData.ativo = data.ativo;
+    }
+
+    if (data.dreGrupo !== undefined) {
+      updateData.dreGrupo = data.dreGrupo;
     }
 
     if (Object.keys(updateData).length === 0) {

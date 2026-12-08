@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { db } from "@/db/connection";
 import { categorias } from "@/db/schema/categorias";
-import { and, eq, SQL } from "drizzle-orm";
+import { and, eq, getTableColumns, sql, SQL } from "drizzle-orm";
 import { badRequest, ok, readJson, readQuery } from "@/lib/https";
 import { requireUser } from "@/lib/auth/guard";
 import {
@@ -29,6 +29,24 @@ export async function GET(req: NextRequest) {
   }
 
   const predicate = and(...where);
+
+  if (q.incluirUso) {
+    // categoria guarda o nome (não o id) nos lançamentos; a tabela depende da natureza.
+    // Colunas escritas à mão: o drizzle tira o prefixo da tabela em select de tabela única,
+    // e o nome ficaria ambíguo dentro da subconsulta.
+    const emUso = sql<number>`case when "categorias"."natureza" = 'despesa'
+      then (select count(*) from "despesa" d where d."usuario_id" = "categorias"."usuario_id" and d."categoria" = "categorias"."nome")
+      else (select count(*) from "receita" r where r."usuario_id" = "categorias"."usuario_id" and r."categoria" = "categorias"."nome")
+    end`.mapWith(Number);
+
+    const rows = await db
+      .select({ ...getTableColumns(categorias), emUso })
+      .from(categorias)
+      .where(predicate)
+      .orderBy(categorias.nome);
+
+    return ok(rows);
+  }
 
   const rows = await db
     .select()
@@ -78,6 +96,10 @@ export async function POST(req: NextRequest) {
         natureza: data.natureza,
         nome: nomeNormalizado,
         ativo: true,
+        dreGrupo:
+          data.natureza === "receita"
+            ? "RECEITA_BRUTA"
+            : (data.dreGrupo ?? "DESPESA_OPERACIONAL"),
       })
       .returning();
 

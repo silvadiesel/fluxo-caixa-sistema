@@ -4,7 +4,7 @@ import type { Categoria } from "@/lib/hooks/useCategorias";
 import { useRascunhoFiltros } from "./useRascunhoFiltros";
 
 const categorias: Categoria[] = ["Serviços", "Venda de peças", "Aluguel"].map((nome, i) => ({
-    id: i + 1, nome, natureza: "receita", ativo: true, usuarioId: 1,
+    id: i + 1, nome, natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA",
 }));
 
 describe("useRascunhoFiltros", () => {

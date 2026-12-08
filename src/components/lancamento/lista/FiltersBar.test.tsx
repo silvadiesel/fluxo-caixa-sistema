@@ -10,7 +10,7 @@ function montar(props: Partial<ComponentProps<typeof FiltersBar>> = {}) {
         onOrdemChange: vi.fn(), onPageSizeChange: vi.fn(), onRemoverAtrasadas: vi.fn(),
     };
     render(
-        <FiltersBar busca="" status="todos" categoria="todas" categorias={[{ id: 1, usuarioId: 1, natureza: "receita", nome: "Serviços", ativo: true }]}
+        <FiltersBar busca="" status="todos" categoria="todas" categorias={[{ id: 1, usuarioId: 1, natureza: "receita", nome: "Serviços", ativo: true, dreGrupo: "RECEITA_BRUTA" }]}
             ordem="hoje" pageSize={10} verAtrasadas={false} rotulo="Filtros de receitas"
             rotuloFiltroAtraso="Atrasadas ✕" classeFiltroAtraso="bg-pendente text-primary hover:bg-atrasada"
             statusOpcoes={[

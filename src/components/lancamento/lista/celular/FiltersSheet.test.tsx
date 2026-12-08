@@ -5,8 +5,8 @@ import type { Categoria } from "@/lib/hooks/useCategorias";
 import { FiltersSheet } from "./FiltersSheet";
 
 const categorias: Categoria[] = [
-    { id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1 },
-    { id: 2, nome: "Peças", natureza: "receita", ativo: true, usuarioId: 1 },
+    { id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA" },
+    { id: 2, nome: "Peças", natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA" },
 ];
 
 function montar() {
