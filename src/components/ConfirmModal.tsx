@@ -21,9 +21,10 @@ type ConfirmModalProps = {
     titulo: string;
     subtitulo: string;
     children: ReactNode;
-    textoConfirmar: ReactNode;
-    onConfirmar(): void;
-    variante?: "escuro" | "perigo";
+    // Sem texto, só sobra "Cancelar" (ex.: categoria em uso e já inativa: não há o que confirmar).
+    textoConfirmar?: ReactNode;
+    onConfirmar?(): void;
+    variante?: "escuro" | "perigo" | "neutro";
     // Enquanto a ação confirma, os botões ficam desligados e o modal não fecha.
     ocupado?: boolean;
 };
@@ -72,16 +73,19 @@ export function ConfirmModal({
                                 Cancelar
                             </Button>
                         </DialogClose>
-                        <Button
-                            onClick={onConfirmar}
-                            disabled={ocupado}
-                            className={cn(
-                                "h-auto rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold",
-                                variante === "perigo" && "bg-[#e2543a] text-white hover:bg-[#e2543a]/90",
-                            )}
-                        >
-                            {textoConfirmar}
-                        </Button>
+                        {textoConfirmar && (
+                            <Button
+                                onClick={onConfirmar}
+                                disabled={ocupado}
+                                className={cn(
+                                    "h-auto rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold",
+                                    variante === "perigo" && "bg-[#e2543a] text-white hover:bg-[#e2543a]/90",
+                                    variante === "neutro" && "bg-background text-foreground hover:bg-border",
+                                )}
+                            >
+                                {textoConfirmar}
+                            </Button>
+                        )}
                     </div>
                 </DialogPrimitive.Content>
             </DialogPortal>

@@ -105,11 +105,11 @@ describe("useCategoriasConfig", () => {
     it("should return the name error and keep the modal data when the name already exists", async () => {
         const { result } = await montar();
         api.resposta = { status: 400, body: { error: "Categoria já existe" } };
-        let retorno: { erroNome?: string } = {};
+        let retorno: { ok: boolean; erroNome?: string } = { ok: true };
         await act(async () => {
             retorno = await result.current.criar({ natureza: "despesa", nome: "Marketing" });
         });
-        expect(retorno).toEqual({ erroNome: "Já existe uma categoria com esse nome" });
+        expect(retorno).toEqual({ ok: false, erroNome: "Já existe uma categoria com esse nome" });
         expect(avisos.avisoOk).not.toHaveBeenCalled();
         expect(avisos.avisoErro).not.toHaveBeenCalled();
     });
@@ -124,11 +124,27 @@ describe("useCategoriasConfig", () => {
         expect(result.current.visiveis.find((c) => c.id === 3)?.dreGrupo).toBe("DESPESA_OPERACIONAL");
     });
 
+    it("should return ok false and warn when saving fails for a generic reason", async () => {
+        const { result } = await montar();
+        api.resposta = { status: 500, body: { error: "falhou" } };
+        let criado = { ok: true } as { ok: boolean; erroNome?: string };
+        let renomeado = { ok: true } as { ok: boolean; erroNome?: string };
+        await act(async () => {
+            criado = await result.current.criar({ natureza: "despesa", nome: "Peças" });
+            renomeado = await result.current.renomear(lista[0], "Salários");
+        });
+        expect(criado).toEqual({ ok: false });
+        expect(renomeado).toEqual({ ok: false });
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para salvar");
+    });
+
     it("should create an expense category in the chosen part", async () => {
         const { result } = await montar();
+        let retorno = { ok: false } as { ok: boolean; erroNome?: string };
         await act(async () => {
-            await result.current.criar({ natureza: "despesa", nome: "Peças", dreGrupo: "CUSTO_PRODUTO_SERVICO" });
+            retorno = await result.current.criar({ natureza: "despesa", nome: "Peças", dreGrupo: "CUSTO_PRODUTO_SERVICO" });
         });
+        expect(retorno).toEqual({ ok: true });
         expect(JSON.parse(chamadas("POST")[0][1]!.body as string)).toEqual({
             usuarioId: 1,
             natureza: "despesa",
@@ -138,13 +154,29 @@ describe("useCategoriasConfig", () => {
         expect(avisos.avisoOk).toHaveBeenCalledWith("Categoria adicionada");
     });
 
+    it("should save name, part and active in a single request", async () => {
+        const { result } = await montar();
+        let retorno = { ok: false } as { ok: boolean; erroNome?: string };
+        await act(async () => {
+            retorno = await result.current.atualizar(lista[2], { nome: " Marketing digital ", dreGrupo: "DESPESA_FINANCEIRA", ativo: false });
+        });
+        expect(retorno).toEqual({ ok: true });
+        expect(chamadas("PATCH")).toHaveLength(1);
+        expect(JSON.parse(chamadas("PATCH")[0][1]!.body as string)).toEqual({
+            nome: "Marketing digital",
+            dreGrupo: "DESPESA_FINANCEIRA",
+            ativo: false,
+        });
+        expect(avisos.avisoOk).toHaveBeenCalledExactlyOnceWith("Alterações salvas");
+    });
+
     it("should not call the API when the name is blank", async () => {
         const { result } = await montar();
-        let retorno: { erroNome?: string } = {};
+        let retorno: { ok: boolean; erroNome?: string } = { ok: true };
         await act(async () => {
             retorno = await result.current.renomear(lista[0], "   ");
         });
-        expect(retorno).toEqual({ erroNome: "Informe o nome" });
+        expect(retorno).toEqual({ ok: false, erroNome: "Informe o nome" });
         expect(chamadas("PATCH")).toHaveLength(0);
     });
 

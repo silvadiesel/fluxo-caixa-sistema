@@ -7,7 +7,8 @@ import { semAcento } from "@/lib/utils/lancamento";
 
 export type Filtro = "todas" | "ativas" | "inativas";
 type Natureza = "despesa" | "receita";
-type ResultadoNome = { erroNome?: string };
+type ResultadoNome = { ok: boolean; erroNome?: string };
+export type MudancaCategoria = { nome?: string; dreGrupo?: ParteDespesa; ativo?: boolean };
 
 const NAO_SALVOU = "Não deu para salvar";
 
@@ -67,32 +68,38 @@ export function useCategoriasConfig(natureza: Natureza) {
     }, [lista, busca, filtro]);
 
     function resultadoDoNome(r: { ok: boolean; erro?: string }): ResultadoNome {
-        if (r.erro === "Categoria já existe") return { erroNome: "Já existe uma categoria com esse nome" };
+        if (r.erro === "Categoria já existe") return { ok: false, erroNome: "Já existe uma categoria com esse nome" };
         avisoErro(NAO_SALVOU);
-        return {};
+        return { ok: false };
     }
 
     async function criar(d: { natureza: Natureza; nome: string; dreGrupo?: ParteDespesa }): Promise<ResultadoNome> {
         const nome = d.nome.trim();
-        if (!nome) return { erroNome: "Informe o nome" };
+        if (!nome) return { ok: false, erroNome: "Informe o nome" };
         const r = await enviar("/api/categoriaApi", "POST", { usuarioId: user?.id, ...d, nome });
         if (!r.ok) return resultadoDoNome(r);
         avisoOk("Categoria adicionada");
         await refetch();
-        return {};
+        return { ok: true };
     }
 
-    async function renomear(c: Categoria, nome: string): Promise<ResultadoNome> {
-        const novo = nome.trim();
-        if (!novo) return { erroNome: "Informe o nome" };
+    /** Salva nome, parte e ativa num pedido só (a folha de edição do celular junta os três). */
+    async function atualizar(c: Categoria, mudanca: MudancaCategoria): Promise<ResultadoNome> {
+        const corpo = { ...mudanca };
+        if (corpo.nome !== undefined) {
+            corpo.nome = corpo.nome.trim();
+            if (!corpo.nome) return { ok: false, erroNome: "Informe o nome" };
+        }
         setProcessandoId(c.id);
-        const r = await enviar(`/api/categoriaApi/${c.id}`, "PATCH", { nome: novo });
+        const r = await enviar(`/api/categoriaApi/${c.id}`, "PATCH", corpo);
         setProcessandoId(null);
         if (!r.ok) return resultadoDoNome(r);
         avisoOk("Alterações salvas");
         await refetch();
-        return {};
+        return { ok: true };
     }
+
+    const renomear = (c: Categoria, nome: string) => atualizar(c, { nome });
 
     async function alterarOtimista(c: Categoria, mudanca: Partial<Categoria>, aviso: string) {
         setProcessandoId(c.id);
@@ -143,6 +150,7 @@ export function useCategoriasConfig(natureza: Natureza) {
         visiveis,
         criar,
         renomear,
+        atualizar,
         mudarParte,
         alternarAtiva,
         excluir,
