@@ -54,7 +54,7 @@ export const Sidebar = () => {
                 <Link
                     href={CONFIGURACOES.href}
                     aria-current={emConfiguracao ? "page" : undefined}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full text-[13px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="-my-2.5 -ml-2.5 flex min-w-0 flex-1 items-center gap-2.5 rounded-full py-2.5 pl-2.5 text-[13px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <span
                         aria-hidden
