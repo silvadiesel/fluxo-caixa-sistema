@@ -40,7 +40,8 @@ function ConfiguracaoConteudo() {
                 </div>
             </header>
 
-            <div className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-3.5">
+            {/* Abaixo de 1280px a tabela não cabe ao lado do menu: o menu sobe e fica em linha. */}
+            <div className="grid items-start gap-3.5 xl:grid-cols-[250px_minmax(0,1fr)]">
                 <MenuConfiguracao secao={secao} onAbrir={tela.abrirSecao}
                     quantidades={{ despesa: categorias.despesa.contagens?.todas, receita: categorias.receita.contagens?.todas }} />
                 <div className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border">
