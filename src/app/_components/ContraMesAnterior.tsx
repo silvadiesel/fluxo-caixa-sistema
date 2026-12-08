@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 
 type Props = {
     mesAnteriorNome: string;
@@ -7,6 +8,7 @@ type Props = {
     variacaoSaidas: number | null;
     diferencaSaldo: number | null;
     erro: boolean;
+    carregando: boolean;
 };
 
 type Tom = "bom" | "ruim" | "neutro";
@@ -44,6 +46,7 @@ export function ContraMesAnterior({
     variacaoSaidas,
     diferencaSaldo,
     erro,
+    carregando,
 }: Props) {
     const id = useId();
     const pct = (v: number | null) => (v === null ? "—" : `${seta(v)}${Math.abs(v)}%`);
@@ -61,7 +64,7 @@ export function ContraMesAnterior({
     return (
         <section
             aria-labelledby={id}
-            className="col-span-6 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-3"
+            className={cn("col-span-6 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-3", carregando && "min-h-40.75")}
         >
             <h2 id={id} className="text-[11.5px] font-extrabold tracking-[.07em] uppercase opacity-70">
                 Contra {mesAnteriorNome}
@@ -74,7 +77,7 @@ export function ContraMesAnterior({
                         <div key={l.nome} className="flex items-center justify-between gap-2 py-1.25 text-[13px] font-bold">
                             <dt>{l.nome}</dt>
                             <dd>
-                                <Selo texto={l.texto} tom={l.tom} />
+                                {carregando ? <LoadingDots /> : <Selo texto={l.texto} tom={l.tom} />}
                             </dd>
                         </div>
                     ))}

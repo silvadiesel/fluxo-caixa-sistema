@@ -1,20 +1,25 @@
 import type { ResumoTelaInicial } from "@/lib/types/resumo.types";
 import { centavos, mesCurto, moeda, nomeDoMes } from "@/lib/utils/resumoUtils";
+import { cn } from "@/lib/utils";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 
 type Props = {
     meses: ResumoTelaInicial["seisMeses"] | undefined;
     erro: boolean;
+    carregando: boolean;
 };
 
-export function SeisMeses({ meses, erro }: Props) {
+export function SeisMeses({ meses, erro, carregando }: Props) {
     const maior = Math.max(0, ...(meses ?? []).flatMap((m) => [m.entradas, m.saidas]));
     const altura = (valor: number) => `${maior > 0 ? (valor / maior) * 100 : 0}%`;
 
     return (
-        <section className="col-span-12 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-5">
+        <section className={cn("col-span-12 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-5", carregando && "min-h-45.25")}>
             <h2 className="mb-2 font-titulo text-[17px] font-extrabold tracking-[-0.02em]">Últimos 6 meses</h2>
             {erro ? (
                 <p className="text-[13.5px] font-semibold text-muted-foreground">Não foi possível carregar</p>
+            ) : carregando ? (
+                <LoadingDots />
             ) : (
                 <>
                     <div className="flex h-21.5 items-end gap-3.5">

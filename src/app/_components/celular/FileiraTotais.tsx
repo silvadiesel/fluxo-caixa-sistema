@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Pendentes } from "@/lib/types/resumo.types";
 import { moedaInteira, plural } from "@/lib/utils/resumoUtils";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 
 type Props = {
     aReceber: Pendentes | undefined;
@@ -8,9 +9,10 @@ type Props = {
     /** `null` enquanto o resumo não chegou. */
     saldoPrevisto: number | null;
     erro: boolean;
+    carregando: boolean;
 };
 
-function Cartao({ rotulo, valor, children }: { rotulo: string; valor: string; children: ReactNode }) {
+function Cartao({ rotulo, valor, carregando, children }: { rotulo: string; valor: string; carregando: boolean; children: ReactNode }) {
     const id = useId();
     return (
         <section
@@ -25,23 +27,23 @@ function Cartao({ rotulo, valor, children }: { rotulo: string; valor: string; ch
                 className="mt-1 mb-0.5 font-titulo font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums"
                 style={{ fontSize: `min(19px, calc(100cqi / ${valor.length * 0.6}))` }}
             >
-                {valor}
+                {carregando ? <LoadingDots /> : valor}
             </p>
             <p className="text-xs font-semibold text-muted-foreground">{children}</p>
         </section>
     );
 }
 
-export function FileiraTotais({ aReceber, aPagar, saldoPrevisto, erro }: Props) {
+export function FileiraTotais({ aReceber, aPagar, saldoPrevisto, erro, carregando }: Props) {
     const falha = erro ? "Não foi possível carregar" : null;
 
     return (
         // Rola de lado até a borda da tela; no tablet os três cartões cabem e a fileira fica no lugar.
         <div className="-mx-3.5 flex snap-x snap-mandatory scroll-px-3.5 gap-2.5 overflow-x-auto px-3.5 py-px scrollbar-hide md:mx-0 md:px-0">
-            <Cartao rotulo="A receber" valor={moedaInteira(aReceber?.valor)}>
+            <Cartao rotulo="A receber" valor={moedaInteira(aReceber?.valor)} carregando={carregando}>
                 {falha ?? (aReceber && plural(aReceber.quantidade, "pendente", "pendentes"))}
             </Cartao>
-            <Cartao rotulo="A pagar" valor={moedaInteira(aPagar?.valor)}>
+            <Cartao rotulo="A pagar" valor={moedaInteira(aPagar?.valor)} carregando={carregando}>
                 {falha ??
                     (aPagar && (
                         <>
@@ -57,7 +59,7 @@ export function FileiraTotais({ aReceber, aPagar, saldoPrevisto, erro }: Props) 
                         </>
                     ))}
             </Cartao>
-            <Cartao rotulo="Saldo previsto" valor={saldoPrevisto === null ? "—" : moedaInteira(saldoPrevisto)}>
+            <Cartao rotulo="Saldo previsto" valor={saldoPrevisto === null ? "—" : moedaInteira(saldoPrevisto)} carregando={carregando}>
                 {falha ?? "com tudo pago e recebido"}
             </Cartao>
         </div>
