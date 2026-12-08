@@ -48,7 +48,6 @@ export function DreTabela({ itens, abertosIniciais, variante = "computador", cla
                 if (item.tipo === "total") return <Total key={item.linha.rotulo} v={v} linha={item.linha} final={item.final} />;
                 const { grupo } = item;
                 const aberto = abertos[grupo.id];
-                const quantidade = `${grupo.linhas.length} ${grupo.linhas.length === 1 ? "linha" : "linhas"}`;
                 return (
                     <div key={grupo.id}>
                         <button type="button" aria-expanded={aberto}
@@ -57,14 +56,7 @@ export function DreTabela({ itens, abertosIniciais, variante = "computador", cla
                                 v === "computador" ? "mt-1 py-3.25 text-[13.5px]" : "min-h-11 py-2.5 text-[13.5px]")}>
                             <span className={cn("flex min-w-0 items-center gap-1.5", v === "celular" && "flex-1")}>
                                 <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !aberto && "-rotate-90")} />
-                                {v === "computador" ? (
-                                    <span title={`${grupo.titulo} · ${quantidade}`} className="truncate">{grupo.titulo} · {quantidade}</span>
-                                ) : (
-                                    <span className="min-w-0 leading-tight">
-                                        <span className="block">{grupo.titulo}</span>
-                                        <small className="block text-[11px] font-semibold text-[#8a94a6]">{quantidade}</small>
-                                    </span>
-                                )}
+                                <span title={grupo.titulo} className="truncate">{grupo.titulo}</span>
                             </span>
                             <span className={cn(valorClasse, "font-titulo", v === "computador" ? "text-sm" : "text-[13.5px]")}>− {moeda(grupo.total)}</span>
                             <span className={percentualClasse[v]}>{formatarPercentual(grupo.percentual)}</span>

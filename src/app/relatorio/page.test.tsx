@@ -88,11 +88,13 @@ describe("RelatorioPage", () => {
         expect(dre.getByText("% rec. líq.")).toBeVisible();
         expect(dre.getByText("106,4%")).toBeVisible();
 
-        const custo = dre.getByRole("button", { name: /Custo dos serviços · 3 linhas/ });
+        const custo = dre.getByRole("button", { name: /Custo dos serviços/ });
+        expect(custo).not.toHaveTextContent(/linhas?/);
         expect(custo).toHaveAttribute("aria-expanded", "true");
         expect(dre.getByText("(-) Fornecedores")).toBeVisible();
 
-        const operacionais = dre.getByRole("button", { name: /Despesas operacionais · 11 linhas/ });
+        const operacionais = dre.getByRole("button", { name: /Despesas operacionais/ });
+        expect(operacionais).not.toHaveTextContent(/linhas?/);
         expect(operacionais).toHaveAttribute("aria-expanded", "false");
         expect(dre.queryByText("(-) Seguros")).not.toBeInTheDocument();
 
