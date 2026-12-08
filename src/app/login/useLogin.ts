@@ -43,6 +43,7 @@ export function useLogin() {
     }, [isAuthenticated, router]);
 
     function trocarModo() {
+        if (emEnvio.current) return;
         setModo((atual) => (atual === "entrar" ? "criar" : "entrar"));
         setErros({});
     }
@@ -67,6 +68,8 @@ export function useLogin() {
         setErros({});
         setEnviando(true);
         const entrando = modo === "entrar";
+        // Depois de entrar o botão segue ocupado até a rota / carregar, para um segundo clique não mandar outro POST.
+        let liberar = true;
         try {
             const resposta = await fetch(entrando ? "/api/auth/login" : "/api/auth/register", {
                 method: "POST",
@@ -81,6 +84,7 @@ export function useLogin() {
                 if (entrando) {
                     const data = await resposta.json();
                     login(data.user);
+                    liberar = false;
                     router.push("/");
                 } else {
                     avisoOk("Conta criada", { descricao: "Entre com seu email e senha" });
@@ -96,8 +100,10 @@ export function useLogin() {
         } catch {
             falhar(entrando);
         } finally {
-            emEnvio.current = false;
-            setEnviando(false);
+            if (liberar) {
+                emEnvio.current = false;
+                setEnviando(false);
+            }
         }
     }
 

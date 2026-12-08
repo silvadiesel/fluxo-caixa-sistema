@@ -174,6 +174,35 @@ describe("useLogin", () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
+    it("should stay busy after logging in, so a click while / loads does not send again", async () => {
+        fetchMock.mockResolvedValue(Response.json({ user: USUARIO }));
+        const { result } = renderHook(() => useLogin());
+        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        await act(async () => result.current.enviar());
+        expect(result.current.enviando).toBe(true);
+        await act(async () => result.current.enviar());
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("should not switch mode while sending, so the answer lands on the right screen", async () => {
+        let responder!: (r: Response) => void;
+        fetchMock.mockReturnValue(new Promise<Response>((r) => (responder = r)));
+        const { result } = renderHook(() => useLogin());
+        act(() => result.current.trocarModo());
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        let envio!: Promise<void>;
+        act(() => {
+            envio = result.current.enviar();
+        });
+        act(() => result.current.trocarModo());
+        expect(result.current.modo).toBe("criar");
+        await act(async () => {
+            responder(new Response(null, { status: 409 }));
+            await envio;
+        });
+        expect(result.current.erros).toEqual({ email: "Já existe uma conta com esse email." });
+    });
+
     it("should clear a field error when the field changes", async () => {
         const { result } = renderHook(() => useLogin());
         await act(async () => result.current.enviar());
