@@ -17,6 +17,8 @@ beforeEach(() => {
     fetchMock.mockReset();
     avisos.avisoOk.mockClear();
     avisos.avisoErro.mockClear();
+    let aviso = 0;
+    avisos.avisoErro.mockImplementation(() => `aviso-${++aviso}`);
     avisos.fecharAviso.mockClear();
     auth.login.mockClear();
     auth.isAuthenticated = false;
@@ -60,12 +62,27 @@ describe("useLogin", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it.each(["@", "a@", "@b.com", "dev@mabi", "dev @mabi.local"])("should ask for a valid email when it is %j", async (email) => {
+    it.each(["@", "a@", "@b.com", "dev @mabi.local"])("should ask for a valid email when it is %j", async (email) => {
         const { result } = renderHook(() => useLogin());
         preencher(result, { email, senha: "abcdef" });
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ email: "Informe um email válido." });
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("should let an account whose domain has no dot log in, as the old form allowed, but not create one", async () => {
+        fetchMock.mockResolvedValue(Response.json({ user: USUARIO }));
+        const { result } = renderHook(() => useLogin());
+        preencher(result, { email: "ana@localhost", senha: "abcdef" });
+        await act(async () => result.current.enviar());
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        const criar = renderHook(() => useLogin()).result;
+        act(() => criar.current.trocarModo());
+        preencher(criar, { nome: "Ana", email: "ana@localhost", senha: "abcdef", confirmarSenha: "abcdef" });
+        await act(async () => criar.current.enviar());
+        expect(criar.current.erros).toEqual({ email: "Informe um email válido." });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it("should show the password length and mismatch errors when creating an account", async () => {
@@ -179,12 +196,37 @@ describe("useLogin", () => {
         act(() => result.current.trocarModo());
         preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
         await act(async () => result.current.enviar());
-        const { id } = avisos.avisoErro.mock.calls[0][1];
+        const id = avisos.avisoErro.mock.results[0].value;
         expect(id).toBeDefined();
         avisos.fecharAviso.mockClear();
         await act(async () => result.current.enviar());
         expect(avisos.fecharAviso).toHaveBeenCalledWith(id);
         expect(avisos.avisoOk).toHaveBeenCalledWith("Conta criada", { descricao: "Entre com seu email e senha" });
+    });
+
+    it("should give each failure its own notice id, so closing the previous one never hits the new one", async () => {
+        fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+        const { result } = renderHook(() => useLogin());
+        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        await act(async () => result.current.enviar());
+        await act(async () => result.current.enviar());
+        const [primeiro, segundo] = avisos.avisoErro.mock.results.map((r) => r.value);
+        expect(primeiro).not.toBe(segundo);
+        expect(avisos.fecharAviso).toHaveBeenCalledWith(primeiro);
+        expect(avisos.fecharAviso).not.toHaveBeenCalledWith(segundo);
+    });
+
+    it("should close the previous failure notice even when the new attempt stops on a field error", async () => {
+        fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+        const { result } = renderHook(() => useLogin());
+        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        await act(async () => result.current.enviar());
+        const id = avisos.avisoErro.mock.results[0].value;
+        avisos.fecharAviso.mockClear();
+        preencher(result, { email: "" });
+        await act(async () => result.current.enviar());
+        expect(result.current.erros).toEqual({ email: "Preencha este campo" });
+        expect(avisos.fecharAviso).toHaveBeenCalledWith(id);
     });
 
     it("should call the API once when enviar runs twice before the answer", async () => {

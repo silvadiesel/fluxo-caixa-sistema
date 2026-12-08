@@ -15,13 +15,13 @@ const OBRIGATORIOS: Record<ModoLogin, CampoLogin[]> = {
 };
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// O aviso de erro só fecha no ✕; com id fixo, uma nova tentativa fecha o anterior.
-const AVISO_FALHA = "falha-login";
+// Para entrar basta o @: o formulário antigo aceitava domínio sem ponto (ana@localhost) e a conta pode existir.
+const EMAIL_COM_ARROBA = /^[^\s@]+@[^\s@]+$/;
 
 function validar(modo: ModoLogin, v: Valores): Erros {
     const erros: Erros = {};
     for (const campo of OBRIGATORIOS[modo]) if (!v[campo]) erros[campo] = "Preencha este campo";
-    if (v.email && !EMAIL_VALIDO.test(v.email)) erros.email = "Informe um email válido.";
+    if (v.email && !(modo === "criar" ? EMAIL_VALIDO : EMAIL_COM_ARROBA).test(v.email)) erros.email = "Informe um email válido.";
     if (modo === "criar") {
         if (v.senha && v.senha.length < 6) erros.senha = "A senha deve ter pelo menos 6 caracteres.";
         if (v.senha && v.confirmarSenha && v.senha !== v.confirmarSenha) {
@@ -41,6 +41,7 @@ export function useLogin() {
     const [enviando, setEnviando] = useState(false);
     // O state só atualiza no próximo render; o ref barra o segundo envio disparado antes dele.
     const emEnvio = useRef(false);
+    const avisoFalha = useRef<string | number | null>(null);
 
     useEffect(() => {
         if (isAuthenticated) router.push("/");
@@ -63,6 +64,9 @@ export function useLogin() {
 
     async function enviar() {
         if (emEnvio.current) return;
+        // O aviso de erro só fecha no ✕: cada tentativa fecha o da anterior, mesmo quando para num erro de campo.
+        if (avisoFalha.current !== null) fecharAviso(avisoFalha.current);
+        avisoFalha.current = null;
         const invalidos = validar(modo, valores);
         if (Object.keys(invalidos).length > 0) {
             setErros(invalidos);
@@ -70,7 +74,6 @@ export function useLogin() {
         }
         emEnvio.current = true;
         setErros({});
-        fecharAviso(AVISO_FALHA);
         setEnviando(true);
         const entrando = modo === "entrar";
         // Depois de entrar o botão segue ocupado até a rota / carregar, para um segundo clique não mandar outro POST.
@@ -101,9 +104,9 @@ export function useLogin() {
             }
             if (entrando && resposta.status === 401) setErros({ senha: "Email ou senha incorretos." });
             else if (!entrando && resposta.status === 409) setErros({ email: "Já existe uma conta com esse email." });
-            else falhar(entrando);
+            else avisoFalha.current = falhar(entrando);
         } catch {
-            falhar(entrando);
+            avisoFalha.current = falhar(entrando);
         } finally {
             if (liberar) {
                 emEnvio.current = false;
@@ -126,5 +129,5 @@ export function useLogin() {
 }
 
 function falhar(entrando: boolean) {
-    avisoErro(entrando ? "Não deu para entrar" : "Não deu para criar a conta", { id: AVISO_FALHA, descricao: "Tente de novo." });
+    return avisoErro(entrando ? "Não deu para entrar" : "Não deu para criar a conta", { descricao: "Tente de novo." });
 }
