@@ -51,8 +51,28 @@ describe("VisaoMes", () => {
 
         const dia = within(celula("2026-12-22"));
         expect(dia.getByRole("button", { name: "4.495 6 despesas" })).toBeInTheDocument();
-        expect(dia.getByRole("button", { name: "1.140 2 receitas" })).toBeInTheDocument();
-        expect(dia.queryByText(/Conta/)).not.toBeInTheDocument();
+        // As 6 despesas viram resumo; as 2 receitas (todas chamadas "Conta" aqui) aparecem pelo nome.
+        expect(dia.getAllByRole("button", { name: / Conta$/ })).toHaveLength(2);
+    });
+
+    it("should name the accounts of a type that has up to 2 next to the other type's summary", () => {
+        renderizar([...[900, 300, 100].map((valor) => conta({ valor, data: "2026-12-10" })),
+            conta({ tipo: "receita", descricao: "Revisão do caminhão", valor: 405.19, data: "2026-12-10" })]);
+
+        const dia = within(celula("2026-12-10"));
+        expect(dia.getByRole("button", { name: "1.300 3 despesas" })).toBeInTheDocument();
+        expect(dia.getByRole("button", { name: "405,19 Revisão do caminhão" })).toBeInTheDocument();
+    });
+
+    it("should keep at most 3 labels when the day has 2 of each type", () => {
+        renderizar([conta({ descricao: "Frete", data: "2026-12-11" }), conta({ descricao: "Pneu", data: "2026-12-11" }),
+            conta({ tipo: "receita", descricao: "Serviço A", data: "2026-12-11" }),
+            conta({ tipo: "receita", descricao: "Serviço B", data: "2026-12-11" })]);
+
+        const dia = within(celula("2026-12-11"));
+        expect(dia.getByRole("button", { name: "200 2 despesas" })).toBeInTheDocument();
+        expect(dia.getByRole("button", { name: "100 Serviço A" })).toBeInTheDocument();
+        expect(dia.getByRole("button", { name: "100 Serviço B" })).toBeInTheDocument();
     });
 
     it("should paint the summary as overdue when one of the expenses is overdue", () => {
@@ -83,9 +103,9 @@ describe("VisaoMes", () => {
     });
 
     it("should open the list of that type when a full-day summary is clicked", async () => {
-        const { onSelecionarDia, onAbrirConta, onAbrirLista } = renderizar(diaCheio);
+        const { onSelecionarDia, onAbrirConta, onAbrirLista } = renderizar([...diaCheio, conta({ tipo: "receita", valor: 60, data: "2026-12-22" })]);
 
-        await userEvent.click(screen.getByRole("button", { name: "1.140 2 receitas" }));
+        await userEvent.click(screen.getByRole("button", { name: "1.200 3 receitas" }));
         expect(onAbrirLista).toHaveBeenCalledExactlyOnceWith({ data: "2026-12-22", tipo: "receita" });
 
         await userEvent.click(screen.getByRole("button", { name: "4.495 6 despesas" }));
