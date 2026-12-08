@@ -18,7 +18,7 @@ describe("conteudoDoPdf", () => {
         expect(conteudo.geradoEm).toBe("Gerado em 15/12/2026 às 14:32");
         expect(conteudo.titulo).toBe("Relatório financeiro");
         expect(conteudo.pilula).toBe("Mês atual · 01/12/2026 até 31/12/2026");
-        expect(conteudo.rodape).toBe("Relatório gerado automaticamente pelo Sistema de Fluxo de Caixa");
+        expect(conteudo.rodape).toBe("Relatório gerado automaticamente pelo Mabi Finanças");
         expect(textoDaPagina(1, 1)).toBe("Página 1 de 1");
     });
 

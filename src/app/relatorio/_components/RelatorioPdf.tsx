@@ -47,7 +47,7 @@ export function conteudoDoPdf(dados: RelatorioPayload, geradoEm: Date) {
         pilula: rotuloPeriodo(periodo.tipo, periodo.dataInicial, periodo.dataFinal).pilulaPdf,
         totais,
         linhas,
-        rodape: "Relatório gerado automaticamente pelo Sistema de Fluxo de Caixa",
+        rodape: "Relatório gerado automaticamente pelo Mabi Finanças",
     };
 }
 

@@ -535,7 +535,7 @@ Página A4, papel branco (sem o fundo gelo pontilhado, para não gastar tinta). 
 2. Título "Relatório financeiro", subtítulo "Demonstrativo de Resultado do Exercício (DRE)" e uma pílula com o período e as datas ("Mês atual · 01/12/2026 até 31/12/2026").
 3. Resumo com os quatro totais e as margens, o Lucro em lima. É novo.
 4. DRE completo, com todos os grupos abertos, colunas Valor e "% rec. líq.", totais em faixa cinza-gelo e Lucro em faixa lima.
-5. Rodapé: "Relatório gerado automaticamente pelo Sistema de Fluxo de Caixa" e "Página 1 de 1".
+5. Rodapé: "Relatório gerado automaticamente pelo Mabi Finanças" e "Página 1 de 1".
 
 Ficam fora do PDF: indicadores, gráficos e "de cada R$ 100". As fontes do sistema precisam ser registradas no `@react-pdf/renderer`.
 
