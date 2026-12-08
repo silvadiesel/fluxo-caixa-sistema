@@ -38,8 +38,8 @@ function ExpenseContent() {
 function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
     const desktop = useTelaLancamentosDesktop("despesa", tela);
     const { resumo, umMes } = desktop;
-    const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
-    const lista = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro);
+    const cartoes = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro, "despesa:cartoes");
+    const lista = useAlturaEstavel<HTMLDivElement>(!resumo && !tela.erro, "despesa:lista");
 
     return (
         <main className="space-y-3.5">

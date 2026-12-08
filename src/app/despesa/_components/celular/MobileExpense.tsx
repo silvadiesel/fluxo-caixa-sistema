@@ -26,7 +26,7 @@ const botaoLista = "min-h-11 cursor-pointer rounded-full border bg-card px-4 tex
 const mensagemLista = "rounded-3xl border bg-card p-6 text-center text-sm font-semibold text-muted-foreground";
 
 export function MobileExpense({ tela }: MobileExpenseProps) {
-    const celular = useTelaLancamentosCelular(tela);
+    const celular = useTelaLancamentosCelular(tela, "despesa");
     const { folha, fechar, abrirConta, abrirBaixa, limparFiltros, resumo, quantidadeAtrasadas, temItens, carregando } = celular;
 
     return (

@@ -19,7 +19,7 @@ function renderTela(sobrescrever: Partial<Parameters<typeof useTelaLancamentosCe
         periodo: { de: "2026-12", ate: "2026-12" }, page: 1, totalPaginas: 1,
         baixar: vi.fn(async () => true), excluir: vi.fn(async () => true),
         ...sobrescrever,
-    }), {
+    }, "despesa"), {
         wrapper: function SearchProvider({ children }: { children: ReactNode }) {
             return createElement(ContextoBusca.Provider, { value: { abrir: vi.fn() } }, children);
         },
