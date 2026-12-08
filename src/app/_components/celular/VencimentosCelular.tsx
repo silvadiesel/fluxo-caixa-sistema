@@ -3,11 +3,13 @@ import { cn } from "@/lib/utils";
 import type { ItemResumo } from "@/lib/types/resumo.types";
 import { diasAte, moeda } from "@/lib/utils/resumoUtils";
 import { IconeTipo } from "./IconeTipo";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 
 type UpcomingDueListProps = {
     itens: ItemResumo[] | undefined;
     hoje: string;
     erro: boolean;
+    carregando: boolean;
     onBaixar(item: ItemResumo): void;
 };
 
@@ -60,9 +62,9 @@ function UpcomingDueRow({ item, hoje, onBaixar }: UpcomingDueRowProps) {
     );
 }
 
-export function VencimentosCelular({ itens, hoje, erro, onBaixar }: UpcomingDueListProps) {
+export function VencimentosCelular({ itens, hoje, erro, carregando, onBaixar }: UpcomingDueListProps) {
     return (
-        <section className="rounded-3xl bg-card p-4 ring-1 ring-border">
+        <section className={cn("rounded-3xl bg-card p-4 ring-1 ring-border", carregando && "min-h-78.5")}>
             <h2 className="mb-2.5 flex items-center font-titulo text-base font-extrabold tracking-[-0.01em]">
                 Próximos vencimentos
                 <Link href="/calendario" className="relative ml-auto font-sans text-[12.5px] font-bold text-[#55607a] underline before:absolute before:inset-x-0 before:-inset-y-3 before:content-['']">
@@ -71,6 +73,8 @@ export function VencimentosCelular({ itens, hoje, erro, onBaixar }: UpcomingDueL
             </h2>
             {erro ? (
                 <p className="py-2.5 text-[13.5px] font-semibold text-muted-foreground">Não foi possível carregar</p>
+            ) : carregando ? (
+                <LoadingDots />
             ) : itens && itens.length === 0 ? (
                 <p className="py-2.5 text-[13.5px] font-semibold text-muted-foreground">Nada pendente.</p>
             ) : (

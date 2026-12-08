@@ -4,22 +4,25 @@ import { cn } from "@/lib/utils";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemResumo, ResumoTelaInicial, TotaisDoMes } from "@/lib/types/resumo.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
+import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
 import { LinhaLancamento } from "./LinhaLancamento";
 
 type Props = {
     resumo: ResumoTelaInicial | null;
     erro: boolean;
+    carregando: boolean;
     saldoMes: number;
     hoje: string;
     onNovo(tipo: TipoLancamento): void;
 };
 
-export function Balanca({ resumo, erro, saldoMes, hoje, onNovo }: Props) {
+// Enquanto carrega, a balança fica com a altura que tem com as três últimas de cada lado.
+export function Balanca({ resumo, erro, carregando, saldoMes, hoje, onNovo }: Props) {
     const idSaldo = useId();
     const negativo = saldoMes < 0;
 
     return (
-        <div className="relative col-span-12 grid grid-cols-2 gap-3.5">
+        <div className={cn("relative col-span-12 grid grid-cols-2 gap-3.5", carregando && "min-h-93.5")}>
             <section
                 aria-labelledby={idSaldo}
                 className="absolute top-16.5 left-1/2 z-2 -translate-1/2 rounded-full border-6 border-background bg-card px-6.5 py-3 text-center shadow-[0_6px_18px_rgba(43,54,72,0.12)]"
@@ -34,7 +37,7 @@ export function Balanca({ resumo, erro, saldoMes, hoje, onNovo }: Props) {
                     Saldo do mês
                 </small>
                 <b className="font-titulo text-[22px] font-extrabold whitespace-nowrap tabular-nums">
-                    {resumo ? moeda(saldoMes) : "—"}
+                    {resumo ? moeda(saldoMes) : carregando ? <LoadingDots /> : "—"}
                 </b>
             </section>
 
@@ -48,6 +51,7 @@ export function Balanca({ resumo, erro, saldoMes, hoje, onNovo }: Props) {
                 vazio="Nenhuma receita ainda."
                 botao="Nova receita"
                 erro={erro}
+                carregando={carregando}
                 hoje={hoje}
                 onNovo={onNovo}
             />
@@ -65,6 +69,7 @@ export function Balanca({ resumo, erro, saldoMes, hoje, onNovo }: Props) {
                 vazio="Nenhuma despesa ainda."
                 botao="Nova despesa"
                 erro={erro}
+                carregando={carregando}
                 hoje={hoje}
                 onNovo={onNovo}
             />
@@ -82,11 +87,12 @@ type LadoProps = {
     vazio: string;
     botao: string;
     erro: boolean;
+    carregando: boolean;
     hoje: string;
     onNovo(tipo: TipoLancamento): void;
 };
 
-function Lado({ tipo, rotulo, totais, detalhe, extra, itens, vazio, botao, erro, hoje, onNovo }: LadoProps) {
+function Lado({ tipo, rotulo, totais, detalhe, extra, itens, vazio, botao, erro, carregando, hoje, onNovo }: LadoProps) {
     const id = useId();
     const direita = tipo === "despesa";
 
@@ -106,7 +112,7 @@ function Lado({ tipo, rotulo, totais, detalhe, extra, itens, vazio, botao, erro,
             </h2>
             {/* Folga do lado do saldo do mês, que fica por cima da junção dos dois blocos. */}
             <div className={direita ? "pl-30" : "pr-30"}>
-                <ValorGrande valor={totais?.pago} />
+                {carregando ? <p className="mt-3 mb-2"><LoadingDots /></p> : <ValorGrande valor={totais?.pago} />}
                 <div className="text-[12.5px] font-semibold opacity-68">
                     {totais && <p>{detalhe(totais)}</p>}
                     {extra && <p>{extra}</p>}
@@ -116,7 +122,7 @@ function Lado({ tipo, rotulo, totais, detalhe, extra, itens, vazio, botao, erro,
             <div className="mt-2.5 text-left">
                 {erro && !itens ? (
                     <p className="py-2 text-[13.5px] font-semibold opacity-70">Não foi possível carregar</p>
-                ) : itens && itens.length === 0 ? (
+                ) : carregando ? null : itens && itens.length === 0 ? (
                     <p className="py-2 text-[13.5px] font-semibold opacity-70">{vazio}</p>
                 ) : (
                     <ul>

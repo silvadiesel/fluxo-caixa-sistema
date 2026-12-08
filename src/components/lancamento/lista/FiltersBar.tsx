@@ -93,6 +93,12 @@ export function FiltersBar({
                     ))}
                 </SelectContent>
             </Select>
+            {categoria !== "todas" && (
+                <Button type="button" size="sm" title={categoria} onClick={() => onCategoriaChange("todas")}
+                    className={cn("max-w-56 cursor-pointer rounded-full font-extrabold", classeFiltroAtraso)}>
+                    <span className="truncate">{categoria}</span> ✕
+                </Button>
+            )}
             {verAtrasadas && (
                 <Button type="button" size="sm" className={cn("cursor-pointer rounded-full font-extrabold", classeFiltroAtraso)} onClick={onRemoverAtrasadas}>
                     {rotuloFiltroAtraso}

@@ -32,21 +32,22 @@ export default function HomePage() {
                         <CampoBusca />
                     </header>
 
-                    <Balanca resumo={resumo} erro={erro} saldoMes={t.saldoMes} hoje={t.hoje} onNovo={t.abrirNovo} />
+                    <Balanca resumo={resumo} erro={erro} carregando={t.carregando} saldoMes={t.saldoMes} hoje={t.hoje} onNovo={t.abrirNovo} />
 
-                    <BlocoTotal rotulo="A receber" {...totais.aReceber} />
-                    <BlocoTotal rotulo="A pagar" {...totais.aPagar} />
-                    <BlocoTotal rotulo="Saldo previsto" {...totais.saldoPrevisto} />
+                    <BlocoTotal rotulo="A receber" {...totais.aReceber} carregando={t.carregando} />
+                    <BlocoTotal rotulo="A pagar" {...totais.aPagar} carregando={t.carregando} />
+                    <BlocoTotal rotulo="Saldo previsto" {...totais.saldoPrevisto} carregando={t.carregando} />
                     <ContraMesAnterior
                         mesAnteriorNome={t.mesAnteriorNome}
                         variacaoEntradas={t.variacaoEntradas}
                         variacaoSaidas={t.variacaoSaidas}
                         diferencaSaldo={t.diferencaSaldo}
                         erro={erro}
+                        carregando={t.carregando}
                     />
 
-                    <ProximosVencimentos itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} />
-                    <SeisMeses meses={resumo?.seisMeses} erro={erro} />
+                    <ProximosVencimentos itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} carregando={t.carregando} />
+                    <SeisMeses meses={resumo?.seisMeses} erro={erro} carregando={t.carregando} />
                 </div>
 
                 <div className="lg:hidden">
@@ -57,6 +58,7 @@ export default function HomePage() {
                         saldoMes={resumo ? t.saldoMes : null}
                         diferencaSaldo={t.diferencaSaldo}
                         erro={erro}
+                        carregando={t.carregando}
                         onAbrirBusca={t.abrirBusca}
                     />
                     <div className="mx-auto flex max-w-160 flex-col gap-3">
@@ -66,15 +68,17 @@ export default function HomePage() {
                             variacaoEntradas={t.variacaoEntradas}
                             variacaoSaidas={t.variacaoSaidas}
                             erro={erro}
+                            carregando={t.carregando}
                         />
                         <FileiraTotais
                             aReceber={resumo?.aReceber}
                             aPagar={resumo?.aPagar}
                             saldoPrevisto={resumo ? t.saldoPrevisto : null}
                             erro={erro}
+                            carregando={t.carregando}
                         />
-                        <VencimentosCelular itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} onBaixar={t.abrirBaixa} />
-                        <UltimasAtividades itens={resumo?.ultimasAtividades} hoje={t.hoje} erro={erro} />
+                        <VencimentosCelular itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} carregando={t.carregando} onBaixar={t.abrirBaixa} />
+                        <UltimasAtividades itens={resumo?.ultimasAtividades} hoje={t.hoje} erro={erro} carregando={t.carregando} />
                     </div>
                     {itemBaixa && (
                         <ConfirmSettlementSheet

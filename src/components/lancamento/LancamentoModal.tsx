@@ -57,7 +57,7 @@ export function LancamentoModal({
             <DialogPortal>
                 {/* Mesma sobreposição do ConfirmModal: tinta translúcida com desfoque no lugar do preto do shadcn. */}
                 <DialogOverlay className="bg-primary/30 backdrop-blur-[3px]" />
-                <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-40px)] w-135 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[28px] bg-card px-7 pt-6.5 pb-5.5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
+                <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(var(--altura-tela)-40px)] w-135 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[28px] bg-card px-7 pt-6.5 pb-5.5 text-foreground shadow-[0_30px_70px_rgba(43,54,72,0.35)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
                     <Formulario tipo={tipo} f={f} />
                 </DialogPrimitive.Content>
             </DialogPortal>

@@ -36,6 +36,7 @@ export function useCalendario() {
     const [carregado, setCarregado] = useState<{ url: string; dados: CalendarioResposta } | null>(null);
     const [urlComErro, setUrlComErro] = useState<string | null>(null);
     const [contaAberta, abrirConta] = useState<ContaNaTela | null>(null);
+    const [lista, abrirLista] = useState<{ data: string; tipo: TipoLancamento } | null>(null);
     const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
     const [paraExcluir, pedirExclusao] = useState<ContaCalendario | null>(null);
     const [aba, setAba] = useState<"dia" | "pendentes">("dia");
@@ -81,6 +82,11 @@ export function useCalendario() {
     const contasDoIntervalo = estado === "pronto" ? dados?.contas : undefined;
     const dias = useMemo(() => diasDoCalendario(contasDoIntervalo ?? [], hoje), [contasDoIntervalo, hoje]);
     const diaDe = (data: string) => dias.get(data) ?? diaCalendario(data);
+    // A lista sai dos dados de agora. Se o dia recarrega sem contas daquele tipo, ela fecha de vez, para não voltar
+    // sozinha quando os dados mudarem de novo.
+    const diaDaLista = lista && diaDe(lista.data);
+    const contasDaLista = lista && diaDaLista ? diaDaLista.contas.filter((c) => c.tipo === lista.tipo) : [];
+    if (lista && estado === "pronto" && contasDaLista.length === 0) abrirLista(null);
 
     const acoesReceita = useLancamentoAcoes("receita", recarregar);
     const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
@@ -135,6 +141,10 @@ export function useCalendario() {
 
         contaAberta,
         abrirConta,
+        listaAberta: lista && diaDaLista && contasDaLista.length > 0
+            ? { ...lista, contas: contasDaLista, total: lista.tipo === "receita" ? diaDaLista.totais.aReceber : diaDaLista.totais.aPagar }
+            : null,
+        abrirLista,
         paraBaixar,
         pedirBaixa,
         baixar,

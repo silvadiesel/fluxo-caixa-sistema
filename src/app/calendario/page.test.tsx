@@ -156,6 +156,19 @@ describe("CalendarioPage", () => {
         expect(calendario.abrirConta).toHaveBeenCalledWith(null);
         expect(calendario.pedirBaixa).toHaveBeenCalledWith(contaNaTela(aluguel, hoje));
     });
+
+    it("should open an account from the list of a full day", async () => {
+        const conta = contaNaTela(aluguel, hoje);
+        const calendario = calendarioFalso({ dados, contas: dados.contas,
+            listaAberta: { data: conta.data, tipo: conta.tipo, contas: [conta], total: conta.valor } });
+        falsos.calendario = calendario;
+        renderizar();
+
+        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /^Aluguel do galpão/ }));
+
+        expect(calendario.abrirLista).toHaveBeenCalledWith(null);
+        expect(calendario.abrirConta).toHaveBeenCalledWith(conta);
+    });
 });
 
 describe("CalendarioPage › baixa e Desfazer (Foco 4)", () => {

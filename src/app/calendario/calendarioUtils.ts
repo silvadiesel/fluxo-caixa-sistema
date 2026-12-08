@@ -101,6 +101,17 @@ export function totaisDoDia(contas: ContaNaTela[]) {
     return { aPagar: despesas.valor, aReceber: receitas.valor, despesas, receitas };
 }
 
+/**
+ * Na célula do mês, o tipo com mais de 2 contas vira uma etiqueta de resumo ("6 despesas"). A célula cabe 3 etiquetas:
+ * se passar disso, o tipo com mais contas também vira resumo (no empate, as despesas).
+ */
+export function tiposResumidos(despesas: number, receitas: number): Record<ContaCalendario["tipo"], boolean> {
+    const resumidos = { despesa: despesas > 2, receita: receitas > 2 };
+    const etiquetas = (resumidos.despesa ? 1 : despesas) + (resumidos.receita ? 1 : receitas);
+    if (etiquetas > 3) resumidos[receitas > despesas ? "receita" : "despesa"] = true;
+    return resumidos;
+}
+
 /** Um dia do calendário com as contas e os totais prontos. */
 export type DiaCalendario = { data: string; contas: ContaNaTela[]; totais: ReturnType<typeof totaisDoDia> };
 
