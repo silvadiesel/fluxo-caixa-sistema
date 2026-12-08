@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
 import { Switch } from "@/components/ui/switch";
@@ -29,7 +29,7 @@ export function FolhaNovaCategoria({ form, onMudar, onFechar, onAdicionar }: Fol
 
     return (
         <Folha open onOpenChange={(aberta) => { if (!aberta) onFechar(); }} titulo="Nova categoria">
-            <FormFolha onEnviar={onAdicionar}>
+            <FormFolha onEnviar={onAdicionar} enviando={form.enviando}>
                 <div className="mb-3.5">
                     <span id={`${id}-tipo`} className={rotuloCls}>Tipo</span>
                     <div role="group" aria-labelledby={`${id}-tipo`} className="flex rounded-full bg-divisoria p-1">
@@ -41,7 +41,7 @@ export function FolhaNovaCategoria({ form, onMudar, onFechar, onAdicionar }: Fol
                         ))}
                     </div>
                 </div>
-                <CampoNome rotulo="Nome *" valor={form.nome} erro={form.erroNome} exemplo="Ex: Pix, Fornecedores..." autoFocus
+                <CampoNome rotulo="Nome *" valor={form.nome} erro={form.erroNome} exemplo="Ex: Pix, Fornecedores..." autoFocus enviando={form.enviando}
                     onMudar={(nome) => onMudar({ nome })} />
                 <ParteOuNota natureza={form.natureza} parte={form.parte} onMudar={(parte) => onMudar({ parte })}
                     dica="Define em que parte do DRE os lançamentos desta categoria entram. Dá para mudar depois." />
@@ -71,8 +71,8 @@ export function FolhaEditarCategoria({ form, onMudar, onFechar, onSalvar, onExcl
 
     return (
         <Folha open onOpenChange={(aberta) => { if (!aberta) onFechar(); }} titulo="Editar categoria">
-            <FormFolha onEnviar={onSalvar}>
-                <CampoNome rotulo="Nome" valor={form.nome} erro={form.erroNome} onMudar={(nome) => onMudar({ nome })} />
+            <FormFolha onEnviar={onSalvar} enviando={form.enviando}>
+                <CampoNome rotulo="Nome" valor={form.nome} erro={form.erroNome} enviando={form.enviando} onMudar={(nome) => onMudar({ nome })} />
                 <ParteOuNota natureza={form.natureza} parte={form.parte} onMudar={(parte) => onMudar({ parte })} />
                 <div className={cn(linhaCls, "mt-3.5")}>
                     <span id={`${id}-ativa`} className="font-semibold text-muted-foreground">Ativa</span>
@@ -98,23 +98,44 @@ export function FolhaEditarCategoria({ form, onMudar, onFechar, onSalvar, onExcl
     );
 }
 
-/** Área que rola dentro da folha; Enter no campo envia. Os botões ficam fora, fixos no pé da folha. */
-function FormFolha({ onEnviar, children }: { onEnviar(): void; children: ReactNode }) {
+/**
+ * Área que rola dentro da folha; Enter no campo envia. Os botões ficam fora, fixos no pé da folha.
+ * Enquanto salva, os campos travam: o que fosse digitado agora se perderia ao fechar.
+ */
+function FormFolha({ onEnviar, enviando, children }: { onEnviar(): void; enviando: boolean; children: ReactNode }) {
     return (
         <form noValidate className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-0.5" onSubmit={(e) => { e.preventDefault(); onEnviar(); }}>
-            {children}
+            <fieldset disabled={enviando} className="min-w-0">{children}</fieldset>
         </form>
     );
 }
 
-type CampoNomeProps = { rotulo: string; valor: string; erro?: string; exemplo?: string; autoFocus?: boolean; onMudar(nome: string): void };
+type CampoNomeProps = {
+    rotulo: string;
+    valor: string;
+    erro?: string;
+    exemplo?: string;
+    autoFocus?: boolean;
+    enviando: boolean;
+    onMudar(nome: string): void;
+};
 
-function CampoNome({ rotulo, valor, erro, exemplo, autoFocus, onMudar }: CampoNomeProps) {
+function CampoNome({ rotulo, valor, erro, exemplo, autoFocus, enviando, onMudar }: CampoNomeProps) {
     const id = useId();
+    // O fieldset travado tira o foco do campo; se o envio falha e a folha fica, o foco volta ao nome.
+    const ref = useRef<HTMLInputElement>(null);
+    const enviou = useRef(false);
+    useEffect(() => {
+        if (enviando) enviou.current = true;
+        else if (enviou.current) {
+            enviou.current = false;
+            ref.current?.focus();
+        }
+    }, [enviando]);
     return (
         <div className="mb-3.5">
             <label htmlFor={id} className={rotuloCls}>{rotulo}</label>
-            <input id={id} autoComplete="off" autoFocus={autoFocus} placeholder={exemplo} value={valor}
+            <input ref={ref} id={id} autoComplete="off" autoFocus={autoFocus} placeholder={exemplo} value={valor}
                 onChange={(e) => onMudar(e.target.value)}
                 aria-invalid={!!erro || undefined} aria-describedby={erro ? `${id}-erro` : undefined}
                 className={cn("w-full min-w-0 rounded-[14px] bg-background px-3.5 py-3.25 text-[15px] font-semibold outline-none placeholder:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-lima-forte",
