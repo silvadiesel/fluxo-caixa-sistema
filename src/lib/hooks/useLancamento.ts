@@ -3,7 +3,7 @@
 import { createContext, useContext } from "react";
 import type { Lancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 
-export type LancamentoContexto = {
+type LancamentoContexto = {
     abrirNovo(tipo: TipoLancamento, dataInicial?: string): void;
     abrirEdicao(l: Lancamento): void;
     versao: number;

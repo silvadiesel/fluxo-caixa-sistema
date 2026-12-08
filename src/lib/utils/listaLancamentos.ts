@@ -43,9 +43,9 @@ export function linhaDoLancamento(item: ItemLista, hoje: string): LinhaLancament
   };
 }
 
-export type BlocoLista = "hoje" | "proximas" | "anteriores";
+type BlocoLista = "hoje" | "proximas" | "anteriores";
 
-export interface DiaLista {
+interface DiaLista {
   data: string;
   itens: LinhaLancamento[];
   total: TotalQtd;
@@ -88,7 +88,7 @@ export function ehAtrasada(item: ItemLista, hoje: string): boolean {
   return item.status === "pendente" && item.data < hoje;
 }
 
-export interface BarraMes {
+interface BarraMes {
   mes: string;
   pago: number;
   /** Altura em % da maior barra dos seis meses. */

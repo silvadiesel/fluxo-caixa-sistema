@@ -42,7 +42,7 @@ function rotuloStatus(item: ItemResumo) {
 }
 
 /** "14 dez · Contas fixas · pendente"; o ano só aparece fora do ano corrente. */
-export const detalheDoItem = (item: ItemResumo, anoAtual: number) =>
+const detalheDoItem = (item: ItemResumo, anoAtual: number) =>
     `${dataCurta(item.data, anoAtual)} · ${item.categoria} · ${rotuloStatus(item)}`;
 
 const nomeDaLista = (tipo: TipoLancamento) => (tipo === "receita" ? "Receitas" : "Despesas");

@@ -2,7 +2,7 @@ import { useState } from "react";
 import dayjs from "@/lib/config/dayjs.config";
 import { formatarValor } from "@/lib/utils/lancamento";
 
-export interface Parcela {
+interface Parcela {
     numero: number;
     valor: string;
     data: Date;

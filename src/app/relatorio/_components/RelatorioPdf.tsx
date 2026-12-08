@@ -7,7 +7,7 @@ import { comparacaoReceita, formatarPercentual, montarDre, rotuloComparacao, rot
 type Style = Styles[string];
 type LinhaPdf = { tipo: "linha" | "forte" | "grupo" | "sub" | "total" | "final"; rotulo: string; valor: string; percentual: string };
 type TotalPdf = { titulo: string; valor: string; rodape: string; seta?: "sobe" | "cai"; lima?: boolean };
-export type ConteudoPdf = ReturnType<typeof conteudoDoPdf>;
+type ConteudoPdf = ReturnType<typeof conteudoDoPdf>;
 
 export const textoDaPagina = (pagina: number, total: number) => `Página ${pagina} de ${total}`;
 

@@ -16,7 +16,7 @@ import {
 } from "@/lib/utils/opcoesBusca";
 import { TELAS_CELULAR, type Tela } from "@/lib/utils/telas";
 
-export interface BuscaRapida {
+interface BuscaRapida {
     titulo: string;
     escolher(): void;
 }

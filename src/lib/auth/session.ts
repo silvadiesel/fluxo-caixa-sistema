@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "fc_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 dias
 
-export interface SessionUser {
+interface SessionUser {
     userId: number;
 }
 

@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { avisoErro, avisoOk, fecharAviso } from "@/lib/utils/avisos";
 
-export type ModoLogin = "entrar" | "criar";
+type ModoLogin = "entrar" | "criar";
 export type CampoLogin = "nome" | "email" | "senha" | "confirmarSenha";
 type Valores = Record<CampoLogin, string>;
 type Erros = Partial<Record<CampoLogin, string>>;

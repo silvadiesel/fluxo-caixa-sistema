@@ -21,5 +21,4 @@ export {
   resumoLancamentosQuerySchema as resumoReceitasQuerySchema,
 } from "./lancamentoListaValidator";
 
-export type ReceitaInsert = typeof receitaTable.$inferInsert;
 export type ReceitaSelect = typeof receitaTable.$inferSelect;

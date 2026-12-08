@@ -2,9 +2,9 @@ import type { Categoria } from "@/lib/hooks/useCategorias";
 import { ROTULOS_PARTE, parteDaDespesa } from "@/lib/types/dre.types";
 
 type Natureza = "despesa" | "receita";
-export type AcaoExclusao = "excluir" | "desativar" | null;
+type AcaoExclusao = "excluir" | "desativar" | null;
 /** `destaque` sai em negrito antes do `resto`. */
-export type NotaExclusao = { destaque?: string; resto: string };
+type NotaExclusao = { destaque?: string; resto: string };
 
 export function usoDaCategoria(emUso = 0) {
     return emUso === 0 ? "sem uso" : `${emUso} ${emUso === 1 ? "lançamento" : "lançamentos"}`;
