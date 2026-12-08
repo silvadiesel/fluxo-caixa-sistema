@@ -64,6 +64,7 @@ export function useLogin() {
             return;
         }
         emEnvio.current = true;
+        setErros({});
         setEnviando(true);
         const entrando = modo === "entrar";
         try {
@@ -84,7 +85,7 @@ export function useLogin() {
                 } else {
                     avisoOk("Conta criada", { descricao: "Entre com seu email e senha" });
                     setValores(VAZIOS);
-                    setErros({});
+                    setMostrarSenha(false);
                     setModo("entrar");
                 }
                 return;

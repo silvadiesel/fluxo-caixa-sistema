@@ -122,6 +122,29 @@ describe("useLogin", () => {
         expect(auth.login).not.toHaveBeenCalled();
     });
 
+    it("should hide the password again after the account is created", async () => {
+        fetchMock.mockResolvedValue(Response.json({ user: USUARIO }, { status: 201 }));
+        const { result } = renderHook(() => useLogin());
+        act(() => result.current.trocarModo());
+        act(() => result.current.alternarSenha());
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        await act(async () => result.current.enviar());
+        expect(result.current.mostrarSenha).toBe(false);
+    });
+
+    it("should drop the previous server error when sending again", async () => {
+        fetchMock.mockResolvedValueOnce(Response.json({ error: "x" }, { status: 401 }));
+        fetchMock.mockResolvedValueOnce(new Response("<html>erro</html>", { status: 500 }));
+        const { result } = renderHook(() => useLogin());
+        preencher(result, { email: "dev@mabi.local", senha: "errada" });
+        await act(async () => result.current.enviar());
+        expect(result.current.erros).toEqual({ senha: "Email ou senha incorretos." });
+
+        await act(async () => result.current.enviar());
+        expect(result.current.erros).toEqual({});
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para entrar", { descricao: "Tente de novo." });
+    });
+
     it("should show the failure notice when the server answers 500 with a non-JSON body, and release the button", async () => {
         fetchMock.mockResolvedValue(new Response("<html>erro</html>", { status: 500 }));
         const { result } = renderHook(() => useLogin());
