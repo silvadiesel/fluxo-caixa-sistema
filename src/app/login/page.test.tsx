@@ -6,10 +6,10 @@ import type { useLogin } from "./useLogin";
 
 type Login = ReturnType<typeof useLogin>;
 
-const h = vi.hoisted(() => ({ login: null as unknown as Login }));
+const h = vi.hoisted(() => ({ login: null as unknown as Login, medida: true }));
 
 vi.mock("./useLogin", () => ({ useLogin: () => h.login }));
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => true }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => true, useTelaMedida: () => h.medida }));
 
 function montarTela(extra: Partial<Login> = {}) {
     h.login = {
@@ -29,9 +29,18 @@ function montarTela(extra: Partial<Login> = {}) {
 
 const FRASE = "Cuidar do caixa não precisa ser chato.";
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+    vi.clearAllMocks();
+    h.medida = true;
+});
 
 describe("LoginPage no computador", () => {
+    it("should render nothing until the window width is known, so the phone layout never flashes", () => {
+        h.medida = false;
+        const { container } = montarTela();
+        expect(container).toBeEmptyDOMElement();
+    });
+
     it('should show the logo, the phrase, "Bem-vindo", email and password, without subtitle, password recovery link or terms', () => {
         montarTela();
 

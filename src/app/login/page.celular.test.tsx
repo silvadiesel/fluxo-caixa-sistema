@@ -8,7 +8,7 @@ type Login = ReturnType<typeof useLogin>;
 const h = vi.hoisted(() => ({ login: null as unknown as Login }));
 
 vi.mock("./useLogin", () => ({ useLogin: () => h.login }));
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
 
 function criarLogin(extra: Partial<Login> = {}): Login {
     return {
