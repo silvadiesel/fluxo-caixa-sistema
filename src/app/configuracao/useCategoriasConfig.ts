@@ -50,13 +50,18 @@ export function useCategoriasConfig(natureza: Natureza) {
         [categorias, otimistas]
     );
 
-    const contagens = useMemo<Record<Filtro, number>>(
-        () => ({
-            todas: lista.length,
-            ativas: lista.filter((c) => c.ativo).length,
-            inativas: lista.filter((c) => !c.ativo).length,
-        }),
-        [lista]
+    // Sem lista carregada (primeira carga ou falha) não há o que contar: `null` em vez de zeros.
+    const semLista = !primeiraCargaFeita || error !== null;
+    const contagens = useMemo<Record<Filtro, number> | null>(
+        () =>
+            semLista
+                ? null
+                : {
+                      todas: lista.length,
+                      ativas: lista.filter((c) => c.ativo).length,
+                      inativas: lista.filter((c) => !c.ativo).length,
+                  },
+        [lista, semLista]
     );
 
     const visiveis = useMemo(() => {

@@ -31,8 +31,8 @@ export function ConfiguracaoCelular({ tela }: { tela: TelaConfiguracao }) {
     const natureza = aberta && aberta.valor !== "seguranca" ? aberta.valor : null;
     const { categorias, pessoa } = tela;
     const quantidades: Partial<Record<Secao, number>> = {
-        despesa: categorias.despesa.contagens.todas,
-        receita: categorias.receita.contagens.todas,
+        despesa: categorias.despesa.contagens?.todas,
+        receita: categorias.receita.contagens?.todas,
     };
 
     return (

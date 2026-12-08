@@ -5,7 +5,7 @@ import type { Secao } from "../useConfiguracao";
 
 type MenuConfiguracaoProps = {
     secao: Secao;
-    quantidades: { despesa: number; receita: number };
+    quantidades: { despesa?: number; receita?: number };
     onAbrir(secao: Secao): void;
 };
 

@@ -146,7 +146,7 @@ describe("ConfiguracaoPage no celular", () => {
         renderizar();
 
         expect(screen.getByText("Fornecedores")).toHaveAttribute("title", "Fornecedores");
-        expect(screen.getByText("Antes do Lucro Bruto · 86 lançamentos")).toBeVisible();
+        expect(screen.getByText("Antes do Lucro Bruto · 86 lançamentos")).toHaveAttribute("title", "Antes do Lucro Bruto · 86 lançamentos");
         expect(screen.getByText("Antes do Resultado Operacional · sem uso")).toBeVisible();
         expect(screen.getByRole("switch", { name: "Ativa: Fornecedores" })).toBeChecked();
 

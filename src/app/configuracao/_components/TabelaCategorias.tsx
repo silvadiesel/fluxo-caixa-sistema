@@ -62,7 +62,7 @@ export function TabelaCategorias({
                                 "cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] font-extrabold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                 filtro === valor ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-border",
                             )}>
-                            {nome} <span className="ml-0.5 opacity-60 tabular-nums">{contagens[valor]}</span>
+                            {nome}{contagens && <> <span className="ml-0.5 opacity-60 tabular-nums">{contagens[valor]}</span></>}
                         </button>
                     ))}
                 </div>

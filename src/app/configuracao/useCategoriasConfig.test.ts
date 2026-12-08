@@ -49,7 +49,7 @@ beforeEach(() => {
 async function montar() {
     const hook = renderHook(() => useCategoriasConfig("despesa"));
     await waitFor(() => expect(hook.result.current.carregando).toBe(false));
-    await waitFor(() => expect(hook.result.current.contagens.todas).toBe(3));
+    await waitFor(() => expect(hook.result.current.contagens?.todas).toBe(3));
     return hook;
 }
 
@@ -62,7 +62,7 @@ describe("useCategoriasConfig", () => {
             return r;
         });
         expect(estados[0]).toBe(true);
-        await waitFor(() => expect(result.current.contagens.todas).toBe(3));
+        await waitFor(() => expect(result.current.contagens?.todas).toBe(3));
         expect(result.current.carregando).toBe(false);
         const aposCarga = estados.length;
 
@@ -84,6 +84,14 @@ describe("useCategoriasConfig", () => {
             await acao;
         });
         expect(estados.slice(aposCarga)).not.toContain(true);
+    });
+
+    it("should not report counts while the first load is pending or after it fails", async () => {
+        fetchMock.mockImplementationOnce(async () => Response.json({ error: "falhou" }, { status: 500 }));
+        const { result } = renderHook(() => useCategoriasConfig("despesa"));
+        expect(result.current.contagens).toBeNull();
+        await waitFor(() => expect(result.current.erroAoCarregar).toBe(true));
+        expect(result.current.contagens).toBeNull();
     });
 
     it("should count all, active and inactive categories regardless of the search", async () => {

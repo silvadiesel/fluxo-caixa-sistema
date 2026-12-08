@@ -42,7 +42,7 @@ function ConfiguracaoConteudo() {
 
             <div className="grid grid-cols-[250px_minmax(0,1fr)] items-start gap-3.5">
                 <MenuConfiguracao secao={secao} onAbrir={tela.abrirSecao}
-                    quantidades={{ despesa: categorias.despesa.contagens.todas, receita: categorias.receita.contagens.todas }} />
+                    quantidades={{ despesa: categorias.despesa.contagens?.todas, receita: categorias.receita.contagens?.todas }} />
                 <div className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border">
                     {secao === "seguranca" ? (
                         <SecaoSeguranca valores={senha.valores} erros={senha.erros} enviando={senha.enviando}

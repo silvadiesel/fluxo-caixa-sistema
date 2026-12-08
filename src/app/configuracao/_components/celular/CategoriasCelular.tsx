@@ -41,7 +41,7 @@ export function CategoriasCelular({ natureza, categorias, onEditar, onNova }: Ca
                     <button key={valor} type="button" aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}
                         className={cn("min-h-10 shrink-0 cursor-pointer rounded-full px-3.25 text-[13px] font-bold whitespace-nowrap tabular-nums", foco,
                             filtro === valor ? "bg-primary text-primary-foreground" : "bg-card text-[#55607a] ring-1 ring-border")}>
-                        {nome} {contagens[valor]}
+                        {contagens ? `${nome} ${contagens[valor]}` : nome}
                     </button>
                 ))}
             </div>
@@ -66,7 +66,8 @@ export function CategoriasCelular({ natureza, categorias, onEditar, onNova }: Ca
                                 <button type="button" onClick={() => onEditar(c)}
                                     className={cn("min-h-15 min-w-0 flex-1 cursor-pointer py-2.75 text-left", foco, !c.ativo && "opacity-50")}>
                                     <b title={c.nome} className="block truncate text-[14.5px] font-bold">{c.nome}</b>
-                                    <span className="block truncate text-[12px] font-semibold text-muted-foreground">
+                                    <span title={`${parteDaCategoria(natureza, c)} · ${usoDaCategoria(c.emUso)}`}
+                                        className="block truncate text-[12px] font-semibold text-muted-foreground">
                                         {`${parteDaCategoria(natureza, c)} · ${usoDaCategoria(c.emUso)}`}
                                     </span>
                                 </button>
