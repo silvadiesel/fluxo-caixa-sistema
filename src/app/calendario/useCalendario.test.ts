@@ -212,6 +212,7 @@ describe("useCalendario", () => {
 
         act(() => result.current.abrirLista({ data: "2026-11-29", tipo: "despesa" }));
         expect(result.current.listaAberta?.contas.map((c) => c.descricao)).toEqual(["Internet"]);
+        expect(result.current.listaAberta?.total).toBe(189.9);
 
         act(() => result.current.abrirLista({ data: "2026-11-29", tipo: "receita" }));
         expect(result.current.listaAberta).toBeNull();

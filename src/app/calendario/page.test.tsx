@@ -160,7 +160,7 @@ describe("CalendarioPage", () => {
     it("should open an account from the list of a full day", async () => {
         const conta = contaNaTela(aluguel, hoje);
         const calendario = calendarioFalso({ dados, contas: dados.contas,
-            listaAberta: { data: conta.data, tipo: conta.tipo, contas: [conta] } });
+            listaAberta: { data: conta.data, tipo: conta.tipo, contas: [conta], total: conta.valor } });
         falsos.calendario = calendario;
         renderizar();
 

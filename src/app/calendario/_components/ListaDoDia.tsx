@@ -10,6 +10,7 @@ type ListaDoDiaProps = {
     data: string;
     tipo: TipoLancamento;
     contas: ContaNaTela[];
+    total: number;
     hoje: string;
     onFechar(): void;
     onAbrir(conta: ContaNaTela): void;
@@ -17,9 +18,8 @@ type ListaDoDiaProps = {
 };
 
 /** A caixa que abre no resumo de um dia cheio ("6 despesas"): as contas daquele tipo, e cada uma abre a sua caixa. */
-export function ListaDoDia({ data, tipo, contas, hoje, onFechar, onAbrir, onBaixar }: ListaDoDiaProps) {
+export function ListaDoDia({ data, tipo, contas, total, hoje, onFechar, onAbrir, onBaixar }: ListaDoDiaProps) {
     const receita = tipo === "receita";
-    const total = contas.reduce((soma, conta) => soma + conta.valor, 0);
 
     return (
         <CaixaCalendario selo={receita ? "Receitas" : "Despesas"} cor={receita ? "bg-lima" : "bg-coral"}

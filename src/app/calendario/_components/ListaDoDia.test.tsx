@@ -16,7 +16,7 @@ const contas = [despesa(1, "Bico injetor", 2150), despesa(2, "Filtro de óleo", 
 
 function renderizar() {
     const handlers = { onFechar: vi.fn(), onAbrir: vi.fn(), onBaixar: vi.fn() };
-    render(<ListaDoDia data="2026-12-22" tipo="despesa" contas={contas} hoje={hoje} {...handlers} />);
+    render(<ListaDoDia data="2026-12-22" tipo="despesa" contas={contas} total={3680} hoje={hoje} {...handlers} />);
     return handlers;
 }
 
