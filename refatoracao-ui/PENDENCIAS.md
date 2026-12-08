@@ -19,7 +19,7 @@ Marque com `[x]` conforme cada item for resolvido.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
 - [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". Decidido para Relatórios (07/12/2026): continua o aviso "Relatório gerado com sucesso!"; na falha, aviso "Não deu para gerar o relatório" com "Tentar de novo" e, no lugar do conteúdo, "Não foi possível carregar o relatório." com o mesmo botão. Decidido para o Calendário (07/12/2026): o modelo de Receitas, com três pontinhos nos blocos e no calendário, "Não foi possível carregar" com "Tentar de novo" e o mês vazio com a grade normal e R$ 0,00; se em produção passar de ~1 s, usar a tela de carregamento do Relatório. As outras telas continuam em aberto.
-- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Parcial (PR de Relatórios): "Relatório gerado com sucesso!", "Não deu para gerar o relatório" com "Tentar de novo" e "Não deu para gerar o PDF". Faltam Login e cadastro e Configurações, com os textos novos e os erros de preenchimento no campo.
+- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Parcial (PR de Relatórios): "Relatório gerado com sucesso!", "Não deu para gerar o relatório" com "Tentar de novo" e "Não deu para gerar o PDF". Configurações feita (PR de Configurações). Falta Login e cadastro, com os textos novos e os erros de preenchimento no campo.
 
 ## 2. Decisões que dependem de você
 
@@ -67,11 +67,11 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Configurações e modal de exclusão
 
-- [ ] **Excluir uma categoria em uso**: o mockup diz que os lançamentos continuam com o nome antigo. É uma suposição a partir do banco (o lançamento guarda o nome da categoria, não um vínculo); a exclusão não foi testada no sistema real. Confirmar o comportamento, ou decidir se excluir categoria em uso deve ser bloqueado.
-- [ ] **Renomear uma categoria em uso**: pelo mesmo motivo, os lançamentos antigos podem ficar com o nome antigo. Conferir o que o sistema faz hoje.
+- [x] **Excluir uma categoria em uso**: o mockup dizia que os lançamentos continuam com o nome antigo (suposição a partir do banco). Decidido (08/12/2026): bloqueado; o modal avisa e oferece Desativar.
+- [x] **Renomear uma categoria em uso**: conferido, o sistema já leva o nome novo para os lançamentos (`categoriaApi/[id]`, PATCH).
 - [x] **Botão "Excluir" em vermelho-coral**: é a única cor de perigo do sistema. Alternativa: escuro como os outros botões principais. Decidido (03/12/2026): vermelho-coral `#e2543a`.
-- [ ] **Grupos do relatório**: só três posições possíveis e só para despesa. Confirmar que basta.
-- [ ] **Categorias "sem grupo definido"** (as inativas do mockup): onde aparecem no relatório?
+- [x] **Grupos do relatório**: decidido (08/12/2026): sem criação de grupos; cada categoria escolhe uma das quatro partes do relatório.
+- [x] **Categorias "sem grupo definido"**: entram em Despesas operacionais, como hoje.
 
 ### Celular
 
@@ -81,7 +81,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **Receitas nos "Próximos vencimentos"**: no celular entram junto com as despesas. No computador também (ver Tela inicial).
 - [ ] **Lançamentos no celular**: três simplificações a confirmar com o uso: "Vencida" dentro de "Pendente", período sem atravessar anos e a busca só pela lupa global.
 - [x] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal). Decidido (07/12/2026): abaixo de mil, inteiro ("980"); de mil a 99,9 mil, uma casa ("2,9 mil"); de 100 mil a 999 mil, sem casa ("125 mil"); a partir de 1 milhão, uma casa ("1,2 mi").
-- [ ] **E-mail no cartão da pessoa**, em Configurações: o mockup mostra nome e e-mail; hoje a tela não mostra o e-mail. Confirmar.
+- [x] **E-mail no cartão da pessoa**, em Configurações: decidido (08/12/2026): mostra, como no mockup.
 - [x] **Login do computador**: decidido, passa a ter "Bem-vindo" sem subtítulo e o logo da Mabi Finanças, como o celular.
 - [ ] **Subtítulo do cadastro**: tirei também "Crie sua conta para começar a usar o sistema", no celular e no computador, para os dois estados ficarem iguais. Confirmar.
 - [x] **Botão de sair no computador**: ficou no rodapé da barra lateral, ao lado do nome (decisão minha; os mockups aprovados não tinham esse botão). Confirmar o lugar. Decidido: rodapé da barra lateral, à direita do nome, como em `modal-de-sair.html`.
@@ -101,11 +101,11 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Cálculo do relatório (a mudança mais funda da refatoração)
 
-- [ ] **Hoje o DRE reconhece as linhas pelo nome exato da categoria**, escrito no código (`src/lib/hooks/useCalcDre.ts`: "Fornecedores", "Salário", "Frete", "Contador"…). Categoria com outro nome cai como linha solta dentro de Despesas operacionais.
-- [ ] **O grupo do DRE existe no banco** (`dre_grupo` e `dre_subgrupo` em `categorias`), mas nenhuma tela nem a API de categorias o define: toda categoria criada pela tela nasce como "Outros".
-- [ ] **Para a coluna "Onde aparece no relatório" funcionar**, a API de categorias precisa gravar o grupo e o cálculo precisa usar o grupo em vez do nome.
-- [ ] **Para os grupos criados pelo usuário**, falta uma tabela de grupos (nome, posição, usuário) e o cálculo, a tela de Relatórios e o PDF precisam montar os grupos a partir dela.
-- [ ] **Migração**: classificar as categorias que já existem no grupo certo, a partir dos nomes que o código reconhece hoje, para o relatório não mudar de um dia para o outro.
+- [x] **Hoje o DRE reconhece as linhas pelo nome exato da categoria**, escrito no código (`src/lib/hooks/useCalcDre.ts`: "Fornecedores", "Salário", "Frete", "Contador"…). Categoria com outro nome cai como linha solta dentro de Despesas operacionais. Feito (08/12/2026, PR de Configurações): o cálculo soma pela parte gravada na categoria (`dre_grupo`), cada categoria com a própria linha.
+- [x] **O grupo do DRE existe no banco** (`dre_grupo` e `dre_subgrupo` em `categorias`), mas nenhuma tela nem a API de categorias o define: toda categoria criada pela tela nasce como "Outros". Feito (08/12/2026): Configurações escolhe a parte; categoria nova sem parte nasce em Despesas operacionais, e a de receita em Receita bruta.
+- [x] **Para a coluna "Onde aparece no relatório" funcionar**, a API de categorias precisa gravar o grupo e o cálculo precisa usar o grupo em vez do nome. Feito (08/12/2026): a API grava `dreGrupo` no POST e no PATCH.
+- [x] **Para os grupos criados pelo usuário**, falta uma tabela de grupos (nome, posição, usuário) e o cálculo, a tela de Relatórios e o PDF precisam montar os grupos a partir dela. Decidido (08/12/2026): sem criação de grupos; ficam as quatro partes do relatório.
+- [ ] **Migração**: classificar as categorias que já existem no grupo certo, a partir dos nomes que o código reconhece hoje, para o relatório não mudar de um dia para o outro. Script pronto (`scripts/migrar-partes-dre.ts`, rodado no dev); falta rodar em produção antes do merge na `main`.
 
 ### Dados que as telas novas pedem e o sistema ainda não entrega
 
@@ -137,7 +137,7 @@ Marque com `[x]` conforme cada item for resolvido.
 ### Tamanhos de tela
 
 - [ ] **Teste de responsividade e leitura no sistema inteiro**, do login até a última tela, com o agent-browser, em 390 (celular), 768 (tablet em pé), 1024 (tablet deitado), 1920×1080 e 1920×1200. Conferir: nada estourando a largura ou sobreposto; texto e números legíveis; texto longo cortado com reticências e com o texto inteiro acessível de outro jeito; valores em dinheiro nunca cortados; área de toque confortável. Corrigir o que falhar. Cada tela passa por isso antes de abrir o PR dela (regra no `CLAUDE.md`); no fim da refatoração, uma rodada no sistema inteiro.
-- [ ] **Sem "Sair" no celular entre a ilha e Configurações**: a ilha substitui o menu antigo no PR da Tela inicial, e o círculo das iniciais leva só para Configurações. O "Sair da conta" do celular volta no PR de Configurações, que precisa entrar antes do merge do lote na `main`.
+- [x] **Sem "Sair" no celular entre a ilha e Configurações**: a ilha substituiu o menu antigo no PR da Tela inicial, e o círculo das iniciais leva só para Configurações. Feito (PR de Configurações): o "Sair da conta" do celular voltou, com folha de confirmação.
 
 ### Componentes
 

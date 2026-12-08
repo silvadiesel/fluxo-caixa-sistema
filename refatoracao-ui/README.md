@@ -11,7 +11,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
 | Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aplicada (PR `feat/relatorios`, computador, tablet e celular) |
 | Calendário (visões, visualização e modais) | [`calendario.html`](calendario.html) | Aplicada (PR `feat/calendario`, computador, tablet e celular) |
-| Configurações (categorias, grupos do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aprovada em mockup |
+| Configurações (categorias, partes do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aplicada (PR `feat/configuracoes`, computador, tablet e celular; sem a criação de grupos) |
 | Avisos de ok e erro (toast) e erros de preenchimento | [`avisos.html`](avisos.html) | Aprovado em mockup (opção A) |
 | Modal de exclusão (um só para o sistema todo) | [`modais-de-exclusao.html`](modais-de-exclusao.html) | Aprovado em mockup |
 | Login e cadastro | [`login.html`](login.html) | Aprovada em mockup |
@@ -556,7 +556,7 @@ Descartados: esqueleto com blocos cinzas pulsando; cartão com etapas e barra de
 
 ## Configurações
 
-Mockup: [`configuracoes.html`](configuracoes.html), com quatro abas: a tela, o modal de nova categoria, a seção de grupos do relatório e o modal de novo grupo.
+Mockup: [`configuracoes.html`](configuracoes.html), com quatro abas: a tela, o modal de nova categoria, a seção de grupos do relatório e o modal de novo grupo. As duas últimas abas **não foram aplicadas**: não há criação de grupos (ver [Ideias adiadas em Configurações](#ideias-adiadas-em-configurações)); cada categoria de despesa escolhe uma das quatro partes do relatório.
 
 Na barra lateral do sistema, quando a tela aberta é Configurações, o bloco do usuário no rodapé fica destacado em lima.
 
@@ -568,10 +568,9 @@ Um menu interno à esquerda (largura `250px`) e uma seção por vez à direita.
 |---|---|---|
 | Categorias | Despesas (com a quantidade) | Tabela de categorias de despesa |
 | Categorias | Receitas (com a quantidade) | Tabela de categorias de receita |
-| Relatório | Grupos do relatório (com a quantidade) | Grupos do DRE. Seção nova |
 | Conta | Segurança | Troca de senha |
 
-O item ativo fica em pílula escura. O formato deixa espaço para novas seções de configuração no futuro.
+O menu tem três itens: Categorias de despesa, Categorias de receita e Segurança. O item ativo fica em pílula escura.
 
 ### O que já existe hoje e continua
 
@@ -594,7 +593,7 @@ Acima da tabela: busca por nome (nova), filtro Todas / Ativas / Inativas com con
 | Coluna | Conteúdo |
 |---|---|
 | Nome | Nome da categoria |
-| Onde aparece no relatório | Seleção com o grupo do DRE da categoria. Nova |
+| Onde aparece no relatório | Seleção com a parte do DRE da categoria (só despesa; receita é sempre Receita bruta). Nova |
 | Em uso | Quantos lançamentos usam a categoria, ou "sem uso". Nova |
 | Ativa | Interruptor |
 | (ações) | Editar e excluir |
@@ -609,13 +608,46 @@ Largura `480px`.
 |---|---|---|
 | Tipo | Dois botões: Despesa e Receita | Já vem marcado conforme a seção de onde o modal foi aberto |
 | Nome * | Campo de texto, com o exemplo "Ex: Pix, Fornecedores..." | Obrigatório. Não pode repetir um nome do mesmo tipo (regra do banco) |
-| Onde aparece no relatório | Botões com os grupos do DRE, inclusive os criados pelo usuário | Só para despesa. Começa em "Despesas operacionais". Dica: "Define em que parte do DRE os lançamentos desta categoria entram. Dá para mudar depois." |
+| Onde aparece no relatório | Botões com as quatro partes do DRE | Só para despesa. Começa em "Antes do Resultado Operacional". Dica: "Define em que parte do DRE os lançamentos desta categoria entram. Dá para mudar depois." |
 
-Para receita, os grupos somem e a dica vira "Categorias de receita entram sempre em Receita bruta."
+Para receita, as partes somem e a dica vira "Categorias de receita entram sempre em Receita bruta."
 
 Rodapé: "Cancelar" e "Adicionar categoria".
 
-### Grupos do relatório
+### Partes do relatório
+
+Cada categoria de despesa escolhe uma de quatro partes do DRE. Os rótulos são os de `ROTULOS_PARTE` (`src/lib/types/dre.types.ts`):
+
+| Parte | Rótulo | Junto com |
+|---|---|---|
+| `IMPOSTO_SOBRE_RECEITA` | Antes da Receita Líquida | o imposto sobre receita |
+| `CUSTO_PRODUTO_SERVICO` | Antes do Lucro Bruto | o custo dos serviços |
+| `DESPESA_OPERACIONAL` | Antes do Resultado Operacional | as despesas operacionais |
+| `DESPESA_FINANCEIRA` | Antes do Lucro | as despesas financeiras |
+
+- Categoria sem parte definida entra em Despesas operacionais, como hoje.
+- Categoria de receita entra sempre em Receita bruta.
+- Não há criação de grupos: as quatro partes são fixas.
+
+**Excluir categoria em uso é bloqueado.** O modal avisa que ela não pode ser excluída e, se ainda está ativa, oferece "Desativar". Categoria sem uso exclui normalmente.
+
+**Renomear categoria em uso** leva o nome novo para os lançamentos (`categoriaApi/[id]`, PATCH).
+
+**No celular**, a barra de navegação some em Configurações e o botão fixo do pé é "+ Nova categoria". Há folhas de nova categoria, de edição e de exclusão, e "Sair da conta" pede confirmação. Na folha de edição, nome, parte e "Ativa" só gravam em "Salvar"; o interruptor da linha grava na hora.
+
+### Ideias descartadas em Configurações
+
+| Ideia | Por que saiu |
+|---|---|
+| Dois lados (receitas em lima, despesas em coral, cada categoria uma etiqueta) | Bonita, mas com muitas categorias vira uma nuvem difícil de ler |
+| Quadro com as categorias em colunas por grupo do DRE, arrastando para mudar | Larga demais e arrastar é trabalhoso de construir |
+| Campo de adicionar categoria direto na tela | Trocado pelo modal, que também pede o grupo do relatório |
+
+### Ideias adiadas em Configurações
+
+Desenhadas no mockup e não aplicadas: não há criação de grupos. O que está abaixo fica como referência caso a ideia volte.
+
+#### Grupos do relatório e modal de novo grupo
 
 Seção nova. Serve para o usuário criar um grupo de despesa próprio, que vira uma seção no DRE.
 
@@ -658,14 +690,6 @@ Receita Bruta
 
 Excluir um grupo usa o modal de exclusão, com a nota de que as categorias voltam para Despesas operacionais.
 
-### Ideias descartadas em Configurações
-
-| Ideia | Por que saiu |
-|---|---|
-| Dois lados (receitas em lima, despesas em coral, cada categoria uma etiqueta) | Bonita, mas com muitas categorias vira uma nuvem difícil de ler |
-| Quadro com as categorias em colunas por grupo do DRE, arrastando para mudar | Larga demais e arrastar é trabalhoso de construir |
-| Campo de adicionar categoria direto na tela | Trocado pelo modal, que também pede o grupo do relatório |
-
 ## Modal de exclusão
 
 Mockup: [`modais-de-exclusao.html`](modais-de-exclusao.html), com quatro exemplos em abas.
@@ -690,9 +714,9 @@ Lançamento cancelado: o quadrado do ícone fica neutro (cinza), como na linha d
 |---|---|---|---|
 | Despesa ou receita | data · categoria · status | — | — |
 | Lançamento parcelado | data · categoria · status · parcela 2/3 | "Só esta parcela é excluída. As outras parcelas continuam." | — |
-| Categoria sem uso | tipo · grupo do relatório | "Nenhum lançamento usa esta categoria." | — |
-| Categoria em uso | tipo · grupo do relatório | "86 lançamentos usam esta categoria. Eles continuam existindo com o nome «Fornecedores», mas ela deixa de aparecer para novos lançamentos. Se a ideia é só parar de usar, desative." | "Desativar" (só se a categoria estiver ativa) |
-| Grupo do relatório | "Grupo do relatório · antes do Resultado Operacional" | "2 categorias estão neste grupo. Elas voltam para Despesas operacionais; nenhum lançamento é apagado." | — |
+| Categoria sem uso | tipo · parte do relatório | "Nenhum lançamento usa esta categoria." | — |
+| Categoria em uso | tipo · parte do relatório | "86 lançamentos usam esta categoria, por isso ela não pode ser excluída. Se a ideia é parar de usar, desative." Decidido (08/12/2026): excluir categoria em uso é bloqueado | "Desativar" (só se a categoria estiver ativa) |
+| Grupo do relatório (adiado: não há criação de grupos) | "Grupo do relatório · antes do Resultado Operacional" | "2 categorias estão neste grupo. Elas voltam para Despesas operacionais; nenhum lançamento é apagado." | — |
 
 - **Fechar sem excluir:** botão ✕, "Cancelar", `Esc` ou clique fora.
 - **Ao confirmar:** o modal fecha e aparece por cerca de 2 segundos um aviso na base da tela.
@@ -933,7 +957,6 @@ Abre pelo círculo com as iniciais, no topo da Tela inicial. **Dentro de Configu
 |---|---|---|
 | Categorias de despesa | seta de saída, fundo coral | Lista de categorias |
 | Categorias de receita | seta de entrada, fundo lima | Lista de categorias |
-| Grupos do relatório | gráfico, fundo amarelo | Grupos do DRE |
 | Segurança | cadeado, fundo neutro | Troca de senha |
 
 Cada seção é uma tela própria, com a seta para voltar à lista e o nome da seção no título.
@@ -941,15 +964,13 @@ Cada seção é uma tela própria, com a seta para voltar à lista e o nome da s
 **Categorias:**
 
 - **Topo:** busca por nome e o filtro Todas / Ativas / Inativas, com contagem.
-- **Linha:** o nome; embaixo, o grupo do relatório e o uso ("Custo dos serviços · 86 lançamentos" ou "sem uso"); à direita o interruptor de ativa. A linha inativa fica esmaecida.
+- **Linha:** o nome; embaixo, a parte do relatório e o uso ("Custo dos serviços · 86 lançamentos" ou "sem uso"); à direita o interruptor de ativa. A linha inativa fica esmaecida.
 - **Tocar no interruptor** ativa ou desativa na hora, com um aviso ("✓ Marketing desativada").
-- **Tocar no resto da linha** abre "Editar categoria" numa folha: o campo Nome, "Onde aparece no relatório" (os grupos em pílulas; nas receitas, a nota "Categorias de receita entram sempre em Receita bruta."), o interruptor Ativa, a linha "Em uso" e os botões de excluir (lixeira), "Cancelar" e "Salvar".
+- **Tocar no resto da linha** abre "Editar categoria" numa folha: o campo Nome, "Onde aparece no relatório" (as quatro partes em pílulas; nas receitas, a nota "Categorias de receita entram sempre em Receita bruta."), o interruptor Ativa, a linha "Em uso" e os botões de excluir (lixeira), "Cancelar" e "Salvar". Nome, parte e Ativa só gravam em "Salvar"; o interruptor da linha grava na hora.
 - **Botão fixo no pé da tela:** "+ Nova categoria", largo, escuro, a `16px` das laterais e `22px` do pé. Abre a folha "Nova categoria" com Tipo (Despesa / Receita), Nome e "Onde aparece no relatório", iguais ao modal do computador.
 - **Sem resultado:** "Nenhuma categoria encontrada."
 
 **Excluir** abre o modal de exclusão do sistema em forma de folha: título, "Esta ação é permanente e não pode ser desfeita.", o cartão do item, a nota (com a quantidade de lançamentos em uso), o botão "Desativar" quando a categoria está em uso e ativa, e "Cancelar" / "Excluir" em vermelho-coral.
-
-**Grupos do relatório:** a dica no topo e o DRE na ordem em que é montado, como no computador: totais em faixa cinza-gelo, Lucro em lima, cada grupo com a quantidade de categorias e "padrão" ou "criado por você". O grupo criado pela pessoa fica em lima claro, com um lápis; tocar nele abre a edição, que também tem a lixeira. O botão fixo do pé é "+ Novo grupo", que abre a folha com o Nome e as três posições em cartões.
 
 **Segurança:** Senha atual, Nova senha, Confirmar nova senha, a dica "A nova senha deve ter pelo menos 6 caracteres." e o botão "Alterar senha". Sem botão fixo no pé.
 
@@ -958,9 +979,9 @@ Cada seção é uma tela própria, com a seta para voltar à lista e o nome da s
 | No computador | No celular |
 |---|---|
 | Menu interno à esquerda | Lista de seções, e cada seção numa tela |
-| Tabela com as colunas grupo, uso, ativa e ações | Lista; o grupo e o uso viram a segunda linha, e editar e excluir ficam dentro da categoria |
+| Tabela com as colunas parte, uso, ativa e ações | Lista; a parte e o uso viram a segunda linha, e editar e excluir ficam dentro da categoria |
 | O lápis transforma o nome em campo na própria linha | Tocar na linha abre a folha de edição |
-| Seleção de grupo direto na tabela | Dentro da folha de edição |
+| Seleção da parte direto na tabela | Dentro da folha de edição |
 | Botão "Nova categoria" acima da tabela | Botão fixo no pé |
 
 ### Login e cadastro
