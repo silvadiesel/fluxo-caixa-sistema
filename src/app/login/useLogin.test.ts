@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useLogin } from "./useLogin";
 
-const avisos = vi.hoisted(() => ({ avisoOk: vi.fn(), avisoErro: vi.fn() }));
+const avisos = vi.hoisted(() => ({ avisoOk: vi.fn(), avisoErro: vi.fn(), fecharAviso: vi.fn() }));
 const auth = vi.hoisted(() => ({ login: vi.fn(), isAuthenticated: false }));
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 
@@ -17,6 +17,7 @@ beforeEach(() => {
     fetchMock.mockReset();
     avisos.avisoOk.mockClear();
     avisos.avisoErro.mockClear();
+    avisos.fecharAviso.mockClear();
     auth.login.mockClear();
     auth.isAuthenticated = false;
     router.push.mockClear();
@@ -54,6 +55,14 @@ describe("useLogin", () => {
     it("should ask for a valid email when it has no @", async () => {
         const { result } = renderHook(() => useLogin());
         preencher(result, { email: "dev.mabi.local", senha: "abcdef" });
+        await act(async () => result.current.enviar());
+        expect(result.current.erros).toEqual({ email: "Informe um email válido." });
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each(["@", "a@", "@b.com", "dev@mabi", "dev @mabi.local"])("should ask for a valid email when it is %j", async (email) => {
+        const { result } = renderHook(() => useLogin());
+        preencher(result, { email, senha: "abcdef" });
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ email: "Informe um email válido." });
         expect(fetchMock).not.toHaveBeenCalled();
@@ -142,7 +151,7 @@ describe("useLogin", () => {
 
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({});
-        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para entrar", { descricao: "Tente de novo." });
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para entrar", expect.objectContaining({ descricao: "Tente de novo." }));
     });
 
     it("should show the failure notice when the server answers 500 with a non-JSON body, and release the button", async () => {
@@ -150,7 +159,7 @@ describe("useLogin", () => {
         const { result } = renderHook(() => useLogin());
         preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
         await act(async () => result.current.enviar());
-        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para entrar", { descricao: "Tente de novo." });
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para entrar", expect.objectContaining({ descricao: "Tente de novo." }));
         expect(result.current.enviando).toBe(false);
     });
 
@@ -160,8 +169,22 @@ describe("useLogin", () => {
         act(() => result.current.trocarModo());
         preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
         await act(async () => result.current.enviar());
-        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para criar a conta", { descricao: "Tente de novo." });
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para criar a conta", expect.objectContaining({ descricao: "Tente de novo." }));
         expect(result.current.enviando).toBe(false);
+    });
+
+    it("should close the previous failure notice when sending again", async () => {
+        fetchMock.mockRejectedValueOnce(new TypeError("fetch failed")).mockResolvedValueOnce(new Response(null, { status: 201 }));
+        const { result } = renderHook(() => useLogin());
+        act(() => result.current.trocarModo());
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        await act(async () => result.current.enviar());
+        const { id } = avisos.avisoErro.mock.calls[0][1];
+        expect(id).toBeDefined();
+        avisos.fecharAviso.mockClear();
+        await act(async () => result.current.enviar());
+        expect(avisos.fecharAviso).toHaveBeenCalledWith(id);
+        expect(avisos.avisoOk).toHaveBeenCalledWith("Conta criada", { descricao: "Entre com seu email e senha" });
     });
 
     it("should call the API once when enviar runs twice before the answer", async () => {

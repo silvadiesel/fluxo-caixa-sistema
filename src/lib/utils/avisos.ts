@@ -37,6 +37,10 @@ export function avisoErro(titulo: string, { id, descricao, acao }: OpcoesAviso =
     });
 }
 
+export function fecharAviso(id: string | number) {
+    toast.dismiss(id);
+}
+
 export function avisoCarregando(titulo: string) {
     return toast.loading(titulo);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { avisoErro, avisoOk } from "@/lib/utils/avisos";
+import { avisoErro, avisoOk, fecharAviso } from "@/lib/utils/avisos";
 
 export type ModoLogin = "entrar" | "criar";
 export type CampoLogin = "nome" | "email" | "senha" | "confirmarSenha";
@@ -14,10 +14,14 @@ const OBRIGATORIOS: Record<ModoLogin, CampoLogin[]> = {
     criar: ["nome", "email", "senha", "confirmarSenha"],
 };
 
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// O aviso de erro só fecha no ✕; com id fixo, uma nova tentativa fecha o anterior.
+const AVISO_FALHA = "falha-login";
+
 function validar(modo: ModoLogin, v: Valores): Erros {
     const erros: Erros = {};
     for (const campo of OBRIGATORIOS[modo]) if (!v[campo]) erros[campo] = "Preencha este campo";
-    if (v.email && !v.email.includes("@")) erros.email = "Informe um email válido.";
+    if (v.email && !EMAIL_VALIDO.test(v.email)) erros.email = "Informe um email válido.";
     if (modo === "criar") {
         if (v.senha && v.senha.length < 6) erros.senha = "A senha deve ter pelo menos 6 caracteres.";
         if (v.senha && v.confirmarSenha && v.senha !== v.confirmarSenha) {
@@ -66,6 +70,7 @@ export function useLogin() {
         }
         emEnvio.current = true;
         setErros({});
+        fecharAviso(AVISO_FALHA);
         setEnviando(true);
         const entrando = modo === "entrar";
         // Depois de entrar o botão segue ocupado até a rota / carregar, para um segundo clique não mandar outro POST.
@@ -121,5 +126,5 @@ export function useLogin() {
 }
 
 function falhar(entrando: boolean) {
-    avisoErro(entrando ? "Não deu para entrar" : "Não deu para criar a conta", { descricao: "Tente de novo." });
+    avisoErro(entrando ? "Não deu para entrar" : "Não deu para criar a conta", { id: AVISO_FALHA, descricao: "Tente de novo." });
 }
