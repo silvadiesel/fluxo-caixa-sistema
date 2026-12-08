@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Categoria } from "@/lib/hooks/useCategorias";
@@ -169,6 +169,23 @@ describe("ConfiguracaoPage", () => {
         await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
         expect(screen.getByRole("textbox", { name: "Nome da categoria" })).toHaveAccessibleDescription("Já existe uma categoria com esse nome");
+    });
+
+    it("should keep the edit of another category when an earlier rename fails", async () => {
+        montarTela();
+        let falhar: (r: { ok: boolean; erroNome?: string }) => void = () => {};
+        vi.mocked(h.despesa.renomear).mockReturnValue(new Promise((r) => { falhar = r; }));
+        renderizar();
+
+        await userEvent.click(screen.getByRole("button", { name: "Editar Fornecedores" }));
+        await userEvent.type(screen.getByRole("textbox", { name: "Nome da categoria" }), " Bosch{Enter}");
+        await userEvent.click(screen.getByRole("button", { name: "Editar Marketing" }));
+        await userEvent.type(screen.getByRole("textbox", { name: "Nome da categoria" }), " digital");
+        await act(async () => falhar({ ok: false, erroNome: "Já existe uma categoria com esse nome" }));
+
+        const campo = within(screen.getByRole("row", { name: /Marketing/ })).getByRole("textbox", { name: "Nome da categoria" });
+        expect(campo).toHaveValue("Marketing digital");
+        expect(campo).not.toHaveAccessibleDescription();
     });
 
     it("should open the new category modal with the section type and the default part", async () => {

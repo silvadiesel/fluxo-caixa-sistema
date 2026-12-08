@@ -51,8 +51,9 @@ export function useTelaConfiguracao() {
         // Nome igual: fecha sem PATCH (a API normalizaria "ICMS" para "Icms" e propagaria).
         if (edicao.nome.trim() === c.nome) return setEdicao(null);
         const { ok, erroNome } = await categorias[natureza].renomear(c, edicao.nome);
+        // Só mexe na edição se ela ainda é desta categoria (dá para abrir outra enquanto salva).
         // Falhou: o campo continua aberto com o que foi digitado.
-        setEdicao(ok ? null : { ...edicao, erro: erroNome });
+        setEdicao((atual) => (atual?.id !== c.id ? atual : ok ? null : { ...atual, erro: erroNome }));
     }
 
     async function adicionarNova() {
