@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { lerFiltrosUrl, urlDaLista, urlsDosTipos } from "./filtrosUrl";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { EVENTO_REAPLICAR_FILTROS, irParaUrl, lerFiltrosUrl, urlDaLista, urlsDosTipos } from "./filtrosUrl";
 import { periodoDaUrl } from "./periodo";
 
 describe("urlsDosTipos", () => {
@@ -99,5 +99,31 @@ describe("urlDaLista", () => {
         expect(url).not.toContain(" & ");
         const query = url.split("?")[1];
         expect(lerFiltrosUrl(new URLSearchParams(query))).toEqual({ mes: "todos", texto });
+    });
+});
+
+describe("irParaUrl", () => {
+    afterEach(() => window.history.replaceState(null, "", "/"));
+
+    it("should navigate when the screen is on another url", () => {
+        window.history.replaceState(null, "", "/despesa");
+        const push = vi.fn();
+
+        irParaUrl(push, "/despesa?atrasadas=1");
+
+        expect(push).toHaveBeenCalledExactlyOnceWith("/despesa?atrasadas=1");
+    });
+
+    it("should ask the open list to apply the url filters again when it is already on that url", () => {
+        window.history.replaceState(null, "", "/despesa?atrasadas=1");
+        const push = vi.fn();
+        const aviso = vi.fn();
+        window.addEventListener(EVENTO_REAPLICAR_FILTROS, aviso);
+
+        irParaUrl(push, "/despesa?atrasadas=1");
+
+        window.removeEventListener(EVENTO_REAPLICAR_FILTROS, aviso);
+        expect(aviso).toHaveBeenCalledOnce();
+        expect(push).not.toHaveBeenCalled();
     });
 });

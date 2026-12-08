@@ -53,6 +53,22 @@ export function urlDaLista(tipo: TipoLancamento, f: FiltrosUrl): string {
     return query ? `/${tipo}?${query}` : `/${tipo}`;
 }
 
+/** Avisa a lista aberta para voltar aos filtros da URL em que ela já está. */
+export const EVENTO_REAPLICAR_FILTROS = "filtros-da-url:reaplicar";
+
+/**
+ * Navegação da busca global. Se a tela já está em `href` (a pessoa tirou o filtro de Vencidas e escolheu Vencidas de
+ * novo), o push não muda a URL e a lista não saberia: em vez dele, a lista recebe o aviso e reaplica os filtros da URL.
+ */
+export function irParaUrl(push: (href: string) => void, href: string) {
+    const destino = new URL(href, window.location.href);
+    if (destino.pathname === window.location.pathname && destino.search === window.location.search) {
+        window.dispatchEvent(new Event(EVENTO_REAPLICAR_FILTROS));
+        return;
+    }
+    push(href);
+}
+
 export function urlsDosTipos(periodo: Periodo): { despesa: string; receita: string } {
     const [ano, mes] = periodo.de.split("-");
     const filtros = {

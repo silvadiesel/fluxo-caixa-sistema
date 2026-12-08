@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ListaLancamentosResposta, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import { EVENTO_REAPLICAR_FILTROS } from "@/lib/utils/filtrosUrl";
 import { useTelaLancamentos } from "./useTelaLancamentos";
 
 const estado = vi.hoisted(() => ({
@@ -65,6 +66,17 @@ describe("useTelaLancamentos filters from the url", () => {
         rerender();
 
         expect(result.current.verAtrasadas).toBe(false);
+    });
+
+    it("should apply the url filters again when the search picks the url the list is already on", () => {
+        estado.params = new URLSearchParams("atrasadas=1");
+        const { result } = renderHook(() => useTelaLancamentos("despesa"));
+        act(() => result.current.setVerAtrasadas(false));
+        expect(result.current.verAtrasadas).toBe(false);
+
+        act(() => { window.dispatchEvent(new Event(EVENTO_REAPLICAR_FILTROS)); });
+
+        expect(result.current.verAtrasadas).toBe(true);
     });
 
     it("should keep the filter the person chose while the url stays the same", () => {
