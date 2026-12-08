@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
           ano: ano,
           receitas: dreMes.receitaBruta,
           despesas:
-            dreMes.deducoes.imposto +
+            dreMes.deducoes.total +
             dreMes.custoServicos.total +
             dreMes.despesasOperacionais.total +
             dreMes.despesasFinanceiras.total,

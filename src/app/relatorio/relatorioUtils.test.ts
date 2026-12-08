@@ -6,20 +6,32 @@ import {
 
 const dre: DREDetalhado = {
     receitaBruta: 84320,
-    deducoes: { imposto: 5060 },
+    deducoes: { linhas: [{ categoria: "Impostos", total: 5060 }], total: 5060 },
     receitaLiquida: 79260,
-    custoServicos: { fornecedores: 19000, servicosTerceiros: 1900, fretes: 640, total: 21540 },
+    custoServicos: {
+        linhas: [
+            { categoria: "Fornecedores", total: 19000 }, { categoria: "Serviço De Terceiro", total: 1900 },
+            { categoria: "Frete", total: 640 },
+        ],
+        total: 21540,
+    },
     lucroBruto: 57720,
     despesasOperacionais: {
-        salarios: 18600, impostoSalarios: 2720, despesasPessoal: 1250, contadorOutros: 890,
-        aguaLuz: 1394, internetTelefone: 390, despesasOficina: 1200, despesasPessoais: 1200,
-        proLabore: 4000,
-        outros: [{ categoria: "Seguros", total: 640 }, { categoria: "Combustível", total: 700 }],
+        linhas: [
+            { categoria: "Salário", total: 18600 }, { categoria: "Imposto Sem Salário", total: 2720 },
+            { categoria: "Despesa Com Pessoal", total: 1250 }, { categoria: "Contador", total: 890 },
+            { categoria: "Despesa Água/luz", total: 1394 }, { categoria: "Despesa Internet/telefone", total: 390 },
+            { categoria: "Despesa Oficina", total: 1200 }, { categoria: "Despesa Pessoal", total: 1200 },
+            { categoria: "Pro-labore", total: 4000 }, { categoria: "Seguros", total: 640 },
+            { categoria: "Combustível", total: 700 },
+        ],
         total: 32984,
     },
     resultadoOperacional: 24736,
-    despesasFinanceiras: { emprestimos: 1850, jurosTaxas: 311.5, total: 2161.5 },
-    jurosPagos: 311.5,
+    despesasFinanceiras: {
+        linhas: [{ categoria: "Empréstimo", total: 1850 }, { categoria: "Juros e Taxas", total: 311.5 }],
+        total: 2161.5,
+    },
     lucro: 22574.5,
 };
 
@@ -38,18 +50,18 @@ describe("montarDre", () => {
     it("should list every DRE line in the current order", () => {
         expect(rotulos(montarDre(dre))).toEqual([
             "Receita Bruta", "(-) Imposto", "Receita Líquida",
-            "Custo dos serviços", "(-) Fornecedores", "(-) Serviços de Terceiros", "(-) Fretes",
+            "Custo dos serviços", "(-) Fornecedores", "(-) Serviço De Terceiro", "(-) Frete",
             "Lucro Bruto",
-            "Despesas operacionais", "(-) Salários", "(-) Imposto s/ Salários", "(-) Despesas com Pessoal",
-            "(-) Contador e Outros", "(-) Água e Luz", "(-) Internet e Telefone", "(-) Despesas Oficina",
-            "(-) Despesas Pessoais", "(-) Pró-labore", "(-) Seguros", "(-) Combustível",
+            "Despesas operacionais", "(-) Salário", "(-) Imposto Sem Salário", "(-) Despesa Com Pessoal",
+            "(-) Contador", "(-) Despesa Água/luz", "(-) Despesa Internet/telefone", "(-) Despesa Oficina",
+            "(-) Despesa Pessoal", "(-) Pro-labore", "(-) Seguros", "(-) Combustível",
             "Resultado Operacional",
-            "Despesas financeiras", "(-) Empréstimos", "(-) Juros/Taxas Bancárias",
+            "Despesas financeiras", "(-) Empréstimo", "(-) Juros e Taxas",
             "Lucro",
         ]);
     });
 
-    it("should count each loose category as an operating expense line and keep the API total", () => {
+    it("should list one line per category of the part and keep the API total", () => {
         const operacionais = grupos(montarDre(dre)).find((grupo) => grupo.id === "operacionais");
         expect(operacionais?.linhas).toHaveLength(11);
         expect(operacionais?.total).toBe(32984);
@@ -65,8 +77,11 @@ describe("montarDre", () => {
     });
 
     it("should keep lines that are zero", () => {
-        const semFrete = { ...dre, custoServicos: { ...dre.custoServicos, fretes: 0 } };
-        expect(rotulos(montarDre(semFrete))).toContain("(-) Fretes");
+        const semFrete = {
+            ...dre,
+            custoServicos: { linhas: [{ categoria: "Frete", total: 0 }], total: 0 },
+        };
+        expect(rotulos(montarDre(semFrete))).toContain("(-) Frete");
     });
 
     it("should leave every percentage empty without net revenue", () => {
@@ -105,13 +120,13 @@ describe("cemReais", () => {
         const comPrejuizo: DREDetalhado = {
             ...dre,
             receitaBruta: 10000,
-            deducoes: { imposto: 600 },
+            deducoes: { linhas: [{ categoria: "Impostos", total: 600 }], total: 600 },
             receitaLiquida: 9400,
-            custoServicos: { fornecedores: 5000, servicosTerceiros: 0, fretes: 0, total: 5000 },
+            custoServicos: { linhas: [{ categoria: "Fornecedores", total: 5000 }], total: 5000 },
             lucroBruto: 4400,
             despesasOperacionais: { ...dre.despesasOperacionais, total: 5000 },
             resultadoOperacional: -600,
-            despesasFinanceiras: { emprestimos: 400, jurosTaxas: 0, total: 400 },
+            despesasFinanceiras: { linhas: [{ categoria: "Empréstimo", total: 400 }], total: 400 },
             lucro: -1000,
         };
         const resultado = cemReais(comPrejuizo);

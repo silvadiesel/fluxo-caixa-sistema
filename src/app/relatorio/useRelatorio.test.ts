@@ -22,17 +22,13 @@ vi.mock("./_components/RelatorioPdf", () => ({ baixarRelatorioPdf }));
 const payload = {
     dre: {
         receitaBruta: 1000,
-        deducoes: { imposto: 60 },
+        deducoes: { linhas: [{ categoria: "Impostos", total: 60 }], total: 60 },
         receitaLiquida: 940,
-        custoServicos: { fornecedores: 200, servicosTerceiros: 0, fretes: 0, total: 200 },
+        custoServicos: { linhas: [{ categoria: "Fornecedores", total: 200 }], total: 200 },
         lucroBruto: 740,
-        despesasOperacionais: {
-            salarios: 300, impostoSalarios: 0, despesasPessoal: 0, contadorOutros: 0, aguaLuz: 0,
-            internetTelefone: 0, despesasOficina: 0, despesasPessoais: 0, proLabore: 0, outros: [], total: 300,
-        },
+        despesasOperacionais: { linhas: [{ categoria: "Salário", total: 300 }], total: 300 },
         resultadoOperacional: 440,
-        despesasFinanceiras: { emprestimos: 0, jurosTaxas: 40, total: 40 },
-        jurosPagos: 40,
+        despesasFinanceiras: { linhas: [{ categoria: "Juros e Taxas", total: 40 }], total: 40 },
         lucro: 400,
     },
     indicadores: { margemBruta: 78.72, margemOperacional: 46.81, margemLiquida: 42.55 },
