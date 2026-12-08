@@ -48,6 +48,8 @@ export function useTelaConfiguracao() {
 
     async function salvarEdicao(natureza: Natureza, c: Categoria) {
         if (!edicao) return;
+        // Nome igual: fecha sem PATCH (a API normalizaria "ICMS" para "Icms" e propagaria).
+        if (edicao.nome.trim() === c.nome) return setEdicao(null);
         const { ok, erroNome } = await categorias[natureza].renomear(c, edicao.nome);
         // Falhou: o campo continua aberto com o que foi digitado.
         setEdicao(ok ? null : { ...edicao, erro: erroNome });

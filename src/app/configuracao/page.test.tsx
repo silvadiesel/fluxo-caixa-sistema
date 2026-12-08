@@ -149,12 +149,23 @@ describe("ConfiguracaoPage", () => {
         expect(h.despesa.renomear).toHaveBeenCalledTimes(1);
     });
 
+    it("should close the inline edit without saving when the name did not change", async () => {
+        montarTela();
+        renderizar();
+
+        await userEvent.click(screen.getByRole("button", { name: "Editar Fornecedores" }));
+        await userEvent.type(screen.getByRole("textbox", { name: "Nome da categoria" }), " {Enter}");
+        expect(screen.queryByRole("textbox", { name: "Nome da categoria" })).not.toBeInTheDocument();
+        expect(h.despesa.renomear).not.toHaveBeenCalled();
+    });
+
     it("should keep the field open with the error when the name is taken", async () => {
         montarTela();
         vi.mocked(h.despesa.renomear).mockResolvedValue({ ok: false, erroNome: "Já existe uma categoria com esse nome" });
         renderizar();
 
         await userEvent.click(screen.getByRole("button", { name: "Editar Fornecedores" }));
+        await userEvent.type(screen.getByRole("textbox", { name: "Nome da categoria" }), " Bosch");
         await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
         expect(screen.getByRole("textbox", { name: "Nome da categoria" })).toHaveAccessibleDescription("Já existe uma categoria com esse nome");
