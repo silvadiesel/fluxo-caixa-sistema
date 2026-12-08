@@ -19,14 +19,14 @@ Marque com `[x]` conforme cada item for resolvido.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
 - [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". Decidido para Relatórios (07/12/2026): continua o aviso "Relatório gerado com sucesso!"; na falha, aviso "Não deu para gerar o relatório" com "Tentar de novo" e, no lugar do conteúdo, "Não foi possível carregar o relatório." com o mesmo botão. Decidido para o Calendário (07/12/2026): o modelo de Receitas, com três pontinhos nos blocos e no calendário, "Não foi possível carregar" com "Tentar de novo" e o mês vazio com a grade normal e R$ 0,00; se em produção passar de ~1 s, usar a tela de carregamento do Relatório. As outras telas continuam em aberto.
-- [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Parcial (PR de Relatórios): "Relatório gerado com sucesso!", "Não deu para gerar o relatório" com "Tentar de novo" e "Não deu para gerar o PDF". Configurações feita (PR de Configurações). Falta Login e cadastro, com os textos novos e os erros de preenchimento no campo.
+- [x] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Parcial (PR de Relatórios): "Relatório gerado com sucesso!", "Não deu para gerar o relatório" com "Tentar de novo" e "Não deu para gerar o PDF". Configurações feita (PR de Configurações). Login e cadastro feita (PR de Login).
 
 ## 2. Decisões que dependem de você
 
 ### Geral
 
 - [x] **Nome do sistema.** Decidido: **Mabi Finanças**. Ícone e logo em `marca.html`.
-- [ ] **Qual versão do logo vai em cada lugar** (barra lateral, login, PDF do relatório). As três foram aprovadas; falta distribuir. Parcial (07/12/2026): no PDF do relatório vai o da barra lateral (ícone da carteira + "mabi finanças").
+- [ ] **Qual versão do logo vai em cada lugar** (barra lateral, login, PDF do relatório). As três foram aprovadas; falta distribuir. Parcial (07/12/2026): no PDF do relatório vai o da barra lateral (ícone da carteira + "mabi finanças"). Parcial (08/12/2026): no login vai o de uma linha; a barra lateral continua em aberto.
 - [x] **Lançamentos cancelados** ficam fora de todos os totais novos (a receber, a pagar, saldo previsto, dicas)? Decidido: ficam fora de todos os totais, inclusive Entradas e Saídas do mês, que hoje somam os cancelados.
 
 ### Tela inicial
@@ -83,7 +83,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **Agenda no celular**: etiquetas com valores acima de 100 mil ficam apertadas na largura do dia; definir a abreviação (por exemplo, "125 mil" sem casa decimal). Decidido (07/12/2026): abaixo de mil, inteiro ("980"); de mil a 99,9 mil, uma casa ("2,9 mil"); de 100 mil a 999 mil, sem casa ("125 mil"); a partir de 1 milhão, uma casa ("1,2 mi").
 - [x] **E-mail no cartão da pessoa**, em Configurações: decidido (08/12/2026): mostra, como no mockup.
 - [x] **Login do computador**: decidido, passa a ter "Bem-vindo" sem subtítulo e o logo da Mabi Finanças, como o celular.
-- [ ] **Subtítulo do cadastro**: tirei também "Crie sua conta para começar a usar o sistema", no celular e no computador, para os dois estados ficarem iguais. Confirmar.
+- [x] **Subtítulo do cadastro**: tirei também "Crie sua conta para começar a usar o sistema", no celular e no computador, para os dois estados ficarem iguais. Decidido (08/12/2026): sai.
 - [x] **Botão de sair no computador**: ficou no rodapé da barra lateral, ao lado do nome (decisão minha; os mockups aprovados não tinham esse botão). Confirmar o lugar. Decidido: rodapé da barra lateral, à direita do nome, como em `modal-de-sair.html`.
 - [x] **Exemplo do campo Descrição na despesa**: "Ex: Conta de luz, Compra de peças...". Confirmar o texto, que vale também para o computador. Decidido: confirmado.
 - [x] **Buscas rápidas**: os cinco atalhos do mockup são exemplos. Definir quais são (fixos ou as últimas buscas da pessoa). Decidido: fixos, só Vencidas e Pendentes.
@@ -91,11 +91,11 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Login e cadastro
 
-- [ ] **Lista de recursos** ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados"): existe no painel de hoje e não está no mockup aprovado. Confirmar que pode sair.
+- [x] **Lista de recursos** ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados"): existe no painel de hoje e não está no mockup aprovado. Decidido (08/12/2026): sai.
 - [x] **Ilustração da planta**: redesenhada em vetor, dentro de `login.html` e `celular-login.html`, para poder ser animada. `login-planta.webp` fica só como referência do desenho original.
 - [ ] **Planta em vetor**: os caules ficaram mais finos e a textura de papel mais lisa que na imagem original. Avaliar se precisa de retoque.
-- [ ] **Erros e carregando**: senha errada, email já cadastrado, senhas diferentes e botão em espera não foram desenhados.
-- [ ] **Tela estreita**: frase, planta e formulário lado a lado pedem cerca de 1400px de largura (abaixo disso a frase encosta no arco). Falta definir o que acontece abaixo disso (por exemplo, a planta some primeiro).
+- [x] **Erros e carregando**: senha errada, email já cadastrado, senhas diferentes e botão em espera não foram desenhados. Decidido (08/12/2026): campo vazio "Preencha este campo"; email sem `@` "Informe um email válido."; senha com menos de 6 "A senha deve ter pelo menos 6 caracteres."; confirmação diferente "As senhas não são iguais."; login errado "Email ou senha incorretos." na senha; email já cadastrado "Já existe uma conta com esse email." no email; falha ao entrar "Não deu para entrar · Tente de novo."; falha ao criar "Não deu para criar a conta · Tente de novo."; conta criada "Conta criada · Entre com seu email e senha", voltando para Entrar; botão "Entrando…" / "Criando conta…", desabilitado.
+- [x] **Tela estreita**: frase, planta e formulário lado a lado pedem cerca de 1400px de largura (abaixo disso a frase encosta no arco). Decidido (08/12/2026): de 1024px para cima, o mockup inteiro com a escala reduzida onde não cabe (`.73` a partir de 1024px, `.83` a partir de 1152px, `.92` a partir de 1280px, `1` a partir de 1376px); abaixo de 1024px, o layout do celular.
 
 ## 3. O que precisa ser resolvido na hora de implementar
 
@@ -157,8 +157,8 @@ Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmen
 - [x] **Modal de despesa**: o exemplo do campo Descrição é "Ex: Venda de produto, Prestação de serviço...", copiado do modal de receita (`src/components/despesaModal.tsx`). Feito: o lançamento novo usa "Ex: Conta de luz, Compra de peças..." na despesa (`textosDoTipo`); o modal antigo foi apagado.
 - [x] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`). Corrigido (PR de Relatórios): o `console.log` saiu, sem mudar o cálculo.
 - [x] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`). Feito: o menu antigo foi apagado e a ilha de navegação leva a Início, Lançamentos, Agenda e Relatórios; Configurações abre pelo círculo das iniciais no topo da Tela inicial.
-- [ ] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`).
-- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. A tela de login ainda diz "FluxoCaixa" e muda no PR do Login.
+- [x] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`). Decidido (08/12/2026): o link sai, junto com os termos (as páginas nunca existiram).
+- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. Decidido (08/12/2026): a tela de login já diz Mabi Finanças. Falta `src/app/manifest.ts`, que ainda diz "FluxoCaixa" (nome do app quando instalado).
 
 ## 5. Limites dos mockups
 
