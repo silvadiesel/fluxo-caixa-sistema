@@ -8,7 +8,8 @@ type Login = ReturnType<typeof useLogin>;
 export function LoginComputador({ login }: { login: Login }) {
     return (
         // O zoom encolhe a tela inteira em janelas estreitas; a altura volta a ser a da janela dividindo pelo mesmo zoom.
-        <div className="relative h-[calc(var(--altura-tela)/var(--zoom-login))] overflow-hidden bg-pontilhado text-foreground zoom-(--zoom-login)">
+        // min-h e o formulário no fluxo: se a janela for mais baixa que o cadastro, a página cresce e rola.
+        <div className="relative grid min-h-[calc(var(--altura-tela)/var(--zoom-login))] overflow-x-hidden bg-pontilhado text-foreground zoom-(--zoom-login)">
             <div className="absolute top-9 left-11 z-2 flex items-center gap-2.5 font-titulo text-[25px] font-extrabold tracking-[-0.035em] whitespace-nowrap">
                 <Image src="/marca/icone.png" alt="" width={35} height={36} className="h-9 w-auto" />
                 <span>
@@ -30,7 +31,7 @@ export function LoginComputador({ login }: { login: Login }) {
                 <PlantaAnimada className="mb-15.5 h-77 w-59" />
             </div>
 
-            <div className="absolute inset-y-0 right-14 z-3 grid place-items-center">
+            <div className="relative z-3 mr-14 self-center justify-self-end py-6">
                 <FormularioLogin login={login} variante="computador" />
             </div>
         </div>
