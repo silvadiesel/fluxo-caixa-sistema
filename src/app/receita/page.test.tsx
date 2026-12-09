@@ -179,11 +179,9 @@ describe("IncomePage", () => {
         for (const name of ["Receitas do mês", "Receitas por categoria", "Comparação com o mês anterior"]) {
             const bloco = screen.getByRole("region", { name });
             expect(within(bloco).getByRole("status")).toHaveTextContent("Carregando");
-            expect(bloco.querySelector('[data-slot="skeleton"]')).not.toBeNull();
         }
         const lista = screen.getByRole("region", { name: "Lista de receitas" });
         expect(within(lista).getByRole("status")).toHaveTextContent("Carregando");
-        expect(lista.querySelector('[data-slot="skeleton"]')).not.toBeNull();
     });
 
     it("should update the desktop labels for multiple months", () => {

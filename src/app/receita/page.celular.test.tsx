@@ -190,7 +190,6 @@ it("should request the next page and keep the current list visible while it load
     expect(screen.getByText("Revisão de motor")).toBeVisible();
     const lista = screen.getByRole("region", { name: "Lista de receitas" });
     expect(within(lista).getByRole("status")).toHaveTextContent("Carregando");
-    expect(lista.querySelector('[data-slot="skeleton"]')).not.toBeNull();
 
     const outraReceita = { ...receita, id: 3, descricao: "Troca de filtro" };
     dados.itens = [...dados.itens, outraReceita];

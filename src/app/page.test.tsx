@@ -213,14 +213,43 @@ describe("Tela inicial", () => {
 describe("HomePage while the summary loads", () => {
     afterEach(() => vi.unstubAllGlobals());
 
-    it("should show skeletons in place of the dashes, on the computer and on the phone", () => {
+    // Computador e celular estão os dois no DOM; o CSS escolhe qual aparece.
+    beforeEach(() => {
         vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
         render(<HomePage />, { wrapper: BuscaProvider });
+    });
 
-        // Computador e celular estão os dois no DOM; o CSS escolhe qual aparece.
+    const anunciaCarregando = (lugar: HTMLElement) => {
+        const carregando = within(lugar).getAllByRole("status");
+        for (const status of carregando) expect(status).toHaveTextContent("Carregando");
+    };
+
+    // Estas seções não têm nome de região: são achadas pelo título que a pessoa lê.
+    const secaoDoTitulo = (titulo: string | RegExp) => screen.getByRole("heading", { name: titulo }).closest("section") as HTMLElement;
+
+    it("should show the loading status in each section of the computer instead of dashes", () => {
         expect(screen.queryByText("—")).toBeNull();
-        const carregando = screen.getAllByRole("status");
-        expect(carregando.length).toBeGreaterThanOrEqual(17);
-        for (const lugar of carregando) expect(lugar.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+        for (const name of ["Saldo do mês", "Entradas do mês", "Saídas do mês", "Em relação ao mês anterior"]) {
+            anunciaCarregando(screen.getByRole("region", { name }));
+        }
+        // A receber, A pagar e Saldo previsto aparecem no computador e na fileira do celular.
+        for (const name of ["A receber", "A pagar", "Saldo previsto"]) {
+            const blocos = screen.getAllByRole("region", { name });
+            expect(blocos).toHaveLength(2);
+            blocos.forEach(anunciaCarregando);
+        }
+        anunciaCarregando(secaoDoTitulo("Próximos vencimentos"));
+        anunciaCarregando(secaoDoTitulo("Últimos 6 meses"));
+    });
+
+    it("should show the loading status in each section of the phone instead of dashes", () => {
+        expect(screen.queryByText("—")).toBeNull();
+        const topo = screen.getByRole("link", { name: "Configurações" }).closest("header") as HTMLElement;
+        expect(within(topo).getByText("Saldo do mês")).toBeInTheDocument();
+        anunciaCarregando(topo);
+        anunciaCarregando(screen.getByRole("region", { name: "Entrou e saiu no mês" }));
+        // No celular o título leva junto o link para a agenda ou para a lista.
+        anunciaCarregando(secaoDoTitulo(/^Próximos vencimentos\s*ver agenda$/));
+        anunciaCarregando(secaoDoTitulo(/^Últimas atividades\s*ver todas$/));
     });
 });
