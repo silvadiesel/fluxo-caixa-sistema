@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef, type MouseEvent } from "react";
 import type { DayButtonProps, DayProps } from "react-day-picker";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { cn } from "@/lib/utils";
@@ -45,8 +45,14 @@ export function CelulaDia({ day, modifiers, children, className, ...props }: Day
             valor={conta.valor} texto={conta.descricao} onClick={() => onAbrirConta(conta)} />
     );
 
+    // Clicar em qualquer ponto livre da célula vale como clicar no número; as etiquetas têm o próprio clique.
+    function selecionarPelaCelula(e: MouseEvent<HTMLTableCellElement>) {
+        if ((e.target as HTMLElement).closest("button")) return;
+        e.currentTarget.querySelector<HTMLButtonElement>("[data-day-button]")?.click();
+    }
+
     return (
-        <td {...props} className={cn(className, "h-24.5 rounded-[14px] bg-background px-2 py-1.75 align-top xl:h-21",
+        <td {...props} onClick={selecionarPelaCelula} className={cn(className, "h-24.5 cursor-pointer rounded-[14px] bg-background px-2 py-1.75 align-top xl:h-21",
             modifiers.outside && "opacity-45", modifiers.selecionado && "ring-[2.5px] ring-foreground ring-inset")}>
             {/* 98px da célula menos o padding: a altura não muda com ou sem contas. De 1280px para cima as semanas
                 dividem a altura do calendário, e a célula de tabela usa o `h-21` como mínimo. */}
