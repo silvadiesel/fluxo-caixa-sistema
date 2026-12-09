@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { moneyString, dateYMD, statusEnum } from "./globalValidator";
+import { moneyString, dateYMD, statusEnum, textoObrigatorio } from "./globalValidator";
 import type { receita as receitaTable } from "@/db/schema/receita";
 
 export const createReceitaSchema = z
   .object({
-    descricao: z.string().min(1),
-    categoria: z.string().min(1),
+    descricao: textoObrigatorio,
+    categoria: textoObrigatorio,
     valor: moneyString,
     data: dateYMD,
     status: statusEnum,
