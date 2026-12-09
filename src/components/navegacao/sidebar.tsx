@@ -13,87 +13,98 @@ import { CONFIGURACOES, TELAS, estaEm } from "@/lib/utils/telas";
 import { ICONES_TELA } from "./iconesTela";
 
 export const Sidebar = () => {
-    const pathname = usePathname();
-    const { user } = useAuth();
-    const [sairAberto, setSairAberto] = useState(false);
-    const nome = user?.nome || "Usuário";
-    const emConfiguracao = estaEm(pathname, CONFIGURACOES.href);
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const [sairAberto, setSairAberto] = useState(false);
+  const nome = user?.nome || "Usuário";
+  const emConfiguracao = estaEm(pathname, CONFIGURACOES.href);
 
-    return (
-        <aside className="flex h-full w-50 shrink-0 flex-col gap-0.75 rounded-bloco bg-card px-3 pt-5.5 pb-3.5 text-foreground ring-1 ring-border">
-            <div className="flex items-center gap-2 px-3 pb-5.5 font-titulo text-lg font-extrabold tracking-[-0.035em] whitespace-nowrap">
-                <Image src="/marca/icone.png" alt="" width={25} height={26} className="h-6.5 w-auto" />
-                <span>
-                    {/* Sem o -3px do mockup: com a Bricolage do next/font o espaço já é estreito e as palavras colavam. */}
-                    mabi <span className="font-bold text-muted-foreground">finanças</span>
-                </span>
-            </div>
+  return (
+    <aside className="flex h-full w-50 shrink-0 flex-col gap-0.75 rounded-bloco bg-card px-3 pt-5.5 pb-3.5 text-foreground ring-1 ring-border">
+      <div className="flex items-center gap-2 px-3 pb-5.5 font-titulo text-lg font-extrabold tracking-[-0.035em] whitespace-nowrap">
+        <Image
+          src="/marca/icone.png"
+          alt=""
+          width={25}
+          height={26}
+          className="h-6.5 w-auto"
+        />
+        <span>
+          {/* Sem o -3px do mockup: com a Bricolage do next/font o espaço já é estreito e as palavras colavam. */}
+          mabi <span className="font-bold text-muted-foreground">finanças</span>
+        </span>
+      </div>
 
-            <nav className="flex flex-col gap-0.75">
-                {TELAS.map(({ href, nome: rotulo, icone }) => {
-                    const ativo = estaEm(pathname, href);
-                    const Icone = ICONES_TELA[icone];
-                    return (
-                        <Link
-                            key={href}
-                            href={href}
-                            aria-current={ativo ? "page" : undefined}
-                            className={cn(
-                                "flex items-center gap-2.75 rounded-full px-3 py-2.75 text-[13.5px] font-bold text-muted-foreground transition-colors hover:text-foreground",
-                                ativo && "bg-lima text-foreground",
-                            )}
-                        >
-                            <Icone className="size-4.5 shrink-0" />
-                            {rotulo}
-                        </Link>
-                    );
-                })}
-            </nav>
+      <nav className="flex flex-col gap-0.75">
+        {TELAS.map(({ href, nome: rotulo, icone }) => {
+          const ativo = estaEm(pathname, href);
+          const Icone = ICONES_TELA[icone];
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={ativo ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-2.75 rounded-full px-3 py-2.75 text-[13.5px] font-bold text-muted-foreground transition-colors hover:text-foreground",
+                ativo && "bg-lima text-foreground",
+              )}
+            >
+              <Icone className="size-4.5 shrink-0" />
+              {rotulo}
+            </Link>
+          );
+        })}
+      </nav>
 
-            <div className={cn("mt-auto flex items-center gap-2.5 rounded-full p-2.5", emConfiguracao && "bg-lima")}>
-                <Link
-                    href={CONFIGURACOES.href}
-                    aria-current={emConfiguracao ? "page" : undefined}
-                    className="-my-2.5 -ml-2.5 flex min-w-0 flex-1 items-center gap-2.5 rounded-full py-2.5 pl-2.5 text-[13px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                    <span
-                        aria-hidden
-                        className={cn(
-                            "grid size-9 shrink-0 place-items-center rounded-full font-extrabold",
-                            emConfiguracao ? "bg-white/70" : "bg-lima",
-                        )}
-                    >
-                        {iniciais(nome, 1)}
-                    </span>
-                    <span className="min-w-0">
-                        <span className="block truncate" title={nome}>
-                            {nome}
-                        </span>
-                        <small
-                            className={cn(
-                                "block text-[11px] font-medium",
-                                emConfiguracao ? "text-foreground" : "text-muted-foreground",
-                            )}
-                        >
-                            {CONFIGURACOES.nome}
-                        </small>
-                    </span>
-                </Link>
-                <button
-                    type="button"
-                    aria-label="Sair"
-                    title="Sair"
-                    onClick={() => setSairAberto(true)}
-                    className={cn(
-                        "grid size-8.5 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        emConfiguracao ? "bg-white/70" : "bg-background",
-                    )}
-                >
-                    <LogOut className="size-4.25" />
-                </button>
-            </div>
+      <div
+        className={cn(
+          "mt-auto flex items-center rounded-full p-2.5",
+          emConfiguracao && "bg-lima",
+        )}
+      >
+        <Link
+          href={CONFIGURACOES.href}
+          aria-current={emConfiguracao ? "page" : undefined}
+          className="-my-2.5 -ml-5 flex min-w-0 flex-1 items-center gap-2.5 rounded-full py-2.5 pl-2.5 text-[13px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "size-9 ml-1.5 flex justify-center items-center rounded-full font-extrabold",
+              emConfiguracao ? "bg-white/70" : "bg-lima",
+            )}
+          >
+            {iniciais(nome, 1)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate" title={nome}>
+              {nome}
+            </span>
+            <small
+              className={cn(
+                "block text-[11px] font-medium",
+                emConfiguracao ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {CONFIGURACOES.nome}
+            </small>
+          </span>
+        </Link>
+        <button
+          type="button"
+          aria-label="Sair"
+          title="Sair"
+          onClick={() => setSairAberto(true)}
+          className={cn(
+            "flex size-8.5 cursor-pointer justify-center items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            emConfiguracao ? "bg-white/70" : "bg-background",
+          )}
+        >
+          <LogOut className="size-4.25" />
+        </button>
+      </div>
 
-            <ModalSair open={sairAberto} onOpenChange={setSairAberto} />
-        </aside>
-    );
+      <ModalSair open={sairAberto} onOpenChange={setSairAberto} />
+    </aside>
+  );
 };
