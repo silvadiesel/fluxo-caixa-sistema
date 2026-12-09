@@ -66,11 +66,18 @@ export async function PUT(request: NextRequest) {
         }
 
         // Senha nova e fim das sessões abertas com a antiga na mesma transação; este aparelho recebe uma sessão nova.
+        const senhaGravada = await hashPassword(novaSenha);
         await db.batch([
-            db.update(user).set({ senha: await hashPassword(novaSenha) }).where(eq(user.id, userId)),
+            db.update(user).set({ senha: senhaGravada }).where(eq(user.id, userId)),
             db.delete(sessao).where(eq(sessao.usuarioId, userId)),
         ]);
-        await createSession(userId);
+        // Outra troca de senha terminou depois desta: a senha que vale é a dela, e este aparelho precisa entrar de novo.
+        if (!(await createSession(userId, senhaGravada))) {
+            return NextResponse.json(
+                { error: "A senha foi alterada em outro aparelho. Entre de novo." },
+                { status: 409 }
+            );
+        }
 
         return NextResponse.json({ message: "Senha alterada com sucesso" }, { status: 200 });
     } catch (error) {

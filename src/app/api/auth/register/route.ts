@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
             })
             .returning();
 
-        await createSession(newUser[0].id);
+        await createSession(newUser[0].id, newUser[0].senha);
 
         return NextResponse.json(
             {

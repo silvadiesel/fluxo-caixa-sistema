@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db/connection";
 import { user } from "@/db/schema/user";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 import { hashDoEmail, ipDe, limparFalhas, tentar } from "@/lib/auth/limite";
@@ -40,14 +40,29 @@ export async function POST(request: NextRequest) {
 
         // Migração transparente: senha ainda no formato SHA-256 antigo é regravada
         // com scrypt + salt agora que sabemos que ela confere.
-        if (needsRehash(userData.senha)) {
-            await db
+        let senhaConferida = userData.senha;
+        if (needsRehash(senhaConferida)) {
+            const nova = await hashPassword(senha);
+            // Só regrava se ninguém mexeu no hash desde a leitura (outro login migrando junto ou troca de senha).
+            const [regravou] = await db
                 .update(user)
-                .set({ senha: await hashPassword(senha) })
-                .where(eq(user.id, userData.id));
+                .set({ senha: nova })
+                .where(and(eq(user.id, userData.id), eq(user.senha, senhaConferida)))
+                .returning({ id: user.id });
+            if (regravou) senhaConferida = nova;
+            else {
+                const [atual] = await db.select({ senha: user.senha }).from(user).where(eq(user.id, userData.id)).limit(1);
+                if (!atual || !(await verifyPassword(senha, atual.senha))) {
+                    return NextResponse.json({ error: "Email ou senha incorretos" }, { status: 401 });
+                }
+                senhaConferida = atual.senha;
+            }
         }
 
-        await createSession(userData.id);
+        // A senha pode ter sido trocada enquanto este login conferia a antiga: aí a sessão não é criada.
+        if (!(await createSession(userData.id, senhaConferida))) {
+            return NextResponse.json({ error: "Email ou senha incorretos" }, { status: 401 });
+        }
 
         return NextResponse.json(
             {

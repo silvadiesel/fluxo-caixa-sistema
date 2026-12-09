@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { and, eq, gt, lt, or } from "drizzle-orm";
+import { and, eq, gt, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db/connection";
 import { sessao } from "@/db/schema/sessao";
 import { user } from "@/db/schema/user";
@@ -14,8 +14,13 @@ interface SessionUser {
 
 const hashDoToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-/** Abre uma sessão neste aparelho: grava o hash do token no banco e o token no cookie. */
-export async function createSession(userId: number): Promise<void> {
+/**
+ * Abre uma sessão neste aparelho: grava o hash do token no banco e o token no cookie.
+ * `senhaConferida` é o hash de senha que a rota acabou de validar. A sessão só é gravada se ele ainda for o do
+ * banco, no mesmo comando: uma troca de senha que termine durante o login não deixa uma sessão com a senha antiga.
+ * Devolve `false` quando a senha mudou no meio do caminho.
+ */
+export async function createSession(userId: number, senhaConferida: string): Promise<boolean> {
     const token = randomBytes(32).toString("base64url");
     const agora = Date.now();
     const store = await cookies();
@@ -28,7 +33,11 @@ export async function createSession(userId: number): Promise<void> {
             anterior ? eq(sessao.id, hashDoToken(anterior)) : undefined,
         ),
     );
-    await db.insert(sessao).values({ id: hashDoToken(token), usuarioId: userId, expiraEm: agora + MAX_AGE_SECONDS * 1000 });
+    const gravada = await db.run(sql`
+        insert into sessao (id, usuario_id, expira_em)
+        select ${hashDoToken(token)}, ${user.id}, ${agora + MAX_AGE_SECONDS * 1000} from ${user}
+        where ${user.id} = ${userId} and ${user.senha} = ${senhaConferida}`);
+    if (gravada.rowsAffected === 0) return false;
 
     store.set(COOKIE_NAME, token, {
         httpOnly: true,
@@ -37,6 +46,7 @@ export async function createSession(userId: number): Promise<void> {
         path: "/",
         maxAge: MAX_AGE_SECONDS,
     });
+    return true;
 }
 
 /** Encerra só a sessão deste aparelho: o token deixa de valer mesmo se alguém tiver copiado o cookie. */
