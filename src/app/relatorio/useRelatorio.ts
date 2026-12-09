@@ -48,21 +48,27 @@ export function useRelatorio() {
         setAnimacao(sortearAnimacao());
     }
 
-    // O aviso de sucesso vem só depois de uma espera na tela, não quando o relatório já estava no cache.
+    // O aviso de sucesso vem depois de uma espera na tela, não quando o relatório já estava no cache.
+    // Também vem quando a busca dá certo depois de um aviso de erro: com o relatório antigo na tela não há
+    // espera, e sem ele o aviso de erro (que não some sozinho) ficaria aberto.
     const [esperou, setEsperou] = useState(false);
+    const [avisouErro, setAvisouErro] = useState(false);
     if (estado === "carregando" && !esperou) setEsperou(true);
+    const recuperou = avisouErro && resposta.isSuccess && !resposta.isFetching;
     useEffect(() => {
-        if (estado !== "pronto" || !esperou) return;
+        if (estado !== "pronto" || !(esperou || recuperou)) return;
         setEsperou(false);
+        setAvisouErro(false);
         // Mesmo id do aviso de erro: depois de um "Tentar de novo" que deu certo, o erro sai da tela.
         avisoOk("Relatório gerado com sucesso!", { id: "gerar-relatorio" });
-    }, [estado, esperou]);
+    }, [estado, esperou, recuperou]);
 
     // Só erro de uma busca desta montagem: um erro antigo do cache não volta a avisar.
     const falhou = resposta.isError && resposta.isFetchedAfterMount;
     const { refetch } = resposta;
     useEffect(() => {
         if (!falhou) return;
+        setAvisouErro(true);
         avisoErro("Não deu para gerar o relatório", {
             id: "gerar-relatorio",
             acao: { rotulo: "Tentar de novo", onClick: () => void refetch() },

@@ -153,6 +153,21 @@ describe("useRelatorio", () => {
         expect(avisos.avisoOk).toHaveBeenCalledWith("Relatório gerado com sucesso!", { id });
     });
 
+    it("should replace the error warning when the retry works after a failed update of the report on screen", async () => {
+        const { result } = renderHook(() => useRelatorio());
+        await waitFor(() => expect(avisos.avisoOk).toHaveBeenCalledTimes(1));
+
+        api.falhar = true;
+        await act(() => getQueryClient().invalidateQueries());
+        await waitFor(() => expect(avisos.avisoErro).toHaveBeenCalledTimes(1));
+        const { id } = avisos.avisoErro.mock.calls[0][1] as { id: string };
+
+        api.falhar = false;
+        act(() => result.current.tentarDeNovo());
+        await waitFor(() => expect(avisos.avisoOk).toHaveBeenCalledTimes(2));
+        expect(avisos.avisoOk).toHaveBeenLastCalledWith("Relatório gerado com sucesso!", { id });
+    });
+
     it("should retry from the warning action", async () => {
         api.falhar = true;
         const { result } = renderHook(() => useRelatorio());
