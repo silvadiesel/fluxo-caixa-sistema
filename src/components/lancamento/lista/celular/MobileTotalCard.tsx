@@ -1,7 +1,7 @@
 import { useId, type ReactNode, type Ref } from "react";
 import type { ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
 import { cn } from "@/lib/utils";
 
 type MobileTotalCardProps = {
@@ -25,7 +25,7 @@ export function MobileTotalCard({ className, titulo, dados, rotulos, classesBarr
             </h2>
             {erro ? <p className="mt-1 text-sm font-bold">Não foi possível carregar</p> : (
                 <p className="mt-0.5 font-titulo text-[28px] font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums">
-                    {dados ? moeda(dados.total) : <LoadingDots />}
+                    {dados ? moeda(dados.total) : <Esqueleto />}
                 </p>
             )}
             {dados && (

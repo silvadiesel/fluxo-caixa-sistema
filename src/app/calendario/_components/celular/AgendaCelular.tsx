@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { DeleteEntrySheet } from "@/components/lancamento/DeleteEntrySheet";
 import { ConfirmSettlementSheet } from "@/components/lancamento/lista/celular/ConfirmSettlementSheet";
 import { EntryDetailsSheet } from "@/components/lancamento/lista/celular/EntryDetailsSheet";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
+import { GradeEsqueleto } from "../GradeEsqueleto";
 import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { FolhaNovoLancamento } from "@/components/navegacao/FolhaNovoLancamento";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
@@ -34,7 +35,7 @@ export function AgendaCelular({ tela }: AgendaCelularProps) {
     const carregando = tela.estado === "carregando";
     const area = useAlturaEstavel<HTMLDivElement>(carregando);
     const itemBaixa = tela.paraBaixar && contaParaItem(tela.paraBaixar);
-    const valor = (v: number | undefined) => (totais ? moedaInteira(v) : tela.estado === "erro" ? "—" : <LoadingDots />);
+    const valor = (v: number | undefined) => (totais ? moedaInteira(v) : tela.estado === "erro" ? "—" : <Esqueleto />);
 
     return (
         <main className="mx-auto max-w-160">
@@ -77,7 +78,7 @@ export function AgendaCelular({ tela }: AgendaCelularProps) {
                         </button>
                     </div>
                 ) : carregando ? (
-                    <div className="grid min-h-60 place-items-center text-muted-foreground"><LoadingDots /></div>
+                    <GradeEsqueleto classeCelula="h-14" className="min-h-60 px-1.5" />
                 ) : (
                     <GradeAgenda referencia={tela.referencia} hoje={tela.hoje} diaDe={tela.diaDe}
                         onAbrirDia={agenda.abrirDia} />

@@ -15,7 +15,7 @@ import { formatarValor, lerValor, textosDoTipo } from "@/lib/utils/lancamento";
 
 const MAX_PARCELAS = 60;
 
-export interface ParcelaForm {
+interface ParcelaForm {
     numero: number;
     valor: string;
     data: string;

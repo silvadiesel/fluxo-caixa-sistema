@@ -9,7 +9,7 @@ import { useReceita } from "./useReceita";
 import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useReceita");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true) }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true), useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
@@ -47,6 +47,7 @@ function dadosDaTela(parcial: Partial<ReturnType<typeof useReceita>> = {}): Retu
     return {
         hoje, larga: true, periodo: { de: "2026-12", ate: "2026-12" },
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
+        adiantar: () => ({ onPointerEnter: () => {}, onFocus: () => {} }),
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas",
         verAtrasadas: false, temFiltro: false, categorias: [], page: 1, pageSize: 10, totalPaginas: 2,
         itens, resumo, grupos: agruparLista(itens, dias, hoje, "hoje"), carregando: false, erro: false,
@@ -172,14 +173,15 @@ describe("IncomePage", () => {
         expect(dados.limparFiltros).toHaveBeenCalledOnce();
     });
 
-    it("should show placeholders in all three cards while loading the list", () => {
+    it("should show skeletons in all three cards and in the list while loading", () => {
         montarTela({ carregando: true, resumo: null, itens: [], grupos: [] });
 
         for (const name of ["Receitas do mês", "Receitas por categoria", "Comparação com o mês anterior"]) {
             const bloco = screen.getByRole("region", { name });
             expect(within(bloco).getByRole("status")).toHaveTextContent("Carregando");
         }
-        expect(within(screen.getByRole("region", { name: "Lista de receitas" })).getByRole("status")).toHaveTextContent("Carregando");
+        const lista = screen.getByRole("region", { name: "Lista de receitas" });
+        expect(within(lista).getByRole("status")).toHaveTextContent("Carregando");
     });
 
     it("should update the desktop labels for multiple months", () => {

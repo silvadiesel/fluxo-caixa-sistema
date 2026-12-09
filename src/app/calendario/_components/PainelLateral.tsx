@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto, EsqueletoLinhas } from "@/components/Esqueleto";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { moeda } from "@/lib/utils/resumoUtils";
 import { diaDaSemana, tituloDoDia, type ContaNaTela, type DiaCalendario } from "../calendarioUtils";
@@ -56,7 +56,7 @@ export function PainelLateral({ aba, onAba, ...props }: PainelLateralProps) {
 
 function DiaSelecionado({ estado, hoje, referencia, dia: { contas: contasDoDia, totais }, onAbrir, onBaixar, onNovo }: Omit<PainelLateralProps, "aba" | "onAba">) {
     // Enquanto o mês carrega ou se ele falhou, o dia ainda não tem contas conhecidas: nem zero nem "nada pendente".
-    const semDados = estado === "carregando" ? <LoadingDots /> : estado === "erro" ? "—" : null;
+    const semDados = estado === "carregando" ? <Esqueleto /> : estado === "erro" ? "—" : null;
     return (
         <>
             <h3 className="font-titulo text-xl font-extrabold tracking-[-0.02em]">{tituloDoDia(referencia, hoje)}</h3>
@@ -148,10 +148,10 @@ function TodasPendentes({ pendentes, onAbrir, onBaixar }: Omit<PainelLateralProp
                     Não foi possível carregar
                     <span className="ml-auto"><BotaoPagina onClick={tentarDeNovo}>Tentar de novo</BotaoPagina></span>
                 </div>
+            ) : estado === "carregando" ? (
+                <EsqueletoLinhas linhas={5} className="px-1.5 text-muted-foreground" />
             ) : (
-                <p className="px-1.5 py-6.5 text-sm font-semibold text-muted-foreground">
-                    {estado === "carregando" ? <LoadingDots /> : "Nenhuma despesa pendente com esse filtro."}
-                </p>
+                <p className="px-1.5 py-6.5 text-sm font-semibold text-muted-foreground">Nenhuma despesa pendente com esse filtro.</p>
             )}
         </>
     );

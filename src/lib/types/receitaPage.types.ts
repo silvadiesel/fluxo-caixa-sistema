@@ -1,16 +1,3 @@
-type ReceitaStatus = "Recebido" | "Pendente" | "Cancelado";
-
-export type ReceitaDadosUi = {
-    id: number;
-    descricao: string;
-    categoria: string;
-    valor: number;
-    data: string;
-    status: ReceitaStatus;
-    observacoes?: string;
-    usuarioId: number;
-};
-
 export type ListMeta = {
     page: number;
     pageSize: number;

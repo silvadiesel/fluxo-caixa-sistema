@@ -11,6 +11,8 @@ type MobileHeaderProps = {
     onBuscar(): void;
     onAbrirFiltros(): void;
     onAbrirPeriodo(): void;
+    /** Props que adiantam os dados da outra aba no toque ou no foco. */
+    adiantar?(href: string): object;
 };
 
 const foco = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -19,7 +21,7 @@ const aba = cn("flex min-h-11 flex-1 items-center justify-center rounded-full te
 const pilula = cn("inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-extrabold", foco);
 const abas = [{ lado: "despesa", rotulo: "Despesas" }, { lado: "receita", rotulo: "Receitas" }] as const;
 
-export function MobileHeader({ ativo, hrefs, periodo, filtrosAtivos, onBuscar, onAbrirFiltros, onAbrirPeriodo }: MobileHeaderProps) {
+export function MobileHeader({ ativo, hrefs, periodo, filtrosAtivos, onBuscar, onAbrirFiltros, onAbrirPeriodo, adiantar }: MobileHeaderProps) {
     return (
         <header className="space-y-3">
             <div className="flex items-center gap-2.5">
@@ -41,7 +43,7 @@ export function MobileHeader({ ativo, hrefs, periodo, filtrosAtivos, onBuscar, o
             </div>
             <nav aria-label="Tipos de lançamento" className="flex rounded-full bg-divisoria p-1">
                 {abas.map(({ lado, rotulo }) => (
-                    <Link key={lado} href={hrefs[lado]} aria-current={ativo === lado ? "page" : undefined}
+                    <Link key={lado} href={hrefs[lado]} {...adiantar?.(hrefs[lado])} aria-current={ativo === lado ? "page" : undefined}
                         className={cn(aba, ativo === lado ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
                         {rotulo}
                     </Link>

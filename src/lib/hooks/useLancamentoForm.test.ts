@@ -143,6 +143,28 @@ describe("useLancamentoForm", () => {
         expect(onSalvo).toHaveBeenCalledOnce();
     });
 
+    it.each([
+        ["100", [33.34, 33.33, 33.33]],
+        ["1.500,50", [500.17, 500.17, 500.16]],
+    ])("should split %s into installments that add up to the total", async (total, valores) => {
+        const { result } = renderHook(() =>
+            useLancamentoForm({ tipo: "receita", dataInicial: "2026-12-15", onSalvo: vi.fn() }),
+        );
+
+        act(() => {
+            result.current.setValor(total);
+            result.current.setDescricao("X");
+            result.current.setCategoria("Serviços");
+        });
+        act(() => result.current.parcelas.alternar());
+        act(() => result.current.parcelas.definirNumero("3"));
+        await act(async () => {
+            await result.current.salvar();
+        });
+
+        expect([0, 1, 2].map((i) => corpoDa(i).valor)).toEqual(valores);
+    });
+
     it("should report the unsaved installment and close after a partial save", async () => {
         fetchMock
             .mockResolvedValueOnce(respostaOk())

@@ -7,7 +7,7 @@ import { telaDeTeste, type TelaRelatorio } from "./telaDeTeste";
 import { useRelatorio } from "./useRelatorio";
 
 vi.mock("./useRelatorio");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));

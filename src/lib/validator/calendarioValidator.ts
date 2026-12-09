@@ -18,7 +18,6 @@ export const calendarioQuerySchema = z
         }
     });
 
-export type CalendarioQuery = z.infer<typeof calendarioQuerySchema>;
 
 export const calendarioAtrasadasQuerySchema = z
     .object({

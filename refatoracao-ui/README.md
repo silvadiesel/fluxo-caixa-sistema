@@ -79,13 +79,13 @@ Lima = entra, coral = sai. Essa dupla é o código de cor do sistema inteiro.
 Layout "Balança": entradas de um lado, saídas do outro, saldo no meio.
 
 ```
-┌────────┐  Olá, {nome} · Visão geral…                       [ Buscar em tudo…  Ctrl K ]
+┌────────┐  Olá, {nome} (Dezembro de 2026)                     [ Buscar em tudo…  Ctrl K ]
 │ menu   │  ┌─ ENTRADAS DO MÊS (lima) ──┐ (SALDO DO MÊS) ┌── SAÍDAS DO MÊS (coral) ─┐
 │ Início │  │ R$ total · N receitas     │               │ R$ total · N despesas     │
 │ Receit.│  │ 3 últimas receitas        │               │ maior impacto: categoria  │
 │ Despes.│  │ [+ Nova receita]          │               │ 3 últimas despesas        │
 │ Relat. │  └───────────────────────────┘               │        [+ Nova despesa]   │
-│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ CONTRA MÊS ANTERIOR ┐      │
+│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ EM RELAÇÃO AO MÊS ANT. ┐   │
 │        │  └───────────┘└─────────┘└────────────────┘└─────────────────────┘
 │ usuário│  ┌ Próximos vencimentos (3) ───────────┐┌ Últimos 6 meses ─────┐
 └────────┘  └─────────────────────────────────────┘└──────────────────────┘
@@ -116,9 +116,11 @@ Tudo é calculado a partir do que já está no banco (`valor`, `data`, `categori
 | A receber | soma e quantidade das receitas com status `pendente` |
 | A pagar | soma e quantidade das despesas com status `pendente`, indicando quantas estão vencidas |
 | Saldo previsto | saldo do mês + a receber − a pagar |
-| Contra o mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
+| Em relação ao mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
 | Próximos vencimentos | as 3 despesas pendentes mais próximas, vencidas primeiro |
 | Últimos 6 meses | total de entradas e de saídas por mês |
+
+Decidido em 09/12/2026 (opção F do mockup): o mês aparece num selo "Dezembro de 2026" ao lado da saudação, no lugar da frase "Visão geral do seu fluxo de caixa em…". Nos cartões A receber, A pagar e Saldo previsto o valor fica maior, as contagens viram selos ("5 pendentes" em lima, "7 pendentes" neutro, "1 vencida" em coral), o saldo previsto negativo fica em vermelho e ganha uma barra fina "a receber × a pagar". No celular, a fileira de cartões segue o mesmo padrão de selos e barra.
 
 ## Receitas
 
@@ -169,7 +171,7 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 
 - **Já recebido** = soma das receitas do período com status `pago`. **Ainda a receber** = soma das com status `pendente`.
 - **Canceladas não contam** em nenhum total, subtotal ou contagem; aparecem na lista, com o ícone cinza.
-- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram três pontinhos no lugar dos valores, para a tela não piscar.
+- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram o Skeleton do shadcn no formato do conteúdo (barra no lugar dos valores, linhas no lugar da lista), para a tela não piscar.
 - Um bloco fixo de "Atrasadas" no topo foi descartado: quem nunca tem atrasadas ficaria com um bloco sempre vazio. Atrasadas aparecem como aviso acima da lista.
 
 ### Seletor de período
@@ -424,7 +426,7 @@ Decisão de 07/12/2026: a baixa é a mesma de Receitas e Despesas, no lugar da c
 
 ### Carregando, erro e vazio
 
-- **Carregando:** três pontinhos nos blocos do topo e no lugar do calendário, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", o mesmo na lista.
+- **Carregando:** Skeleton do shadcn nos blocos do topo e, no lugar do calendário, uma grade de células em skeleton, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", linhas em skeleton na lista.
 - **Erro:** o aviso de erro com "Tentar de novo" e, no lugar do calendário, "Não foi possível carregar" com o botão "Tentar de novo".
 - **Mês sem pendências:** a grade normal, os blocos em R$ 0,00 e, no painel, "Nada pendente neste dia.". Na Lista, "Nada pendente neste mês.".
 - **Filtro de "Todas as pendentes" sem resultado:** "Nenhuma despesa pendente com esse filtro."
@@ -535,7 +537,7 @@ Página A4, papel branco (sem o fundo gelo pontilhado, para não gastar tinta). 
 2. Título "Relatório financeiro", subtítulo "Demonstrativo de Resultado do Exercício (DRE)" e uma pílula com o período e as datas ("Mês atual · 01/12/2026 até 31/12/2026").
 3. Resumo com os quatro totais e as margens, o Lucro em lima. É novo.
 4. DRE completo, com todos os grupos abertos, colunas Valor e "% rec. líq.", totais em faixa cinza-gelo e Lucro em faixa lima.
-5. Rodapé: "Relatório gerado automaticamente pelo Sistema de Fluxo de Caixa" e "Página 1 de 1".
+5. Rodapé: "Relatório gerado automaticamente pelo Mabi Finanças" e "Página 1 de 1".
 
 Ficam fora do PDF: indicadores, gráficos e "de cada R$ 100". As fontes do sistema precisam ser registradas no `@react-pdf/renderer`.
 

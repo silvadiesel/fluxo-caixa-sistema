@@ -83,10 +83,6 @@ export function quantidadeDeMeses(de: string, ate: string): number {
   return (anoFinal - anoInicial) * 12 + mesFinal - mesInicial + 1;
 }
 
-export function mesesDoIntervalo(de: string, ate: string): string[] {
-  return mesesAnteriores(ate, quantidadeDeMeses(de, ate));
-}
-
 export function periodoAnterior(de: string, ate: string): Periodo {
   const quantidade = quantidadeDeMeses(de, ate);
   const meses = mesesAnteriores(ate, quantidade * 2);

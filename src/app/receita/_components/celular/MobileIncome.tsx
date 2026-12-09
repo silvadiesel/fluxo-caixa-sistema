@@ -12,7 +12,7 @@ import { MobileEntryList } from "@/components/lancamento/lista/celular/MobileEnt
 import { MobileStatusFilter } from "@/components/lancamento/lista/celular/MobileStatusFilter";
 import { MobileHeader } from "@/components/lancamento/lista/celular/MobileHeader";
 import { MobileTotalCard } from "@/components/lancamento/lista/celular/MobileTotalCard";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 import { cn } from "@/lib/utils";
 import { detalhesReceitaCelular, filtrosDasReceitasCelular, listaReceitas, receitasCelular } from "../../configReceita";
 import { MobileIncomeRow } from "./MobileIncomeRow";
@@ -30,7 +30,7 @@ export function MobileIncome({ tela }: { tela: Tela }) {
         <main className="mx-auto max-w-160 space-y-3">
             <MobileHeader ativo="receita" hrefs={tela.hrefsTipos} periodo={tela.periodo}
                 filtrosAtivos={celular.filtrosAtivos} onBuscar={celular.buscar}
-                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} />
+                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} adiantar={tela.adiantar} />
             <MobileTotalCard ref={celular.refTotal} titulo={celular.umMes ? receitasCelular.tituloMes : receitasCelular.tituloPeriodo}
                 dados={resumo?.periodo} erro={tela.erro} rotulos={receitasCelular.rotulosTotal} classesBarra={receitasCelular.classesBarra} />
             <MobileStatusFilter status={tela.filtroStatus} {...filtrosDasReceitasCelular(resumo?.contagem)} categoria={tela.filtroCategoria}
@@ -50,8 +50,8 @@ export function MobileIncome({ tela }: { tela: Tela }) {
                     )}
                     {tela.erro && <p role="status" className={mensagemLista}>Não foi possível carregar</p>}
                     {celular.mostrarCarregando && (
-                        <div className={temItens ? "text-center text-sm text-muted-foreground" : cn(mensagemLista, "flex flex-1 items-start justify-center")}>
-                            <LoadingDots />
+                        <div className={temItens ? "px-1 text-muted-foreground" : cn(mensagemLista, "flex flex-1 items-start")}>
+                            <EsqueletoLinhas linhas={temItens ? 1 : 5} className="w-full" />
                         </div>
                     )}
                     {celular.mostrarVazio && (

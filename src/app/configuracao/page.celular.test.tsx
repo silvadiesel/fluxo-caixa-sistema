@@ -25,7 +25,7 @@ vi.mock("./useCategoriasConfig", () => ({
 }));
 vi.mock("./useSenha", () => ({ useSenha: () => h.senha }));
 vi.mock("./useConfiguracao", () => ({ useConfiguracao: () => h.configuracao }));
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({
         isAuthenticated: true,
@@ -135,7 +135,7 @@ describe("ConfiguracaoPage no celular", () => {
         renderizar();
         expect(screen.getByRole("heading", { level: 1, name: "Segurança" })).toBeVisible();
         expect(screen.getByLabelText("Senha atual")).toBeVisible();
-        expect(screen.getByText("A nova senha deve ter pelo menos 6 caracteres.")).toBeVisible();
+        expect(screen.getByText("A nova senha deve ter pelo menos 8 caracteres.")).toBeVisible();
         expect(screen.queryByRole("button", { name: "Nova categoria" })).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", { name: "Alterar senha" }));
         expect(h.senha.enviar).toHaveBeenCalled();

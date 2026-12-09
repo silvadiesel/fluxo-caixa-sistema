@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { CategoriaCartao } from "@/lib/utils/listaLancamentos";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "./LoadingDots";
+import { EsqueletoForma } from "@/components/Esqueleto";
 
 type CategoryBarsProps = {
     titulo: string;
@@ -42,7 +42,18 @@ export function CategoryBars({ titulo, itens, classeBarra, selecionada, onSeleci
                         );
                     })}
                 </div>
-            ) : <p className="text-sm text-muted-foreground">{erro ? "Não foi possível carregar" : itens ? "—" : <LoadingDots />}</p>}
+            ) : !erro && !itens ? (
+                <div role="status" className="px-0.5">
+                    <span className="sr-only">Carregando</span>
+                    {[70, 50, 35, 20, 10].map((largura, i) => (
+                        <div key={i} aria-hidden className="grid grid-cols-[minmax(0,7rem)_minmax(1rem,1fr)_auto] items-center gap-2.5 px-2 py-1.75">
+                            <EsqueletoForma className="h-3 w-4/5" />
+                            <EsqueletoForma className="h-2.25 rounded-full" style={{ width: `${largura}%` }} />
+                            <EsqueletoForma className="h-3 w-16" />
+                        </div>
+                    ))}
+                </div>
+            ) : <p className="text-sm text-muted-foreground">{erro ? "Não foi possível carregar" : "—"}</p>}
         </section>
     );
 }

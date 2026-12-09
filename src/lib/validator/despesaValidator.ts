@@ -1,11 +1,10 @@
 import { z } from "zod";
-import { moneyString, dateYMD, statusEnum } from "./globalValidator";
-import type { despesa as despesaTable } from "@/db/schema/despesa";
+import { moneyString, dateYMD, statusEnum, textoObrigatorio } from "./globalValidator";
 
 export const createDespesaSchema = z
   .object({
-    descricao: z.string().min(1),
-    categoria: z.string().min(1),
+    descricao: textoObrigatorio,
+    categoria: textoObrigatorio,
     valor: moneyString,
     data: dateYMD,
     status: statusEnum,
@@ -21,4 +20,3 @@ export {
   resumoLancamentosQuerySchema as resumoDespesasQuerySchema,
 } from "./lancamentoListaValidator";
 
-export type DespesaInsert = typeof despesaTable.$inferInsert;

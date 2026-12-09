@@ -52,7 +52,7 @@ export function SecaoSeguranca({ valores, erros, enviando, onMudar, onEnviar }: 
                         className="h-auto cursor-pointer rounded-full px-4.25 py-2.75 text-[13.5px] font-extrabold">
                         Alterar senha
                     </Button>
-                    <span className="text-[12px] font-semibold text-muted-foreground">A nova senha deve ter pelo menos 6 caracteres.</span>
+                    <span className="text-[12px] font-semibold text-muted-foreground">A nova senha deve ter pelo menos 8 caracteres.</span>
                 </div>
             </form>
         </section>

@@ -9,7 +9,7 @@ import { useReceita } from "./useReceita";
 import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useReceita");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
@@ -39,6 +39,7 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
     const dados: ReturnType<typeof useReceita> = {
         hoje, larga: false, periodo: { de: "2026-12", ate: "2026-12" },
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
+        adiantar: () => ({ onPointerEnter: () => {}, onFocus: () => {} }),
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [
             { id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA" },
@@ -187,7 +188,8 @@ it("should request the next page and keep the current list visible while it load
     dados.page = 2;
     atualizar();
     expect(screen.getByText("Revisão de motor")).toBeVisible();
-    expect(within(screen.getByRole("region", { name: "Lista de receitas" })).getByRole("status")).toHaveTextContent("Carregando");
+    const lista = screen.getByRole("region", { name: "Lista de receitas" });
+    expect(within(lista).getByRole("status")).toHaveTextContent("Carregando");
 
     const outraReceita = { ...receita, id: 3, descricao: "Troca de filtro" };
     dados.itens = [...dados.itens, outraReceita];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { invalidarCache } from "@/lib/config/queryClient";
 import type { Lancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import { ContextoLancamento } from "@/lib/hooks/useLancamento";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
@@ -61,7 +62,10 @@ export function LancamentoProvider({ children }: { children: ReactNode }) {
                 dataInicial={pedido.dataInicial}
                 open={aberto}
                 onOpenChange={setAberto}
-                onSalvo={() => setVersao((v) => v + 1)}
+                onSalvo={() => {
+                    void invalidarCache();
+                    setVersao((v) => v + 1);
+                }}
             />
         </ContextoLancamento.Provider>
     );

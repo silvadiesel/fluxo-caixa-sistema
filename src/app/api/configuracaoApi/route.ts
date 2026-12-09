@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db/connection";
+import { sessao } from "@/db/schema/sessao";
 import { user } from "@/db/schema/user";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/guard";
+import { createSession } from "@/lib/auth/session";
+import { limparFalhas, tentar } from "@/lib/auth/limite";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 export async function PUT(request: NextRequest) {
@@ -11,7 +14,11 @@ export async function PUT(request: NextRequest) {
         const { userId, error: authError } = await requireUser();
         if (authError) return authError;
 
-        const { senhaAtual, novaSenha, confirmarSenha } = await request.json();
+        const corpo = await request.json().catch(() => null);
+        const texto = (v: unknown) => (typeof v === "string" ? v : "");
+        const senhaAtual = texto(corpo?.senhaAtual);
+        const novaSenha = texto(corpo?.novaSenha);
+        const confirmarSenha = texto(corpo?.confirmarSenha);
 
         if (!senhaAtual || !novaSenha || !confirmarSenha) {
             return NextResponse.json(
@@ -27,12 +34,16 @@ export async function PUT(request: NextRequest) {
             );
         }
 
-        if (novaSenha.length < 6) {
+        if (novaSenha.length < 8) {
             return NextResponse.json(
-                { error: "A nova senha deve ter pelo menos 6 caracteres" },
+                { error: "A nova senha deve ter pelo menos 8 caracteres" },
                 { status: 400 }
             );
         }
+
+        const porUsuario = { chave: `senha:usuario:${userId}`, limite: 5 };
+        const bloqueado = await tentar([porUsuario]);
+        if (bloqueado) return bloqueado;
 
         const existingUser = await db.select().from(user).where(eq(user.id, userId)).limit(1);
 
@@ -45,6 +56,7 @@ export async function PUT(request: NextRequest) {
         if (!(await verifyPassword(senhaAtual, userData.senha))) {
             return NextResponse.json({ error: "Senha atual incorreta" }, { status: 401 });
         }
+        await limparFalhas(porUsuario.chave);
 
         if (await verifyPassword(novaSenha, userData.senha)) {
             return NextResponse.json(
@@ -53,10 +65,19 @@ export async function PUT(request: NextRequest) {
             );
         }
 
-        await db
-            .update(user)
-            .set({ senha: await hashPassword(novaSenha) })
-            .where(eq(user.id, userId));
+        // Senha nova e fim das sessões abertas com a antiga na mesma transação; este aparelho recebe uma sessão nova.
+        const senhaGravada = await hashPassword(novaSenha);
+        await db.batch([
+            db.update(user).set({ senha: senhaGravada }).where(eq(user.id, userId)),
+            db.delete(sessao).where(eq(sessao.usuarioId, userId)),
+        ]);
+        // Outra troca de senha terminou depois desta: a senha que vale é a dela, e este aparelho precisa entrar de novo.
+        if (!(await createSession(userId, senhaGravada))) {
+            return NextResponse.json(
+                { error: "A senha foi alterada em outro aparelho. Entre de novo." },
+                { status: 409 }
+            );
+        }
 
         return NextResponse.json({ message: "Senha alterada com sucesso" }, { status: 200 });
     } catch (error) {

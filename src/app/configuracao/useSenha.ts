@@ -14,8 +14,8 @@ function validar(v: Valores): Erros {
     for (const campo of CAMPOS) if (!v[campo]) erros[campo] = "Preencha este campo";
     if (!erros.confirmarSenha && !erros.novaSenha && v.novaSenha !== v.confirmarSenha) {
         erros.confirmarSenha = "As senhas não são iguais";
-    } else if (!erros.novaSenha && v.novaSenha.length < 6) {
-        erros.novaSenha = "Use pelo menos 6 caracteres";
+    } else if (!erros.novaSenha && v.novaSenha.length < 8) {
+        erros.novaSenha = "Use pelo menos 8 caracteres";
     }
     return erros;
 }
@@ -55,7 +55,8 @@ export function useSenha() {
                 return;
             }
             const { error } = await resposta.json().catch(() => ({ error: undefined }));
-            if (resposta.status === 401 && error) setErros({ senhaAtual: error });
+            if (resposta.status === 429) avisoErro("Muitas tentativas", { descricao: error ?? "Tente de novo em alguns minutos." });
+            else if (resposta.status === 401 && error) setErros({ senhaAtual: error });
             else if (resposta.status === 400 && error) setErros({ novaSenha: error });
             else avisoErro("Não deu para salvar");
         } catch {

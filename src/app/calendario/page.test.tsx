@@ -126,12 +126,16 @@ describe("CalendarioPage", () => {
         }
     });
 
-    it("should show the loading dots in the blocks and in the calendar", () => {
+    it("should show skeletons in the blocks and in the calendar", () => {
         falsos.calendario = calendarioFalso({ estado: "carregando" });
         renderizar();
 
-        expect(within(screen.getByRole("region", { name: "Totais" })).getAllByRole("status")).toHaveLength(4);
-        expect(within(screen.getByRole("region", { name: "Contas no calendário" })).getByRole("status")).toBeInTheDocument();
+        const totais = screen.getByRole("region", { name: "Totais" });
+        expect(within(totais).getAllByRole("status")).toHaveLength(4);
+        expect(totais.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+        const calendario = screen.getByRole("region", { name: "Contas no calendário" });
+        expect(within(calendario).getByRole("status")).toBeInTheDocument();
+        expect(calendario.querySelector('[data-slot="skeleton"]')).not.toBeNull();
     });
 
     it("should show the error and try again", async () => {

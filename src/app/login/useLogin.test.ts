@@ -56,7 +56,7 @@ describe("useLogin", () => {
 
     it("should ask for a valid email when it has no @", async () => {
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "dev.mabi.local", senha: "abcdef" });
+        preencher(result, { email: "dev.mabi.local", senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ email: "Informe um email válido." });
         expect(fetchMock).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe("useLogin", () => {
 
     it.each(["@", "a@", "@b.com", "dev @mabi.local"])("should ask for a valid email when it is %j", async (email) => {
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email, senha: "abcdef" });
+        preencher(result, { email, senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ email: "Informe um email válido." });
         expect(fetchMock).not.toHaveBeenCalled();
@@ -73,13 +73,13 @@ describe("useLogin", () => {
     it("should let an account whose domain has no dot log in, as the old form allowed, but not create one", async () => {
         fetchMock.mockResolvedValue(Response.json({ user: USUARIO }));
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "ana@localhost", senha: "abcdef" });
+        preencher(result, { email: "ana@localhost", senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(fetchMock).toHaveBeenCalledTimes(1);
 
         const criar = renderHook(() => useLogin()).result;
         act(() => criar.current.trocarModo());
-        preencher(criar, { nome: "Ana", email: "ana@localhost", senha: "abcdef", confirmarSenha: "abcdef" });
+        preencher(criar, { nome: "Ana", email: "ana@localhost", senha: "abcdefgh", confirmarSenha: "abcdefgh" });
         await act(async () => criar.current.enviar());
         expect(criar.current.erros).toEqual({ email: "Informe um email válido." });
         expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -91,9 +91,9 @@ describe("useLogin", () => {
 
         preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abc", confirmarSenha: "abc" });
         await act(async () => result.current.enviar());
-        expect(result.current.erros).toEqual({ senha: "A senha deve ter pelo menos 6 caracteres." });
+        expect(result.current.erros).toEqual({ senha: "A senha deve ter pelo menos 8 caracteres." });
 
-        preencher(result, { senha: "abcdef", confirmarSenha: "abcdeg" });
+        preencher(result, { senha: "abcdefgh", confirmarSenha: "abcdefgi" });
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ confirmarSenha: "As senhas não são iguais." });
         expect(fetchMock).not.toHaveBeenCalled();
@@ -112,23 +112,23 @@ describe("useLogin", () => {
         fetchMock.mockResolvedValue(Response.json({ error: "x" }, { status: 409 }));
         const { result } = renderHook(() => useLogin());
         act(() => result.current.trocarModo());
-        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdefgh", confirmarSenha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ email: "Já existe uma conta com esse email." });
         expect(fetchMock).toHaveBeenCalledWith(
             "/api/auth/register",
-            expect.objectContaining({ body: JSON.stringify({ nome: "Dev", email: "dev@mabi.local", senha: "abcdef" }) }),
+            expect.objectContaining({ body: JSON.stringify({ nome: "Dev", email: "dev@mabi.local", senha: "abcdefgh" }) }),
         );
     });
 
     it("should log in and go to / without any notice", async () => {
         fetchMock.mockResolvedValue(Response.json({ user: USUARIO }));
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        preencher(result, { email: "dev@mabi.local", senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(fetchMock).toHaveBeenCalledWith(
             "/api/auth/login",
-            expect.objectContaining({ body: JSON.stringify({ email: "dev@mabi.local", senha: "abcdef" }) }),
+            expect.objectContaining({ body: JSON.stringify({ email: "dev@mabi.local", senha: "abcdefgh" }) }),
         );
         expect(auth.login).toHaveBeenCalledWith(USUARIO);
         expect(router.push).toHaveBeenCalledWith("/");
@@ -140,7 +140,7 @@ describe("useLogin", () => {
         fetchMock.mockResolvedValue(Response.json({ user: USUARIO }, { status: 201 }));
         const { result } = renderHook(() => useLogin());
         act(() => result.current.trocarModo());
-        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdefgh", confirmarSenha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(avisos.avisoOk).toHaveBeenCalledWith("Conta criada", { descricao: "Entre com seu email e senha" });
         expect(result.current.valores).toEqual({ nome: "", email: "", senha: "", confirmarSenha: "" });
@@ -153,7 +153,7 @@ describe("useLogin", () => {
         const { result } = renderHook(() => useLogin());
         act(() => result.current.trocarModo());
         act(() => result.current.alternarSenha());
-        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdefgh", confirmarSenha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(result.current.mostrarSenha).toBe(false);
     });
@@ -171,10 +171,20 @@ describe("useLogin", () => {
         expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para entrar", expect.objectContaining({ descricao: "Tente de novo." }));
     });
 
+    it("should show the server wait time when there were too many attempts", async () => {
+        fetchMock.mockResolvedValue(Response.json({ error: "Tente de novo em 12 minutos." }, { status: 429 }));
+        const { result } = renderHook(() => useLogin());
+        preencher(result, { email: "dev@mabi.local", senha: "errada" });
+        await act(async () => result.current.enviar());
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Muitas tentativas", { descricao: "Tente de novo em 12 minutos." });
+        expect(result.current.erros).toEqual({});
+        expect(result.current.enviando).toBe(false);
+    });
+
     it("should show the failure notice when the server answers 500 with a non-JSON body, and release the button", async () => {
         fetchMock.mockResolvedValue(new Response("<html>erro</html>", { status: 500 }));
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        preencher(result, { email: "dev@mabi.local", senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para entrar", expect.objectContaining({ descricao: "Tente de novo." }));
         expect(result.current.enviando).toBe(false);
@@ -184,7 +194,7 @@ describe("useLogin", () => {
         fetchMock.mockRejectedValue(new TypeError("fetch failed"));
         const { result } = renderHook(() => useLogin());
         act(() => result.current.trocarModo());
-        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdefgh", confirmarSenha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para criar a conta", expect.objectContaining({ descricao: "Tente de novo." }));
         expect(result.current.enviando).toBe(false);
@@ -194,7 +204,7 @@ describe("useLogin", () => {
         fetchMock.mockRejectedValueOnce(new TypeError("fetch failed")).mockResolvedValueOnce(new Response(null, { status: 201 }));
         const { result } = renderHook(() => useLogin());
         act(() => result.current.trocarModo());
-        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdefgh", confirmarSenha: "abcdefgh" });
         await act(async () => result.current.enviar());
         const id = avisos.avisoErro.mock.results[0].value;
         expect(id).toBeDefined();
@@ -207,7 +217,7 @@ describe("useLogin", () => {
     it("should give each failure its own notice id, so closing the previous one never hits the new one", async () => {
         fetchMock.mockRejectedValue(new TypeError("fetch failed"));
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        preencher(result, { email: "dev@mabi.local", senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         await act(async () => result.current.enviar());
         const [primeiro, segundo] = avisos.avisoErro.mock.results.map((r) => r.value);
@@ -219,7 +229,7 @@ describe("useLogin", () => {
     it("should close the previous failure notice even when the new attempt stops on a field error", async () => {
         fetchMock.mockRejectedValue(new TypeError("fetch failed"));
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        preencher(result, { email: "dev@mabi.local", senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         const id = avisos.avisoErro.mock.results[0].value;
         avisos.fecharAviso.mockClear();
@@ -232,7 +242,7 @@ describe("useLogin", () => {
     it("should call the API once when enviar runs twice before the answer", async () => {
         fetchMock.mockResolvedValue(Response.json({ user: USUARIO }));
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        preencher(result, { email: "dev@mabi.local", senha: "abcdefgh" });
         await act(async () => {
             await Promise.all([result.current.enviar(), result.current.enviar()]);
         });
@@ -242,7 +252,7 @@ describe("useLogin", () => {
     it("should stay busy after logging in, so a click while / loads does not send again", async () => {
         fetchMock.mockResolvedValue(Response.json({ user: USUARIO }));
         const { result } = renderHook(() => useLogin());
-        preencher(result, { email: "dev@mabi.local", senha: "abcdef" });
+        preencher(result, { email: "dev@mabi.local", senha: "abcdefgh" });
         await act(async () => result.current.enviar());
         expect(result.current.enviando).toBe(true);
         await act(async () => result.current.enviar());
@@ -254,7 +264,7 @@ describe("useLogin", () => {
         fetchMock.mockReturnValue(new Promise<Response>((r) => (responder = r)));
         const { result } = renderHook(() => useLogin());
         act(() => result.current.trocarModo());
-        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdef", confirmarSenha: "abcdef" });
+        preencher(result, { nome: "Dev", email: "dev@mabi.local", senha: "abcdefgh", confirmarSenha: "abcdefgh" });
         let envio!: Promise<void>;
         act(() => {
             envio = result.current.enviar();

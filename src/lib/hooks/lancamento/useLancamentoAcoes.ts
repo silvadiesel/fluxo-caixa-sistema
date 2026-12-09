@@ -1,3 +1,4 @@
+import { invalidarCache } from "@/lib/config/queryClient";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { avisoErro, avisoNeutro, avisoOk, type AcaoAviso } from "@/lib/utils/avisos";
@@ -5,7 +6,8 @@ import { textosDoTipo } from "@/lib/utils/lancamento";
 
 type DadosBaixa = Pick<ItemLista, "status" | "data">;
 
-export function useLancamentoAcoes(tipo: TipoLancamento, recarregar: () => void) {
+/** `recarregar` é para o que a tela guarda fora do cache; o cache de todas as telas é invalidado a cada ação. */
+export function useLancamentoAcoes(tipo: TipoLancamento, recarregar?: () => void) {
   const { endpoint, nome, baixada, excluida } = textosDoTipo(tipo);
 
   function alterarBaixa(id: number, payload: DadosBaixa) {
@@ -33,7 +35,8 @@ export function useLancamentoAcoes(tipo: TipoLancamento, recarregar: () => void)
       return false;
     }
 
-    recarregar();
+    void invalidarCache();
+    recarregar?.();
     return true;
   }
 

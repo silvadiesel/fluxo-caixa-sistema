@@ -32,6 +32,3 @@ export const listCategoriasQuerySchema = z.object({
   incluirUso: z.stringbool().optional().default(false),
 });
 
-export type CreateCategoriaInput = z.infer<typeof createCategoriaSchema>;
-export type UpdateCategoriaInput = z.infer<typeof updateCategoriaSchema>;
-export type ListCategoriasQuery = z.infer<typeof listCategoriasQuerySchema>;

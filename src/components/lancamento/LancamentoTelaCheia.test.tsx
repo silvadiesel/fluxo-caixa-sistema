@@ -137,7 +137,7 @@ describe("LancamentoTelaCheia", () => {
 
         await user.click(menos);
         expect(numero()).toHaveTextContent("59");
-    });
+    }, 15_000); // 60 cliques passam de 5 s com a suíte inteira rodando
 
     it("should confirm that the expense was added", async () => {
         const user = userEvent.setup();

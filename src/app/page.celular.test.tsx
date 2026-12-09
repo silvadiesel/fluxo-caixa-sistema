@@ -161,6 +161,10 @@ describe("Tela inicial no celular", () => {
                 aReceber={t.resumo.aReceber}
                 aPagar={t.resumo.aPagar}
                 saldoPrevisto={t.saldoPrevisto}
+                negativo={false}
+                selosReceber={[{ texto: "5 pendentes", tom: "bom" }]}
+                selosPagar={[{ texto: "7 pendentes", tom: "neutro" }, { texto: "1 vencida", tom: "ruim" }]}
+                barra={{ aReceber: 12400, aPagar: 9870 }}
                 erro={false}
                 carregando={false}
             />,
