@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { getQueryClient } from "@/lib/config/queryClient";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import type { ListaLancamentosResposta, OrdemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
+import type { ListaLancamentosResposta, OrdemLista } from "@/lib/types/lancamentoLista.types";
 import { avisoErro } from "@/lib/utils/avisos";
+import { consultaPaginaLancamentos, consultaResumoLancamentos } from "@/lib/utils/consultas";
 import { textosDoTipo } from "@/lib/utils/lancamento";
 import { qs } from "@/lib/utils/queryUtils";
 
@@ -13,7 +16,6 @@ export interface PaginacaoLancamentos {
 interface Opcoes {
   tipo: TipoLancamento;
   usuarioId: number | undefined;
-  versao: number;
   filtros: string;
   ordem: OrdemLista;
   pageSize: number;
@@ -21,106 +23,69 @@ interface Opcoes {
   ajustarPagina: (page: number) => void;
 }
 
-interface Resultado {
-  chave: string;
-  revisao: number;
-  versao: number;
-  inicio: number;
-  page: number;
-  paginas: ListaLancamentosResposta[];
-  resumo: ResumoLancamentos;
-  totalPaginas: number;
-}
-
-async function buscar<T>(url: string, signal: AbortSignal): Promise<T> {
-  const resposta = await fetch(url, { cache: "no-store", signal });
-  if (!resposta.ok) throw new Error(`Entry request failed (${resposta.status})`);
-  return resposta.json();
-}
-
+/** As páginas de `inicio` a `page` (o "ver mais" do celular junta várias) e o resumo, cada uma no cache. */
 export function useLancamentosDados({
-  tipo, usuarioId, versao, filtros, ordem, pageSize, paginacao: { inicio, page }, ajustarPagina,
+  tipo, usuarioId, filtros, ordem, pageSize, paginacao: { inicio, page }, ajustarPagina,
 }: Opcoes) {
-  const { endpoint, nomePlural } = textosDoTipo(tipo);
-  const [revisao, setRevisao] = useState(0);
-  const recarregar = useCallback(() => setRevisao((atual) => atual + 1), []);
-  const [resultado, setResultado] = useState<Resultado | null>(null);
-  const ultimoResultado = useRef<Resultado | null>(null);
-  const [carregando, setCarregando] = useState(false);
-  const [erro, setErro] = useState(false);
-  const chave = qs({ tipo, usuarioId, filtros, ordem, pageSize });
+  const { nomePlural } = textosDoTipo(tipo);
+  const client = getQueryClient();
+  const lista = { tipo, usuarioId, filtros };
+  const numeros = Array.from({ length: Math.max(0, page - inicio + 1) }, (_, i) => inicio + i);
+  const paginas = useQueries(
+    { queries: numeros.map((numero) => consultaPaginaLancamentos(lista, ordem, pageSize, numero)) },
+    client,
+  );
+  const resumo = useQuery(consultaResumoLancamentos(lista), client);
+  const consultas = [...paginas, resumo];
 
+  const recarregar = useCallback(() => {
+    void client.invalidateQueries({ queryKey: ["lancamentos", tipo, usuarioId, filtros] });
+  }, [client, tipo, usuarioId, filtros]);
+
+  // Só erro de uma busca desta montagem: um erro antigo do cache não volta a avisar.
+  const ultimoErro = Math.max(0, ...consultas.map((c) => (c.isError && c.isFetchedAfterMount ? c.errorUpdatedAt : 0)));
   useEffect(() => {
-    if (!usuarioId) {
-      ultimoResultado.current = null;
-      setResultado(null);
-      setCarregando(false);
-      setErro(false);
-      return;
-    }
+    if (!ultimoErro) return;
+    avisoErro(`Não deu para carregar as ${nomePlural}`, {
+      id: `carregar-${nomePlural}`,
+      acao: { rotulo: "Recarregar", onClick: recarregar },
+    });
+  }, [ultimoErro, nomePlural, recarregar]);
 
-    const controller = new AbortController();
-    const { signal } = controller;
-    const ultimo = ultimoResultado.current;
-    const anteriores = ultimo && ultimo.chave === chave &&
-      ultimo.versao === versao && ultimo.revisao === revisao &&
-      ultimo.inicio === inicio && ultimo.page === page - 1 && inicio < page
-      ? ultimo.paginas
-      : [];
+  // As páginas entram em ordem: no "ver mais" as anteriores ficam na tela enquanto a próxima carrega.
+  // Na primeira carga, a lista só aparece com o resumo e a primeira página prontos.
+  const prontas: ListaLancamentosResposta[] = [];
+  for (const pagina of paginas) {
+    if (!pagina.data) break;
+    prontas.push(pagina.data);
+  }
+  const visiveis = usuarioId && resumo.data && prontas.length > 0 ? prontas : [];
 
-    setCarregando(true);
-    setErro(false);
+  // Ao trocar de página, a lista espera a página nova, mas o resumo e o total de páginas da mesma lista
+  // continuam valendo: os cartões e o rodapé não somem.
+  const chave = qs({ tipo, usuarioId, filtros, ordem, pageSize });
+  const [exibida, setExibida] = useState<{ chave: string; total: number } | null>(null);
+  const totalAgora = paginas.find((p) => p.data)?.data?.meta.total;
+  if (visiveis.length > 0 && totalAgora !== undefined && (exibida?.chave !== chave || exibida.total !== totalAgora)) {
+    setExibida({ chave, total: totalAgora });
+  }
+  const mesmaLista = exibida?.chave === chave ? exibida : null;
+  const total = totalAgora ?? mesmaLista?.total;
 
-    async function carregar() {
-      try {
-        const novasPaginas = Array.from({ length: page - inicio + 1 - anteriores.length }, (_, i) => {
-          const numero = inicio + anteriores.length + i;
-          const query = qs({ ordem, page: numero, pageSize });
-          return buscar<ListaLancamentosResposta>(`${endpoint}?${filtros}&${query}`, signal);
-        });
-        const [novas, { data: resumo }] = await Promise.all([
-          Promise.all(novasPaginas),
-          buscar<{ data: ResumoLancamentos }>(`${endpoint}/resumo?${filtros}`, signal),
-        ]);
-        if (signal.aborted) return;
-
-        const paginas = [...anteriores, ...novas];
-        const totalPaginas = Math.max(1, Math.ceil(novas[0].meta.total / pageSize));
-        if (page > totalPaginas) {
-          ajustarPagina(totalPaginas);
-          return;
-        }
-        const atualizado = { chave, revisao, versao, inicio, page, paginas, resumo, totalPaginas };
-        ultimoResultado.current = atualizado;
-        setResultado(atualizado);
-        setCarregando(false);
-      } catch {
-        if (signal.aborted) return;
-        controller.abort();
-        setCarregando(false);
-        setErro(true);
-        avisoErro(`Não deu para carregar as ${nomePlural}`, {
-          id: `carregar-${nomePlural}`,
-          acao: { rotulo: "Recarregar", onClick: recarregar },
-        });
-      }
-    }
-
-    void carregar();
-    return () => controller.abort();
-  }, [endpoint, nomePlural, usuarioId, versao, filtros, ordem, pageSize, inicio, page, chave, revisao, ajustarPagina, recarregar]);
-
-  const atual = usuarioId && resultado?.chave === chave ? resultado : null;
-  const paginas = atual?.inicio === inicio && atual.page <= page ? atual.paginas : [];
+  // Com a lista mais curta (outro filtro, uma exclusão), a página pedida pode deixar de existir.
+  const totalPaginas = total === undefined ? 1 : Math.max(1, Math.ceil(total / pageSize));
+  useEffect(() => {
+    if (total !== undefined && page > totalPaginas) ajustarPagina(totalPaginas);
+  }, [total, page, totalPaginas, ajustarPagina]);
   const dias: ListaLancamentosResposta["dias"] = {};
-  for (const pagina of paginas) Object.assign(dias, pagina.dias);
+  for (const pagina of visiveis) Object.assign(dias, pagina.dias);
   return {
-    itens: paginas.flatMap((pagina) => pagina.data),
+    itens: visiveis.flatMap((pagina) => pagina.data),
     dias,
-    resumo: atual?.resumo ?? null,
-    totalPaginas: atual?.totalPaginas ?? 1,
-    carregando,
-    erro,
+    resumo: usuarioId && (visiveis.length > 0 || mesmaLista) ? resumo.data ?? null : null,
+    totalPaginas,
+    carregando: consultas.some((c) => c.isFetching),
+    erro: consultas.some((c) => c.isError),
     recarregar,
   };
 }

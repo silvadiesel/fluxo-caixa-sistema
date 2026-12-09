@@ -27,6 +27,7 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
     const tela: ReturnType<typeof useReceita> = {
         hoje, larga: false, periodo: { de: "2026-12", ate: "2026-12" },
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
+        adiantar: () => ({ onPointerEnter: () => {}, onFocus: () => {} }),
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [{ id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA" }],
         page: 1, pageSize: 10, totalPaginas: 1, itens, resumo,

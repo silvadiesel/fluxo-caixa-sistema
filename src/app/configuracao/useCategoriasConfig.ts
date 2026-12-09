@@ -28,17 +28,12 @@ async function enviar(url: string, metodo: string, corpo?: unknown) {
 
 export function useCategoriasConfig(natureza: Natureza) {
     const { user } = useAuth();
-    const { categorias, loading, error, refetch } = useCategorias({
+    const { categorias, carregando, error, refetch } = useCategorias({
         natureza,
         usuarioId: user?.id,
         incluirInativas: true,
         incluirUso: true,
     });
-    // `loading` do useCategorias começa false e volta a true a cada refetch: aqui só vale a primeira carga.
-    const [iniciouCarga, setIniciouCarga] = useState(false);
-    const [primeiraCargaFeita, setPrimeiraCargaFeita] = useState(false);
-    if (loading && !iniciouCarga) setIniciouCarga(true);
-    if (!loading && iniciouCarga && !primeiraCargaFeita) setPrimeiraCargaFeita(true);
     const [busca, setBusca] = useState("");
     const [filtro, setFiltro] = useState<Filtro>("todas");
     const [processandoId, setProcessandoId] = useState<number | null>(null);
@@ -51,7 +46,7 @@ export function useCategoriasConfig(natureza: Natureza) {
     );
 
     // Sem lista carregada (primeira carga ou falha) não há o que contar: `null` em vez de zeros.
-    const semLista = !primeiraCargaFeita || error !== null;
+    const semLista = carregando || error !== null;
     const contagens = useMemo<Record<Filtro, number> | null>(
         () =>
             semLista
@@ -144,7 +139,7 @@ export function useCategoriasConfig(natureza: Natureza) {
     }
 
     return {
-        carregando: !primeiraCargaFeita,
+        carregando,
         erroAoCarregar: error !== null,
         tentarDeNovo: () => void refetch(),
         busca,

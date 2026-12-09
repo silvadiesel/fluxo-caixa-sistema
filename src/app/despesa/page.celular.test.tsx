@@ -43,6 +43,7 @@ function montar(parcial: Partial<ReturnType<typeof useDespesa>> = {}) {
     const dados: ReturnType<typeof useDespesa> = {
         hoje, larga: false, periodo: { de: "2026-12", ate: "2026-12" },
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
+        adiantar: () => ({ onPointerEnter: () => {}, onFocus: () => {} }),
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [], page: 1, pageSize: 10, totalPaginas: 2,
         itens, resumo, grupos: agruparLista(itens, {

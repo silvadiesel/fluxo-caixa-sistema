@@ -1,33 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { getQueryClient } from "@/lib/config/queryClient";
 import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useBusca } from "@/lib/hooks/useBusca";
 import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useLancamentoAcoes } from "@/lib/hooks/lancamento/useLancamentoAcoes";
+import { usePrefetchTela } from "@/lib/hooks/usePrefetchTela";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import type { ItemResumo, ResumoTelaInicial } from "@/lib/types/resumo.types";
+import type { ItemResumo } from "@/lib/types/resumo.types";
+import { consultaResumoInicio } from "@/lib/utils/consultas";
 import { centavos, mesesAnteriores, moeda, nomeDoMes, textoPendentes, variacaoPercentual } from "@/lib/utils/resumoUtils";
 
 export function useTelaInicial() {
     const { user, isLoading } = useAuth();
-    const { abrirNovo, versao } = useLancamento();
+    const { abrirNovo } = useLancamento();
     const { abrir: abrirBusca } = useBusca();
+    const adiantar = usePrefetchTela();
     const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
-    const [resumo, setResumo] = useState<ResumoTelaInicial | null>(null);
-    const [erro, setErro] = useState(false);
     const [itemSelecionado, abrirBaixa] = useState<ItemResumo | null>(null);
-    const [versaoResumo, setVersaoResumo] = useState(0);
 
-    function recarregar() {
-        setVersaoResumo((atual) => atual + 1);
-    }
-
-    const acoesReceita = useLancamentoAcoes("receita", recarregar);
-    const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
+    const acoesReceita = useLancamentoAcoes("receita");
+    const acoesDespesa = useLancamentoAcoes("despesa");
     const itemBaixa = itemSelecionado && ({ ...itemSelecionado, observacoes: "" } satisfies ItemLista);
 
     async function baixar(data: string) {
@@ -37,30 +35,15 @@ export function useTelaInicial() {
         return acoes.baixar(itemBaixa, data, () => abrirBaixa((atual) => atual?.id === id && atual.tipo === tipo ? null : atual));
     }
 
-    const usuarioId = user?.id;
-
+    // Sem sessão o pedido daria 401 e o toast de erro apareceria na tela de login.
+    const consulta = useQuery(consultaResumoInicio(isLoading ? undefined : user?.id, hoje), getQueryClient());
+    const resumo = consulta.data ?? null;
+    const erro = consulta.isError;
+    // Só erro de uma busca desta montagem: um erro antigo do cache não volta a avisar.
+    const falhou = consulta.isError && consulta.isFetchedAfterMount;
     useEffect(() => {
-        // Sem sessão o pedido daria 401 e o toast de erro apareceria na tela de login.
-        if (!usuarioId || isLoading) return;
-        let ativo = true;
-        (async () => {
-            try {
-                const resposta = await fetch(`/api/resumo?hoje=${hoje}`);
-                if (!resposta.ok) throw new Error(`GET /api/resumo ${resposta.status}`);
-                const { data } = (await resposta.json()) as { data: ResumoTelaInicial };
-                if (!ativo) return;
-                setResumo(data);
-                setErro(false);
-            } catch {
-                if (!ativo) return;
-                setErro(true);
-                toast.error("Não foi possível carregar o resumo");
-            }
-        })();
-        return () => {
-            ativo = false;
-        };
-    }, [hoje, versao, versaoResumo, usuarioId, isLoading]);
+        if (falhou) toast.error("Não foi possível carregar o resumo");
+    }, [falhou, consulta.errorUpdatedAt]);
 
     const mes = hoje.slice(0, 7);
     const mesAnterior = mesesAnteriores(mes, 2)[0];
@@ -106,6 +89,7 @@ export function useTelaInicial() {
         },
         abrirNovo: (tipo: TipoLancamento) => abrirNovo(tipo),
         abrirBusca,
+        adiantar,
         itemBaixa,
         abrirBaixa,
         fecharBaixa: () => abrirBaixa(null),
