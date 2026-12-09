@@ -9,7 +9,7 @@ import { EntryList } from "@/components/lancamento/lista/EntryList";
 import { FiltersBar } from "@/components/lancamento/lista/FiltersBar";
 import { ListFooter } from "@/components/lancamento/lista/ListFooter";
 import { ListHeader } from "@/components/lancamento/lista/ListHeader";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 import { IncomeCards } from "./_components/IncomeCards";
 import { IncomeOverdueNotice } from "./_components/IncomeOverdueNotice";
 import { IncomeRow } from "./_components/IncomeRow";
@@ -82,7 +82,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
                         )
                     ) : (
                         <div className="flex flex-1 items-start justify-center rounded-bloco bg-card p-6 text-sm font-semibold text-muted-foreground ring-1 ring-border">
-                            {tela.erro ? <p role="status">Não foi possível carregar</p> : <LoadingDots />}
+                            {tela.erro ? <p role="status">Não foi possível carregar</p> : <EsqueletoLinhas linhas={6} className="w-full" />}
                         </div>
                     )}
                 </section>

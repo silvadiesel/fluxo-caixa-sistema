@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { ItemResumo } from "@/lib/types/resumo.types";
 import { diasAte, dinheiroDoItem, mesCurto } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoForma } from "@/components/Esqueleto";
 
 type Props = {
     itens: ItemResumo[] | undefined;
@@ -52,7 +52,10 @@ export function ProximosVencimentos({ itens, hoje, erro, carregando }: Props) {
             {erro ? (
                 <p className="text-[13.5px] font-semibold text-muted-foreground">Não foi possível carregar</p>
             ) : carregando ? (
-                <LoadingDots />
+                <div role="status" className="flex gap-2.5">
+                    <span className="sr-only">Carregando</span>
+                    {Array.from({ length: 3 }, (_, i) => <EsqueletoForma key={i} className="h-16 flex-1 rounded-2xl" />)}
+                </div>
             ) : itens && itens.length === 0 ? (
                 <p className="text-[13.5px] font-semibold text-muted-foreground">Nada pendente.</p>
             ) : (

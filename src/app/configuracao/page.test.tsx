@@ -22,7 +22,7 @@ vi.mock("./useCategoriasConfig", () => ({
 }));
 vi.mock("./useSenha", () => ({ useSenha: () => h.senha }));
 vi.mock("./useConfiguracao", () => ({ useConfiguracao: () => h.configuracao }));
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => true }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => true, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));

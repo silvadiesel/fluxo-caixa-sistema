@@ -9,7 +9,7 @@ import { useReceita } from "./useReceita";
 import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useReceita");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true) }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true), useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
@@ -173,14 +173,17 @@ describe("IncomePage", () => {
         expect(dados.limparFiltros).toHaveBeenCalledOnce();
     });
 
-    it("should show placeholders in all three cards while loading the list", () => {
+    it("should show skeletons in all three cards and in the list while loading", () => {
         montarTela({ carregando: true, resumo: null, itens: [], grupos: [] });
 
         for (const name of ["Receitas do mês", "Receitas por categoria", "Comparação com o mês anterior"]) {
             const bloco = screen.getByRole("region", { name });
             expect(within(bloco).getByRole("status")).toHaveTextContent("Carregando");
+            expect(bloco.querySelector('[data-slot="skeleton"]')).not.toBeNull();
         }
-        expect(within(screen.getByRole("region", { name: "Lista de receitas" })).getByRole("status")).toHaveTextContent("Carregando");
+        const lista = screen.getByRole("region", { name: "Lista de receitas" });
+        expect(within(lista).getByRole("status")).toHaveTextContent("Carregando");
+        expect(lista.querySelector('[data-slot="skeleton"]')).not.toBeNull();
     });
 
     it("should update the desktop labels for multiple months", () => {

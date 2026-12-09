@@ -1,7 +1,7 @@
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { TotaisDoMes } from "@/lib/types/resumo.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
 import { IconeTipo } from "./IconeTipo";
 
 type Props = {
@@ -42,7 +42,7 @@ function Linha({
                 </span>
             </span>
             <b className="font-titulo text-[19px] font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums">
-                {carregando ? <LoadingDots /> : valor}
+                {carregando ? <Esqueleto className="w-[4.5em]" /> : valor}
             </b>
         </li>
     );

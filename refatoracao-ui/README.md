@@ -169,7 +169,7 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 
 - **Já recebido** = soma das receitas do período com status `pago`. **Ainda a receber** = soma das com status `pendente`.
 - **Canceladas não contam** em nenhum total, subtotal ou contagem; aparecem na lista, com o ícone cinza.
-- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram três pontinhos no lugar dos valores, para a tela não piscar.
+- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram o Skeleton do shadcn no formato do conteúdo (barra no lugar dos valores, linhas no lugar da lista), para a tela não piscar.
 - Um bloco fixo de "Atrasadas" no topo foi descartado: quem nunca tem atrasadas ficaria com um bloco sempre vazio. Atrasadas aparecem como aviso acima da lista.
 
 ### Seletor de período
@@ -424,7 +424,7 @@ Decisão de 07/12/2026: a baixa é a mesma de Receitas e Despesas, no lugar da c
 
 ### Carregando, erro e vazio
 
-- **Carregando:** três pontinhos nos blocos do topo e no lugar do calendário, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", o mesmo na lista.
+- **Carregando:** Skeleton do shadcn nos blocos do topo e, no lugar do calendário, uma grade de células em skeleton, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", linhas em skeleton na lista.
 - **Erro:** o aviso de erro com "Tentar de novo" e, no lugar do calendário, "Não foi possível carregar" com o botão "Tentar de novo".
 - **Mês sem pendências:** a grade normal, os blocos em R$ 0,00 e, no painel, "Nada pendente neste dia.". Na Lista, "Nada pendente neste mês.".
 - **Filtro de "Todas as pendentes" sem resultado:** "Nenhuma despesa pendente com esse filtro."

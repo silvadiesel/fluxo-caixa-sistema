@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Pendentes } from "@/lib/types/resumo.types";
 import { moedaInteira, plural } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
 
 type Props = {
     aReceber: Pendentes | undefined;
@@ -27,7 +27,7 @@ function Cartao({ rotulo, valor, carregando, children }: { rotulo: string; valor
                 className="mt-1 mb-0.5 font-titulo font-extrabold tracking-[-0.02em] whitespace-nowrap tabular-nums"
                 style={{ fontSize: `min(19px, calc(100cqi / ${valor.length * 0.6}))` }}
             >
-                {carregando ? <LoadingDots /> : valor}
+                {carregando ? <Esqueleto /> : valor}
             </p>
             <p className="text-xs font-semibold text-muted-foreground">{children}</p>
         </section>

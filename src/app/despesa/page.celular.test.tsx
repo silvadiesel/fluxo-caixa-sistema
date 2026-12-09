@@ -9,7 +9,7 @@ import ExpensePage from "./page";
 import { useDespesa } from "./useDespesa";
 
 vi.mock("./useDespesa");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));

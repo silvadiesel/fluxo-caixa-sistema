@@ -2,7 +2,7 @@
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ConfirmSettlementModal } from "@/components/lancamento/lista/ConfirmSettlementModal";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { GradeEsqueleto } from "./_components/GradeEsqueleto";
 import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
@@ -99,7 +99,7 @@ function AreaPrincipal({ tela }: { tela: Tela }) {
     );
   }
   if (tela.estado === "carregando") {
-    return <div className="grid min-h-60 place-items-center text-muted-foreground xl:flex-1"><LoadingDots /></div>;
+    return <GradeEsqueleto classeCelula="h-16 xl:h-auto" className="min-h-60 xl:flex-1 xl:grid-rows-[auto_repeat(5,1fr)]" />;
   }
   const { visao, referencia, hoje, selecionarDia, abrirConta, abrirLista, pedirBaixa } = tela;
   if (visao === "semana") {

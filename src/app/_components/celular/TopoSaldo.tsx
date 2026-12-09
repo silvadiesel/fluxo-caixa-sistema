@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
 import { iniciais, moeda, moedaInteira } from "@/lib/utils/resumoUtils";
 
 type Props = {
@@ -94,7 +94,7 @@ export function TopoSaldo({
                     className="mt-1 mb-1.5 font-titulo leading-none font-extrabold tracking-[-0.035em] whitespace-nowrap tabular-nums"
                     style={{ fontSize: `min(40px, calc(100cqi / ${valor.length * 0.6}))` }}
                 >
-                    {carregando ? <LoadingDots /> : valor}
+                    {carregando ? <Esqueleto /> : valor}
                 </p>
                 {/* Enquanto carrega, a linha da comparação guarda o lugar, para o topo não crescer depois. */}
                 {carregando && <p aria-hidden className="invisible text-[13px] font-bold">.</p>}

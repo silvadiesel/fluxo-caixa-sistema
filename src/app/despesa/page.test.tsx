@@ -10,7 +10,7 @@ import { useDespesa } from "./useDespesa";
 import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useDespesa");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true) }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true), useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));

@@ -11,7 +11,7 @@ import { MobileEntryList } from "@/components/lancamento/lista/celular/MobileEnt
 import { MobileStatusFilter } from "@/components/lancamento/lista/celular/MobileStatusFilter";
 import { MobileHeader } from "@/components/lancamento/lista/celular/MobileHeader";
 import { MobileTotalCard } from "@/components/lancamento/lista/celular/MobileTotalCard";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 import { cn } from "@/lib/utils";
 import {
     despesasCelular, detalhesDespesaCelular, filtrosDasDespesasCelular,
@@ -55,8 +55,8 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
                     )}
                     {tela.erro && <p role="status" className={mensagemLista}>{listaDespesas.textoErro}</p>}
                     {celular.mostrarCarregando && (
-                        <div className={temItens ? "text-center text-sm text-muted-foreground" : cn(mensagemLista, "flex flex-1 items-start justify-center")}>
-                            <LoadingDots />
+                        <div className={temItens ? "px-1 text-muted-foreground" : cn(mensagemLista, "flex flex-1 items-start")}>
+                            <EsqueletoLinhas linhas={temItens ? 1 : 5} className="w-full" />
                         </div>
                     )}
                     {celular.mostrarVazio && (

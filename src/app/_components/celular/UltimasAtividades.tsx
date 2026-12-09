@@ -3,7 +3,7 @@ import type { ItemResumo } from "@/lib/types/resumo.types";
 import { dinheiroDoItem, rotuloQuando } from "@/lib/utils/resumoUtils";
 import { IconeTipo } from "./IconeTipo";
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 
 type Props = {
     itens: ItemResumo[] | undefined;
@@ -45,7 +45,7 @@ export function UltimasAtividades({ itens, hoje, erro, carregando }: Props) {
             {erro ? (
                 <p className="py-2.5 text-[13.5px] font-semibold text-muted-foreground">Não foi possível carregar</p>
             ) : carregando ? (
-                <LoadingDots />
+                <EsqueletoLinhas linhas={4} />
             ) : itens && itens.length === 0 ? (
                 <p className="py-2.5 text-[13.5px] font-semibold text-muted-foreground">Nenhum lançamento ainda.</p>
             ) : (

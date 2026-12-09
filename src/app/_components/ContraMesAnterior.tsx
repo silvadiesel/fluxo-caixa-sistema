@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
 
 type Props = {
     mesAnteriorNome: string;
@@ -77,7 +77,7 @@ export function ContraMesAnterior({
                         <div key={l.nome} className="flex items-center justify-between gap-2 py-1.25 text-[13px] font-bold">
                             <dt>{l.nome}</dt>
                             <dd>
-                                {carregando ? <LoadingDots /> : <Selo texto={l.texto} tom={l.tom} />}
+                                {carregando ? <Esqueleto className="h-5.5 w-14 rounded-full" /> : <Selo texto={l.texto} tom={l.tom} />}
                             </dd>
                         </div>
                     ))}

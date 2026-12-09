@@ -27,10 +27,11 @@ async function enviar(url: string, metodo: string, corpo?: unknown) {
 }
 
 export function useCategoriasConfig(natureza: Natureza) {
-    const { user } = useAuth();
+    const { user, isLoading } = useAuth();
     const { categorias, carregando, error, refetch } = useCategorias({
         natureza,
-        usuarioId: user?.id,
+        // Sem sessão confirmada o pedido daria 401.
+        usuarioId: isLoading ? undefined : user?.id,
         incluirInativas: true,
         incluirUso: true,
     });

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
 
 type Props = {
     rotulo: string;
@@ -21,7 +21,7 @@ export function BlocoTotal({ rotulo, valor, texto, carregando }: Props) {
                 {rotulo}
             </h2>
             <p className="mt-2 mb-0.5 font-titulo text-2xl font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums">
-                {carregando ? <LoadingDots /> : valor}
+                {carregando ? <Esqueleto /> : valor}
             </p>
             <p className="text-[12.5px] font-semibold opacity-68">{texto}</p>
         </section>

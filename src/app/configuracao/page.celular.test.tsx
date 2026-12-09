@@ -25,7 +25,7 @@ vi.mock("./useCategoriasConfig", () => ({
 }));
 vi.mock("./useSenha", () => ({ useSenha: () => h.senha }));
 vi.mock("./useConfiguracao", () => ({ useConfiguracao: () => h.configuracao }));
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({
         isAuthenticated: true,

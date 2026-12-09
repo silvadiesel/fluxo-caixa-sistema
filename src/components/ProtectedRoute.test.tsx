@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProtectedRoute } from "./ProtectedRoute";
 
@@ -15,11 +16,26 @@ beforeEach(() => {
 });
 
 describe("ProtectedRoute", () => {
-    it("should show the loading dots while the session loads", () => {
+    it("should show the screen, with its own loading state, while the session loads", () => {
         render(<ProtectedRoute><p>Tela</p></ProtectedRoute>);
 
-        expect(screen.getByRole("status")).toHaveTextContent("Carregando");
+        expect(screen.getByText("Tela")).toBeInTheDocument();
+        expect(push).not.toHaveBeenCalled();
+    });
+
+    it("should leave the screen out of the server HTML, which would carry the build date and the phone layout", () => {
+        sessao.isLoading = false;
+        sessao.isAuthenticated = true;
+
+        expect(renderToString(<ProtectedRoute><p>Tela</p></ProtectedRoute>)).not.toContain("Tela");
+    });
+
+    it("should hide the screen and go to the login without a session", () => {
+        sessao.isLoading = false;
+        render(<ProtectedRoute><p>Tela</p></ProtectedRoute>);
+
         expect(screen.queryByText("Tela")).toBeNull();
+        expect(push).toHaveBeenCalledWith("/login");
     });
 
     it("should show the screen once logged in", () => {
