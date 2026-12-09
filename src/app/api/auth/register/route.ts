@@ -4,6 +4,7 @@ import { user } from "@/db/schema/user";
 import { sql } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
+import { ipDe, tentar } from "@/lib/auth/limite";
 
 export async function POST(request: NextRequest) {
     try {
@@ -19,12 +20,16 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        if (String(senha).length < 6) {
+        if (String(senha).length < 8) {
             return NextResponse.json(
-                { error: "A senha deve ter pelo menos 6 caracteres" },
+                { error: "A senha deve ter pelo menos 8 caracteres" },
                 { status: 400 }
             );
         }
+
+        // Toda tentativa conta, inclusive a que cria a conta: segura criação em massa e teste de quais emails existem.
+        const bloqueado = await tentar([{ chave: `cadastro:ip:${ipDe(request)}`, limite: 5 }]);
+        if (bloqueado) return bloqueado;
 
         const existingUser = await db.select().from(user).where(sql`lower(${user.email}) = ${email}`).limit(1);
 
@@ -41,7 +46,7 @@ export async function POST(request: NextRequest) {
             })
             .returning();
 
-        await createSession(newUser[0].id, newUser[0].senha);
+        await createSession(newUser[0].id);
 
         return NextResponse.json(
             {

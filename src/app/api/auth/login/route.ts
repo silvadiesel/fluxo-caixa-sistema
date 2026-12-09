@@ -1,9 +1,14 @@
+import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db/connection";
 import { user } from "@/db/schema/user";
 import { eq, sql } from "drizzle-orm";
 import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
+import { hashDoEmail, ipDe, limparFalhas, tentar } from "@/lib/auth/limite";
+
+// Email que não existe também passa pelo scrypt: pelo tempo de resposta não dá para saber quem tem conta.
+const hashFicticio = hashPassword(randomBytes(16).toString("hex"));
 
 export async function POST(request: NextRequest) {
     try {
@@ -16,32 +21,32 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Email e senha são obrigatórios" }, { status: 400 });
         }
 
-        const existingUser = await db.select().from(user).where(sql`lower(${user.email}) = ${email}`).limit(1);
+        // Toda tentativa conta; o acerto zera a do email. A do IP segue contando os acertos (30 em 15 min sobra para uso normal).
+        const porEmail = { chave: `login:email:${hashDoEmail(email)}`, limite: 5 };
+        const porIp = { chave: `login:ip:${ipDe(request)}`, limite: 30 };
+        const bloqueado = await tentar([porEmail, porIp]);
+        if (bloqueado) return bloqueado;
 
-        if (existingUser.length === 0) {
+        const [userData] = await db.select().from(user).where(sql`lower(${user.email}) = ${email}`).limit(1);
+        const senhaCorreta = await verifyPassword(senha, userData?.senha ?? (await hashFicticio));
+        // Hash SHA-256 antigo confere rápido; o scrypt descartável iguala o tempo ao das outras contas.
+        if (userData && needsRehash(userData.senha)) await verifyPassword(senha, await hashFicticio);
+
+        if (!userData || !senhaCorreta) {
             return NextResponse.json({ error: "Email ou senha incorretos" }, { status: 401 });
         }
-
-        const userData = existingUser[0];
-
-        const senhaCorreta = await verifyPassword(senha, userData.senha);
-
-        if (!senhaCorreta) {
-            return NextResponse.json({ error: "Email ou senha incorretos" }, { status: 401 });
-        }
+        await limparFalhas(porEmail.chave);
 
         // Migração transparente: senha ainda no formato SHA-256 antigo é regravada
         // com scrypt + salt agora que sabemos que ela confere.
-        let senhaGravada = userData.senha;
         if (needsRehash(userData.senha)) {
-            senhaGravada = await hashPassword(senha);
             await db
                 .update(user)
-                .set({ senha: senhaGravada })
+                .set({ senha: await hashPassword(senha) })
                 .where(eq(user.id, userData.id));
         }
 
-        await createSession(userData.id, senhaGravada);
+        await createSession(userData.id);
 
         return NextResponse.json(
             {

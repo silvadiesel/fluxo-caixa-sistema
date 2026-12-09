@@ -22,7 +22,7 @@ describe("SecaoSeguranca", () => {
     });
 
     it("should not flag fields without error", () => {
-        renderizar({ erros: { novaSenha: "Use pelo menos 6 caracteres" } });
+        renderizar({ erros: { novaSenha: "Use pelo menos 8 caracteres" } });
 
         expect(screen.getByLabelText("Senha atual")).toBeValid();
         expect(screen.getByLabelText("Confirmar nova senha")).toBeValid();

@@ -1,7 +1,8 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
+import { and, eq, gt, lt, or } from "drizzle-orm";
 import { db } from "@/db/connection";
+import { sessao } from "@/db/schema/sessao";
 import { user } from "@/db/schema/user";
 
 const COOKIE_NAME = "fc_session";
@@ -11,59 +12,23 @@ interface SessionUser {
     userId: number;
 }
 
-interface SessionPayload {
-    uid: number;
-    exp: number;
-    /** Marca da senha gravada quando o cookie foi emitido: trocar a senha invalida os cookies antigos. */
-    sv: string;
-}
+const hashDoToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-function getSecret(): string {
-    const secret = process.env.SESSION_SECRET;
-    if (!secret || secret.length < 32) {
-        throw new Error(
-            "SESSION_SECRET ausente ou muito curto (mínimo 32 caracteres). Defina no .env e no ambiente de produção."
-        );
-    }
-    return secret;
-}
-
-function sign(value: string): string {
-    return createHmac("sha256", getSecret()).update(value).digest("base64url");
-}
-
-function encode(payload: SessionPayload): string {
-    const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-    return `${body}.${sign(body)}`;
-}
-
-function decode(token: string): SessionPayload | null {
-    const [body, signature] = token.split(".");
-    if (!body || !signature) return null;
-
-    const expected = Buffer.from(sign(body));
-    const received = Buffer.from(signature);
-    if (expected.length !== received.length) return null;
-    if (!timingSafeEqual(expected, received)) return null;
-
-    try {
-        const payload = JSON.parse(Buffer.from(body, "base64url").toString()) as SessionPayload;
-        if (typeof payload.uid !== "number" || typeof payload.exp !== "number" || typeof payload.sv !== "string") return null;
-        if (payload.exp < Date.now()) return null;
-        return payload;
-    } catch {
-        return null;
-    }
-}
-
-function marcaDaSenha(senhaHash: string): string {
-    return sign(`senha:${senhaHash}`).slice(0, 16);
-}
-
-/** Emite o cookie de sessão assinado para o usuário, preso ao hash de senha gravado agora. */
-export async function createSession(userId: number, senhaHash: string): Promise<void> {
-    const token = encode({ uid: userId, exp: Date.now() + MAX_AGE_SECONDS * 1000, sv: marcaDaSenha(senhaHash) });
+/** Abre uma sessão neste aparelho: grava o hash do token no banco e o token no cookie. */
+export async function createSession(userId: number): Promise<void> {
+    const token = randomBytes(32).toString("base64url");
+    const agora = Date.now();
     const store = await cookies();
+    const anterior = store.get(COOKIE_NAME)?.value;
+
+    // Sai junto a sessão que este aparelho tinha antes (login por cima de outro login) e as vencidas do usuário.
+    await db.delete(sessao).where(
+        or(
+            and(eq(sessao.usuarioId, userId), lt(sessao.expiraEm, agora)),
+            anterior ? eq(sessao.id, hashDoToken(anterior)) : undefined,
+        ),
+    );
+    await db.insert(sessao).values({ id: hashDoToken(token), usuarioId: userId, expiraEm: agora + MAX_AGE_SECONDS * 1000 });
 
     store.set(COOKIE_NAME, token, {
         httpOnly: true,
@@ -74,9 +39,13 @@ export async function createSession(userId: number, senhaHash: string): Promise<
     });
 }
 
+/** Encerra só a sessão deste aparelho: o token deixa de valer mesmo se alguém tiver copiado o cookie. */
 export async function destroySession(): Promise<void> {
     const store = await cookies();
+    const token = store.get(COOKIE_NAME)?.value;
+    // O cookie sai antes: se o banco falhar, este navegador já não volta logado.
     store.delete(COOKIE_NAME);
+    if (token) await db.delete(sessao).where(eq(sessao.id, hashDoToken(token)));
 }
 
 /**
@@ -88,14 +57,12 @@ export async function getSession(): Promise<SessionUser | null> {
     const token = store.get(COOKIE_NAME)?.value;
     if (!token) return null;
 
-    const payload = decode(token);
-    if (!payload) return null;
+    const [atual] = await db
+        .select({ userId: sessao.usuarioId })
+        .from(sessao)
+        .innerJoin(user, eq(user.id, sessao.usuarioId))
+        .where(and(eq(sessao.id, hashDoToken(token)), gt(sessao.expiraEm, Date.now())))
+        .limit(1);
 
-    const [atual] = await db.select({ senha: user.senha }).from(user).where(eq(user.id, payload.uid)).limit(1);
-    if (!atual) return null;
-    const recebida = Buffer.from(payload.sv);
-    const esperada = Buffer.from(marcaDaSenha(atual.senha));
-    if (recebida.length !== esperada.length || !timingSafeEqual(recebida, esperada)) return null;
-
-    return { userId: payload.uid };
+    return atual ?? null;
 }

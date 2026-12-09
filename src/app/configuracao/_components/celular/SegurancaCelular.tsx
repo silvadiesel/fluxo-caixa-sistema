@@ -41,7 +41,7 @@ export function SegurancaCelular({ valores, erros, enviando, onMudar, onEnviar }
                     </div>
                 );
             })}
-            <p className="mx-0.5 mt-0.5 mb-3.5 text-[12.5px] font-semibold text-muted-foreground">A nova senha deve ter pelo menos 6 caracteres.</p>
+            <p className="mx-0.5 mt-0.5 mb-3.5 text-[12.5px] font-semibold text-muted-foreground">A nova senha deve ter pelo menos 8 caracteres.</p>
             <button type="submit" disabled={enviando}
                 className={cn(botaoFolhaCls, "block w-full bg-primary text-primary-foreground disabled:cursor-default disabled:opacity-50")}>
                 Alterar senha

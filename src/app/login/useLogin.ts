@@ -23,7 +23,7 @@ function validar(modo: ModoLogin, v: Valores): Erros {
     for (const campo of OBRIGATORIOS[modo]) if (!v[campo]) erros[campo] = "Preencha este campo";
     if (v.email && !(modo === "criar" ? EMAIL_VALIDO : EMAIL_COM_ARROBA).test(v.email)) erros.email = "Informe um email válido.";
     if (modo === "criar") {
-        if (v.senha && v.senha.length < 6) erros.senha = "A senha deve ter pelo menos 6 caracteres.";
+        if (v.senha && v.senha.length < 8) erros.senha = "A senha deve ter pelo menos 8 caracteres.";
         if (v.senha && v.confirmarSenha && v.senha !== v.confirmarSenha) {
             erros.confirmarSenha = "As senhas não são iguais.";
         }
@@ -102,7 +102,8 @@ export function useLogin() {
                 }
                 return;
             }
-            if (entrando && resposta.status === 401) setErros({ senha: "Email ou senha incorretos." });
+            if (resposta.status === 429) avisoFalha.current = muitasTentativas(await resposta.json().catch(() => null));
+            else if (entrando && resposta.status === 401) setErros({ senha: "Email ou senha incorretos." });
             else if (!entrando && resposta.status === 409) setErros({ email: "Já existe uma conta com esse email." });
             else avisoFalha.current = falhar(entrando);
         } catch {
@@ -126,6 +127,10 @@ export function useLogin() {
         enviando,
         enviar,
     };
+}
+
+function muitasTentativas(corpo: { error?: string } | null) {
+    return avisoErro("Muitas tentativas", { descricao: corpo?.error ?? "Tente de novo em alguns minutos." });
 }
 
 function falhar(entrando: boolean) {

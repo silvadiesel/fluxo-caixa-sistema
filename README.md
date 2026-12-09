@@ -34,7 +34,7 @@ Cadastre receitas e despesas, acompanhe o caixa no calendário, gere o DRE do pe
 | 🎯 | **Indicadores** | Margem bruta, margem operacional e margem líquida calculadas no servidor |
 | 📄 | **Exportar PDF** | Relatório do período gerado com `@react-pdf/renderer` |
 | 🏷️ | **Categorias** | Cadastro próprio por usuário, mapeadas para grupos/subgrupos do DRE |
-| 🔐 | **Autenticação** | Login e cadastro com senha em scrypt + salt, sessão em cookie assinado e rotas protegidas por `ProtectedRoute` |
+| 🔐 | **Autenticação** | Login e cadastro com senha em scrypt + salt, sessão por aparelho guardada no banco (o "Sair" revoga na hora), limite de tentativas no login e rotas protegidas por `ProtectedRoute` |
 | 📱 | **PWA + responsivo** | Instalável no celular, com menu mobile dedicado |
 
 ---
@@ -106,7 +106,6 @@ O `.env` local aponta sempre para a database de **desenvolvimento** (com `-dev` 
 ```env
 TURSO_DATABASE_URL=libsql://sua-database-dev-sua-org.turso.io
 TURSO_AUTH_TOKEN=seu_token_aqui
-SESSION_SECRET=um_texto_aleatorio_de_32_ou_mais_caracteres
 ```
 
 ### 4️⃣ Criar as tabelas

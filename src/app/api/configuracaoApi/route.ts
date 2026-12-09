@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db/connection";
+import { sessao } from "@/db/schema/sessao";
 import { user } from "@/db/schema/user";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/guard";
 import { createSession } from "@/lib/auth/session";
+import { limparFalhas, tentar } from "@/lib/auth/limite";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 export async function PUT(request: NextRequest) {
@@ -32,12 +34,16 @@ export async function PUT(request: NextRequest) {
             );
         }
 
-        if (novaSenha.length < 6) {
+        if (novaSenha.length < 8) {
             return NextResponse.json(
-                { error: "A nova senha deve ter pelo menos 6 caracteres" },
+                { error: "A nova senha deve ter pelo menos 8 caracteres" },
                 { status: 400 }
             );
         }
+
+        const porUsuario = { chave: `senha:usuario:${userId}`, limite: 5 };
+        const bloqueado = await tentar([porUsuario]);
+        if (bloqueado) return bloqueado;
 
         const existingUser = await db.select().from(user).where(eq(user.id, userId)).limit(1);
 
@@ -50,6 +56,7 @@ export async function PUT(request: NextRequest) {
         if (!(await verifyPassword(senhaAtual, userData.senha))) {
             return NextResponse.json({ error: "Senha atual incorreta" }, { status: 401 });
         }
+        await limparFalhas(porUsuario.chave);
 
         if (await verifyPassword(novaSenha, userData.senha)) {
             return NextResponse.json(
@@ -58,13 +65,12 @@ export async function PUT(request: NextRequest) {
             );
         }
 
-        const senhaGravada = await hashPassword(novaSenha);
-        await db
-            .update(user)
-            .set({ senha: senhaGravada })
-            .where(eq(user.id, userId));
-        // Os cookies emitidos com a senha antiga deixam de valer; este aparelho recebe um novo.
-        await createSession(userId, senhaGravada);
+        // Senha nova e fim das sessões abertas com a antiga na mesma transação; este aparelho recebe uma sessão nova.
+        await db.batch([
+            db.update(user).set({ senha: await hashPassword(novaSenha) }).where(eq(user.id, userId)),
+            db.delete(sessao).where(eq(sessao.usuarioId, userId)),
+        ]);
+        await createSession(userId);
 
         return NextResponse.json({ message: "Senha alterada com sucesso" }, { status: 200 });
     } catch (error) {

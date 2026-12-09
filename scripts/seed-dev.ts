@@ -4,6 +4,8 @@ import { drizzle } from "drizzle-orm/libsql/node";
 import { categorias } from "@/db/schema/categorias";
 import { despesa } from "@/db/schema/despesa";
 import { receita } from "@/db/schema/receita";
+import { sessao } from "@/db/schema/sessao";
+import { tentativaAcesso } from "@/db/schema/tentativaAcesso";
 import { user } from "@/db/schema/user";
 import { hashPassword } from "@/lib/auth/password";
 import type { DreGrupo, DreSubgrupo } from "@/lib/types/dre.types";
@@ -239,6 +241,8 @@ async function main() {
   await db.delete(receita);
   await db.delete(despesa);
   await db.delete(categorias);
+  await db.delete(sessao);
+  await db.delete(tentativaAcesso);
   await db.delete(user);
 
   const senha = await hashPassword("dev12345");
