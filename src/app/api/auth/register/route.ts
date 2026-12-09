@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
         const bloqueado = await tentar([{ chave: `cadastro:ip:${ipDe(request)}`, limite: 5 }]);
         if (bloqueado) return bloqueado;
 
-        const existingUser = await db.select().from(user).where(sql`lower(${user.email}) = ${email}`).limit(1);
+        const existingUser = await db.select().from(user).where(sql`lower(trim(${user.email})) = ${email}`).limit(1);
 
         if (existingUser.length > 0) {
             return NextResponse.json({ error: "Email já está em uso" }, { status: 409 });

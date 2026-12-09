@@ -27,7 +27,8 @@ export async function POST(request: NextRequest) {
         const bloqueado = await tentar([porEmail, porIp]);
         if (bloqueado) return bloqueado;
 
-        const [userData] = await db.select().from(user).where(sql`lower(${user.email}) = ${email}`).limit(1);
+        // trim também no banco: contas antigas podem ter sido gravadas com espaço nas pontas.
+        const [userData] = await db.select().from(user).where(sql`lower(trim(${user.email})) = ${email}`).limit(1);
         const senhaCorreta = await verifyPassword(senha, userData?.senha ?? (await hashFicticio));
         // Hash SHA-256 antigo confere rápido; o scrypt descartável iguala o tempo ao das outras contas.
         if (userData && needsRehash(userData.senha)) await verifyPassword(senha, await hashFicticio);
