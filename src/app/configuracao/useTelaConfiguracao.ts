@@ -48,7 +48,7 @@ export function useTelaConfiguracao() {
 
     async function salvarEdicao(natureza: Natureza, c: Categoria) {
         if (!edicao) return;
-        // Nome igual: fecha sem PATCH (a API normalizaria "ICMS" para "Icms" e propagaria).
+        // Nome igual: fecha sem PATCH, que propagaria o nome a todos os lançamentos à toa.
         if (edicao.nome.trim() === c.nome) return setEdicao(null);
         const { ok, erroNome } = await categorias[natureza].renomear(c, edicao.nome);
         // Só mexe na edição se ela ainda é desta categoria (dá para abrir outra enquanto salva).

@@ -8,7 +8,7 @@ import { badRequest, notFound, ok, parseId, readJson } from "@/lib/https";
 import { requireUser } from "@/lib/auth/guard";
 import { updateCategoriaSchema } from "@/lib/validator/categoriaValidator";
 import type { ParteDespesa } from "@/lib/types/dre.types";
-import { normalizeCategoriaNome } from "@/lib/utils/normalizeCategoria";
+import { mesmoNomeDeCategoria, normalizeCategoriaNome } from "@/lib/utils/normalizeCategoria";
 
 export async function PATCH(
   req: NextRequest,
@@ -53,18 +53,12 @@ export async function PATCH(
       }
 
       // Verificar se já existe outra categoria com mesmo nome e natureza
-      const allCategorias = await db
-        .select()
+      const mesmaNatureza = await db
+        .select({ id: categorias.id, nome: categorias.nome })
         .from(categorias)
-        .where(
-          and(
-            eq(categorias.usuarioId, existing.usuarioId),
-            eq(categorias.natureza, existing.natureza),
-            eq(categorias.nome, nomeNormalizado)
-          )
-        );
+        .where(and(eq(categorias.usuarioId, existing.usuarioId), eq(categorias.natureza, existing.natureza)));
 
-      const duplicate = allCategorias.find((cat) => cat.id !== id);
+      const duplicate = mesmaNatureza.find((cat) => cat.id !== id && mesmoNomeDeCategoria(cat.nome, nomeNormalizado));
 
       if (duplicate) {
         return badRequest("Categoria já existe");
