@@ -12,9 +12,17 @@ import { useLancamentoAcoes } from "@/lib/hooks/lancamento/useLancamentoAcoes";
 import { usePrefetchTela } from "@/lib/hooks/usePrefetchTela";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import type { ItemResumo } from "@/lib/types/resumo.types";
+import type { ItemResumo, Pendentes } from "@/lib/types/resumo.types";
+import type { SeloInfo } from "./_components/Selo";
 import { consultaResumoInicio } from "@/lib/utils/consultas";
-import { centavos, mesesAnteriores, moeda, nomeDoMes, textoPendentes, variacaoPercentual } from "@/lib/utils/resumoUtils";
+import { centavos, mesesAnteriores, moeda, nomeDoMes, plural, variacaoPercentual } from "@/lib/utils/resumoUtils";
+
+function selosPendentes(tipo: TipoLancamento, { quantidade, emAtraso }: Pendentes): SeloInfo[] {
+    const pendentes = plural(quantidade, "pendente", "pendentes");
+    if (tipo === "receita") return [{ texto: pendentes, tom: "bom" }];
+    const vencidas: SeloInfo[] = emAtraso > 0 ? [{ texto: plural(emAtraso, "vencida", "vencidas"), tom: "ruim" }] : [];
+    return [{ texto: pendentes, tom: "neutro" }, ...vencidas];
+}
 
 export function useTelaInicial() {
     const { user, isLoading } = useAuth();
@@ -65,6 +73,7 @@ export function useTelaInicial() {
         nome: user?.nome || "Usuário",
         hoje,
         mesNome: nomeDoMes(mes),
+        mesRotulo: `${nomeDoMes(mes).replace(/^./, (l) => l.toUpperCase())} de ${mes.slice(0, 4)}`,
         mesAnteriorNome: nomeDoMes(mesAnterior),
         saldoMes,
         saldoPrevisto,
@@ -76,17 +85,22 @@ export function useTelaInicial() {
         totais: {
             aReceber: {
                 valor: resumo ? moeda(resumo.aReceber.valor) : "—",
-                texto: resumo ? textoPendentes("receita", resumo.aReceber) : semDados,
+                texto: semDados,
+                selos: resumo ? selosPendentes("receita", resumo.aReceber) : [],
             },
             aPagar: {
                 valor: resumo ? moeda(resumo.aPagar.valor) : "—",
-                texto: resumo ? textoPendentes("despesa", resumo.aPagar) : semDados,
+                texto: semDados,
+                selos: resumo ? selosPendentes("despesa", resumo.aPagar) : [],
             },
             saldoPrevisto: {
                 valor: resumo ? moeda(saldoPrevisto) : "—",
                 texto: erroNaTela ? semDados : "se tudo que está pendente for pago e recebido",
+                negativo: saldoPrevisto < 0,
             },
         },
+        // Proporção a receber × a pagar no cartão do saldo previsto.
+        barraPendentes: resumo ? { aReceber: resumo.aReceber.valor, aPagar: resumo.aPagar.valor } : null,
         abrirNovo: (tipo: TipoLancamento) => abrirNovo(tipo),
         abrirBusca,
         adiantar,

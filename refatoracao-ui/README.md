@@ -79,13 +79,13 @@ Lima = entra, coral = sai. Essa dupla é o código de cor do sistema inteiro.
 Layout "Balança": entradas de um lado, saídas do outro, saldo no meio.
 
 ```
-┌────────┐  Olá, {nome} · Visão geral…                       [ Buscar em tudo…  Ctrl K ]
+┌────────┐  Olá, {nome} (Dezembro de 2026)                     [ Buscar em tudo…  Ctrl K ]
 │ menu   │  ┌─ ENTRADAS DO MÊS (lima) ──┐ (SALDO DO MÊS) ┌── SAÍDAS DO MÊS (coral) ─┐
 │ Início │  │ R$ total · N receitas     │               │ R$ total · N despesas     │
 │ Receit.│  │ 3 últimas receitas        │               │ maior impacto: categoria  │
 │ Despes.│  │ [+ Nova receita]          │               │ 3 últimas despesas        │
 │ Relat. │  └───────────────────────────┘               │        [+ Nova despesa]   │
-│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ CONTRA MÊS ANTERIOR ┐      │
+│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ EM RELAÇÃO AO MÊS ANT. ┐   │
 │        │  └───────────┘└─────────┘└────────────────┘└─────────────────────┘
 │ usuário│  ┌ Próximos vencimentos (3) ───────────┐┌ Últimos 6 meses ─────┐
 └────────┘  └─────────────────────────────────────┘└──────────────────────┘
@@ -116,9 +116,11 @@ Tudo é calculado a partir do que já está no banco (`valor`, `data`, `categori
 | A receber | soma e quantidade das receitas com status `pendente` |
 | A pagar | soma e quantidade das despesas com status `pendente`, indicando quantas estão vencidas |
 | Saldo previsto | saldo do mês + a receber − a pagar |
-| Contra o mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
+| Em relação ao mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
 | Próximos vencimentos | as 3 despesas pendentes mais próximas, vencidas primeiro |
 | Últimos 6 meses | total de entradas e de saídas por mês |
+
+Decidido em 09/12/2026 (opção F do mockup): o mês aparece num selo "Dezembro de 2026" ao lado da saudação, no lugar da frase "Visão geral do seu fluxo de caixa em…". Nos cartões A receber, A pagar e Saldo previsto o valor fica maior, as contagens viram selos ("5 pendentes" em lima, "7 pendentes" neutro, "1 vencida" em coral), o saldo previsto negativo fica em vermelho e ganha uma barra fina "a receber × a pagar". No celular, a fileira de cartões segue o mesmo padrão de selos e barra.
 
 ## Receitas
 

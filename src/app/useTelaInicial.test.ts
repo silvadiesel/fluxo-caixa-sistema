@@ -120,13 +120,30 @@ describe("useTelaInicial", () => {
     it("entrega os totais já formatados para a page", async () => {
         const { result } = renderHook(() => useTelaInicial());
 
-        expect(result.current.totais.aReceber).toEqual({ valor: "—", texto: "" });
+        expect(result.current.totais.aReceber).toEqual({ valor: "—", texto: "", selos: [] });
+        expect(result.current.barraPendentes).toBeNull();
         await waitFor(() => expect(result.current.resumo).not.toBeNull());
         expect(result.current.totais).toEqual({
-            aReceber: { valor: "R$\u00a012.400,00", texto: "5 receitas pendentes" },
-            aPagar: { valor: "R$\u00a09.870,00", texto: "7 despesas pendentes · 1 vencida" },
-            saldoPrevisto: { valor: "R$\u00a025.104,50", texto: "se tudo que está pendente for pago e recebido" },
+            aReceber: { valor: "R$\u00a012.400,00", texto: "", selos: [{ texto: "5 pendentes", tom: "bom" }] },
+            aPagar: {
+                valor: "R$\u00a09.870,00",
+                texto: "",
+                selos: [{ texto: "7 pendentes", tom: "neutro" }, { texto: "1 vencida", tom: "ruim" }],
+            },
+            saldoPrevisto: { valor: "R$\u00a025.104,50", texto: "se tudo que está pendente for pago e recebido", negativo: false },
         });
+        expect(result.current.barraPendentes).toEqual({ aReceber: 12400, aPagar: 9870 });
+        expect(result.current.mesRotulo).toBe("Dezembro de 2026");
+    });
+
+    it("marca o saldo previsto negativo e mostra só os pendentes quando nada venceu", async () => {
+        resposta = { ...resumo, aPagar: { valor: 50000, quantidade: 7, emAtraso: 0 } };
+        const { result } = renderHook(() => useTelaInicial());
+
+        await waitFor(() => expect(result.current.resumo).not.toBeNull());
+        expect(result.current.totais.saldoPrevisto.negativo).toBe(true);
+        expect(result.current.totais.saldoPrevisto.valor).toMatch(/^−R\$\u00a015\.025,50$/);
+        expect(result.current.totais.aPagar.selos).toEqual([{ texto: "7 pendentes", tom: "neutro" }]);
     });
 
     it("com erro, os totais dizem que não foi possível carregar", async () => {
@@ -135,9 +152,9 @@ describe("useTelaInicial", () => {
 
         await waitFor(() => expect(result.current.erro).toBe(true));
         expect(result.current.totais).toEqual({
-            aReceber: { valor: "—", texto: "Não foi possível carregar" },
-            aPagar: { valor: "—", texto: "Não foi possível carregar" },
-            saldoPrevisto: { valor: "—", texto: "Não foi possível carregar" },
+            aReceber: { valor: "—", texto: "Não foi possível carregar", selos: [] },
+            aPagar: { valor: "—", texto: "Não foi possível carregar", selos: [] },
+            saldoPrevisto: { valor: "—", texto: "Não foi possível carregar", negativo: false },
         });
     });
 

@@ -100,7 +100,7 @@ describe("Tela inicial", () => {
         render(<HomePage />, { wrapper: BuscaProvider });
 
         expect(await screen.findAllByRole("heading", { name: "Olá, Larissa" })).toHaveLength(2);
-        expect(screen.getByText("Visão geral do seu fluxo de caixa em dezembro")).toBeInTheDocument();
+        expect(screen.getByText("Dezembro de 2026")).toBeInTheDocument();
     });
 
     it("mostra as entradas do mês e o saldo", async () => {
@@ -123,7 +123,11 @@ describe("Tela inicial", () => {
     it("mostra as despesas pendentes e quantas venceram", async () => {
         render(<HomePage />, { wrapper: BuscaProvider });
 
-        expect(await screen.findByText("7 despesas pendentes · 1 vencida")).toBeInTheDocument();
+        // Computador e celular: os dois cartões "A pagar" mostram os mesmos selos.
+        for (const aPagar of await screen.findAllByRole("region", { name: "A pagar" })) {
+            expect(await within(aPagar).findByText("7 pendentes")).toBeInTheDocument();
+            expect(within(aPagar).getByText("1 vencida")).toBeInTheDocument();
+        }
     });
 
     it("marca a conta vencida nos próximos vencimentos", async () => {

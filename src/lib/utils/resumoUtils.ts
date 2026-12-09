@@ -1,5 +1,4 @@
-import type { TipoLancamento } from "@/lib/types/lancamento.types";
-import type { ItemResumo, Pendentes } from "@/lib/types/resumo.types";
+import type { ItemResumo } from "@/lib/types/resumo.types";
 import { formatarValor } from "@/lib/utils/lancamento";
 
 const MESES = [
@@ -93,11 +92,4 @@ export function iniciais(nome: string, quantidade: 1 | 2 = 2): string {
 
 export function plural(quantidade: number, singular: string, varios: string): string {
     return `${quantidade} ${quantidade === 1 ? singular : varios}`;
-}
-
-/** "5 receitas pendentes"; nas despesas, acrescenta quantas já venceram ("7 despesas pendentes · 1 vencida"). */
-export function textoPendentes(tipo: TipoLancamento, { quantidade, emAtraso }: Pendentes): string {
-    if (tipo === "receita") return plural(quantidade, "receita pendente", "receitas pendentes");
-    const texto = plural(quantidade, "despesa pendente", "despesas pendentes");
-    return emAtraso > 0 ? `${texto} · ${plural(emAtraso, "vencida", "vencidas")}` : texto;
 }

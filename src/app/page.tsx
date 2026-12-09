@@ -4,7 +4,9 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { CampoBusca } from "@/components/busca-global/CampoBusca";
 import { ConfirmSettlementSheet } from "@/components/lancamento/lista/celular/ConfirmSettlementSheet";
 import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
+import { Calendar } from "lucide-react";
 import { Balanca } from "./_components/Balanca";
+import { BarraPendentes } from "./_components/BarraPendentes";
 import { BlocoTotal } from "./_components/BlocoTotal";
 import { ContraMesAnterior } from "./_components/ContraMesAnterior";
 import { ProximosVencimentos } from "./_components/ProximosVencimentos";
@@ -26,8 +28,9 @@ export default function HomePage() {
                 <div className="hidden grid-cols-12 content-start gap-3.5 lg:grid">
                     <header className="col-span-12 flex items-center gap-3.5 px-1.5 pt-0.5">
                         <h1 className="font-titulo text-2xl font-extrabold tracking-[-0.02em]">Olá, {t.nome}</h1>
-                        <p className="text-[12.5px] font-semibold opacity-68">
-                            Visão geral do seu fluxo de caixa em {t.mesNome}
+                        <p className="inline-flex items-center gap-1.75 rounded-full bg-card px-3.25 py-1.75 text-[13px] font-extrabold ring-1 ring-border">
+                            <Calendar aria-hidden className="size-3.75 text-muted-foreground" />
+                            {t.mesRotulo}
                         </p>
                         <CampoBusca />
                     </header>
@@ -36,9 +39,10 @@ export default function HomePage() {
 
                     <BlocoTotal rotulo="A receber" {...totais.aReceber} carregando={t.carregando} />
                     <BlocoTotal rotulo="A pagar" {...totais.aPagar} carregando={t.carregando} />
-                    <BlocoTotal rotulo="Saldo previsto" {...totais.saldoPrevisto} carregando={t.carregando} />
+                    <BlocoTotal rotulo="Saldo previsto" {...totais.saldoPrevisto} carregando={t.carregando}>
+                        {t.barraPendentes && <BarraPendentes {...t.barraPendentes} />}
+                    </BlocoTotal>
                     <ContraMesAnterior
-                        mesAnteriorNome={t.mesAnteriorNome}
                         variacaoEntradas={t.variacaoEntradas}
                         variacaoSaidas={t.variacaoSaidas}
                         diferencaSaldo={t.diferencaSaldo}
@@ -75,6 +79,10 @@ export default function HomePage() {
                             aReceber={resumo?.aReceber}
                             aPagar={resumo?.aPagar}
                             saldoPrevisto={resumo ? t.saldoPrevisto : null}
+                            negativo={totais.saldoPrevisto.negativo}
+                            selosReceber={totais.aReceber.selos}
+                            selosPagar={totais.aPagar.selos}
+                            barra={t.barraPendentes}
                             erro={erro}
                             carregando={t.carregando}
                         />
