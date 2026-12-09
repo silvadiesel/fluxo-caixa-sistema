@@ -33,7 +33,8 @@ function RelatorioConteudo() {
     const telaLarga = useTelaLarga();
     if (!telaLarga) return <RelatorioCelular tela={tela} onExportar={tela.exportarPdf} />;
     return (
-        <main className="space-y-3.5">
+        // A main ocupa a área que rola inteira para o carregando ficar no meio do espaço abaixo do topo.
+        <main className="flex min-h-full flex-col gap-3.5">
             <RelatorioHeader periodo={tela.periodo} rotuloPersonalizado={tela.rotulos.botao}
                 podeExportar={tela.estado === "pronto" && !!tela.dados} onPeriodo={tela.escolherPeriodo}
                 onExportar={tela.exportarPdf} />

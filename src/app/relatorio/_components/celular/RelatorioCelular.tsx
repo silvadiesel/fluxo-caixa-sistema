@@ -43,7 +43,7 @@ export function RelatorioCelular({ tela, onExportar }: { tela: Tela; onExportar?
     const pronto = tela.estado === "pronto" && !!tela.dados;
 
     return (
-        <main className="mx-auto max-w-160">
+        <main className="mx-auto flex min-h-full max-w-160 flex-col">
             <header className="mb-4 flex items-center gap-2.5">
                 <h1 className="mr-auto min-w-0 font-titulo text-[26px] leading-[1.1] font-extrabold tracking-[-0.03em]">
                     Relatórios
