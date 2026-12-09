@@ -1,5 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/connection";
+import { user } from "@/db/schema/user";
 
 const COOKIE_NAME = "fc_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 dias
@@ -11,6 +14,8 @@ interface SessionUser {
 interface SessionPayload {
     uid: number;
     exp: number;
+    /** Marca da senha gravada quando o cookie foi emitido: trocar a senha invalida os cookies antigos. */
+    sv: string;
 }
 
 function getSecret(): string {
@@ -43,7 +48,7 @@ function decode(token: string): SessionPayload | null {
 
     try {
         const payload = JSON.parse(Buffer.from(body, "base64url").toString()) as SessionPayload;
-        if (typeof payload.uid !== "number" || typeof payload.exp !== "number") return null;
+        if (typeof payload.uid !== "number" || typeof payload.exp !== "number" || typeof payload.sv !== "string") return null;
         if (payload.exp < Date.now()) return null;
         return payload;
     } catch {
@@ -51,9 +56,13 @@ function decode(token: string): SessionPayload | null {
     }
 }
 
-/** Emite o cookie de sessão assinado para o usuário informado. */
-export async function createSession(userId: number): Promise<void> {
-    const token = encode({ uid: userId, exp: Date.now() + MAX_AGE_SECONDS * 1000 });
+function marcaDaSenha(senhaHash: string): string {
+    return sign(`senha:${senhaHash}`).slice(0, 16);
+}
+
+/** Emite o cookie de sessão assinado para o usuário, preso ao hash de senha gravado agora. */
+export async function createSession(userId: number, senhaHash: string): Promise<void> {
+    const token = encode({ uid: userId, exp: Date.now() + MAX_AGE_SECONDS * 1000, sv: marcaDaSenha(senhaHash) });
     const store = await cookies();
 
     store.set(COOKIE_NAME, token, {
@@ -81,6 +90,12 @@ export async function getSession(): Promise<SessionUser | null> {
 
     const payload = decode(token);
     if (!payload) return null;
+
+    const [atual] = await db.select({ senha: user.senha }).from(user).where(eq(user.id, payload.uid)).limit(1);
+    if (!atual) return null;
+    const recebida = Buffer.from(payload.sv);
+    const esperada = Buffer.from(marcaDaSenha(atual.senha));
+    if (recebida.length !== esperada.length || !timingSafeEqual(recebida, esperada)) return null;
 
     return { userId: payload.uid };
 }

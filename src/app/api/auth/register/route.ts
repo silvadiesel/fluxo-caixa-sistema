@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db/connection";
 import { user } from "@/db/schema/user";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 
 export async function POST(request: NextRequest) {
     try {
-        const { nome, email, senha } = await request.json();
+        const corpo = await request.json().catch(() => null);
+        const nome = typeof corpo?.nome === "string" ? corpo.nome.trim() : "";
+        const email = typeof corpo?.email === "string" ? corpo.email.trim().toLowerCase() : "";
+        const senha = typeof corpo?.senha === "string" ? corpo.senha : "";
 
         if (!nome || !email || !senha) {
             return NextResponse.json(
@@ -23,7 +26,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const existingUser = await db.select().from(user).where(eq(user.email, email)).limit(1);
+        const existingUser = await db.select().from(user).where(sql`lower(${user.email}) = ${email}`).limit(1);
 
         if (existingUser.length > 0) {
             return NextResponse.json({ error: "Email já está em uso" }, { status: 409 });
@@ -38,7 +41,7 @@ export async function POST(request: NextRequest) {
             })
             .returning();
 
-        await createSession(newUser[0].id);
+        await createSession(newUser[0].id, newUser[0].senha);
 
         return NextResponse.json(
             {

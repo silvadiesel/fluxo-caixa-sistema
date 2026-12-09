@@ -3,6 +3,7 @@ import { db } from "@/db/connection";
 import { user } from "@/db/schema/user";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/guard";
+import { createSession } from "@/lib/auth/session";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 export async function PUT(request: NextRequest) {
@@ -11,7 +12,11 @@ export async function PUT(request: NextRequest) {
         const { userId, error: authError } = await requireUser();
         if (authError) return authError;
 
-        const { senhaAtual, novaSenha, confirmarSenha } = await request.json();
+        const corpo = await request.json().catch(() => null);
+        const texto = (v: unknown) => (typeof v === "string" ? v : "");
+        const senhaAtual = texto(corpo?.senhaAtual);
+        const novaSenha = texto(corpo?.novaSenha);
+        const confirmarSenha = texto(corpo?.confirmarSenha);
 
         if (!senhaAtual || !novaSenha || !confirmarSenha) {
             return NextResponse.json(
@@ -53,10 +58,13 @@ export async function PUT(request: NextRequest) {
             );
         }
 
+        const senhaGravada = await hashPassword(novaSenha);
         await db
             .update(user)
-            .set({ senha: await hashPassword(novaSenha) })
+            .set({ senha: senhaGravada })
             .where(eq(user.id, userId));
+        // Os cookies emitidos com a senha antiga deixam de valer; este aparelho recebe um novo.
+        await createSession(userId, senhaGravada);
 
         return NextResponse.json({ message: "Senha alterada com sucesso" }, { status: 200 });
     } catch (error) {
