@@ -34,7 +34,7 @@ Cadastre receitas e despesas, acompanhe o caixa no calendário, gere o DRE do pe
 | 🎯 | **Indicadores** | Margem bruta, margem operacional e margem líquida calculadas no servidor |
 | 📄 | **Exportar PDF** | Relatório do período gerado com `@react-pdf/renderer` |
 | 🏷️ | **Categorias** | Cadastro próprio por usuário, mapeadas para grupos/subgrupos do DRE |
-| 🔐 | **Autenticação** | Login e cadastro com senha em SHA-256, rotas protegidas por `ProtectedRoute` |
+| 🔐 | **Autenticação** | Login e cadastro com senha em scrypt + salt, sessão em cookie assinado e rotas protegidas por `ProtectedRoute` |
 | 📱 | **PWA + responsivo** | Instalável no celular, com menu mobile dedicado |
 
 ---
