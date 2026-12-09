@@ -31,6 +31,12 @@ const nada: ResultadoBusca = {
 };
 
 const respostas: Record<string, ResultadoBusca> = {
+    // A contagem da API ignora canceladas; os itens ainda as mostram.
+    seguro: {
+        despesas: { itens: [item({ id: 9, descricao: "Seguro do caminhão", status: "cancelado" })], total: 0 },
+        receitas: { itens: [], total: 0 },
+        ultimos: [],
+    },
     "": { ...nada, ultimos: [item({ id: 9, descricao: "Energia elétrica" })] },
     internet: { ...nada, despesas: { itens: [item({ id: 1, descricao: "Internet", valor: 189.9 })], total: 1 } },
     pecas: {
@@ -190,6 +196,13 @@ describe("BuscaDialog", () => {
         await user.type(campo(), "bosch");
         await user.click(await screen.findByRole("option", { name: /Ver todas as despesas com “bosch”/ }));
         expect(mocks.push).toHaveBeenCalledWith(`/despesa?mes=todos&ano=${new Date().getFullYear()}&texto=bosch`);
+    });
+
+    it("should list the entries and Ver todas when every match is cancelled", async () => {
+        const user = await abrirBusca();
+        await user.type(campo(), "seguro");
+        expect(await screen.findByRole("option", { name: /Seguro do caminhão/ })).toBeInTheDocument();
+        expect(screen.getByRole("option", { name: /Ver todas as despesas com “seguro”/ })).toBeInTheDocument();
     });
 
     it("should open the new income form from Nova receita", async () => {

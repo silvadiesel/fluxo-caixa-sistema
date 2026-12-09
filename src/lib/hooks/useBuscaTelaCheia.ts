@@ -47,7 +47,7 @@ export function useBuscaTelaCheia(fechar: () => void) {
         const itens = achados.itens.map((item) => opcaoDoItem(item, { grupo: "achado", anoAtual, carregando, ir }));
         return {
             titulo: tituloDoTipo(tipo, achados.total),
-            opcoes: achados.total > 0 ? [...itens, { ...opcaoVerTodas(tipo, limpo, anoAtual, ir), tipo }] : [],
+            opcoes: achados.itens.length > 0 ? [...itens, { ...opcaoVerTodas(tipo, limpo, anoAtual, ir), tipo }] : [],
         };
     };
 
