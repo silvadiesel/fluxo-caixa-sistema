@@ -30,7 +30,7 @@ export function MobileIncome({ tela }: { tela: Tela }) {
         <main className="mx-auto max-w-160 space-y-3">
             <MobileHeader ativo="receita" hrefs={tela.hrefsTipos} periodo={tela.periodo}
                 filtrosAtivos={celular.filtrosAtivos} onBuscar={celular.buscar}
-                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} />
+                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} adiantar={tela.adiantar} />
             <MobileTotalCard ref={celular.refTotal} titulo={celular.umMes ? receitasCelular.tituloMes : receitasCelular.tituloPeriodo}
                 dados={resumo?.periodo} erro={tela.erro} rotulos={receitasCelular.rotulosTotal} classesBarra={receitasCelular.classesBarra} />
             <MobileStatusFilter status={tela.filtroStatus} {...filtrosDasReceitasCelular(resumo?.contagem)} categoria={tela.filtroCategoria}

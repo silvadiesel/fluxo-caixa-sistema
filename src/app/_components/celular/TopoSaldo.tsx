@@ -14,6 +14,8 @@ type Props = {
     erro: boolean;
     carregando: boolean;
     onAbrirBusca?: () => void;
+    /** Props que adiantam os dados de Configurações no toque ou no foco das iniciais. */
+    adiantar?(href: string): object;
 };
 
 function comparacao(diferenca: number | null, mesAnterior: string) {
@@ -34,6 +36,7 @@ export function TopoSaldo({
     erro,
     carregando,
     onAbrirBusca,
+    adiantar,
 }: Props) {
     const negativo = saldoMes !== null && saldoMes < 0;
     const valor = saldoMes === null ? "—" : moeda(saldoMes);
@@ -51,6 +54,7 @@ export function TopoSaldo({
                 <div className="mb-4.5 flex items-center gap-2.5">
                     <Link
                         href="/configuracao"
+                        {...adiantar?.("/configuracao")}
                         aria-label="Configurações"
                         className="grid size-10.5 shrink-0 place-items-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >

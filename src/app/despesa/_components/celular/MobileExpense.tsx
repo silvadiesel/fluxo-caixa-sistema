@@ -33,7 +33,7 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
         <main className="mx-auto max-w-160 space-y-3">
             <MobileHeader ativo="despesa" hrefs={tela.hrefsTipos} periodo={tela.periodo}
                 filtrosAtivos={celular.filtrosAtivos} onBuscar={celular.buscar}
-                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} />
+                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} adiantar={tela.adiantar} />
             <MobileTotalCard ref={celular.refTotal} titulo={celular.umMes ? despesasCelular.tituloMes : despesasCelular.tituloPeriodo}
                 dados={resumo?.periodo} erro={tela.erro} rotulos={despesasCelular.rotulosTotal} classesBarra={despesasCelular.classesBarra}>
                 {maiorImpactoDespesa(resumo?.porCategoria[0])}

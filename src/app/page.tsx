@@ -60,6 +60,7 @@ export default function HomePage() {
                         erro={erro}
                         carregando={t.carregando}
                         onAbrirBusca={t.abrirBusca}
+                        adiantar={t.adiantar}
                     />
                     <div className="mx-auto flex max-w-160 flex-col gap-3">
                         <EntrouSaiu
