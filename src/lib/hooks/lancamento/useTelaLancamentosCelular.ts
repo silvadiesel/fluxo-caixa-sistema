@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAlturaEstavel } from "@/lib/hooks/useAlturaEstavel";
 import { useBusca } from "@/lib/hooks/useBusca";
+import { useTelaTablet } from "@/lib/hooks/useTelaLarga";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemLista } from "@/lib/types/lancamentoLista.types";
 import type { LinhaLancamento } from "@/lib/utils/listaLancamentos";
@@ -13,7 +14,7 @@ type Tela = Pick<ReturnType<typeof useTelaLancamentos>,
     & Parameters<typeof useFiltrosCelular>[0];
 
 type FolhaAberta =
-    | { tipo: "periodo" | "filtros" }
+    | { tipo: "periodo" | "filtros" | "dicas" }
     | { tipo: "conta"; linha: LinhaLancamento }
     | { tipo: "baixa" | "exclusao"; item: ItemLista }
     | null;
@@ -26,6 +27,7 @@ export function useTelaLancamentosCelular(tela: Tela, tipo: TipoLancamento) {
     const fecharFolha = (tipo: "baixa" | "exclusao", item: ItemLista) => () =>
         setFolha((atual) => atual?.tipo === tipo && atual.item.id === item.id ? null : atual);
     const filtros = useFiltrosCelular(tela, fechar);
+    const dicasEmCaixa = useTelaTablet();
 
     const resumo = tela.erro ? null : tela.resumo;
     const temItens = tela.itens.length > 0;
@@ -54,6 +56,8 @@ export function useTelaLancamentosCelular(tela: Tela, tipo: TipoLancamento) {
         mudarFolhaAberta: (aberta: boolean) => { if (!aberta) fechar(); },
         abrirPeriodo: () => setFolha({ tipo: "periodo" }),
         abrirFiltros: () => setFolha({ tipo: "filtros" }),
+        dicasEmCaixa,
+        abrirDicas: () => setFolha({ tipo: "dicas" }),
         abrirConta: (linha: LinhaLancamento) => setFolha({ tipo: "conta", linha }),
         abrirBaixa: (item: ItemLista) => setFolha({ tipo: "baixa", item }),
         abrirExclusao: (item: ItemLista) => setFolha({ tipo: "exclusao", item }),

@@ -11,6 +11,7 @@ import type { ItemLista, OrdemLista } from "@/lib/types/lancamentoLista.types";
 import { urlsDosTipos } from "@/lib/utils/filtrosUrl";
 import { agruparLista, itemParaLancamento } from "@/lib/utils/listaLancamentos";
 import { filtrosDaLista } from "@/lib/utils/consultas";
+import { useDicas } from "./useDicas";
 import { useLancamentoAcoes } from "./useLancamentoAcoes";
 import { useLancamentosDados, type PaginacaoLancamentos } from "./useLancamentosDados";
 
@@ -61,6 +62,12 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
   const { baixar, excluir } = useLancamentoAcoes(tipo);
   const grupos = agruparLista(itens, dias, hoje, ordem);
 
+  const setFiltroCategoria = (valor: string) => {
+    salvarCategoria(valor);
+    voltarParaPrimeira();
+  };
+  const dicas = useDicas(tipo, { usuarioId, hoje, setPeriodo, setFiltroCategoria });
+
   function limparFiltros() {
     salvarBusca("");
     salvarStatus("todos");
@@ -106,10 +113,7 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
       voltarParaPrimeira();
     },
     filtroCategoria,
-    setFiltroCategoria: (valor: string) => {
-      salvarCategoria(valor);
-      voltarParaPrimeira();
-    },
+    setFiltroCategoria,
     verAtrasadas,
     setVerAtrasadas: (valor: boolean) => {
       salvarVerAtrasadas(valor);
@@ -134,6 +138,7 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
     erro,
     recarregar,
     abrirNova: () => abrirNovo(tipo),
+    dicas,
     editar,
     baixar,
     excluir,

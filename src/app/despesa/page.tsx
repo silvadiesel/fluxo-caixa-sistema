@@ -43,7 +43,7 @@ function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
 
     return (
         <main className="space-y-3.5">
-            <ListHeader titulo={listaDespesas.titulo} rotuloNovo={listaDespesas.rotuloNovo} classeDicas={listaDespesas.classeDicas}
+            <ListHeader titulo={listaDespesas.titulo} tipo="despesa" dicas={tela.dicas} rotuloNovo={listaDespesas.rotuloNovo} classeDicas={listaDespesas.classeDicas}
                 periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
             <div ref={cartoes} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">

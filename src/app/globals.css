@@ -40,6 +40,13 @@
     }
 }
 
+/* Caixa ancorada no tablet (Dicas): o Radix mede o botão já com o zoom e posiciona em px CSS, que o zoom
+   amplia de novo e joga a caixa para a direita da tela. Sem zoom no wrapper, ela alinha ao botão e fica
+   com o tamanho do tablet deitado. */
+[data-radix-popper-content-wrapper]:has(> [data-sem-zoom]) {
+    zoom: calc(1 / var(--zoom-tela));
+}
+
 /* Login no computador: frase (44 + 420px), arco centralizado (400px) e formulário (400 + 56px) só cabem
    com 24px de folga entre eles numa largura de ~1376px; abaixo disso a tela inteira encolhe. */
 :root {

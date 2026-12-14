@@ -10,6 +10,7 @@ import { FiltersSheet } from "@/components/lancamento/lista/celular/FiltersSheet
 import { PeriodSheet } from "@/components/lancamento/lista/celular/PeriodSheet";
 import { MobileEntryList } from "@/components/lancamento/lista/celular/MobileEntryList";
 import { MobileStatusFilter } from "@/components/lancamento/lista/celular/MobileStatusFilter";
+import { DicasSheet } from "@/components/lancamento/lista/celular/DicasSheet";
 import { MobileHeader } from "@/components/lancamento/lista/celular/MobileHeader";
 import { MobileTotalCard } from "@/components/lancamento/lista/celular/MobileTotalCard";
 import { EsqueletoLinhas } from "@/components/Esqueleto";
@@ -30,7 +31,7 @@ export function MobileIncome({ tela }: { tela: Tela }) {
         <main className="mx-auto max-w-160 space-y-3">
             <MobileHeader ativo="receita" hrefs={tela.hrefsTipos} periodo={tela.periodo}
                 filtrosAtivos={celular.filtrosAtivos} onBuscar={celular.buscar}
-                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} adiantar={tela.adiantar} />
+                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} dicas={tela.dicas} dicasEmCaixa={celular.dicasEmCaixa} onAbrirDicas={celular.abrirDicas} adiantar={tela.adiantar} />
             <MobileTotalCard ref={celular.refTotal} titulo={celular.umMes ? receitasCelular.tituloMes : receitasCelular.tituloPeriodo}
                 dados={resumo?.periodo} erro={tela.erro} rotulos={receitasCelular.rotulosTotal} classesBarra={receitasCelular.classesBarra} />
             <MobileStatusFilter status={tela.filtroStatus} {...filtrosDasReceitasCelular(resumo?.contagem)} categoria={tela.filtroCategoria}
@@ -69,6 +70,9 @@ export function MobileIncome({ tela }: { tela: Tela }) {
                 </section>
             </div>
 
+            {folha?.tipo === "dicas" && (
+                <DicasSheet open tipo="receita" dicas={tela.dicas} onOpenChange={celular.mudarFolhaAberta} />
+            )}
             {folha?.tipo === "periodo" && (
                 <PeriodSheet open periodo={tela.periodo} onAplicar={tela.setPeriodo}
                     onOpenChange={celular.mudarFolhaAberta} />

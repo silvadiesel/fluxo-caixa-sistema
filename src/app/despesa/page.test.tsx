@@ -55,7 +55,8 @@ function dadosDaTela(parcial: Partial<ReturnType<typeof useDespesa>> = {}): Retu
         setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(),
         setPageSize: vi.fn(), irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(),
-        abrirNova: vi.fn(), editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
+        abrirNova: vi.fn(),
+        dicas: { lista: [], erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn() }, editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
         ...parcial,
     };
 }

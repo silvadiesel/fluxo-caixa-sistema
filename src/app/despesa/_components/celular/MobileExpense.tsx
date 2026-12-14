@@ -9,6 +9,7 @@ import { FiltersSheet } from "@/components/lancamento/lista/celular/FiltersSheet
 import { PeriodSheet } from "@/components/lancamento/lista/celular/PeriodSheet";
 import { MobileEntryList } from "@/components/lancamento/lista/celular/MobileEntryList";
 import { MobileStatusFilter } from "@/components/lancamento/lista/celular/MobileStatusFilter";
+import { DicasSheet } from "@/components/lancamento/lista/celular/DicasSheet";
 import { MobileHeader } from "@/components/lancamento/lista/celular/MobileHeader";
 import { MobileTotalCard } from "@/components/lancamento/lista/celular/MobileTotalCard";
 import { EsqueletoLinhas } from "@/components/Esqueleto";
@@ -33,7 +34,7 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
         <main className="mx-auto max-w-160 space-y-3">
             <MobileHeader ativo="despesa" hrefs={tela.hrefsTipos} periodo={tela.periodo}
                 filtrosAtivos={celular.filtrosAtivos} onBuscar={celular.buscar}
-                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} adiantar={tela.adiantar} />
+                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} dicas={tela.dicas} dicasEmCaixa={celular.dicasEmCaixa} onAbrirDicas={celular.abrirDicas} adiantar={tela.adiantar} />
             <MobileTotalCard ref={celular.refTotal} titulo={celular.umMes ? despesasCelular.tituloMes : despesasCelular.tituloPeriodo}
                 dados={resumo?.periodo} erro={tela.erro} rotulos={despesasCelular.rotulosTotal} classesBarra={despesasCelular.classesBarra}>
                 {maiorImpactoDespesa(resumo?.porCategoria[0])}
@@ -74,6 +75,9 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
                 </section>
             </div>
 
+            {folha?.tipo === "dicas" && (
+                <DicasSheet open tipo="despesa" dicas={tela.dicas} onOpenChange={celular.mudarFolhaAberta} />
+            )}
             {folha?.tipo === "periodo" && (
                 <PeriodSheet open periodo={tela.periodo} onAplicar={tela.setPeriodo}
                     onOpenChange={celular.mudarFolhaAberta} />

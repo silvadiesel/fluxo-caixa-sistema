@@ -43,7 +43,7 @@ function DesktopIncome({ tela }: { tela: ReturnType<typeof useReceita> }) {
 
     return (
         <main className="space-y-3.5">
-            <ListHeader titulo={listaReceitas.titulo} rotuloNovo={listaReceitas.rotuloNovo} classeDicas={listaReceitas.classeDicas}
+            <ListHeader titulo={listaReceitas.titulo} tipo="receita" dicas={tela.dicas} rotuloNovo={listaReceitas.rotuloNovo} classeDicas={listaReceitas.classeDicas}
                 periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
             <div ref={cartoes} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">

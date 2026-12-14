@@ -54,7 +54,8 @@ function dadosDaTela(parcial: Partial<ReturnType<typeof useReceita>> = {}): Retu
         setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(),
         setPageSize: vi.fn(), irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(),
-        abrirNova: vi.fn(), editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
+        abrirNova: vi.fn(),
+        dicas: { lista: [], erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn() }, editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
         ...parcial,
     };
 }
@@ -140,11 +141,16 @@ describe("IncomePage", () => {
         expect(dados.irParaPagina).toHaveBeenCalledWith(2);
     });
 
-    it("should show the Tips button without opening a panel", async () => {
-        montarTela();
-        await userEvent.click(screen.getByRole("button", { name: "Dicas" }));
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(screen.queryByText(/Dicas do mês atual/)).not.toBeInTheDocument();
+    it("should open the tips of the current month from the header", async () => {
+        montarTela({
+            dicas: {
+                lista: [{ tipo: "maior", descricao: "Retífica de motor", valor: 11300, data: "2026-12-03" }],
+                erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn(),
+            },
+        });
+        await userEvent.click(screen.getByRole("button", { name: "Dicas, 1" }));
+        expect(screen.getByRole("heading", { name: "Dicas do mês atual (dezembro)" })).toBeVisible();
+        expect(screen.getByText(/Sua maior receita do mês foi/)).toBeVisible();
     });
 
     it("should open the new receipt form from the header", async () => {

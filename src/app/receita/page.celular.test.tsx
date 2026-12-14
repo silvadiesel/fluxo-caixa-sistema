@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { ContextoBusca } from "@/lib/hooks/useBusca";
@@ -9,7 +9,7 @@ import { useReceita } from "./useReceita";
 import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useReceita");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true, useTelaTablet: () => false }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
@@ -49,7 +49,8 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
         grupos: agruparLista(itens, { [hoje]: resumo.blocos.hoje, [atrasada.data]: resumo.blocos.anteriores }, hoje, "hoje"),
         carregando: false, erro: false, setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(), setPageSize: vi.fn(),
-        irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(), abrirNova: vi.fn(), editar: vi.fn(),
+        irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(), abrirNova: vi.fn(),
+        dicas: { lista: [], erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn() }, editar: vi.fn(),
         baixar: vi.fn().mockResolvedValue(true), excluir: vi.fn(), ...parcial,
     };
     const abrir = vi.fn();
@@ -225,4 +226,20 @@ it("should search for categories and apply draft filters only on confirmation", 
     expect(dados.setOrdem).toHaveBeenCalledWith("novas");
     expect(dados.setFiltroCategoria).toHaveBeenCalledWith("Peças");
     expect(screen.queryByRole("dialog", { name: "Filtrar e ordenar" })).not.toBeInTheDocument();
+});
+
+it("should open and close the tips of the month", async () => {
+    const { user } = montar({
+        dicas: {
+            lista: [{ tipo: "maior", descricao: "Contrato", valor: 1500, data: "2026-12-03" }],
+            erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn(),
+        },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Dicas · 1" }));
+    const folha = within(screen.getByRole("dialog", { name: "Dicas do mês atual (dezembro)" }));
+    expect(folha.getByText(/Sua maior receita do mês foi/)).toBeVisible();
+
+    await user.click(folha.getByRole("button", { name: "Fechar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });

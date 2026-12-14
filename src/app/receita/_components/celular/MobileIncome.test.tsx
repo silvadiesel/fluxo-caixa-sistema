@@ -34,7 +34,8 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
         grupos: agruparLista(itens, { [hoje]: resumo.blocos.hoje }, hoje, "hoje"),
         carregando: false, erro: false, setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(), setPageSize: vi.fn(),
-        irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(), abrirNova: vi.fn(), editar: vi.fn(),
+        irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(), abrirNova: vi.fn(),
+        dicas: { lista: [], erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn() }, editar: vi.fn(),
         baixar: vi.fn().mockResolvedValue(true), excluir: vi.fn(), ...parcial,
     };
     render(<ContextoBusca.Provider value={{ abrir: vi.fn() }}><MobileIncome tela={tela} /></ContextoBusca.Provider>);
