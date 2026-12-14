@@ -10,9 +10,16 @@ vi.mock("next/navigation", () => ({
     usePathname: () => navegacao.pathname,
 }));
 
+vi.mock("@/lib/hooks/useAuth", () => ({
+    useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" } }),
+}));
+
 vi.mock("@/lib/hooks/useLancamento", () => ({
     useLancamento: () => ({ abrirNovo }),
 }));
+
+const prefetchTela = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/utils/consultas", () => ({ prefetchTela }));
 
 describe("IlhaNavegacao", () => {
     beforeEach(() => {
@@ -75,5 +82,20 @@ describe("IlhaNavegacao", () => {
         expect(
             screen.queryByRole("dialog", { name: "O que você quer lançar?" }),
         ).not.toBeInTheDocument();
+    });
+});
+
+describe("prefetch dos links", () => {
+    it("adianta os dados da tela no hover e no foco do link", async () => {
+        prefetchTela.mockClear();
+        render(<IlhaNavegacao />);
+        const link = screen.getByRole("link", { name: "Agenda" });
+
+        await userEvent.hover(link);
+        expect(prefetchTela).toHaveBeenLastCalledWith("/calendario", 1);
+
+        prefetchTela.mockClear();
+        link.focus();
+        expect(prefetchTela).toHaveBeenCalledWith("/calendario", 1);
     });
 });

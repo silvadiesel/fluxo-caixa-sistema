@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { invalidarCache } from "@/lib/config/queryClient";
+import type { ModeloLancamento } from "@/lib/types/dicas.types";
 import type { Lancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import { ContextoLancamento } from "@/lib/hooks/useLancamento";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
@@ -16,6 +18,7 @@ type Pedido = {
     tipo: TipoLancamento;
     lancamento?: Lancamento;
     dataInicial?: string;
+    modelo?: ModeloLancamento;
 };
 
 export function LancamentoProvider({ children }: { children: ReactNode }) {
@@ -29,12 +32,13 @@ export function LancamentoProvider({ children }: { children: ReactNode }) {
     const [versao, setVersao] = useState(0);
     const Formulario = pedido.larga ? LancamentoModal : LancamentoTelaCheia;
 
-    const abrirNovo = useCallback((tipo: TipoLancamento, dataInicial?: string) => {
+    const abrirNovo = useCallback((tipo: TipoLancamento, dataInicial?: string, modelo?: ModeloLancamento) => {
         setPedido((atual) => ({
             chave: atual.chave + 1,
             larga: largaRef.current,
             tipo,
             dataInicial,
+            modelo,
         }));
         setAberto(true);
     }, []);
@@ -59,9 +63,13 @@ export function LancamentoProvider({ children }: { children: ReactNode }) {
                 tipo={pedido.tipo}
                 lancamento={pedido.lancamento}
                 dataInicial={pedido.dataInicial}
+                modelo={pedido.modelo}
                 open={aberto}
                 onOpenChange={setAberto}
-                onSalvo={() => setVersao((v) => v + 1)}
+                onSalvo={() => {
+                    void invalidarCache();
+                    setVersao((v) => v + 1);
+                }}
             />
         </ContextoLancamento.Provider>
     );

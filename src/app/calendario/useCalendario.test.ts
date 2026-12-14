@@ -1,8 +1,10 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
+import { getQueryClient } from "@/lib/config/queryClient";
 import { definirTelaLarga } from "../../../vitest.setup";
 import { useCalendario } from "./useCalendario";
+import { prefetchTela } from "@/lib/utils/consultas";
 
 const lancamento = vi.hoisted(() => ({ versao: 0, abrirNovo: vi.fn(), abrirEdicao: vi.fn() }));
 const avisos = vi.hoisted(() => ({ avisoErro: vi.fn() }));
@@ -126,7 +128,7 @@ describe("useCalendario", () => {
         await act(async () => pendentes.get(URL_FEVEREIRO)!());
         await act(async () => pendentes.get(URL_JANEIRO)!());
 
-        expect(result.current.estado).toBe("pronto");
+        await waitFor(() => expect(result.current.estado).toBe("pronto"));
         expect(result.current.textoPeriodo).toBe("Fevereiro 2027");
         expect(result.current.dados?.contas[0].data).toBe("2027-01-31");
     });
@@ -147,11 +149,11 @@ describe("useCalendario", () => {
     });
 
     it("should show the error when reloading the same range fails, not the old data as current", async () => {
-        const { result, rerender } = await montar();
+        const { result } = await montar();
 
         fetchMock.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }) as never);
-        lancamento.versao = 1;
-        rerender();
+        // Salvar um lançamento invalida o cache.
+        await act(() => getQueryClient().invalidateQueries());
 
         await waitFor(() => expect(result.current.estado).toBe("erro"));
         expect(result.current.diaDe("2026-11-29").contas).toEqual([]);
@@ -184,14 +186,13 @@ describe("useCalendario", () => {
         expect(urlsPedidas()).toEqual([URL_DEZEMBRO, URL_DEZEMBRO]);
     });
 
-    it("should fetch again when a lancamento is saved elsewhere (versao changes)", async () => {
+    it("should fetch again when a save elsewhere invalidates the cache", async () => {
         const { rerender } = await montar();
 
         rerender();
         expect(fetchMock).toHaveBeenCalledTimes(1);
 
-        lancamento.versao = 1;
-        rerender();
+        await act(() => getQueryClient().invalidateQueries());
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
         expect(urlsPedidas()[1]).toBe(URL_DEZEMBRO);
     });
@@ -267,7 +268,9 @@ describe("useCalendario", () => {
 
         expect(result.current.visao).toBe("mes");
         expect(result.current.textoPeriodo).toBe("Dezembro 2026");
-        expect(urlsPedidas().at(-1)).toBe(URL_DEZEMBRO);
+        // Dezembro já está no cache: volta na hora, sem pedir de novo.
+        expect(result.current.estado).toBe("pronto");
+        expect(result.current.dados?.contas[0].data).toBe("2026-11-29");
     });
 
     it("should delete the account asked for and reload the calendar", async () => {
@@ -283,5 +286,16 @@ describe("useCalendario", () => {
         expect(result.current.paraExcluir).toBeNull();
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
         expect(urlsPedidas()[2]).toBe(URL_DEZEMBRO);
+    });
+});
+
+describe("useCalendario with the cache", () => {
+    it("should open with the month the menu prefetched, without asking again", async () => {
+        await prefetchTela("/calendario", 1);
+
+        const { result } = renderHook(() => useCalendario());
+
+        expect(result.current.estado).toBe("pronto");
+        expect(urlsPedidas()).toEqual([URL_DEZEMBRO]);
     });
 });

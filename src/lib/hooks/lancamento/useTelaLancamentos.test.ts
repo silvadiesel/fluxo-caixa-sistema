@@ -1,19 +1,20 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getQueryClient } from "@/lib/config/queryClient";
 import type { ListaLancamentosResposta, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import { EVENTO_REAPLICAR_FILTROS } from "@/lib/utils/filtrosUrl";
 import { useTelaLancamentos } from "./useTelaLancamentos";
+import { prefetchTela } from "@/lib/utils/consultas";
 
 const estado = vi.hoisted(() => ({
     params: new URLSearchParams(),
     user: null as { id: number } | null,
-    versao: 0,
 }));
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => estado.params }));
 vi.mock("@/lib/hooks/useAuth", () => ({ useAuth: () => ({ user: estado.user, isLoading: false }) }));
 vi.mock("@/lib/hooks/useLancamento", () => ({
-    useLancamento: () => ({ abrirNovo: vi.fn(), abrirEdicao: vi.fn(), versao: estado.versao }),
+    useLancamento: () => ({ abrirNovo: vi.fn(), abrirEdicao: vi.fn() }),
 }));
 
 beforeEach(() => {
@@ -21,7 +22,6 @@ beforeEach(() => {
     vi.setSystemTime(new Date(2026, 11, 15, 10, 0));
     estado.params = new URLSearchParams();
     estado.user = null;
-    estado.versao = 0;
 });
 
 afterEach(() => {
@@ -179,7 +179,7 @@ describe("useTelaLancamentos list and summary", () => {
         await waitFor(() => expect(result.current.totalPaginas).toBe(2));
 
         await act(async () => result.current.irParaPagina(2));
-        expect(result.current.itens.map(({ id }) => id)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+        await waitFor(() => expect(result.current.itens.map(({ id }) => id)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]));
 
         await act(async () => result.current.setFiltroCategoria("Peças"));
 
@@ -194,20 +194,20 @@ describe("useTelaLancamentos list and summary", () => {
 
         await act(async () => result.current.verMais());
 
-        expect(result.current.itens).toHaveLength(20);
+        await waitFor(() => expect(result.current.itens).toHaveLength(20));
         expect(result.current.itens[0].id).toBe(1);
         expect(result.current.itens[19].id).toBe(20);
     });
 
     it("should reload the list and summary after the entry form saves", async () => {
         const pedidos = mockApi();
-        const { result, rerender } = renderHook(() => useTelaLancamentos("receita"));
+        const { result } = renderHook(() => useTelaLancamentos("receita"));
         await waitFor(() => expect(result.current.resumo).toEqual(resumo));
 
-        estado.versao += 1;
-        await act(async () => rerender());
+        // Salvar um lançamento invalida o cache.
+        await act(() => getQueryClient().invalidateQueries());
 
-        expect(pedidos()).toHaveLength(2);
+        await waitFor(() => expect(pedidos()).toHaveLength(2));
         expect(pedidos("/api/receitaApi/resumo")).toHaveLength(2);
     });
 
@@ -223,5 +223,48 @@ describe("useTelaLancamentos list and summary", () => {
         expect(result.current.resumo?.encontradas).toEqual(subtotal);
         expect(result.current.resumo?.blocos.hoje).toEqual(subtotal);
         expect(result.current.resumo?.contagem.todos).toBe(3);
+    });
+});
+
+describe("useTelaLancamentos with the cache", () => {
+    it("should open with the list the link prefetched for the same url, without asking again", async () => {
+        const pedidos = mockApi();
+        estado.params = new URLSearchParams("mes=3&ano=2025&status=pendente");
+        await prefetchTela("/receita?mes=3&ano=2025&status=pendente", 1);
+
+        const { result } = renderHook(() => useTelaLancamentos("receita"));
+
+        expect(result.current.itens).toHaveLength(10);
+        expect(result.current.resumo).toEqual(resumo);
+        expect(pedidos()).toHaveLength(1);
+        expect(pedidos("/api/receitaApi/resumo")).toHaveLength(1);
+    });
+
+    it("should keep the summary and the page count while the next page loads", async () => {
+        const pedidos = mockApi();
+        const { result } = renderHook(() => useTelaLancamentos("receita"));
+        await waitFor(() => expect(result.current.totalPaginas).toBe(2));
+        const fetchMock = vi.mocked(fetch);
+        const responder = fetchMock.getMockImplementation()!;
+        fetchMock.mockImplementation((url) =>
+            String(url).includes("page=2") ? new Promise(() => {}) : responder(url));
+
+        await act(async () => result.current.irParaPagina(2));
+
+        await waitFor(() => expect(pedidos().at(-1)).toMatchObject({ page: "2" }));
+        expect(result.current.resumo).toEqual(resumo);
+        expect(result.current.totalPaginas).toBe(2);
+    });
+
+    it("should show the cached list at once when the screen opens again", async () => {
+        const pedidos = mockApi();
+        const primeira = renderHook(() => useTelaLancamentos("receita"));
+        await waitFor(() => expect(primeira.result.current.itens).toHaveLength(10));
+        primeira.unmount();
+
+        const { result } = renderHook(() => useTelaLancamentos("receita"));
+
+        expect(result.current.itens).toHaveLength(10);
+        expect(pedidos()).toHaveLength(1);
     });
 });

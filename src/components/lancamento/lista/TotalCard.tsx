@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "./LoadingDots";
+import { Esqueleto, EsqueletoForma } from "@/components/Esqueleto";
 
 type TotalCardProps = {
     className: string;
@@ -23,7 +23,7 @@ export function TotalCard({ className, titulo, dados, rotulos, classesBarra, err
             </h2>
             <p className="mt-2.5 mb-3 font-titulo text-[clamp(1.875rem,6vw,2.75rem)] leading-none font-extrabold tracking-[-0.045em] whitespace-nowrap tabular-nums">
                 {erro ? <span className="text-sm tracking-normal">Não foi possível carregar</span> : (
-                    !dados ? <LoadingDots /> : (
+                    !dados ? <Esqueleto className="w-[5em]" /> : (
                         <>
                             <span className="text-[0.45em] tracking-[-0.02em]">R$</span>{" "}{reais.slice(3)}
                             <span className="text-[0.45em] tracking-[-0.02em]">,{centavos}</span>
@@ -48,6 +48,19 @@ export function TotalCard({ className, titulo, dados, rotulos, classesBarra, err
                         </div>
                     </div>
                     {children}
+                </>
+            )}
+            {!dados && !erro && (
+                <>
+                    <EsqueletoForma className="h-3 rounded-full" />
+                    <div aria-hidden className="mt-1.75 flex justify-between">
+                        {[0, 1].map((lado) => (
+                            <span key={lado} className="flex flex-col gap-1.5">
+                                <EsqueletoForma className="h-3 w-16" />
+                                <EsqueletoForma className="h-4 w-28" />
+                            </span>
+                        ))}
+                    </div>
                 </>
             )}
         </section>

@@ -5,8 +5,9 @@ import { useCategoriasConfig } from "./useCategoriasConfig";
 
 const avisos = vi.hoisted(() => ({ avisoOk: vi.fn(), avisoErro: vi.fn() }));
 
+const sessao = vi.hoisted(() => ({ isLoading: false }));
 vi.mock("@/lib/hooks/useAuth", () => ({
-    useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" }, isLoading: false }),
+    useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" }, isLoading: sessao.isLoading }),
 }));
 
 vi.mock("@/lib/utils/avisos", () => avisos);
@@ -39,6 +40,7 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
 const chamadas = (metodo: string) => fetchMock.mock.calls.filter(([, init]) => init?.method === metodo);
 
 beforeEach(() => {
+    sessao.isLoading = false;
     api.resposta = null;
     fetchMock.mockClear();
     avisos.avisoOk.mockClear();
@@ -54,6 +56,15 @@ async function montar() {
 }
 
 describe("useCategoriasConfig", () => {
+    it("should not request the categories while the session is being checked", async () => {
+        sessao.isLoading = true;
+        const { result } = renderHook(() => useCategoriasConfig("despesa"));
+
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(result.current.carregando).toBe(true);
+    });
+
     it("should report loading only until the first list arrives, not during the refetch after a change", async () => {
         const estados: boolean[] = [];
         const { result } = renderHook(() => {

@@ -38,13 +38,13 @@ describe("useSenha", () => {
             confirmarSenha: "Preencha este campo",
         });
 
-        preencher(result, "antiga", "abcdef", "abcdeg");
+        preencher(result, "antiga", "abcdefgh", "abcdefgi");
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ confirmarSenha: "As senhas não são iguais" });
 
         preencher(result, "antiga", "abc", "abc");
         await act(async () => result.current.enviar());
-        expect(result.current.erros).toEqual({ novaSenha: "Use pelo menos 6 caracteres" });
+        expect(result.current.erros).toEqual({ novaSenha: "Use pelo menos 8 caracteres" });
 
         expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -52,7 +52,7 @@ describe("useSenha", () => {
     it('should put "Senha atual incorreta" on the current password field', async () => {
         fetchMock.mockResolvedValue(Response.json({ error: "Senha atual incorreta" }, { status: 401 }));
         const { result } = renderHook(() => useSenha());
-        preencher(result, "errada", "abcdef", "abcdef");
+        preencher(result, "errada", "abcdefgh", "abcdefgh");
         await act(async () => result.current.enviar());
         expect(result.current.erros).toEqual({ senhaAtual: "Senha atual incorreta" });
         expect(avisos.avisoOk).not.toHaveBeenCalled();
@@ -64,9 +64,18 @@ describe("useSenha", () => {
     it("should clear the fields and warn after changing the password", async () => {
         fetchMock.mockResolvedValue(Response.json({ data: {} }));
         const { result } = renderHook(() => useSenha());
-        preencher(result, "antiga", "abcdef", "abcdef");
+        preencher(result, "antiga", "abcdefgh", "abcdefgh");
         await act(async () => result.current.enviar());
         expect(avisos.avisoOk).toHaveBeenCalledWith("Senha alterada");
         expect(result.current.valores).toEqual({ senhaAtual: "", novaSenha: "", confirmarSenha: "" });
+    });
+
+    it("should show the server wait time when there were too many attempts", async () => {
+        fetchMock.mockResolvedValue(Response.json({ error: "Tente de novo em 12 minutos." }, { status: 429 }));
+        const { result } = renderHook(() => useSenha());
+        preencher(result, "errada", "abcdefgh", "abcdefgh");
+        await act(async () => result.current.enviar());
+        expect(avisos.avisoErro).toHaveBeenCalledWith("Muitas tentativas", { descricao: "Tente de novo em 12 minutos." });
+        expect(result.current.erros).toEqual({});
     });
 });

@@ -10,7 +10,7 @@ import { useDespesa } from "./useDespesa";
 import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useDespesa");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true) }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true), useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
@@ -48,13 +48,15 @@ function dadosDaTela(parcial: Partial<ReturnType<typeof useDespesa>> = {}): Retu
     return {
         hoje, larga: true, periodo: { de: "2026-12", ate: "2026-12" },
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
+        adiantar: () => ({ onPointerEnter: () => {}, onFocus: () => {} }),
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas",
         verAtrasadas: false, temFiltro: false, categorias: [], page: 1, pageSize: 10, totalPaginas: 2,
         itens, resumo, grupos: agruparLista(itens, dias, hoje, "hoje"), carregando: false, erro: false,
         setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(),
         setPageSize: vi.fn(), irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(),
-        abrirNova: vi.fn(), editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
+        abrirNova: vi.fn(),
+        dicas: { lista: [], erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn() }, editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
         ...parcial,
     };
 }

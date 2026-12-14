@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { Dialog, DialogDescription, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento, StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
+import type { ModeloLancamento } from "@/lib/types/dicas.types";
 import { cn } from "@/lib/utils";
 import { textosDoTipo } from "@/lib/utils/lancamento";
 import { DeleteEntrySheet } from "./DeleteEntrySheet";
@@ -17,6 +18,7 @@ type LancamentoTelaCheiaProps = {
     tipo: TipoLancamento;
     lancamento?: Lancamento;
     dataInicial?: string;
+    modelo?: ModeloLancamento;
     open: boolean;
     onOpenChange(v: boolean): void;
     onSalvo(): void;
@@ -28,6 +30,7 @@ export function LancamentoTelaCheia({
     tipo,
     lancamento,
     dataInicial,
+    modelo,
     open,
     onOpenChange,
     onSalvo,
@@ -40,6 +43,7 @@ export function LancamentoTelaCheia({
         tipo,
         lancamento,
         dataInicial,
+        modelo,
         onSalvo: concluir,
     });
 

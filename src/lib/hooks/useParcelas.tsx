@@ -2,7 +2,7 @@ import { useState } from "react";
 import dayjs from "@/lib/config/dayjs.config";
 import { formatarValor } from "@/lib/utils/lancamento";
 
-export interface Parcela {
+interface Parcela {
     numero: number;
     valor: string;
     data: Date;
@@ -14,14 +14,17 @@ export function useParcelas() {
     const [parcelas, setParcelas] = useState<Parcela[]>([]);
 
     const gerarParcelas = (numParcelas: number, valorTotal: number, dataBase: Date) => {
-        const valorParcela = formatarValor(valorTotal / numParcelas);
+        // Em centavos: o resto da divisão vai um centavo por parcela, a partir da primeira, e a soma fecha o total.
+        const centavos = Math.round(valorTotal * 100);
+        const base = Math.floor(centavos / numParcelas);
+        const resto = centavos - base * numParcelas;
         const novasParcelas: Parcela[] = [];
 
         for (let i = 0; i < numParcelas; i++) {
             const dataParcela = dayjs(dataBase).add(i, "month").toDate();
             novasParcelas.push({
                 numero: i + 1,
-                valor: valorParcela,
+                valor: formatarValor((base + (i < resto ? 1 : 0)) / 100),
                 data: dataParcela,
             });
         }

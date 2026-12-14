@@ -22,7 +22,7 @@ vi.mock("./useCategoriasConfig", () => ({
 }));
 vi.mock("./useSenha", () => ({ useSenha: () => h.senha }));
 vi.mock("./useConfiguracao", () => ({ useConfiguracao: () => h.configuracao }));
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => true }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => true, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
@@ -330,15 +330,15 @@ describe("ConfiguracaoPage", () => {
         montarTela("seguranca");
         h.senha = {
             ...h.senha,
-            erros: { senhaAtual: "Senha atual incorreta", novaSenha: "Use pelo menos 6 caracteres", confirmarSenha: "As senhas não são iguais" },
+            erros: { senhaAtual: "Senha atual incorreta", novaSenha: "Use pelo menos 8 caracteres", confirmarSenha: "As senhas não são iguais" },
         };
         renderizar();
 
         expect(screen.getByRole("heading", { level: 2, name: "Segurança" })).toBeVisible();
         expect(screen.getByLabelText("Senha atual")).toHaveAccessibleDescription("Senha atual incorreta");
-        expect(screen.getByLabelText("Nova senha")).toHaveAccessibleDescription("Use pelo menos 6 caracteres");
+        expect(screen.getByLabelText("Nova senha")).toHaveAccessibleDescription("Use pelo menos 8 caracteres");
         expect(screen.getByLabelText("Confirmar nova senha")).toHaveAccessibleDescription("As senhas não são iguais");
-        expect(screen.getByText("A nova senha deve ter pelo menos 6 caracteres.")).toBeVisible();
+        expect(screen.getByText("A nova senha deve ter pelo menos 8 caracteres.")).toBeVisible();
 
         await userEvent.type(screen.getByLabelText("Senha atual"), "a");
         expect(h.senha.mudar).toHaveBeenCalledWith("senhaAtual", "a");

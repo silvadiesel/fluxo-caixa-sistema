@@ -1,7 +1,7 @@
 import type { ResumoTelaInicial } from "@/lib/types/resumo.types";
 import { centavos, mesCurto, moeda, nomeDoMes } from "@/lib/utils/resumoUtils";
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoForma } from "@/components/Esqueleto";
 
 type Props = {
     meses: ResumoTelaInicial["seisMeses"] | undefined;
@@ -19,7 +19,20 @@ export function SeisMeses({ meses, erro, carregando }: Props) {
             {erro ? (
                 <p className="text-[13.5px] font-semibold text-muted-foreground">Não foi possível carregar</p>
             ) : carregando ? (
-                <LoadingDots />
+                <div role="status">
+                    <span className="sr-only">Carregando</span>
+                    <div className="flex h-21.5 items-end gap-3.5">
+                        {[55, 80, 40, 70, 95, 60].map((altura, i) => (
+                            <span key={i} className="flex h-full flex-1 items-end gap-1 px-0.75">
+                                <EsqueletoForma className="flex-1 rounded-t-md rounded-b-[2px]" style={{ height: `${altura}%` }} />
+                                <EsqueletoForma className="flex-1 rounded-t-md rounded-b-[2px]" style={{ height: `${altura * 0.7}%` }} />
+                            </span>
+                        ))}
+                    </div>
+                    <div className="mt-1.25 flex gap-3.5">
+                        {Array.from({ length: 6 }, (_, i) => <EsqueletoForma key={i} className="mx-auto h-3 w-7" />)}
+                    </div>
+                </div>
             ) : (
                 <>
                     <div className="flex h-21.5 items-end gap-3.5">

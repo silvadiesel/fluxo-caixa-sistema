@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
 import type { CalendarioResposta } from "@/lib/types/calendario.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
 
@@ -32,7 +32,7 @@ export function BlocosCalendario({ totais, erro }: BlocosCalendarioProps) {
                 <div key={titulo} className={cn("min-w-0 rounded-[22px] px-4.5 py-3.5", cor)}>
                     <h2 className="truncate text-[11.5px] font-extrabold tracking-[0.07em] uppercase opacity-70" title={titulo}>{titulo}</h2>
                     <p className="mt-1 font-titulo text-[21px] font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums">
-                        {valor !== undefined ? moeda(valor) : erro ? "—" : <LoadingDots />}
+                        {valor !== undefined ? moeda(valor) : erro ? "—" : <Esqueleto />}
                     </p>
                     {/* O espaço fixo segura a altura do bloco enquanto carrega. */}
                     <p className="truncate text-[12.5px] font-semibold opacity-70" title={totais ? texto || undefined : undefined}>{totais ? texto : " "}</p>

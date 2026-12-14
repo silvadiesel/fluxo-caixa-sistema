@@ -1,10 +1,11 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { ModeloLancamento } from "@/lib/types/dicas.types";
 import type { Lancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 
-export type LancamentoContexto = {
-    abrirNovo(tipo: TipoLancamento, dataInicial?: string): void;
+type LancamentoContexto = {
+    abrirNovo(tipo: TipoLancamento, dataInicial?: string, modelo?: ModeloLancamento): void;
     abrirEdicao(l: Lancamento): void;
     versao: number;
 };

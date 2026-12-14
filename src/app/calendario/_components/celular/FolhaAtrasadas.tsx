@@ -1,5 +1,5 @@
 import { Folha, botaoFolhaCls } from "@/components/lancamento/Folha";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 import { cn } from "@/lib/utils";
 import type { ContaCalendario } from "@/lib/types/calendario.types";
 import { moeda } from "@/lib/utils/resumoUtils";
@@ -49,7 +49,7 @@ export function FolhaAtrasadas({ contas, estado, temMais, hoje, onOpenChange, on
                         <button type="button" onClick={tentarDeNovo} className={cn(botaoFolhaCls, "w-full")}>Tentar de novo</button>
                     </div>
                 ) : estado === "carregando" ? (
-                    <div className="grid min-h-15 place-items-center text-muted-foreground"><LoadingDots /></div>
+                    <EsqueletoLinhas linhas={3} className="text-muted-foreground" />
                 ) : temMais && (
                     <button type="button" onClick={verMais} className={cn(botaoFolhaCls, "mb-1 block w-full")}>Ver mais</button>
                 )}

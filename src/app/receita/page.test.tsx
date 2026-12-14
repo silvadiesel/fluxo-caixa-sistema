@@ -9,7 +9,7 @@ import { useReceita } from "./useReceita";
 import { agruparLista } from "@/lib/utils/listaLancamentos";
 
 vi.mock("./useReceita");
-vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true) }));
+vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: vi.fn(() => true), useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ isAuthenticated: true, isLoading: false }),
 }));
@@ -47,13 +47,15 @@ function dadosDaTela(parcial: Partial<ReturnType<typeof useReceita>> = {}): Retu
     return {
         hoje, larga: true, periodo: { de: "2026-12", ate: "2026-12" },
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
+        adiantar: () => ({ onPointerEnter: () => {}, onFocus: () => {} }),
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas",
         verAtrasadas: false, temFiltro: false, categorias: [], page: 1, pageSize: 10, totalPaginas: 2,
         itens, resumo, grupos: agruparLista(itens, dias, hoje, "hoje"), carregando: false, erro: false,
         setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(),
         setPageSize: vi.fn(), irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(),
-        abrirNova: vi.fn(), editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
+        abrirNova: vi.fn(),
+        dicas: { lista: [], erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn() }, editar: vi.fn(), baixar: vi.fn(), excluir: vi.fn(),
         ...parcial,
     };
 }
@@ -139,11 +141,16 @@ describe("IncomePage", () => {
         expect(dados.irParaPagina).toHaveBeenCalledWith(2);
     });
 
-    it("should show the Tips button without opening a panel", async () => {
-        montarTela();
-        await userEvent.click(screen.getByRole("button", { name: "Dicas" }));
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(screen.queryByText(/Dicas do mês atual/)).not.toBeInTheDocument();
+    it("should open the tips of the current month from the header", async () => {
+        montarTela({
+            dicas: {
+                lista: [{ tipo: "maior", descricao: "Retífica de motor", valor: 11300, data: "2026-12-03" }],
+                erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn(),
+            },
+        });
+        await userEvent.click(screen.getByRole("button", { name: "Dicas, 1" }));
+        expect(screen.getByRole("heading", { name: "Dicas do mês atual (dezembro)" })).toBeVisible();
+        expect(screen.getByText(/Sua maior receita do mês foi/)).toBeVisible();
     });
 
     it("should open the new receipt form from the header", async () => {
@@ -172,14 +179,15 @@ describe("IncomePage", () => {
         expect(dados.limparFiltros).toHaveBeenCalledOnce();
     });
 
-    it("should show placeholders in all three cards while loading the list", () => {
+    it("should show skeletons in all three cards and in the list while loading", () => {
         montarTela({ carregando: true, resumo: null, itens: [], grupos: [] });
 
         for (const name of ["Receitas do mês", "Receitas por categoria", "Comparação com o mês anterior"]) {
             const bloco = screen.getByRole("region", { name });
             expect(within(bloco).getByRole("status")).toHaveTextContent("Carregando");
         }
-        expect(within(screen.getByRole("region", { name: "Lista de receitas" })).getByRole("status")).toHaveTextContent("Carregando");
+        const lista = screen.getByRole("region", { name: "Lista de receitas" });
+        expect(within(lista).getByRole("status")).toHaveTextContent("Carregando");
     });
 
     it("should update the desktop labels for multiple months", () => {

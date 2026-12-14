@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { and, count, desc, eq, gte, lte, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, lte, ne, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/connection";
 import { despesa } from "@/db/schema/despesa";
@@ -56,7 +56,8 @@ async function buscar(tabela: Tabela, tipo: TipoLancamento, userId: number, term
     );
     const [encontrados, [contagem]] = await Promise.all([
         itens(tabela, tipo, onde, POR_GRUPO),
-        db.select({ total: count() }).from(tabela).where(onde),
+        // Canceladas aparecem nos itens, mas não contam, como no "Todos" da lista.
+        db.select({ total: count() }).from(tabela).where(and(onde, ne(tabela.status, "cancelado"))),
     ]);
     return { itens: encontrados, total: Number(contagem?.total ?? 0) };
 }

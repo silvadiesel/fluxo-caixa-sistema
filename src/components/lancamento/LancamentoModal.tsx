@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import type { Lancamento, StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
+import type { ModeloLancamento } from "@/lib/types/dicas.types";
 import { cn } from "@/lib/utils";
 import { textosDoTipo } from "@/lib/utils/lancamento";
 import { CampoData } from "./CampoData";
@@ -23,6 +24,7 @@ type LancamentoModalProps = {
     tipo: TipoLancamento;
     lancamento?: Lancamento;
     dataInicial?: string;
+    modelo?: ModeloLancamento;
     open: boolean;
     onOpenChange(v: boolean): void;
     onSalvo(): void;
@@ -32,6 +34,7 @@ export function LancamentoModal({
     tipo,
     lancamento,
     dataInicial,
+    modelo,
     open,
     onOpenChange,
     onSalvo,
@@ -40,6 +43,7 @@ export function LancamentoModal({
         tipo,
         lancamento,
         dataInicial,
+        modelo,
         onSalvo: () => {
             onOpenChange(false);
             onSalvo();

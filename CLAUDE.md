@@ -2,7 +2,7 @@
 
 # Mabi Finanças (fluxo-caixa-sistema)
 
-Fluxo de caixa de uma oficina diesel: receitas, despesas, calendário e relatório DRE. Next.js + Drizzle + Turso (libSQL), com `bun`. O Postgres (`docker-compose.yml`, `pg`, `DATABASE_URL`) é legado; o banco é o Turso.
+Fluxo de caixa de uma oficina diesel: receitas, despesas, calendário e relatório DRE. Next.js + Drizzle + Turso (libSQL), com `bun`.
 
 ## Branches: `main` é produção
 

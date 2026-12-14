@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mesesAnteriores } from "./resumoUtils";
 import {
-    ehUmMes, limitesDoPeriodo, mesVizinho, mesesDoIntervalo, periodoAnterior,
+    ehUmMes, limitesDoPeriodo, mesVizinho, periodoAnterior,
     periodoAnteriorDoRelatorio, periodoDaUrl, tituloPeriodo, tituloPeriodoCurto,
 } from "./periodo";
 
@@ -52,16 +52,10 @@ describe("periodoDaUrl", () => {
     });
 });
 
-describe("mesesDoIntervalo", () => {
+describe("mesesAnteriores", () => {
     it("should show September through February for the six-month comparison ending in February", () => {
         expect(mesesAnteriores("2026-02", 6)).toEqual([
             "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02",
-        ]);
-    });
-
-    it("should list all months in a range that crosses the year boundary", () => {
-        expect(mesesDoIntervalo("2025-11", "2026-02")).toEqual([
-            "2025-11", "2025-12", "2026-01", "2026-02",
         ]);
     });
 });

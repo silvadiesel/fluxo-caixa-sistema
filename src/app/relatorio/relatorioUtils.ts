@@ -51,7 +51,7 @@ export function montarDre(dre: DREDetalhado): ItemDre[] {
     ];
 }
 
-export type FatiaCem = { nome: string; valor: number; classe: string };
+type FatiaCem = { nome: string; valor: number; classe: string };
 
 /** Quanto de cada R$ 100 de receita bruta foi para cada parte; `null` sem receita bruta. */
 export function cemReais(dre: DREDetalhado): { fatias: FatiaCem[]; prejuizo: number | null } | null {

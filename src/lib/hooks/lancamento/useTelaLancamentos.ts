@@ -4,13 +4,14 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import { useCategorias } from "@/lib/hooks/useCategorias";
 import { useFiltrosDaUrl } from "@/lib/hooks/useFiltrosDaUrl";
 import { useLancamento } from "@/lib/hooks/useLancamento";
+import { usePrefetchTela } from "@/lib/hooks/usePrefetchTela";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import type { StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemLista, OrdemLista } from "@/lib/types/lancamentoLista.types";
 import { urlsDosTipos } from "@/lib/utils/filtrosUrl";
 import { agruparLista, itemParaLancamento } from "@/lib/utils/listaLancamentos";
-import { limitesDoPeriodo } from "@/lib/utils/periodo";
-import { qs } from "@/lib/utils/queryUtils";
+import { filtrosDaLista } from "@/lib/utils/consultas";
+import { useDicas } from "./useDicas";
 import { useLancamentoAcoes } from "./useLancamentoAcoes";
 import { useLancamentosDados, type PaginacaoLancamentos } from "./useLancamentosDados";
 
@@ -22,7 +23,8 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
   const larga = useTelaLarga();
   const { user, isLoading } = useAuth();
   const usuarioId = isLoading ? undefined : user?.id;
-  const { abrirNovo, abrirEdicao, versao } = useLancamento();
+  const { abrirNovo, abrirEdicao } = useLancamento();
+  const adiantar = usePrefetchTela();
   const { categorias } = useCategorias({ natureza: tipo, usuarioId });
 
   const [paginacao, setPaginacao] = useState<PaginacaoLancamentos>(primeiraPagina);
@@ -40,13 +42,13 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
     voltarParaPrimeira,
   );
 
-  const filtros = qs({
-    ...limitesDoPeriodo(periodo.de, periodo.ate),
+  const filtros = filtrosDaLista({
+    periodo,
     hoje,
     texto: debouncedBusca,
     status: filtroStatus === "todos" ? undefined : filtroStatus,
     categoria: filtroCategoria === "todas" ? undefined : filtroCategoria,
-    atrasadas: verAtrasadas ? "1" : undefined,
+    atrasadas: verAtrasadas,
   });
   const temFiltro = Boolean(busca.trim()) || filtroStatus !== "todos" ||
     filtroCategoria !== "todas" || verAtrasadas;
@@ -55,10 +57,16 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
     setPaginacao(({ inicio }) => ({ inicio: Math.min(inicio, page), page }));
   }, []);
   const { itens, dias, resumo, carregando, erro, recarregar, totalPaginas } = useLancamentosDados({
-    tipo, usuarioId, versao, filtros, ordem, pageSize, paginacao, ajustarPagina,
+    tipo, usuarioId, filtros, ordem, pageSize, paginacao, ajustarPagina,
   });
-  const { baixar, excluir } = useLancamentoAcoes(tipo, recarregar);
+  const { baixar, excluir } = useLancamentoAcoes(tipo);
   const grupos = agruparLista(itens, dias, hoje, ordem);
+
+  const setFiltroCategoria = (valor: string) => {
+    salvarCategoria(valor);
+    voltarParaPrimeira();
+  };
+  const dicas = useDicas(tipo, { usuarioId, hoje, setPeriodo, setFiltroCategoria });
 
   function limparFiltros() {
     salvarBusca("");
@@ -87,6 +95,7 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
     larga,
     periodo,
     hrefsTipos: urlsDosTipos(periodo),
+    adiantar,
     setPeriodo,
     ordem,
     setOrdem: (valor: OrdemLista) => {
@@ -104,10 +113,7 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
       voltarParaPrimeira();
     },
     filtroCategoria,
-    setFiltroCategoria: (valor: string) => {
-      salvarCategoria(valor);
-      voltarParaPrimeira();
-    },
+    setFiltroCategoria,
     verAtrasadas,
     setVerAtrasadas: (valor: boolean) => {
       salvarVerAtrasadas(valor);
@@ -132,6 +138,7 @@ export function useTelaLancamentos(tipo: TipoLancamento) {
     erro,
     recarregar,
     abrirNova: () => abrirNovo(tipo),
+    dicas,
     editar,
     baixar,
     excluir,

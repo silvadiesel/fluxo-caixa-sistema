@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppToaster } from "@/components/AppToaster";
 import dayjs from "@/lib/config/dayjs.config";
 import type { Lancamento } from "@/lib/types/lancamento.types";
+import { formatarValor } from "@/lib/utils/lancamento";
 import { useLancamentoForm } from "./useLancamentoForm";
 
 vi.mock("@/lib/hooks/useAuth", () => ({
@@ -54,6 +55,24 @@ describe("useLancamentoForm", () => {
         expect(result.current.data).toBe("2026-12-15");
         expect(result.current.valor).toBe("");
         expect(result.current.observacaoAberta).toBe(false);
+    });
+
+    it("começa um lançamento novo a partir de um modelo", () => {
+        const { result } = renderHook(() =>
+            useLancamentoForm({
+                tipo: "despesa",
+                dataInicial: "2026-12-05",
+                modelo: { descricao: "Contador", categoria: "Contador", valor: 800 },
+                onSalvo: vi.fn(),
+            }),
+        );
+
+        expect(result.current.descricao).toBe("Contador");
+        expect(result.current.categoria).toBe("Contador");
+        expect(result.current.valor).toBe(formatarValor(800));
+        expect(result.current.data).toBe("2026-12-05");
+        expect(result.current.status).toBe("pendente");
+        expect(result.current.editando).toBe(false);
     });
 
     it("começa hoje quando não recebe data", () => {
@@ -141,6 +160,28 @@ describe("useLancamentoForm", () => {
         });
         expect(await screen.findByText("4 parcelas adicionadas")).toBeInTheDocument();
         expect(onSalvo).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ["100", [33.34, 33.33, 33.33]],
+        ["1.500,50", [500.17, 500.17, 500.16]],
+    ])("should split %s into installments that add up to the total", async (total, valores) => {
+        const { result } = renderHook(() =>
+            useLancamentoForm({ tipo: "receita", dataInicial: "2026-12-15", onSalvo: vi.fn() }),
+        );
+
+        act(() => {
+            result.current.setValor(total);
+            result.current.setDescricao("X");
+            result.current.setCategoria("Serviços");
+        });
+        act(() => result.current.parcelas.alternar());
+        act(() => result.current.parcelas.definirNumero("3"));
+        await act(async () => {
+            await result.current.salvar();
+        });
+
+        expect([0, 1, 2].map((i) => corpoDa(i).valor)).toEqual(valores);
     });
 
     it("should report the unsaved installment and close after a partial save", async () => {

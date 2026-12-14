@@ -8,7 +8,7 @@ import {
   createCategoriaSchema,
   listCategoriasQuerySchema,
 } from "@/lib/validator/categoriaValidator";
-import { normalizeCategoriaNome } from "@/lib/utils/normalizeCategoria";
+import { mesmoNomeDeCategoria, normalizeCategoriaNome } from "@/lib/utils/normalizeCategoria";
 
 export async function GET(req: NextRequest) {
   const { userId, error: authError } = await requireUser();
@@ -72,20 +72,13 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // Verificar se já existe categoria com mesmo nome e natureza para o usuário
-    const [existing] = await db
-      .select()
+    // Mesmo nome e natureza, sem diferenciar maiúsculas, já é a mesma categoria
+    const mesmaNatureza = await db
+      .select({ nome: categorias.nome })
       .from(categorias)
-      .where(
-        and(
-          eq(categorias.usuarioId, userId),
-          eq(categorias.natureza, data.natureza),
-          eq(categorias.nome, nomeNormalizado)
-        )
-      )
-      .limit(1);
+      .where(and(eq(categorias.usuarioId, userId), eq(categorias.natureza, data.natureza)));
 
-    if (existing) {
+    if (mesmaNatureza.some((c) => mesmoNomeDeCategoria(c.nome, nomeNormalizado))) {
       return badRequest("Categoria já existe");
     }
 

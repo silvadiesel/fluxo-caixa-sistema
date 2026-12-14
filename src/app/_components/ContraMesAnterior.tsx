@@ -1,17 +1,15 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto } from "@/components/Esqueleto";
+import { Selo, type Tom } from "./Selo";
 
 type Props = {
-    mesAnteriorNome: string;
     variacaoEntradas: number | null;
     variacaoSaidas: number | null;
     diferencaSaldo: number | null;
     erro: boolean;
     carregando: boolean;
 };
-
-type Tom = "bom" | "ruim" | "neutro";
 
 // Subir é bom para entradas e saldo, e ruim para saídas.
 function tom(valor: number | null, subirEBom: boolean): Tom {
@@ -25,23 +23,7 @@ function seta(valor: number) {
     return "";
 }
 
-function Selo({ texto, tom }: { texto: string; tom: Tom }) {
-    return (
-        <span
-            className={cn(
-                "inline-block rounded-full px-2 py-0.75 text-[11.5px] font-extrabold whitespace-nowrap tabular-nums",
-                tom === "bom" && "bg-lima text-[#3f6212]",
-                tom === "ruim" && "bg-coral text-[#9a3412]",
-                tom === "neutro" && "bg-background text-muted-foreground",
-            )}
-        >
-            {texto}
-        </span>
-    );
-}
-
 export function ContraMesAnterior({
-    mesAnteriorNome,
     variacaoEntradas,
     variacaoSaidas,
     diferencaSaldo,
@@ -64,10 +46,10 @@ export function ContraMesAnterior({
     return (
         <section
             aria-labelledby={id}
-            className={cn("col-span-6 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-3", carregando && "min-h-40.75")}
+            className={cn("col-span-6 min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border xl:col-span-3", carregando && "min-h-44.25")}
         >
             <h2 id={id} className="text-[11.5px] font-extrabold tracking-[.07em] uppercase opacity-70">
-                Contra {mesAnteriorNome}
+                Em relação ao mês anterior
             </h2>
             {erro ? (
                 <p className="mt-2 text-[12.5px] font-semibold opacity-68">Não foi possível carregar</p>
@@ -77,7 +59,7 @@ export function ContraMesAnterior({
                         <div key={l.nome} className="flex items-center justify-between gap-2 py-1.25 text-[13px] font-bold">
                             <dt>{l.nome}</dt>
                             <dd>
-                                {carregando ? <LoadingDots /> : <Selo texto={l.texto} tom={l.tom} />}
+                                {carregando ? <Esqueleto className="h-5.5 w-14 rounded-full" /> : <Selo texto={l.texto} tom={l.tom} />}
                             </dd>
                         </div>
                     ))}

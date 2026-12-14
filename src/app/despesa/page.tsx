@@ -9,7 +9,7 @@ import { EntryList } from "@/components/lancamento/lista/EntryList";
 import { FiltersBar } from "@/components/lancamento/lista/FiltersBar";
 import { ListFooter } from "@/components/lancamento/lista/ListFooter";
 import { ListHeader } from "@/components/lancamento/lista/ListHeader";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 import { ExpenseCards } from "./_components/ExpenseCards";
 import { ExpenseOverdueNotice } from "./_components/ExpenseOverdueNotice";
 import { ExpenseRow } from "./_components/ExpenseRow";
@@ -43,7 +43,7 @@ function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
 
     return (
         <main className="space-y-3.5">
-            <ListHeader titulo={listaDespesas.titulo} rotuloNovo={listaDespesas.rotuloNovo} classeDicas={listaDespesas.classeDicas}
+            <ListHeader titulo={listaDespesas.titulo} tipo="despesa" dicas={tela.dicas} rotuloNovo={listaDespesas.rotuloNovo} classeDicas={listaDespesas.classeDicas}
                 periodo={tela.periodo} onPeriodoChange={tela.setPeriodo} onNova={tela.abrirNova} />
 
             <div ref={cartoes} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
@@ -82,7 +82,7 @@ function DesktopExpense({ tela }: { tela: ReturnType<typeof useDespesa> }) {
                         )
                     ) : (
                         <div className="flex flex-1 items-start justify-center rounded-bloco bg-card p-6 text-sm font-semibold text-muted-foreground ring-1 ring-border">
-                            {tela.erro ? <p role="status">{listaDespesas.textoErro}</p> : <LoadingDots />}
+                            {tela.erro ? <p role="status">{listaDespesas.textoErro}</p> : <EsqueletoLinhas linhas={6} className="w-full" />}
                         </div>
                     )}
                 </section>

@@ -5,12 +5,14 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIlhaNavegacao } from "@/lib/hooks/useIlhaNavegacao";
+import { usePrefetchTela } from "@/lib/hooks/usePrefetchTela";
 import { FolhaNovoLancamento } from "./FolhaNovoLancamento";
 import { ICONES_TELA } from "./iconesTela";
 
 export function IlhaNavegacao() {
     const { itens, escolher } = useIlhaNavegacao();
     const [folhaAberta, setFolhaAberta] = useState(false);
+    const adiantar = usePrefetchTela();
 
     return (
         <>
@@ -25,6 +27,7 @@ export function IlhaNavegacao() {
                             <Link
                                 key={href}
                                 href={href}
+                                {...adiantar(href)}
                                 aria-label={nome}
                                 aria-current={ativo ? "page" : undefined}
                                 onClick={(e) => escolher(href, e)}

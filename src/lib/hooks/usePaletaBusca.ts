@@ -74,8 +74,8 @@ export function usePaletaBusca(fechar: () => void) {
             {
                 titulo: "Ir para",
                 opcoes: [
-                    ...(despesas.total > 0 ? [verTodas("despesa")] : []),
-                    ...(receitas.total > 0 ? [verTodas("receita")] : []),
+                    ...(despesas.itens.length > 0 ? [verTodas("despesa")] : []),
+                    ...(receitas.itens.length > 0 ? [verTodas("receita")] : []),
                     ...PAGINAS.filter((p) => casa(p.nome, limpo)).map(opcaoDaPagina),
                 ],
             },

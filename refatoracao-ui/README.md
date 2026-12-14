@@ -8,7 +8,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Busca global | dentro de `tela-inicial.html` | Aplicada (PR `feat/tela-inicial`, Ctrl K e tela cheia no celular) |
 | Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aplicada (PR `feat/receitas`, computador, tablet e celular) |
 | Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aplicada (PR `feat/despesas`, computador, tablet e celular) |
-| Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
+| Dicas | dentro de `receitas.html` e `despesas.html` | Aplicada (branch `chore/finalizacao`, computador, tablet e celular) |
 | Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aplicada (PR `feat/relatorios`, computador, tablet e celular) |
 | Calendário (visões, visualização e modais) | [`calendario.html`](calendario.html) | Aplicada (PR `feat/calendario`, computador, tablet e celular) |
 | Configurações (categorias, partes do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aplicada (PR `feat/configuracoes`, computador, tablet e celular; sem a criação de grupos) |
@@ -79,13 +79,13 @@ Lima = entra, coral = sai. Essa dupla é o código de cor do sistema inteiro.
 Layout "Balança": entradas de um lado, saídas do outro, saldo no meio.
 
 ```
-┌────────┐  Olá, {nome} · Visão geral…                       [ Buscar em tudo…  Ctrl K ]
+┌────────┐  Olá, {nome} (Dezembro de 2026)                     [ Buscar em tudo…  Ctrl K ]
 │ menu   │  ┌─ ENTRADAS DO MÊS (lima) ──┐ (SALDO DO MÊS) ┌── SAÍDAS DO MÊS (coral) ─┐
 │ Início │  │ R$ total · N receitas     │               │ R$ total · N despesas     │
 │ Receit.│  │ 3 últimas receitas        │               │ maior impacto: categoria  │
 │ Despes.│  │ [+ Nova receita]          │               │ 3 últimas despesas        │
 │ Relat. │  └───────────────────────────┘               │        [+ Nova despesa]   │
-│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ CONTRA MÊS ANTERIOR ┐      │
+│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ EM RELAÇÃO AO MÊS ANT. ┐   │
 │        │  └───────────┘└─────────┘└────────────────┘└─────────────────────┘
 │ usuário│  ┌ Próximos vencimentos (3) ───────────┐┌ Últimos 6 meses ─────┐
 └────────┘  └─────────────────────────────────────┘└──────────────────────┘
@@ -116,9 +116,11 @@ Tudo é calculado a partir do que já está no banco (`valor`, `data`, `categori
 | A receber | soma e quantidade das receitas com status `pendente` |
 | A pagar | soma e quantidade das despesas com status `pendente`, indicando quantas estão vencidas |
 | Saldo previsto | saldo do mês + a receber − a pagar |
-| Contra o mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
+| Em relação ao mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
 | Próximos vencimentos | as 3 despesas pendentes mais próximas, vencidas primeiro |
 | Últimos 6 meses | total de entradas e de saídas por mês |
+
+Decidido em 09/12/2026 (opção F do mockup): o mês aparece num selo "Dezembro de 2026" ao lado da saudação, no lugar da frase "Visão geral do seu fluxo de caixa em…". Nos cartões A receber, A pagar e Saldo previsto o valor fica maior, as contagens viram selos ("5 pendentes" em lima, "7 pendentes" neutro, "1 vencida" em coral), o saldo previsto negativo fica em vermelho e ganha uma barra fina "a receber × a pagar". No celular, a fileira de cartões segue o mesmo padrão de selos e barra.
 
 ## Receitas
 
@@ -169,7 +171,7 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 
 - **Já recebido** = soma das receitas do período com status `pago`. **Ainda a receber** = soma das com status `pendente`.
 - **Canceladas não contam** em nenhum total, subtotal ou contagem; aparecem na lista, com o ícone cinza.
-- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram três pontinhos no lugar dos valores, para a tela não piscar.
+- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram o Skeleton do shadcn no formato do conteúdo (barra no lugar dos valores, linhas no lugar da lista), para a tela não piscar.
 - Um bloco fixo de "Atrasadas" no topo foi descartado: quem nunca tem atrasadas ficaria com um bloco sempre vazio. Atrasadas aparecem como aviso acima da lista.
 
 ### Seletor de período
@@ -424,7 +426,7 @@ Decisão de 07/12/2026: a baixa é a mesma de Receitas e Despesas, no lugar da c
 
 ### Carregando, erro e vazio
 
-- **Carregando:** três pontinhos nos blocos do topo e no lugar do calendário, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", o mesmo na lista.
+- **Carregando:** Skeleton do shadcn nos blocos do topo e, no lugar do calendário, uma grade de células em skeleton, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", linhas em skeleton na lista.
 - **Erro:** o aviso de erro com "Tentar de novo" e, no lugar do calendário, "Não foi possível carregar" com o botão "Tentar de novo".
 - **Mês sem pendências:** a grade normal, os blocos em R$ 0,00 e, no painel, "Nada pendente neste dia.". Na Lista, "Nada pendente neste mês.".
 - **Filtro de "Todas as pendentes" sem resultado:** "Nenhuma despesa pendente com esse filtro."
@@ -535,7 +537,7 @@ Página A4, papel branco (sem o fundo gelo pontilhado, para não gastar tinta). 
 2. Título "Relatório financeiro", subtítulo "Demonstrativo de Resultado do Exercício (DRE)" e uma pílula com o período e as datas ("Mês atual · 01/12/2026 até 31/12/2026").
 3. Resumo com os quatro totais e as margens, o Lucro em lima. É novo.
 4. DRE completo, com todos os grupos abertos, colunas Valor e "% rec. líq.", totais em faixa cinza-gelo e Lucro em faixa lima.
-5. Rodapé: "Relatório gerado automaticamente pelo Sistema de Fluxo de Caixa" e "Página 1 de 1".
+5. Rodapé: "Relatório gerado automaticamente pelo Mabi Finanças" e "Página 1 de 1".
 
 Ficam fora do PDF: indicadores, gráficos e "de cada R$ 100". As fontes do sistema precisam ser registradas no `@react-pdf/renderer`.
 
@@ -883,7 +885,7 @@ Receitas e Despesas numa tela só. De cima para baixo:
 
 **Filtrar e ordenar** (botão ao lado da lupa): folha com a Ordem (Hoje primeiro, Mais novas, Mais antigas) e a Categoria, com um campo de busca e as categorias em pílulas. Botões "Limpar" e "Ver lançamentos". Com filtro ligado, o botão mostra um número.
 
-**Dicas:** folha com o título "Dicas do mês atual (dezembro)" e uma dica por cartão, com os botões de ação de cada uma.
+**Dicas:** folha com o título "Dicas do mês atual (dezembro)" e uma dica por cartão, com os botões de ação de cada uma. No tablet em pé (a partir de 768px) abre a mesma caixa do computador, ancorada no botão, no lugar da folha.
 
 **Sem resultado:** "Nenhum lançamento com esses filtros." e o botão "Limpar filtros".
 
@@ -1162,15 +1164,24 @@ Vale para Receitas e Despesas. Mockup dentro de [`receitas.html`](receitas.html)
 - **Subtítulo:** "O que o sistema percebeu olhando suas despesas." (ou "suas receitas.").
 - **Fechar:** botão ✕ ou clique fora.
 - **Por que é um botão:** as análises não ocupam a tela nem precisam ser dispensadas uma a uma. Avisos fixos na tela foram descartados por isso.
+- **Sem dicas:** o botão fica, sem o número, e a caixa diz "Nenhuma dica para dezembro ainda.".
 
 Cada dica é um cartão com um ícone colorido e uma frase curta, com o dado principal em negrito.
 
 | Dica | Despesas | Receitas |
 |---|---|---|
-| Ainda não lançadas | "Em novembro você lançou Contador, Seguro do galpão e Água, que ainda não aparecem em dezembro." Um botão "+ nome" para lançar cada uma | Mesma lógica com as receitas |
-| Categoria que mais mudou | "Peças e insumos subiu 18% contra novembro: de R$ 19.900 para R$ 23.480." Atalho "Ver essas despesas" | "Venda de peças caiu 10% contra novembro…" Atalho "Ver essas receitas" |
-| Proporção | "As despesas já consomem 73% das entradas de dezembro. Em novembro, nesta altura do mês, eram 68%." | "Você já recebeu 85% do que lançou em dezembro. Faltam R$ 12.400,00." |
-| Maior lançamento | "Seu maior gasto do mês foi a Folha de pagamento, R$ 18.600,00 no dia 10." | "Sua maior receita do mês foi …" |
+| Ainda não lançadas | "Todo mês você lança em Contador, Seguro do galpão e Água, que ainda não têm nada em dezembro." Um botão "+ categoria" para cada uma | Mesma lógica com as receitas |
+| Categoria que mais mudou | "Peças e insumos subiu 18% contra novembro até o dia 14: de R$ 19.900 para R$ 23.480." Atalho "Ver essas despesas" | "Venda de peças caiu 10% contra novembro até o dia 14…" Atalho "Ver essas receitas" |
+| Proporção | "As despesas pagas já consomem 73% das entradas de dezembro. Em novembro, nesta altura do mês, eram 68%." | "Você já recebeu 85% do que lançou em dezembro. Faltam R$ 12.400,00." |
+| Maior lançamento | "Seu maior gasto do mês foi Folha de pagamento, R$ 18.600,00 no dia 10." | "Sua maior receita do mês foi …" |
+
+Como cada dica é calculada (cancelados ficam fora de todas; "corte" é o mesmo dia de hoje no mês anterior, ou o último dia dele):
+
+- **Ainda não lançadas:** categoria com lançamento fora parcela em cada um dos 3 meses anteriores e nenhum lançamento no mês atual. O "+ categoria" abre o modal preenchido com categoria, descrição e valor do lançamento mais recente dela no mês passado, no mesmo dia deste mês.
+- **Categoria que mais mudou:** lançado (pago e pendente) no mês até hoje contra o mês anterior até o corte; vence a maior diferença em reais entre as categorias que têm valor nos dois lados. "Ver essas …" abre o mês atual filtrado pela categoria.
+- **Proporção (Despesas):** despesas pagas ÷ receitas recebidas, até hoje, contra o mesmo cálculo até o corte. Some sem recebimento no mês; a comparação some sem recebimento no mês anterior.
+- **Proporção (Receitas):** recebido ÷ lançado no mês inteiro; sem o "Faltam" quando não falta nada.
+- **Maior lançamento:** o de maior valor no mês inteiro; no empate, o mais antigo.
 
 ## Busca global
 

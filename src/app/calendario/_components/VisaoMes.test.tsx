@@ -93,6 +93,14 @@ describe("VisaoMes", () => {
         expect(onAbrirConta).not.toHaveBeenCalled();
     });
 
+    it("should select the day when the empty area of its cell is clicked", async () => {
+        const { onSelecionarDia } = renderizar([internet]);
+
+        await userEvent.click(celula("2026-12-23"));
+
+        expect(onSelecionarDia).toHaveBeenCalledExactlyOnceWith("2026-12-23");
+    });
+
     it("should open the account without selecting the day when a label is clicked", async () => {
         const { onSelecionarDia, onAbrirConta } = renderizar([internet]);
 

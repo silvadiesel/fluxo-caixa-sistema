@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getQueryClient } from "@/lib/config/queryClient";
 import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useLancamento } from "@/lib/hooks/useLancamento";
 import { useLancamentoAcoes } from "@/lib/hooks/lancamento/useLancamentoAcoes";
 import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
-import type { CalendarioResposta, ContaCalendario } from "@/lib/types/calendario.types";
+import type { ContaCalendario } from "@/lib/types/calendario.types";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { avisoErro } from "@/lib/utils/avisos";
+import { consultaCalendario, urlDoCalendario } from "@/lib/utils/consultas";
 import { itemParaLancamento } from "@/lib/utils/listaLancamentos";
 import {
     contaParaItem,
@@ -33,8 +36,6 @@ export function useCalendario() {
     const visao: Visao = useTelaLarga() ? visaoEscolhida : "mes";
     const [referencia, setReferencia] = useState(hoje);
     const [recarga, setRecarga] = useState(0);
-    const [carregado, setCarregado] = useState<{ url: string; dados: CalendarioResposta } | null>(null);
-    const [urlComErro, setUrlComErro] = useState<string | null>(null);
     const [contaAberta, abrirConta] = useState<ContaNaTela | null>(null);
     const [lista, abrirLista] = useState<{ data: string; tipo: TipoLancamento } | null>(null);
     const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
@@ -42,43 +43,33 @@ export function useCalendario() {
     const [aba, setAba] = useState<"dia" | "pendentes">("dia");
 
     const { inicio, fim } = intervaloDaVisao(visao, referencia);
-    const url = `/api/calendario?inicio=${inicio}&fim=${fim}&hoje=${hoje}`;
-    const usuarioId = user?.id;
+    const url = urlDoCalendario(inicio, fim, hoje);
+    const client = getQueryClient();
 
+    // `recarga` muda o painel "Todas as pendentes" e a folha "Em atraso", que ficam fora do cache.
     const recarregar = () => setRecarga((n) => n + 1);
 
+    // Sem sessão o pedido daria 401 e o aviso de erro apareceria na tela de login.
+    const consulta = useQuery(consultaCalendario(isLoading ? undefined : user?.id, url), client);
+    // Totais e atrasadas de outro intervalo seguem na tela enquanto o novo carrega.
+    const [ultimosDados, setUltimosDados] = useState(consulta.data);
+    if (consulta.data && consulta.data !== ultimosDados) setUltimosDados(consulta.data);
+    // Só erro de uma busca desta montagem: um erro antigo do cache não volta a avisar.
+    const falhou = consulta.isError && consulta.isFetchedAfterMount;
+    const { refetch } = consulta;
     useEffect(() => {
-        // Sem sessão o pedido daria 401 e o aviso de erro apareceria na tela de login.
-        if (!usuarioId || isLoading) return;
-        // Uma resposta que chega depois de o intervalo mudar é descartada.
-        let ativo = true;
-        (async () => {
-            try {
-                const resposta = await fetch(url, { cache: "no-store" });
-                if (!resposta.ok) throw new Error(`GET /api/calendario ${resposta.status}`);
-                const { data } = (await resposta.json()) as { data: CalendarioResposta };
-                if (!ativo) return;
-                setCarregado({ url, dados: data });
-                setUrlComErro(null);
-            } catch {
-                if (!ativo) return;
-                setUrlComErro(url);
-                avisoErro("Não foi possível carregar o calendário", {
-                    id: "calendario-erro",
-                    acao: { rotulo: "Tentar de novo", onClick: () => setRecarga((n) => n + 1) },
-                });
-            }
-        })();
-        return () => {
-            ativo = false;
-        };
-    }, [url, versao, recarga, usuarioId, isLoading]);
+        if (!falhou) return;
+        avisoErro("Não foi possível carregar o calendário", {
+            id: "calendario-erro",
+            acao: { rotulo: "Tentar de novo", onClick: () => void refetch() },
+        });
+    }, [falhou, consulta.errorUpdatedAt, refetch]);
 
     // Na recarga do mesmo intervalo os dados anteriores continuam na tela; se ela falhar, vale o erro.
     const estado: "pronto" | "erro" | "carregando" =
-        urlComErro === url ? "erro" : carregado?.url === url ? "pronto" : "carregando";
+        consulta.isError && !consulta.isFetching ? "erro" : consulta.data ? "pronto" : "carregando";
     // Totais e atrasadas não dependem do intervalo; as contas, sim: outro intervalo só mostra as dele.
-    const dados = carregado?.dados ?? null;
+    const dados = consulta.data ?? ultimosDados ?? null;
     const contasDoIntervalo = estado === "pronto" ? dados?.contas : undefined;
     const dias = useMemo(() => diasDoCalendario(contasDoIntervalo ?? [], hoje), [contasDoIntervalo, hoje]);
     const diaDe = (data: string) => dias.get(data) ?? diaCalendario(data);
@@ -135,7 +126,7 @@ export function useCalendario() {
         semana: diasDaSemana(referencia, diaDe),
         lista: diasDaLista(referencia, dias),
         tentarDeNovo() {
-            setUrlComErro(null);
+            void consulta.refetch();
             recarregar();
         },
 

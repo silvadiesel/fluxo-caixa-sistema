@@ -9,9 +9,10 @@ import { FiltersSheet } from "@/components/lancamento/lista/celular/FiltersSheet
 import { PeriodSheet } from "@/components/lancamento/lista/celular/PeriodSheet";
 import { MobileEntryList } from "@/components/lancamento/lista/celular/MobileEntryList";
 import { MobileStatusFilter } from "@/components/lancamento/lista/celular/MobileStatusFilter";
+import { DicasSheet } from "@/components/lancamento/lista/celular/DicasSheet";
 import { MobileHeader } from "@/components/lancamento/lista/celular/MobileHeader";
 import { MobileTotalCard } from "@/components/lancamento/lista/celular/MobileTotalCard";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 import { cn } from "@/lib/utils";
 import {
     despesasCelular, detalhesDespesaCelular, filtrosDasDespesasCelular,
@@ -33,7 +34,7 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
         <main className="mx-auto max-w-160 space-y-3">
             <MobileHeader ativo="despesa" hrefs={tela.hrefsTipos} periodo={tela.periodo}
                 filtrosAtivos={celular.filtrosAtivos} onBuscar={celular.buscar}
-                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} />
+                onAbrirFiltros={celular.abrirFiltros} onAbrirPeriodo={celular.abrirPeriodo} dicas={tela.dicas} dicasEmCaixa={celular.dicasEmCaixa} onAbrirDicas={celular.abrirDicas} adiantar={tela.adiantar} />
             <MobileTotalCard ref={celular.refTotal} titulo={celular.umMes ? despesasCelular.tituloMes : despesasCelular.tituloPeriodo}
                 dados={resumo?.periodo} erro={tela.erro} rotulos={despesasCelular.rotulosTotal} classesBarra={despesasCelular.classesBarra}>
                 {maiorImpactoDespesa(resumo?.porCategoria[0])}
@@ -55,8 +56,8 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
                     )}
                     {tela.erro && <p role="status" className={mensagemLista}>{listaDespesas.textoErro}</p>}
                     {celular.mostrarCarregando && (
-                        <div className={temItens ? "text-center text-sm text-muted-foreground" : cn(mensagemLista, "flex flex-1 items-start justify-center")}>
-                            <LoadingDots />
+                        <div className={temItens ? "px-1 text-muted-foreground" : cn(mensagemLista, "flex flex-1 items-start")}>
+                            <EsqueletoLinhas linhas={temItens ? 1 : 5} className="w-full" />
                         </div>
                     )}
                     {celular.mostrarVazio && (
@@ -74,6 +75,9 @@ export function MobileExpense({ tela }: MobileExpenseProps) {
                 </section>
             </div>
 
+            {folha?.tipo === "dicas" && (
+                <DicasSheet open tipo="despesa" dicas={tela.dicas} onOpenChange={celular.mudarFolhaAberta} />
+            )}
             {folha?.tipo === "periodo" && (
                 <PeriodSheet open periodo={tela.periodo} onAplicar={tela.setPeriodo}
                     onOpenChange={celular.mudarFolhaAberta} />

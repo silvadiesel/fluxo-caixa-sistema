@@ -52,6 +52,17 @@ describe("LancamentoProvider", () => {
         expect(screen.getByLabelText("Descrição *")).toHaveValue("");
     });
 
+    it("abre um lançamento novo preenchido com o modelo", () => {
+        render(
+            <LancamentoProvider>
+                <Captura />
+            </LancamentoProvider>,
+        );
+
+        act(() => api.abrirNovo("despesa", "2026-12-05", { descricao: "Contador", categoria: "Contador", valor: 800 }));
+        expect(screen.getByLabelText("Descrição *")).toHaveValue("Contador");
+    });
+
     it("mudar a largura com o formulário aberto não troca de versão nem perde o digitado", async () => {
         const user = userEvent.setup();
         render(

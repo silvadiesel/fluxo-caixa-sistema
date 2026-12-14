@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ChevronDown, Lightbulb, Search, SlidersHorizontal } from "lucide-react";
+import type { DicasTela } from "@/lib/hooks/lancamento/useDicas";
 import { cn } from "@/lib/utils";
 import { tituloPeriodoCurto, type Periodo } from "@/lib/utils/periodo";
+import { DicasPopover } from "../DicasPopover";
 
 type MobileHeaderProps = {
     ativo: "despesa" | "receita";
@@ -11,6 +13,12 @@ type MobileHeaderProps = {
     onBuscar(): void;
     onAbrirFiltros(): void;
     onAbrirPeriodo(): void;
+    dicas: DicasTela;
+    /** No tablet as dicas abrem na caixa, como no computador; no celular, na folha (`onAbrirDicas`). */
+    dicasEmCaixa: boolean;
+    onAbrirDicas(): void;
+    /** Props que adiantam os dados da outra aba no toque ou no foco. */
+    adiantar?(href: string): object;
 };
 
 const foco = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -19,7 +27,10 @@ const aba = cn("flex min-h-11 flex-1 items-center justify-center rounded-full te
 const pilula = cn("inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-extrabold", foco);
 const abas = [{ lado: "despesa", rotulo: "Despesas" }, { lado: "receita", rotulo: "Receitas" }] as const;
 
-export function MobileHeader({ ativo, hrefs, periodo, filtrosAtivos, onBuscar, onAbrirFiltros, onAbrirPeriodo }: MobileHeaderProps) {
+export function MobileHeader({
+    ativo, hrefs, periodo, filtrosAtivos, onBuscar, onAbrirFiltros, onAbrirPeriodo, dicas, dicasEmCaixa, onAbrirDicas, adiantar,
+}: MobileHeaderProps) {
+    const quantidadeDicas = dicas.lista?.length ?? 0;
     return (
         <header className="space-y-3">
             <div className="flex items-center gap-2.5">
@@ -41,7 +52,7 @@ export function MobileHeader({ ativo, hrefs, periodo, filtrosAtivos, onBuscar, o
             </div>
             <nav aria-label="Tipos de lançamento" className="flex rounded-full bg-divisoria p-1">
                 {abas.map(({ lado, rotulo }) => (
-                    <Link key={lado} href={hrefs[lado]} aria-current={ativo === lado ? "page" : undefined}
+                    <Link key={lado} href={hrefs[lado]} {...adiantar?.(hrefs[lado])} aria-current={ativo === lado ? "page" : undefined}
                         className={cn(aba, ativo === lado ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
                         {rotulo}
                     </Link>
@@ -52,10 +63,19 @@ export function MobileHeader({ ativo, hrefs, periodo, filtrosAtivos, onBuscar, o
                     {tituloPeriodoCurto(periodo)}
                     <ChevronDown aria-hidden className="size-3.5 shrink-0" />
                 </button>
-                <button type="button" className={pilula}>
-                    <Lightbulb aria-hidden className="size-4 shrink-0" />
-                    Dicas
-                </button>
+                {dicasEmCaixa ? (
+                    <DicasPopover tipo={ativo} dicas={dicas}>
+                        <button type="button" className={pilula}>
+                            <Lightbulb aria-hidden className="size-4 shrink-0" />
+                            {quantidadeDicas ? `Dicas · ${quantidadeDicas}` : "Dicas"}
+                        </button>
+                    </DicasPopover>
+                ) : (
+                    <button type="button" aria-haspopup="dialog" className={pilula} onClick={onAbrirDicas}>
+                        <Lightbulb aria-hidden className="size-4 shrink-0" />
+                        {quantidadeDicas ? `Dicas · ${quantidadeDicas}` : "Dicas"}
+                    </button>
+                )}
             </div>
         </header>
     );

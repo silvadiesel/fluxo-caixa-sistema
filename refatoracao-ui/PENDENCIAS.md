@@ -18,7 +18,7 @@ Marque com `[x]` conforme cada item for resolvido.
   - [x] PDF e tela de carregamento do relatório no celular: não foram desenhados; a princípio são os mesmos do computador. Decidido (07/12/2026): iguais aos do computador.
   - [x] Configurações.
   - [x] Login e cadastro, em `celular-login.html`.
-- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". Decidido para Relatórios (07/12/2026): continua o aviso "Relatório gerado com sucesso!"; na falha, aviso "Não deu para gerar o relatório" com "Tentar de novo" e, no lugar do conteúdo, "Não foi possível carregar o relatório." com o mesmo botão. Decidido para o Calendário (07/12/2026): o modelo de Receitas, com três pontinhos nos blocos e no calendário, "Não foi possível carregar" com "Tentar de novo" e o mês vazio com a grade normal e R$ 0,00; se em produção passar de ~1 s, usar a tela de carregamento do Relatório. As outras telas continuam em aberto.
+- [ ] **Estados vazios e de erro**: lista sem nenhum lançamento, busca sem resultado nas telas de lista, falha ao carregar. Só o Relatório tem tela de carregamento desenhada. Decidido para Receitas (03/12/2026), e serve de modelo para Despesas: carregando com três pontinhos nos blocos e na lista, que mantêm a altura que tinham (decidido em 03/12/2026, para a tela não piscar ao filtrar ou buscar); erro com aviso e "Não foi possível carregar"; período vazio com R$ 0,00 e "Nenhuma receita neste período." + "+ Nova receita"; filtro sem resultado com "Nenhuma receita com esses filtros." + "Limpar filtros". Decidido para Relatórios (07/12/2026): continua o aviso "Relatório gerado com sucesso!"; na falha, aviso "Não deu para gerar o relatório" com "Tentar de novo" e, no lugar do conteúdo, "Não foi possível carregar o relatório." com o mesmo botão. Decidido para o Calendário (07/12/2026): o modelo de Receitas, com três pontinhos nos blocos e no calendário, "Não foi possível carregar" com "Tentar de novo" e o mês vazio com a grade normal e R$ 0,00; se em produção passar de ~1 s, usar a tela de carregamento do Relatório. Trocado em 09/12/2026: no Início, em Receitas, Despesas e no Calendário o carregando é o Skeleton do shadcn no formato do conteúdo (barra no lugar de valor, linhas no lugar de lista, grade no lugar do mês), no lugar dos três pontinhos; nessas quatro telas a checagem de sessão também já mostra o skeleton; o Relatório continua com as bolinhas e Configurações com os três pontinhos. As outras telas continuam em aberto.
 - [ ] **Textos dos avisos e erros no campo nas outras telas** (README "Avisos de ok e erro"). O visual novo vale para o sistema todo a partir do PR de Receitas. Parcial (PR de Despesas): textos novos nos avisos de baixa, desfazer, exclusão e falha ao carregar. Parcial (PR de Relatórios): "Relatório gerado com sucesso!", "Não deu para gerar o relatório" com "Tentar de novo" e "Não deu para gerar o PDF". Configurações feita (PR de Configurações). Login e cadastro feita (PR de Login). Falta: a falha ao trocar a senha em Configurações (`useSenha.ts`) diz só "Não deu para salvar", sem dizer se algo foi salvo, como o README pede.
 
 ## 2. Decisões que dependem de você
@@ -46,9 +46,9 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Dicas
 
-- [ ] **Funcionalidade das Dicas** (tarefa própria): no PR de Receitas entra só o botão "Dicas" no cabeçalho, sem o selo de quantidade e sem abrir a caixa. O cálculo das quatro dicas, para Receitas e Despesas, e as decisões abaixo ficam para essa tarefa.
-- [ ] **Sem nenhuma dica no mês**: o botão some ou fica sem o número?
-- [ ] **Botão "+ nome"** da dica "ainda não lançadas": abre o modal já preenchido com descrição, categoria e valor do mês passado, ou lança direto?
+- [x] **Funcionalidade das Dicas** (tarefa própria): no PR de Receitas entra só o botão "Dicas" no cabeçalho, sem o selo de quantidade e sem abrir a caixa. O cálculo das quatro dicas, para Receitas e Despesas, e as decisões abaixo ficam para essa tarefa. Feito (14/12/2026), na branch `chore/finalizacao`.
+- [x] **Sem nenhuma dica no mês**: o botão some ou fica sem o número? Decidido (10/12/2026): fica sem o número, e a caixa abre com o aviso de que não há dicas.
+- [x] **Botão "+ nome"** da dica "ainda não lançadas": abre o modal já preenchido com descrição, categoria e valor do mês passado, ou lança direto? Decidido (10/12/2026): abre o modal preenchido com categoria, descrição e valor do lançamento mais recente da categoria no mês passado.
 
 ### Calendário
 
@@ -129,8 +129,8 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Regras a definir
 
-- [ ] **Dica "ainda não lançadas"**: como reconhecer que um lançamento do mês passado é "o mesmo" deste mês. Comparar a descrição falha quando o nome é escrito diferente a cada vez. Parcelados ("(2/6)") não devem contar como faltando.
-- [ ] **Dica "nesta altura do mês"** ("em novembro, nesta altura, eram 68%"): definir o corte (mesmo dia do mês anterior).
+- [x] **Dica "ainda não lançadas"**: como reconhecer que um lançamento do mês passado é "o mesmo" deste mês. Comparar a descrição falha quando o nome é escrito diferente a cada vez. Parcelados ("(2/6)") não devem contar como faltando. Decidido (10/12/2026): pela categoria; entra na dica a categoria com lançamento (fora parcelas) em cada um dos 3 meses anteriores e nenhum no mês atual.
+- [x] **Dica "nesta altura do mês"** ("em novembro, nesta altura, eram 68%"): definir o corte (mesmo dia do mês anterior). Decidido (14/12/2026): mesmo dia do mês anterior, ou o último dia dele quando não existe.
 - [x] **Paginação com os três blocos**: a contagem segue a ordem da tela, então um mês com muitas datas futuras empurra as anteriores para a página 2. Decidido (03/12/2026): aceito, uma paginação só na ordem da tela.
 - [x] **"Vencida" e "próximos 7 dias".** O resumo de Despesas calcula no banco a quantidade e o total das pendentes com data anterior a hoje (vencidas). Os próximos 7 dias saíram do aviso por decisão da Larissa (04/12/2026), e a API não os calcula mais.
 
@@ -158,7 +158,7 @@ Não fazem parte do redesenho, mas apareceram ao ler o código. Somem naturalmen
 - [x] **Relatórios**: o cálculo do DRE imprime no console do navegador as contas de água e luz de cada período (`console.log` em `src/lib/hooks/useCalcDre.ts`). Corrigido (PR de Relatórios): o `console.log` saiu, sem mudar o cálculo.
 - [x] **Menu do celular**: hoje ele só leva a Dashboard, Receitas, Despesas e Calendário; Relatórios e Configurações não têm entrada pelo celular (`src/components/menuMobile.tsx`). Feito: o menu antigo foi apagado e a ilha de navegação leva a Início, Lançamentos, Agenda e Relatórios; Configurações abre pelo círculo das iniciais no topo da Tela inicial.
 - [x] **Login**: o link "Esqueceu sua senha?" aponta para `/forgot-password`, e essa página não existe em `src/app` (`src/app/login/page.tsx`). Decidido (08/12/2026): o link sai, junto com os termos (as páginas nunca existiram).
-- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. Decidido (08/12/2026): a tela de login já diz Mabi Finanças. Falta `src/app/manifest.ts`, que ainda diz "FluxoCaixa" (nome do app quando instalado).
+- [x] **Nome inconsistente**: a barra lateral diz "Flow Cash" e o título da aba do navegador diz "FluxoCaixa" (`src/components/sidebar.tsx`, `src/app/layout.tsx`). Feito: "mabi finanças" na barra lateral e "Mabi Finanças" na aba. Decidido (08/12/2026): a tela de login já diz Mabi Finanças. Feito (08/12/2026): `src/app/manifest.ts` diz "Mabi Finanças" (nome do app quando instalado).
 
 ## 5. Limites dos mockups
 

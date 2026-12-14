@@ -100,7 +100,7 @@ describe("Tela inicial", () => {
         render(<HomePage />, { wrapper: BuscaProvider });
 
         expect(await screen.findAllByRole("heading", { name: "Olá, Larissa" })).toHaveLength(2);
-        expect(screen.getByText("Visão geral do seu fluxo de caixa em dezembro")).toBeInTheDocument();
+        expect(screen.getByText("Dezembro de 2026")).toBeInTheDocument();
     });
 
     it("mostra as entradas do mês e o saldo", async () => {
@@ -123,7 +123,11 @@ describe("Tela inicial", () => {
     it("mostra as despesas pendentes e quantas venceram", async () => {
         render(<HomePage />, { wrapper: BuscaProvider });
 
-        expect(await screen.findByText("7 despesas pendentes · 1 vencida")).toBeInTheDocument();
+        // Computador e celular: os dois cartões "A pagar" mostram os mesmos selos.
+        for (const aPagar of await screen.findAllByRole("region", { name: "A pagar" })) {
+            expect(await within(aPagar).findByText("7 pendentes")).toBeInTheDocument();
+            expect(within(aPagar).getByText("1 vencida")).toBeInTheDocument();
+        }
     });
 
     it("marca a conta vencida nos próximos vencimentos", async () => {
@@ -209,12 +213,43 @@ describe("Tela inicial", () => {
 describe("HomePage while the summary loads", () => {
     afterEach(() => vi.unstubAllGlobals());
 
-    it("should show the loading dots in place of the dashes, on the computer and on the phone", () => {
+    // Computador e celular estão os dois no DOM; o CSS escolhe qual aparece.
+    beforeEach(() => {
         vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
         render(<HomePage />, { wrapper: BuscaProvider });
+    });
 
-        // Computador e celular estão os dois no DOM; o CSS escolhe qual aparece.
+    const anunciaCarregando = (lugar: HTMLElement) => {
+        const carregando = within(lugar).getAllByRole("status");
+        for (const status of carregando) expect(status).toHaveTextContent("Carregando");
+    };
+
+    // Estas seções não têm nome de região: são achadas pelo título que a pessoa lê.
+    const secaoDoTitulo = (titulo: string | RegExp) => screen.getByRole("heading", { name: titulo }).closest("section") as HTMLElement;
+
+    it("should show the loading status in each section of the computer instead of dashes", () => {
         expect(screen.queryByText("—")).toBeNull();
-        expect(screen.getAllByRole("status").length).toBeGreaterThanOrEqual(17);
+        for (const name of ["Saldo do mês", "Entradas do mês", "Saídas do mês", "Em relação ao mês anterior"]) {
+            anunciaCarregando(screen.getByRole("region", { name }));
+        }
+        // A receber, A pagar e Saldo previsto aparecem no computador e na fileira do celular.
+        for (const name of ["A receber", "A pagar", "Saldo previsto"]) {
+            const blocos = screen.getAllByRole("region", { name });
+            expect(blocos).toHaveLength(2);
+            blocos.forEach(anunciaCarregando);
+        }
+        anunciaCarregando(secaoDoTitulo("Próximos vencimentos"));
+        anunciaCarregando(secaoDoTitulo("Últimos 6 meses"));
+    });
+
+    it("should show the loading status in each section of the phone instead of dashes", () => {
+        expect(screen.queryByText("—")).toBeNull();
+        const topo = screen.getByRole("link", { name: "Configurações" }).closest("header") as HTMLElement;
+        expect(within(topo).getByText("Saldo do mês")).toBeInTheDocument();
+        anunciaCarregando(topo);
+        anunciaCarregando(screen.getByRole("region", { name: "Entrou e saiu no mês" }));
+        // No celular o título leva junto o link para a agenda ou para a lista.
+        anunciaCarregando(secaoDoTitulo(/^Próximos vencimentos\s*ver agenda$/));
+        anunciaCarregando(secaoDoTitulo(/^Últimas atividades\s*ver todas$/));
     });
 });

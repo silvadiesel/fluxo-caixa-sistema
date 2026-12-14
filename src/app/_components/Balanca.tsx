@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ItemResumo, ResumoTelaInicial, TotaisDoMes } from "@/lib/types/resumo.types";
 import { moeda, plural } from "@/lib/utils/resumoUtils";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { Esqueleto, EsqueletoLinhas } from "@/components/Esqueleto";
 import { LinhaLancamento } from "./LinhaLancamento";
 
 type Props = {
@@ -37,7 +37,7 @@ export function Balanca({ resumo, erro, carregando, saldoMes, hoje, onNovo }: Pr
                     Saldo do mês
                 </small>
                 <b className="font-titulo text-[22px] font-extrabold whitespace-nowrap tabular-nums">
-                    {resumo ? moeda(saldoMes) : carregando ? <LoadingDots /> : "—"}
+                    {resumo ? moeda(saldoMes) : carregando ? <Esqueleto /> : "—"}
                 </b>
             </section>
 
@@ -112,7 +112,7 @@ function Lado({ tipo, rotulo, totais, detalhe, extra, itens, vazio, botao, erro,
             </h2>
             {/* Folga do lado do saldo do mês, que fica por cima da junção dos dois blocos. */}
             <div className={direita ? "pl-30" : "pr-30"}>
-                {carregando ? <p className="mt-3 mb-2"><LoadingDots /></p> : <ValorGrande valor={totais?.pago} />}
+                {carregando ? <p className="mt-2 mb-0.5 text-[44px] leading-none"><Esqueleto /></p> : <ValorGrande valor={totais?.pago} />}
                 <div className="text-[12.5px] font-semibold opacity-68">
                     {totais && <p>{detalhe(totais)}</p>}
                     {extra && <p>{extra}</p>}
@@ -122,7 +122,9 @@ function Lado({ tipo, rotulo, totais, detalhe, extra, itens, vazio, botao, erro,
             <div className="mt-2.5 text-left">
                 {erro && !itens ? (
                     <p className="py-2 text-[13.5px] font-semibold opacity-70">Não foi possível carregar</p>
-                ) : carregando ? null : itens && itens.length === 0 ? (
+                ) : carregando ? (
+                    <EsqueletoLinhas linhas={3} />
+                ) : itens && itens.length === 0 ? (
                     <p className="py-2 text-[13.5px] font-semibold opacity-70">{vazio}</p>
                 ) : (
                     <ul>

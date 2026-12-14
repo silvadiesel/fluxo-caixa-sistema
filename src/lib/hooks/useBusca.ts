@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 
-export type BuscaContexto = {
+type BuscaContexto = {
     abrir(): void;
 };
 

@@ -1,14 +1,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getQueryClient } from "@/lib/config/queryClient";
 import type { AcaoAviso } from "@/lib/utils/avisos";
 import { useRelatorio } from "./useRelatorio";
+import { prefetchTela } from "@/lib/utils/consultas";
 
-const lancamento = vi.hoisted(() => ({ versao: 0 }));
 const avisos = vi.hoisted(() => ({ avisoOk: vi.fn(), avisoErro: vi.fn() }));
-
-vi.mock("@/lib/hooks/useLancamento", () => ({
-    useLancamento: () => ({ abrirNovo: vi.fn(), abrirEdicao: vi.fn(), versao: lancamento.versao }),
-}));
 
 vi.mock("@/lib/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: 1, nome: "Dev", email: "dev@mabi.local" }, isLoading: false }),
@@ -47,7 +44,6 @@ const urls = () => fetchMock.mock.calls.map(([url]) => url);
 beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-07T12:00:00-03:00"));
-    lancamento.versao = 0;
     api.falhar = false;
     fetchMock.mockClear();
     avisos.avisoOk.mockClear();
@@ -157,6 +153,21 @@ describe("useRelatorio", () => {
         expect(avisos.avisoOk).toHaveBeenCalledWith("Relatório gerado com sucesso!", { id });
     });
 
+    it("should replace the error warning when the retry works after a failed update of the report on screen", async () => {
+        const { result } = renderHook(() => useRelatorio());
+        await waitFor(() => expect(avisos.avisoOk).toHaveBeenCalledTimes(1));
+
+        api.falhar = true;
+        await act(() => getQueryClient().invalidateQueries());
+        await waitFor(() => expect(avisos.avisoErro).toHaveBeenCalledTimes(1));
+        const { id } = avisos.avisoErro.mock.calls[0][1] as { id: string };
+
+        api.falhar = false;
+        act(() => result.current.tentarDeNovo());
+        await waitFor(() => expect(avisos.avisoOk).toHaveBeenCalledTimes(2));
+        expect(avisos.avisoOk).toHaveBeenLastCalledWith("Relatório gerado com sucesso!", { id });
+    });
+
     it("should retry from the warning action", async () => {
         api.falhar = true;
         const { result } = renderHook(() => useRelatorio());
@@ -169,7 +180,7 @@ describe("useRelatorio", () => {
         expect(urls()[1]).toBe(urls()[0]);
     });
 
-    it("should regenerate the current report when versao changes", async () => {
+    it("should regenerate the current report when a save invalidates the cache", async () => {
         const { result, rerender } = renderHook(() => useRelatorio());
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
         await waitFor(() => expect(result.current.estado).toBe("pronto"));
@@ -177,14 +188,13 @@ describe("useRelatorio", () => {
         rerender();
         expect(fetchMock).toHaveBeenCalledTimes(1);
 
-        lancamento.versao = 1;
-        rerender();
+await act(() => getQueryClient().invalidateQueries());
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
         expect(urls()[1]).toBe(urls()[0]);
     });
 
-    it("should regenerate a custom period with the same dates when versao changes", async () => {
-        const { result, rerender } = renderHook(() => useRelatorio());
+    it("should regenerate a custom period with the same dates when a save invalidates the cache", async () => {
+        const { result } = renderHook(() => useRelatorio());
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
         act(() => result.current.escolherPeriodo("personalizado"));
@@ -192,8 +202,7 @@ describe("useRelatorio", () => {
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
         await waitFor(() => expect(result.current.estado).toBe("pronto"));
 
-        lancamento.versao = 1;
-        rerender();
+await act(() => getQueryClient().invalidateQueries());
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
         expect(urls()[2]).toBe(urls()[1]);
         expect(urls()[2]).toContain("dataInicial=2026-01-01");
@@ -215,5 +224,29 @@ describe("useRelatorio", () => {
 
         await act(() => result.current.exportarPdf());
         expect(avisos.avisoErro).toHaveBeenCalledWith("Não deu para gerar o PDF");
+    });
+});
+
+describe("useRelatorio with the cache", () => {
+    it("should show the report the menu prefetched at once, with no loading and no success warning", async () => {
+        await prefetchTela("/relatorio", 1);
+
+        const { result } = renderHook(() => useRelatorio());
+
+        expect(result.current.estado).toBe("pronto");
+        expect(result.current.dados?.dre.lucro).toBe(400);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(avisos.avisoOk).not.toHaveBeenCalled();
+    });
+
+    it("should show the cached report when the screen opens again", async () => {
+        const primeira = renderHook(() => useRelatorio());
+        await waitFor(() => expect(primeira.result.current.estado).toBe("pronto"));
+        primeira.unmount();
+
+        const { result } = renderHook(() => useRelatorio());
+
+        expect(result.current.estado).toBe("pronto");
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 });

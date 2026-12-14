@@ -33,6 +33,12 @@ const nada: ResultadoBusca = {
 };
 
 const respostas: Record<string, ResultadoBusca> = {
+    // A contagem da API ignora canceladas; os itens ainda as mostram.
+    seguro: {
+        despesas: { itens: [item({ id: 9, descricao: "Seguro do caminhão", status: "cancelado" })], total: 0 },
+        receitas: { itens: [], total: 0 },
+        ultimos: [],
+    },
     re: {
         ...nada,
         despesas: {
@@ -167,6 +173,14 @@ describe("BuscaTelaCheia", () => {
         expect(screen.getByRole("button", { name: /^Relatórios$/ })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /^Receitas$/ })).toBeNull();
         expect(screen.queryByText("Buscas rápidas")).toBeNull();
+    });
+
+    it("should list the entries and Ver todas when every match is cancelled", async () => {
+        const user = await abrirBusca();
+        await user.type(campo(), "seguro");
+        expect(await screen.findByRole("button", { name: /Seguro do caminhão/ })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 3, name: "Despesas · 0" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Ver todas/ })).toBeInTheDocument();
     });
 
     it("should find Lançamentos and Agenda by their mobile names", async () => {

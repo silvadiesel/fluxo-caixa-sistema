@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
+import { getQueryClient } from "@/lib/config/queryClient";
 
 // jsdom não implementa matchMedia; o falso responde a qualquer media query
 // com o valor de `telaLarga` e avisa os ouvintes quando ele muda.
@@ -58,6 +59,8 @@ if (typeof window !== "undefined") {
 
 afterEach(() => {
     cleanup();
+    // O cache do TanStack Query vive no módulo: um teste não pode ver os dados do anterior.
+    getQueryClient().clear();
     telaLarga = true;
     ouvintes.clear();
 });

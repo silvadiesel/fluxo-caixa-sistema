@@ -27,13 +27,15 @@ function montar(parcial: Partial<ReturnType<typeof useReceita>> = {}) {
     const tela: ReturnType<typeof useReceita> = {
         hoje, larga: false, periodo: { de: "2026-12", ate: "2026-12" },
         hrefsTipos: { despesa: "/despesa?mes=12&ano=2026", receita: "/receita?mes=12&ano=2026" },
+        adiantar: () => ({ onPointerEnter: () => {}, onFocus: () => {} }),
         ordem: "hoje", busca: "", filtroStatus: "todos", filtroCategoria: "todas", verAtrasadas: false,
         temFiltro: false, categorias: [{ id: 1, nome: "Serviços", natureza: "receita", ativo: true, usuarioId: 1, dreGrupo: "RECEITA_BRUTA" }],
         page: 1, pageSize: 10, totalPaginas: 1, itens, resumo,
         grupos: agruparLista(itens, { [hoje]: resumo.blocos.hoje }, hoje, "hoje"),
         carregando: false, erro: false, setPeriodo: vi.fn(), setOrdem: vi.fn(), setBusca: vi.fn(), setFiltroStatus: vi.fn(),
         setFiltroCategoria: vi.fn(), setVerAtrasadas: vi.fn(), limparFiltros: vi.fn(), setPageSize: vi.fn(),
-        irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(), abrirNova: vi.fn(), editar: vi.fn(),
+        irParaPagina: vi.fn(), verMais: vi.fn(), recarregar: vi.fn(), abrirNova: vi.fn(),
+        dicas: { lista: [], erro: false, nomeDoMes: "dezembro", nomeDoMesAnterior: "novembro", lancar: vi.fn(), verCategoria: vi.fn() }, editar: vi.fn(),
         baixar: vi.fn().mockResolvedValue(true), excluir: vi.fn(), ...parcial,
     };
     render(<ContextoBusca.Provider value={{ abrir: vi.fn() }}><MobileIncome tela={tela} /></ContextoBusca.Provider>);

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import type { ItemResumo } from "@/lib/types/resumo.types";
 import { diasAte, moeda } from "@/lib/utils/resumoUtils";
 import { IconeTipo } from "./IconeTipo";
-import { LoadingDots } from "@/components/lancamento/lista/LoadingDots";
+import { EsqueletoLinhas } from "@/components/Esqueleto";
 
 type UpcomingDueListProps = {
     itens: ItemResumo[] | undefined;
@@ -74,7 +74,7 @@ export function VencimentosCelular({ itens, hoje, erro, carregando, onBaixar }: 
             {erro ? (
                 <p className="py-2.5 text-[13.5px] font-semibold text-muted-foreground">Não foi possível carregar</p>
             ) : carregando ? (
-                <LoadingDots />
+                <EsqueletoLinhas linhas={4} />
             ) : itens && itens.length === 0 ? (
                 <p className="py-2.5 text-[13.5px] font-semibold text-muted-foreground">Nada pendente.</p>
             ) : (

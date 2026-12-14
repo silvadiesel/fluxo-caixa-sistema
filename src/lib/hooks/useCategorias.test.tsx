@@ -16,7 +16,7 @@ describe("useCategorias", () => {
 
         let antigo: Promise<void> = Promise.resolve();
         let novo: Promise<void> = Promise.resolve();
-        act(() => {
+        await act(async () => {
             antigo = result.current.refetch();
             novo = result.current.refetch();
         });
@@ -29,7 +29,6 @@ describe("useCategorias", () => {
             await antigo;
         });
 
-        await waitFor(() => expect(result.current.loading).toBe(false));
-        expect(result.current.categorias.map((c) => c.nome)).toEqual(["A nova", "B nova"]);
+        await waitFor(() => expect(result.current.categorias.map((c) => c.nome)).toEqual(["A nova", "B nova"]));
     });
 });

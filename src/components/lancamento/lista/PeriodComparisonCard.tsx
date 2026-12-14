@@ -2,7 +2,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 import { mesCurto, moeda, nomeDoMes } from "@/lib/utils/resumoUtils";
 import type { ComparacaoPeriodo } from "@/lib/utils/listaLancamentos";
-import { LoadingDots } from "./LoadingDots";
+import { Esqueleto, EsqueletoForma } from "@/components/Esqueleto";
 
 type PeriodComparisonCardProps = {
     titulo: string;
@@ -28,7 +28,7 @@ export function PeriodComparisonCard({ titulo, comparacao, classeSelo, classesBa
             {erro ? <p className="mt-2 text-sm text-muted-foreground">Não foi possível carregar</p> : (
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5">
                     <p className="font-titulo text-[22px] font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums">
-                        {!comparacao ? <LoadingDots /> : diferenca === null ? moeda(undefined) : `${diferenca > 0 ? "+ " : diferenca < 0 ? "− " : ""}${moeda(Math.abs(diferenca))}`}
+                        {!comparacao ? <Esqueleto /> : diferenca === null ? moeda(undefined) : `${diferenca > 0 ? "+ " : diferenca < 0 ? "− " : ""}${moeda(Math.abs(diferenca))}`}
                     </p>
                     {diferenca !== null && variacao !== null && (
                         <span className={cn("rounded-full px-2 py-0.75 text-[11.5px] font-extrabold whitespace-nowrap",
@@ -62,6 +62,18 @@ export function PeriodComparisonCard({ titulo, comparacao, classeSelo, classesBa
                         </li>
                     ))}
                 </ul>
+            )}
+            {!comparacao && !erro && (
+                <div aria-hidden className="mt-2.5 flex gap-2.5">
+                    {[45, 70, 55, 85, 60, 95].map((altura, i) => (
+                        <span key={i} className="flex min-w-0 flex-1 flex-col items-center">
+                            <span className="flex h-18.5 w-full items-end">
+                                <EsqueletoForma className="w-full rounded-t-lg rounded-b-[3px]" style={{ height: `${altura}%` }} />
+                            </span>
+                            <EsqueletoForma className="mt-1.25 h-3 w-6" />
+                        </span>
+                    ))}
+                </div>
             )}
         </section>
     );
