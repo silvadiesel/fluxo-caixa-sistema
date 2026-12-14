@@ -46,9 +46,9 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Dicas
 
-- [ ] **Funcionalidade das Dicas** (tarefa própria): no PR de Receitas entra só o botão "Dicas" no cabeçalho, sem o selo de quantidade e sem abrir a caixa. O cálculo das quatro dicas, para Receitas e Despesas, e as decisões abaixo ficam para essa tarefa.
-- [ ] **Sem nenhuma dica no mês**: o botão some ou fica sem o número?
-- [ ] **Botão "+ nome"** da dica "ainda não lançadas": abre o modal já preenchido com descrição, categoria e valor do mês passado, ou lança direto?
+- [x] **Funcionalidade das Dicas** (tarefa própria): no PR de Receitas entra só o botão "Dicas" no cabeçalho, sem o selo de quantidade e sem abrir a caixa. O cálculo das quatro dicas, para Receitas e Despesas, e as decisões abaixo ficam para essa tarefa. Feito (14/12/2026), na branch `chore/finalizacao`.
+- [x] **Sem nenhuma dica no mês**: o botão some ou fica sem o número? Decidido (10/12/2026): fica sem o número, e a caixa abre com o aviso de que não há dicas.
+- [x] **Botão "+ nome"** da dica "ainda não lançadas": abre o modal já preenchido com descrição, categoria e valor do mês passado, ou lança direto? Decidido (10/12/2026): abre o modal preenchido com categoria, descrição e valor do lançamento mais recente da categoria no mês passado.
 
 ### Calendário
 
@@ -129,8 +129,8 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Regras a definir
 
-- [ ] **Dica "ainda não lançadas"**: como reconhecer que um lançamento do mês passado é "o mesmo" deste mês. Comparar a descrição falha quando o nome é escrito diferente a cada vez. Parcelados ("(2/6)") não devem contar como faltando.
-- [ ] **Dica "nesta altura do mês"** ("em novembro, nesta altura, eram 68%"): definir o corte (mesmo dia do mês anterior).
+- [x] **Dica "ainda não lançadas"**: como reconhecer que um lançamento do mês passado é "o mesmo" deste mês. Comparar a descrição falha quando o nome é escrito diferente a cada vez. Parcelados ("(2/6)") não devem contar como faltando. Decidido (10/12/2026): pela categoria; entra na dica a categoria com lançamento (fora parcelas) em cada um dos 3 meses anteriores e nenhum no mês atual.
+- [x] **Dica "nesta altura do mês"** ("em novembro, nesta altura, eram 68%"): definir o corte (mesmo dia do mês anterior). Decidido (14/12/2026): mesmo dia do mês anterior, ou o último dia dele quando não existe.
 - [x] **Paginação com os três blocos**: a contagem segue a ordem da tela, então um mês com muitas datas futuras empurra as anteriores para a página 2. Decidido (03/12/2026): aceito, uma paginação só na ordem da tela.
 - [x] **"Vencida" e "próximos 7 dias".** O resumo de Despesas calcula no banco a quantidade e o total das pendentes com data anterior a hoje (vencidas). Os próximos 7 dias saíram do aviso por decisão da Larissa (04/12/2026), e a API não os calcula mais.
 

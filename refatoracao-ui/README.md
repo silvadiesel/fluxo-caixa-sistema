@@ -8,7 +8,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Busca global | dentro de `tela-inicial.html` | Aplicada (PR `feat/tela-inicial`, Ctrl K e tela cheia no celular) |
 | Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aplicada (PR `feat/receitas`, computador, tablet e celular) |
 | Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aplicada (PR `feat/despesas`, computador, tablet e celular) |
-| Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
+| Dicas | dentro de `receitas.html` e `despesas.html` | Aplicada (branch `chore/finalizacao`, computador, tablet e celular) |
 | Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aplicada (PR `feat/relatorios`, computador, tablet e celular) |
 | Calendário (visões, visualização e modais) | [`calendario.html`](calendario.html) | Aplicada (PR `feat/calendario`, computador, tablet e celular) |
 | Configurações (categorias, partes do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aplicada (PR `feat/configuracoes`, computador, tablet e celular; sem a criação de grupos) |
@@ -885,7 +885,7 @@ Receitas e Despesas numa tela só. De cima para baixo:
 
 **Filtrar e ordenar** (botão ao lado da lupa): folha com a Ordem (Hoje primeiro, Mais novas, Mais antigas) e a Categoria, com um campo de busca e as categorias em pílulas. Botões "Limpar" e "Ver lançamentos". Com filtro ligado, o botão mostra um número.
 
-**Dicas:** folha com o título "Dicas do mês atual (dezembro)" e uma dica por cartão, com os botões de ação de cada uma.
+**Dicas:** folha com o título "Dicas do mês atual (dezembro)" e uma dica por cartão, com os botões de ação de cada uma. No tablet em pé (a partir de 768px) abre a mesma caixa do computador, ancorada no botão, no lugar da folha.
 
 **Sem resultado:** "Nenhum lançamento com esses filtros." e o botão "Limpar filtros".
 
@@ -1164,15 +1164,24 @@ Vale para Receitas e Despesas. Mockup dentro de [`receitas.html`](receitas.html)
 - **Subtítulo:** "O que o sistema percebeu olhando suas despesas." (ou "suas receitas.").
 - **Fechar:** botão ✕ ou clique fora.
 - **Por que é um botão:** as análises não ocupam a tela nem precisam ser dispensadas uma a uma. Avisos fixos na tela foram descartados por isso.
+- **Sem dicas:** o botão fica, sem o número, e a caixa diz "Nenhuma dica para dezembro ainda.".
 
 Cada dica é um cartão com um ícone colorido e uma frase curta, com o dado principal em negrito.
 
 | Dica | Despesas | Receitas |
 |---|---|---|
-| Ainda não lançadas | "Em novembro você lançou Contador, Seguro do galpão e Água, que ainda não aparecem em dezembro." Um botão "+ nome" para lançar cada uma | Mesma lógica com as receitas |
-| Categoria que mais mudou | "Peças e insumos subiu 18% contra novembro: de R$ 19.900 para R$ 23.480." Atalho "Ver essas despesas" | "Venda de peças caiu 10% contra novembro…" Atalho "Ver essas receitas" |
-| Proporção | "As despesas já consomem 73% das entradas de dezembro. Em novembro, nesta altura do mês, eram 68%." | "Você já recebeu 85% do que lançou em dezembro. Faltam R$ 12.400,00." |
-| Maior lançamento | "Seu maior gasto do mês foi a Folha de pagamento, R$ 18.600,00 no dia 10." | "Sua maior receita do mês foi …" |
+| Ainda não lançadas | "Todo mês você lança em Contador, Seguro do galpão e Água, que ainda não têm nada em dezembro." Um botão "+ categoria" para cada uma | Mesma lógica com as receitas |
+| Categoria que mais mudou | "Peças e insumos subiu 18% contra novembro até o dia 14: de R$ 19.900 para R$ 23.480." Atalho "Ver essas despesas" | "Venda de peças caiu 10% contra novembro até o dia 14…" Atalho "Ver essas receitas" |
+| Proporção | "As despesas pagas já consomem 73% das entradas de dezembro. Em novembro, nesta altura do mês, eram 68%." | "Você já recebeu 85% do que lançou em dezembro. Faltam R$ 12.400,00." |
+| Maior lançamento | "Seu maior gasto do mês foi Folha de pagamento, R$ 18.600,00 no dia 10." | "Sua maior receita do mês foi …" |
+
+Como cada dica é calculada (cancelados ficam fora de todas; "corte" é o mesmo dia de hoje no mês anterior, ou o último dia dele):
+
+- **Ainda não lançadas:** categoria com lançamento fora parcela em cada um dos 3 meses anteriores e nenhum lançamento no mês atual. O "+ categoria" abre o modal preenchido com categoria, descrição e valor do lançamento mais recente dela no mês passado, no mesmo dia deste mês.
+- **Categoria que mais mudou:** lançado (pago e pendente) no mês até hoje contra o mês anterior até o corte; vence a maior diferença em reais entre as categorias que têm valor nos dois lados. "Ver essas …" abre o mês atual filtrado pela categoria.
+- **Proporção (Despesas):** despesas pagas ÷ receitas recebidas, até hoje, contra o mesmo cálculo até o corte. Some sem recebimento no mês; a comparação some sem recebimento no mês anterior.
+- **Proporção (Receitas):** recebido ÷ lançado no mês inteiro; sem o "Faltam" quando não falta nada.
+- **Maior lançamento:** o de maior valor no mês inteiro; no empate, o mais antigo.
 
 ## Busca global
 
