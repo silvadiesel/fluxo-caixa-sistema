@@ -7,7 +7,7 @@ description: >-
   hover/disabled states, on other screens that share the changed component, against the Figma
   frame, or with console and network errors. Triggers: /verify-ui, "verifica a UI", "testa no Chrome",
   "confere se quebra no zoom", proof step after executing a plan.
-argument-hint: "[caminho do plano] [rota]"
+argument-hint: "[caminho do plano] [rota] | anexar"
 ---
 
 # verify-ui
@@ -17,6 +17,10 @@ Confere uma mudança de UI na app real, na porta 3000, pela aba do Claude in Chr
 escolhe os ajustes (seção 7).
 
 O relatório e as perguntas são em PT-BR.
+
+- `/verify-ui [plano] [rota]`: a verificação completa, seções 1 a 7. Ela termina com o GIF do
+  fluxo salvo em `.claude/gifs.pr/`.
+- `/verify-ui anexar`, ou "anexa o GIF no PR": só a seção 8, depois que o PR já foi aberto.
 
 ## 1. O que conferir
 
@@ -58,7 +62,7 @@ A porta é sempre a 3000, a única em que as apps funcionam. Nunca suba em outra
 ## 3. Aba
 
 1. Carregue as tools numa única chamada:
-   `ToolSearch "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__browser_batch,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__find,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__read_console_messages,mcp__claude-in-chrome__read_network_requests,mcp__claude-in-chrome__list_connected_browsers,mcp__claude-in-chrome__select_browser"`.
+   `ToolSearch "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__browser_batch,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__find,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__read_console_messages,mcp__claude-in-chrome__read_network_requests,mcp__claude-in-chrome__list_connected_browsers,mcp__claude-in-chrome__select_browser,mcp__claude-in-chrome__gif_creator,mcp__claude-in-chrome__file_upload"`.
    Se nenhuma vier, a extensão não está conectada: peça para ela conectar e pare.
 2. Se uma tool disser que há vários navegadores conectados, liste com `list_connected_browsers` e
    pergunte qual usar. Nunca escolha sozinho.
@@ -105,6 +109,30 @@ Para cada linha do checklist:
 Para cada tela vizinha, faça só o `__vu.measure(document)`, um screenshot e os passes de zoom 200%
 e de largura 390 px da seção 6.
 
+### GIF do fluxo
+
+Depois de conferir os itens, grave o caminho principal do plano uma vez, do começo ao fim, para
+anexar ao PR.
+
+1. Com a aba já numa página da app, nunca em `chrome://newtab`, chame
+   `gif_creator` com `start_recording` e tire um screenshot logo em seguida: ele vira o primeiro
+   frame.
+2. Durante a gravação, faça uma chamada por ação: `navigate` ou clique por coordenada tirada de um
+   screenshot recente. Clique por ref e ações dentro de `browser_batch` não geram frame. O limite
+   é de 50 frames.
+3. Tire um screenshot do estado final, chame `stop_recording` e depois `export` com
+   `download: true`, `filename: "verify-ui-<branch com / trocado por ->.gif"` e
+   `options: {"showWatermark": false}`.
+4. O arquivo cai na pasta de downloads do navegador (`xdg-user-dir DOWNLOAD` no Linux, `~/Downloads`
+   no macOS) e pode levar alguns segundos. Espere até 30 s. Se ele não aparecer, pergunte se o
+   navegador pediu confirmação do download.
+5. Mova o arquivo para `.claude/gifs.pr/` na raiz do repo. A pasta fica fora do git: rode
+   `f=$(git rev-parse --git-path info/exclude); grep -qxF '.claude/gifs.pr/' "$f" || echo '.claude/gifs.pr/' >> "$f"`.
+   O upload do Chrome só aceita arquivos que a sessão pode ler, e a pasta de downloads não está
+   entre eles.
+6. Se o arquivo passar de 10 MB, o limite do GitHub, grave de novo com menos passos ou exporte com
+   `quality` maior (20 a 30).
+
 ## 5. Estados da tela
 
 Faça este passo onde a mudança mostra dado vindo da API.
@@ -127,10 +155,10 @@ e o `resize_window` nem sempre muda a janela (gerenciador de janelas tiling, jan
 Por isso o `__vu.open` usa um iframe da mesma origem com viewport CSS = largura/zoom, escalado
 para ocupar a janela. O layout fica igual ao do zoom do navegador, media queries incluídas.
 
-| Passe | Chamada |
-|---|---|
-| zoom 50, 67, 80, 125, 150, 200% | `await __vu.open(0.5)` … `await __vu.open(2)` |
-| larguras 1366, 768, 390 px | `await __vu.open(1, 1366)` … `await __vu.open(1, 390)` |
+| Passe                           | Chamada                                                |
+| ------------------------------- | ------------------------------------------------------ |
+| zoom 50, 67, 80, 125, 150, 200% | `await __vu.open(0.5)` … `await __vu.open(2)`          |
+| larguras 1366, 768, 390 px      | `await __vu.open(1, 1366)` … `await __vu.open(1, 390)` |
 
 Para outra rota, passe a URL como terceiro argumento: `await __vu.open(1.5, undefined, '/projetos')`.
 
@@ -192,13 +220,30 @@ Não testado:
 - <item>: <motivo>
 ```
 
-Uma seção sem item fica com "nenhuma". Depois do relatório, chame o `AskUserQuestion` com
+Feche o relatório com a linha `GIF do fluxo: .claude/gifs.pr/<arquivo>`. Uma seção sem item fica
+com "nenhuma". Depois do relatório, chame o `AskUserQuestion` com
 `multiSelect: true`: "Quais ajustes eu faço?". Cada quebra vira uma opção: o label é a quebra
 curta e a description diz o que mudaria no código. Com mais de 4 quebras, divida em várias
 perguntas da mesma chamada.
 
 Corrija só o que ela escolher. Depois de cada ajuste, rode de novo apenas o passe que pegou a
 quebra e reporte o resultado.
+
+## 8. Anexar o GIF no PR
+
+1. Pegue o GIF de `.claude/gifs.pr/`. Se houver mais de um, use o que tem o nome da branch atual.
+   Se não houver nenhum, diga que é preciso rodar a verificação antes e pare.
+2. Rode `timeout 30 gh pr view --json number,url` na branch atual. Se não houver PR, diga que ele
+   precisa ser aberto antes e pare.
+3. Na aba, faça `navigate` para a URL do PR. Abra a edição da descrição pelo menu "…" do primeiro
+   comentário, opção "Edit". Clique no fim do texto e digite uma linha `### Demonstração`.
+4. Ache o `input[type=file]` desse formulário com `find` e chame `file_upload` com o caminho
+   absoluto do GIF. Espere o texto ganhar o link `![…](https://github.com/user-attachments/…)`.
+5. Antes de salvar, pergunte à usuária, porque salvar publica a descrição do PR. Com o sim dela,
+   clique em "Update comment".
+6. Confirme com `timeout 30 gh pr view --json body` que o corpo tem o link `user-attachments`.
+   Só então apague o GIF de `.claude/gifs.pr/` e, se a pasta ficar vazia, apague a pasta também.
+   Se ela não quiser salvar, deixe o GIF onde está e diga o caminho.
 
 ## Fim
 
