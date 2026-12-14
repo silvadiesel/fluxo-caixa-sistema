@@ -10,6 +10,7 @@ import type {
     StatusLancamento,
     TipoLancamento,
 } from "@/lib/types/lancamento.types";
+import type { ModeloLancamento } from "@/lib/types/dicas.types";
 import { avisoErro, avisoOk } from "@/lib/utils/avisos";
 import { formatarValor, lerValor, textosDoTipo } from "@/lib/utils/lancamento";
 
@@ -25,6 +26,8 @@ interface UseLancamentoFormOpcoes {
     tipo: TipoLancamento;
     lancamento?: Lancamento;
     dataInicial?: string;
+    /** Valores de partida de um lançamento novo (o "+ Categoria" das Dicas). */
+    modelo?: ModeloLancamento;
     onSalvo(): void;
 }
 
@@ -35,15 +38,17 @@ export function useLancamentoForm({
     tipo,
     lancamento,
     dataInicial,
+    modelo,
     onSalvo,
 }: UseLancamentoFormOpcoes) {
     const { user } = useAuth();
     const { endpoint } = textosDoTipo(tipo);
     const editando = !!lancamento;
 
-    const [valor, setValorTexto] = useState(lancamento ? formatarValor(lancamento.valor) : "");
-    const [descricao, setDescricao] = useState(lancamento?.descricao ?? "");
-    const [categoria, setCategoria] = useState(lancamento?.categoria ?? "");
+    const inicial = lancamento ?? modelo;
+    const [valor, setValorTexto] = useState(inicial ? formatarValor(inicial.valor) : "");
+    const [descricao, setDescricao] = useState(inicial?.descricao ?? "");
+    const [categoria, setCategoria] = useState(inicial?.categoria ?? "");
     const [data, setDataTexto] = useState(
         lancamento?.data ?? dataInicial ?? dayjs().format("YYYY-MM-DD"),
     );
