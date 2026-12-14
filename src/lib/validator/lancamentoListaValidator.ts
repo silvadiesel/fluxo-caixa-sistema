@@ -60,3 +60,5 @@ export const resumoLancamentosQuerySchema = z
 
 export type ListaQuery = z.infer<typeof listaLancamentosQuerySchema>;
 export type ResumoQuery = z.infer<typeof resumoLancamentosQuerySchema>;
+
+export const dicasQuerySchema = z.object({ hoje: z.iso.date() }).strict();

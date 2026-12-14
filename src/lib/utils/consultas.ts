@@ -3,6 +3,7 @@ import dayjs from "@/lib/config/dayjs.config";
 import { getQueryClient } from "@/lib/config/queryClient";
 import type { Categoria } from "@/lib/hooks/useCategorias";
 import type { CalendarioResposta } from "@/lib/types/calendario.types";
+import type { DicasResposta } from "@/lib/types/dicas.types";
 import type { StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ListaLancamentosResposta, OrdemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import type { RelatorioPayload } from "@/lib/types/relatorio.types";
@@ -74,6 +75,16 @@ export const consultaResumoLancamentos = ({ tipo, usuarioId, filtros }: Consulta
         queryFn: async () => {
             const rota = `${textosDoTipo(tipo).endpoint}/resumo`;
             return (await lerJson<{ data: ResumoLancamentos }>(await fetch(`${rota}?${filtros}`, { cache: "no-store" }), rota)).data;
+        },
+        enabled: Boolean(usuarioId),
+    });
+
+export const consultaDicas = (tipo: TipoLancamento, usuarioId: number | undefined, hoje: string) =>
+    queryOptions({
+        queryKey: ["lancamentos", tipo, usuarioId, "dicas", hoje],
+        queryFn: async () => {
+            const rota = `${textosDoTipo(tipo).endpoint}/dicas`;
+            return (await lerJson<{ data: DicasResposta }>(await fetch(`${rota}?hoje=${hoje}`, { cache: "no-store" }), rota)).data;
         },
         enabled: Boolean(usuarioId),
     });
