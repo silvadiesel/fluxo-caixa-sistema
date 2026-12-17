@@ -13,7 +13,7 @@ describe("ExpenseOverdueNotice", () => {
         );
 
         expect(screen.getByRole("complementary", { name: "Despesas vencidas" }))
-            .toHaveTextContent("3 despesas vencidas · 1 de outubro, 2 de novembro · R$ 4.800,00");
+            .toHaveTextContent("3 despesas vencidas · 1 em outubro, 2 em novembro · R$ 4.800,00");
         await userEvent.click(screen.getByRole("button", { name: "Ver vencidas" }));
         expect(onVerVencidas).toHaveBeenCalledOnce();
     });

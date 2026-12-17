@@ -104,7 +104,7 @@ describe("IncomePage", () => {
 
     it("should show the overdue breakdown and offer to filter by overdue receipts", async () => {
         const dados = montarTela();
-        expect(screen.getByText("3 receitas atrasadas · 1 de outubro, 2 de dezembro")).toBeVisible();
+        expect(screen.getByText("3 receitas atrasadas · 1 em outubro, 2 em dezembro")).toBeVisible();
         await userEvent.click(screen.getByRole("button", { name: "Ver atrasadas" }));
         expect(dados.setVerAtrasadas).toHaveBeenCalledWith(true);
     });
