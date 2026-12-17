@@ -36,9 +36,9 @@ function autoComplete(campo: CampoLogin, criando: boolean) {
     return criando ? "new-password" : "current-password";
 }
 
-// No computador em tela de toque (tablet deitado) o zoom encolhe "mostrar" e o link de troca para menos de 44px:
-// um ::after invisível dá a área de toque sem mexer no visual. O cálculo desfaz o zoom da raiz.
-const TOQUE_NO_ZOOM = "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:h-[calc(44px/var(--zoom-login))] pointer-coarse:after:w-[max(100%,calc(44px/var(--zoom-login)))] pointer-coarse:after:-translate-1/2";
+// No computador em tela de toque (tablet deitado) "mostrar" e o link de troca têm menos de 44px:
+// um ::after invisível dá a área de toque sem mexer no visual.
+const AREA_DE_TOQUE = "pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:h-11 pointer-coarse:after:w-[max(100%,44px)] pointer-coarse:after:-translate-1/2";
 
 export function FormularioLogin({ login, variante }: { login: Login; variante: "computador" | "celular" }) {
     const id = useId();
@@ -49,7 +49,7 @@ export function FormularioLogin({ login, variante }: { login: Login; variante: "
     return (
         <div className={cn("rounded-[28px] bg-card", celular
             ? "px-5 pt-5.5 pb-4.5 ring-1 ring-border sm:px-6 sm:pt-7 sm:pb-6"
-            : "w-100 px-7.5 pt-7.5 pb-6 shadow-[0_30px_70px_rgba(43,54,72,0.28)]")}>
+            : "w-[calc(400px*var(--zoom-login))] px-7.5 pt-7.5 pb-6 shadow-[0_30px_70px_rgba(43,54,72,0.28)]")}>
             <h1 className={cn("font-titulo font-extrabold tracking-[-0.02em]",
                 celular ? "mb-4 text-center text-[24px]" : "mb-4.5 text-[26px]")}>{textos.titulo}</h1>
 
@@ -76,7 +76,7 @@ export function FormularioLogin({ login, variante }: { login: Login; variante: "
                                 {campo === "senha" && (
                                     <button type="button" onClick={alternarSenha}
                                         className={cn("absolute top-1/2 right-1 -translate-y-1/2 cursor-pointer rounded-[10px] px-2 py-2 text-[12px] font-extrabold text-muted-foreground hover:text-foreground",
-                                            celular ? "min-h-11" : TOQUE_NO_ZOOM)}>
+                                            celular ? "min-h-11" : AREA_DE_TOQUE)}>
                                         {mostrarSenha ? "ocultar" : "mostrar"}
                                     </button>
                                 )}
@@ -98,7 +98,7 @@ export function FormularioLogin({ login, variante }: { login: Login; variante: "
                 {textos.pergunta}{" "}
                 {/* No celular, -my-3 devolve à linha a altura que o py-3 acrescenta: a área de toque cresce sem mexer no texto. */}
                 <button type="button" onClick={trocarModo} disabled={enviando}
-                    className={cn("cursor-pointer font-extrabold text-foreground underline disabled:cursor-default", celular ? "-my-3 py-3" : `relative ${TOQUE_NO_ZOOM}`)}>
+                    className={cn("cursor-pointer font-extrabold text-foreground underline disabled:cursor-default", celular ? "-my-3 py-3" : `relative ${AREA_DE_TOQUE}`)}>
                     {textos.troca}
                 </button>
             </p>
