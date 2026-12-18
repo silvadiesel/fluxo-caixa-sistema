@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/app/calendario/_components/LinhaConta.tsx"
+        ],
+        "createdAt": "2026-12-07T19:08:36.013Z",
+        "reason": "Claude: the 2px dashed top border is the neutral row divider (border-divisoria #dfe4ea) from the approved mockup refatoracao-ui/calendario.html (.it), not a colored accent"
+      }
+    ]
+  }
+}

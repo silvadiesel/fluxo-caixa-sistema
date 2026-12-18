@@ -7,7 +7,8 @@ import { receita } from "@/db/schema/receita";
 import { badRequest, notFound, ok, parseId, readJson } from "@/lib/https";
 import { requireUser } from "@/lib/auth/guard";
 import { updateCategoriaSchema } from "@/lib/validator/categoriaValidator";
-import { normalizeCategoriaNome } from "@/lib/utils/normalizeCategoria";
+import type { ParteDespesa } from "@/lib/types/dre.types";
+import { mesmoNomeDeCategoria, normalizeCategoriaNome } from "@/lib/utils/normalizeCategoria";
 
 export async function PATCH(
   req: NextRequest,
@@ -35,7 +36,15 @@ export async function PATCH(
       return notFound();
     }
 
-    const updateData: { nome?: string; ativo?: boolean } = {};
+    if (data.dreGrupo !== undefined && existing.natureza === "receita") {
+      return badRequest("Categoria de receita entra sempre em Receita bruta");
+    }
+
+    const updateData: {
+      nome?: string;
+      ativo?: boolean;
+      dreGrupo?: ParteDespesa;
+    } = {};
 
     if (data.nome !== undefined) {
       const nomeNormalizado = normalizeCategoriaNome(data.nome);
@@ -44,18 +53,12 @@ export async function PATCH(
       }
 
       // Verificar se já existe outra categoria com mesmo nome e natureza
-      const allCategorias = await db
-        .select()
+      const mesmaNatureza = await db
+        .select({ id: categorias.id, nome: categorias.nome })
         .from(categorias)
-        .where(
-          and(
-            eq(categorias.usuarioId, existing.usuarioId),
-            eq(categorias.natureza, existing.natureza),
-            eq(categorias.nome, nomeNormalizado)
-          )
-        );
+        .where(and(eq(categorias.usuarioId, existing.usuarioId), eq(categorias.natureza, existing.natureza)));
 
-      const duplicate = allCategorias.find((cat) => cat.id !== id);
+      const duplicate = mesmaNatureza.find((cat) => cat.id !== id && mesmoNomeDeCategoria(cat.nome, nomeNormalizado));
 
       if (duplicate) {
         return badRequest("Categoria já existe");
@@ -66,6 +69,10 @@ export async function PATCH(
 
     if (data.ativo !== undefined) {
       updateData.ativo = data.ativo;
+    }
+
+    if (data.dreGrupo !== undefined) {
+      updateData.dreGrupo = data.dreGrupo;
     }
 
     if (Object.keys(updateData).length === 0) {
@@ -82,27 +89,20 @@ export async function PATCH(
       return notFound();
     }
 
-    // Propagar novo nome para despesas e receitas existentes
+    // Propagar o novo nome só para os lançamentos da natureza da categoria: uma despesa e uma
+    // receita podem ter categorias com o mesmo nome.
     if (updateData.nome) {
-      await db
-        .update(despesa)
-        .set({ categoria: updateData.nome })
-        .where(
-          and(
-            eq(despesa.usuarioId, existing.usuarioId),
-            eq(despesa.categoria, existing.nome)
-          )
-        );
-
-      await db
-        .update(receita)
-        .set({ categoria: updateData.nome })
-        .where(
-          and(
-            eq(receita.usuarioId, existing.usuarioId),
-            eq(receita.categoria, existing.nome)
-          )
-        );
+      if (existing.natureza === "receita") {
+        await db
+          .update(receita)
+          .set({ categoria: updateData.nome })
+          .where(and(eq(receita.usuarioId, existing.usuarioId), eq(receita.categoria, existing.nome)));
+      } else {
+        await db
+          .update(despesa)
+          .set({ categoria: updateData.nome })
+          .where(and(eq(despesa.usuarioId, existing.usuarioId), eq(despesa.categoria, existing.nome)));
+      }
     }
 
     return ok(updated);
@@ -141,31 +141,21 @@ export async function DELETE(
       return notFound();
     }
 
-    // Verificar se há registros usando esta categoria
+    // Em uso = lançamentos da mesma natureza com esse nome, como o "em uso" da listagem.
+    const [emUso] =
+      existing.natureza === "receita"
+        ? await db
+            .select({ id: receita.id })
+            .from(receita)
+            .where(and(eq(receita.usuarioId, existing.usuarioId), eq(receita.categoria, existing.nome)))
+            .limit(1)
+        : await db
+            .select({ id: despesa.id })
+            .from(despesa)
+            .where(and(eq(despesa.usuarioId, existing.usuarioId), eq(despesa.categoria, existing.nome)))
+            .limit(1);
 
-    const [despesasComCategoria] = await db
-      .select()
-      .from(despesa)
-      .where(
-        and(
-          eq(despesa.usuarioId, existing.usuarioId),
-          eq(despesa.categoria, existing.nome)
-        )
-      )
-      .limit(1);
-
-    const [receitasComCategoria] = await db
-      .select()
-      .from(receita)
-      .where(
-        and(
-          eq(receita.usuarioId, existing.usuarioId),
-          eq(receita.categoria, existing.nome)
-        )
-      )
-      .limit(1);
-
-    if (despesasComCategoria || receitasComCategoria) {
+    if (emUso) {
       return badRequest(
         "Não é possível deletar esta categoria pois ela está sendo usada em despesas ou receitas"
       );

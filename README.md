@@ -34,9 +34,8 @@ Cadastre receitas e despesas, acompanhe o caixa no calendário, gere o DRE do pe
 | 🎯 | **Indicadores** | Margem bruta, margem operacional e margem líquida calculadas no servidor |
 | 📄 | **Exportar PDF** | Relatório do período gerado com `@react-pdf/renderer` |
 | 🏷️ | **Categorias** | Cadastro próprio por usuário, mapeadas para grupos/subgrupos do DRE |
-| 🔐 | **Autenticação** | Login e cadastro com senha em SHA-256, rotas protegidas por `ProtectedRoute` |
+| 🔐 | **Autenticação** | Login e cadastro com senha em scrypt + salt, sessão por aparelho guardada no banco (o "Sair" revoga na hora), limite de tentativas no login e rotas protegidas por `ProtectedRoute` |
 | 📱 | **PWA + responsivo** | Instalável no celular, com menu mobile dedicado |
-| 🌗 | **Tema claro/escuro** | Via `next-themes` |
 
 ---
 
@@ -79,9 +78,9 @@ Com isso o `calcularDre()` monta a cascata automaticamente:
 | **Banco** | Turso (libSQL/SQLite) via `@libsql/client` |
 | **ORM** | Drizzle ORM + Drizzle Kit |
 | **Validação** | Zod 4 (schemas em `src/lib/validator`) |
-| **Datas** | Day.js (locale pt-BR) + date-fns |
+| **Datas** | Day.js (locale pt-BR) |
 | **Gráficos** | Recharts |
-| **Calendário** | FullCalendar + react-day-picker |
+| **Calendário** | react-day-picker |
 | **PDF** | @react-pdf/renderer |
 | **Feedback** | Sonner (toasts) |
 
@@ -102,12 +101,12 @@ bun install      # ou: npm install
 
 ### 3️⃣ Configurar o `.env`
 
+O `.env` local aponta sempre para a database de **desenvolvimento** (com `-dev` no nome), nunca para a de produção. As credenciais de produção ficam só na Vercel.
+
 ```env
-TURSO_DATABASE_URL=libsql://sua-database.turso.io
+TURSO_DATABASE_URL=libsql://sua-database-dev-sua-org.turso.io
 TURSO_AUTH_TOKEN=seu_token_aqui
 ```
-
-> 🐘 O `docker-compose.yml` com Postgres é legado de uma versão anterior. **O banco em uso hoje é o Turso** — você não precisa subir o container.
 
 ### 4️⃣ Criar as tabelas
 
@@ -121,6 +120,14 @@ ou, se preferir versionar as migrations:
 bun db:generate  # gera os SQLs em ./drizzle
 bun db:migrate   # aplica no banco
 ```
+
+Para popular o banco de dev com ~5 mil lançamentos fictícios (2 anos para trás e 6 meses para frente, com parcelas, vencidos, cancelados e um mês vazio):
+
+```bash
+bun db:seed      # apaga tudo e recria; só roda num arquivo local ou numa database listada em scripts/seed-dev.ts
+```
+
+Login: `dev@mabi.local` / `dev12345`. A conta `outra@mabi.local` tem um lançamento de cada tipo, para conferir que uma conta não vê os dados da outra.
 
 ### 5️⃣ Subir o servidor
 

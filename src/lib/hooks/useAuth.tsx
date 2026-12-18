@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { getQueryClient } from "@/lib/config/queryClient";
 
 interface User {
     id: number;
@@ -50,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     setIsAuthenticated(true);
                     localStorage.setItem("user", JSON.stringify(sessionUser));
                 } else {
+                    getQueryClient().clear();
                     setUser(null);
                     setIsAuthenticated(false);
                     localStorage.removeItem("user");
@@ -67,13 +69,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
     }, []);
 
+    // Trocar de conta não pode mostrar o cache da anterior.
     const login = (userData: User) => {
+        getQueryClient().clear();
         setUser(userData);
         setIsAuthenticated(true);
         localStorage.setItem("user", JSON.stringify(userData));
     };
 
     const logout = () => {
+        getQueryClient().clear();
         setUser(null);
         setIsAuthenticated(false);
         localStorage.removeItem("user");

@@ -33,12 +33,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const { data, error } = await readJson(req, updateReceitaSchema);
     if (error || !data) return error!;
 
+    const { valor, ...campos } = data;
     const [row] = await db
         .update(receita)
         .set({
-            ...data,
-            valor: data.valor ? Number(data.valor) : undefined,
-            observacoes: data.observacoes ?? null,
+            ...campos,
+            ...(valor !== undefined ? { valor: Number(valor) } : {}),
             usuarioId: userId,
         })
         .where(and(eq(receita.id, id), eq(receita.usuarioId, userId)))

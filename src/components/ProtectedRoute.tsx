@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useTelaMedida } from "@/lib/hooks/useTelaLarga";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -11,6 +12,7 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
     const { isAuthenticated, isLoading } = useAuth();
     const router = useRouter();
+    const noNavegador = useTelaMedida();
 
     useEffect(() => {
         if (!isLoading && !isAuthenticated) {
@@ -18,15 +20,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
         }
     }, [isAuthenticated, isLoading, router]);
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
-            </div>
-        );
-    }
-
-    if (!isAuthenticated) {
+    // A tela só é montada no navegador: no HTML do servidor ela sairia com a data do build e o layout do celular.
+    // Enquanto a sessão é conferida ela já aparece, com o carregando dela (skeleton, ou as bolinhas do Relatório).
+    if (!noNavegador || (!isLoading && !isAuthenticated)) {
         return null;
     }
 

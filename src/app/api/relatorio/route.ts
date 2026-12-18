@@ -4,6 +4,8 @@ import { db } from "@/db/connection";
 import { user } from "@/db/schema/user";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/guard";
+import { relatorioQuerySchema } from "@/lib/validator/relatorioValidator";
+import { periodoAnteriorDoRelatorio } from "@/lib/utils/periodo";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 
@@ -12,16 +14,14 @@ export async function GET(req: NextRequest) {
   const { userId: usuarioId, error: authError } = await requireUser();
   if (authError) return authError;
 
-  const url = new URL(req.url);
-  const dataInicial = url.searchParams.get("dataInicial");
-  const dataFinal = url.searchParams.get("dataFinal");
-
-  if (!dataInicial || !dataFinal) {
+  const parsed = relatorioQuerySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams));
+  if (!parsed.success) {
     return NextResponse.json(
       { error: "Parâmetros inválidos" },
       { status: 400 }
     );
   }
+  const { dataInicial, dataFinal } = parsed.data;
 
   const [currentUser] = await db
     .select()
@@ -81,7 +81,7 @@ export async function GET(req: NextRequest) {
           ano: ano,
           receitas: dreMes.receitaBruta,
           despesas:
-            dreMes.deducoes.imposto +
+            dreMes.deducoes.total +
             dreMes.custoServicos.total +
             dreMes.despesasOperacionais.total +
             dreMes.despesasFinanceiras.total,
@@ -91,7 +91,16 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const evolucaoMensal = await Promise.all(evolucaoMensalPromises);
+  const anterior = periodoAnteriorDoRelatorio(dataInicial, dataFinal);
+  const [evolucaoMensal, dreAnterior] = await Promise.all([
+    Promise.all(evolucaoMensalPromises),
+    calcularDre({ usuarioId, ...anterior }),
+  ]);
 
-  return NextResponse.json({ dre, indicadores, evolucaoMensal });
+  const comparacao = {
+    receitaLiquidaAnterior: dreAnterior.receitaLiquida,
+    ...anterior,
+  };
+
+  return NextResponse.json({ dre, indicadores, evolucaoMensal, comparacao });
 }

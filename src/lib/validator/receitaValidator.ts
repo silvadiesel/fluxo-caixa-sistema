@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { moneyString, dateYMD, statusEnum } from "./globalValidator";
+import { moneyString, dateYMD, statusEnum, textoObrigatorio } from "./globalValidator";
 import type { receita as receitaTable } from "@/db/schema/receita";
 
 export const createReceitaSchema = z
   .object({
-    descricao: z.string().min(1),
-    categoria: z.string().min(1),
+    descricao: textoObrigatorio,
+    categoria: textoObrigatorio,
     valor: moneyString,
     data: dateYMD,
     status: statusEnum,
@@ -16,18 +16,9 @@ export const createReceitaSchema = z
 
 export const updateReceitaSchema = createReceitaSchema.partial().strict();
 
-export const listReceitasQuerySchema = z
-  .object({
-    usuarioId: z.coerce.number().int().positive().optional(),
-    dataInicial: dateYMD.optional(),
-    dataFinal: dateYMD.optional(),
-    categoria: z.string().optional(),
-    texto: z.string().max(200).optional(),
-    status: statusEnum.optional(),
-    page: z.coerce.number().int().min(1).default(1),
-    pageSize: z.coerce.number().int().min(1).max(100).default(20),
-  })
-  .strict();
+export {
+  listaLancamentosQuerySchema as listReceitasQuerySchema,
+  resumoLancamentosQuerySchema as resumoReceitasQuerySchema,
+} from "./lancamentoListaValidator";
 
-export type ReceitaInsert = typeof receitaTable.$inferInsert;
 export type ReceitaSelect = typeof receitaTable.$inferSelect;

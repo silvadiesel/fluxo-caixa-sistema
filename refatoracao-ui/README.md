@@ -4,19 +4,20 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 
 | Tela | Mockup | Situação |
 |---|---|---|
-| Tela inicial (Dashboard) | [`tela-inicial.html`](tela-inicial.html) | Aprovada em mockup |
-| Busca global | dentro de `tela-inicial.html` | Aprovada em mockup |
-| Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aprovada em mockup |
-| Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aprovada em mockup |
-| Dicas | dentro de `receitas.html` e `despesas.html` | Aprovada em mockup |
-| Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aprovada em mockup |
-| Calendário (quatro visões, visualização e modais) | [`calendario.html`](calendario.html) | Aprovada em mockup |
-| Configurações (categorias, grupos do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aprovada em mockup |
+| Tela inicial (Dashboard) | [`tela-inicial.html`](tela-inicial.html) | Aplicada (PR `feat/tela-inicial`, computador, tablet e celular) |
+| Busca global | dentro de `tela-inicial.html` | Aplicada (PR `feat/tela-inicial`, Ctrl K e tela cheia no celular) |
+| Receitas (lista e modal de nova receita) | [`receitas.html`](receitas.html) | Aplicada (PR `feat/receitas`, computador, tablet e celular) |
+| Despesas (lista e modal de nova despesa) | [`despesas.html`](despesas.html) | Aplicada (PR `feat/despesas`, computador, tablet e celular) |
+| Dicas | dentro de `receitas.html` e `despesas.html` | Aplicada (branch `chore/finalizacao`, computador, tablet e celular) |
+| Relatórios (tela, calendário de período, PDF e carregamento) | [`relatorios.html`](relatorios.html) | Aplicada (PR `feat/relatorios`, computador, tablet e celular) |
+| Calendário (visões, visualização e modais) | [`calendario.html`](calendario.html) | Aplicada (PR `feat/calendario`, computador, tablet e celular) |
+| Configurações (categorias, partes do relatório, segurança) | [`configuracoes.html`](configuracoes.html) | Aplicada (PR `feat/configuracoes`, computador, tablet e celular; sem a criação de grupos) |
+| Avisos de ok e erro (toast) e erros de preenchimento | [`avisos.html`](avisos.html) | Aprovado em mockup (opção A) |
 | Modal de exclusão (um só para o sistema todo) | [`modais-de-exclusao.html`](modais-de-exclusao.html) | Aprovado em mockup |
-| Login e cadastro | [`login.html`](login.html) | Aprovada em mockup |
+| Login e cadastro | [`login.html`](login.html) | Aplicada (PR `feat/login`, computador, tablet e celular) |
 | Celular: navegação, Tela inicial, Lançamentos, formulário, Agenda, Relatórios, Configurações, sair, busca e dar baixa | [`celular.html`](celular.html) | Aprovada em mockup |
-| Modal de sair | [`modal-de-sair.html`](modal-de-sair.html) | Aprovado em mockup |
-| Celular: login e cadastro | [`celular-login.html`](celular-login.html) | Aprovada em mockup |
+| Modal de sair | [`modal-de-sair.html`](modal-de-sair.html) | Aplicado no computador (PR `feat/tela-inicial`) |
+| Celular: login e cadastro | [`celular-login.html`](celular-login.html) | Aplicada (PR `feat/login`, computador, tablet e celular) |
 | Marca (nome, ícone e logo) | [`marca.html`](marca.html) | Ícone e as três versões do logo aprovados |
 
 O que ficou em aberto está em [`PENDENCIAS.md`](PENDENCIAS.md). O estilo de desenho da planta do login e do ícone está em [`ILUSTRACAO.md`](ILUSTRACAO.md).
@@ -78,13 +79,13 @@ Lima = entra, coral = sai. Essa dupla é o código de cor do sistema inteiro.
 Layout "Balança": entradas de um lado, saídas do outro, saldo no meio.
 
 ```
-┌────────┐  Olá, {nome} · Visão geral…                       [ Buscar em tudo…  Ctrl K ]
+┌────────┐  Olá, {nome} (Dezembro de 2026)                     [ Buscar em tudo…  Ctrl K ]
 │ menu   │  ┌─ ENTRADAS DO MÊS (lima) ──┐ (SALDO DO MÊS) ┌── SAÍDAS DO MÊS (coral) ─┐
 │ Início │  │ R$ total · N receitas     │               │ R$ total · N despesas     │
 │ Receit.│  │ 3 últimas receitas        │               │ maior impacto: categoria  │
 │ Despes.│  │ [+ Nova receita]          │               │ 3 últimas despesas        │
 │ Relat. │  └───────────────────────────┘               │        [+ Nova despesa]   │
-│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ CONTRA MÊS ANTERIOR ┐      │
+│ Calend.│  ┌ A RECEBER ┐┌ A PAGAR ┐┌ SALDO PREVISTO ┐┌ EM RELAÇÃO AO MÊS ANT. ┐   │
 │        │  └───────────┘└─────────┘└────────────────┘└─────────────────────┘
 │ usuário│  ┌ Próximos vencimentos (3) ───────────┐┌ Últimos 6 meses ─────┐
 └────────┘  └─────────────────────────────────────┘└──────────────────────┘
@@ -115,9 +116,11 @@ Tudo é calculado a partir do que já está no banco (`valor`, `data`, `categori
 | A receber | soma e quantidade das receitas com status `pendente` |
 | A pagar | soma e quantidade das despesas com status `pendente`, indicando quantas estão vencidas |
 | Saldo previsto | saldo do mês + a receber − a pagar |
-| Contra o mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
+| Em relação ao mês anterior | variação percentual de entradas e de saídas, e diferença em reais do saldo |
 | Próximos vencimentos | as 3 despesas pendentes mais próximas, vencidas primeiro |
 | Últimos 6 meses | total de entradas e de saídas por mês |
+
+Decidido em 09/12/2026 (opção F do mockup): o mês aparece num selo "Dezembro de 2026" ao lado da saudação, no lugar da frase "Visão geral do seu fluxo de caixa em…". Nos cartões A receber, A pagar e Saldo previsto o valor fica maior, as contagens viram selos ("5 pendentes" em lima, "7 pendentes" neutro, "1 vencida" em coral), o saldo previsto negativo fica em vermelho e ganha uma barra fina "a receber × a pagar". No celular, a fileira de cartões segue o mesmo padrão de selos e barra.
 
 ## Receitas
 
@@ -125,19 +128,19 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 
 ```
 ┌────────┐  Receitas  [‹ Dezembro 2026 ▾ ›]   [ Buscar em tudo… Ctrl K ] [Dicas 4] [+ Nova receita]
-│ menu   │  ┌ RECEITAS DO MÊS (lima) ─────┐┌ De onde vem ──────┐┌ CONTRA MÊS ANTERIOR ┐
+│ menu   │  ┌ RECEITAS DO MÊS (lima) ─────┐┌ Por categoria ────┐┌ COMPARAÇÃO ─────────┐
 │        │  │ R$ total                    ││ categorias em     ││ + R$ · ▲ %          │
 │        │  │ ▓▓▓▓▓▓▓▓▓░░ recebido/a rec. ││ barras            ││ barras de 6 meses   │
 │        │  │ N receitas · média          │└───────────────────┘└─────────────────────┘
 │        │  └─────────────────────────────┘
 │        │  [ busca ] [Todos|Recebido|Pendente|Cancelado] [categoria] [ordem] [10 por página]
 │        │  ( ! 2 receitas atrasadas · R$ … ───────────────────────────── [Ver atrasadas] )
-│        │  HOJE · 5 receitas ─────────────────────────────────────────── + R$
-│        │  ┌ Hoje  15 dez · 5 receitas ───────────────────────────────── + R$ ┐
-│        │  │ ↗ descrição [parcela 1/2] [categoria]   [status]  + R$  [Recebi] ✎ 🗑 │
+│        │  HOJE · 5 receitas ───────────────────────────────────────────   R$
+│        │  ┌ Hoje  15 dez · 5 receitas ─────────────────────────────────   R$ ┐
+│        │  │ ↗ descrição [parcela 1/2] [categoria]   [status]    R$  [Recebi] ✎ 🗑 │
 │        │  └──────────────────────────────────────────────────────────────────┘
-│        │  PRÓXIMAS · 2 receitas ──────────────────────────────────────── + R$
-│        │  ANTERIORES · 4 receitas ────────────────────────────────────── + R$
+│        │  PRÓXIMAS · 2 receitas ────────────────────────────────────────   R$
+│        │  ANTERIORES · 4 receitas ──────────────────────────────────────   R$
 └────────┘  N receita(s) encontrada(s) · Página 1 de 3            [Anterior] [Próxima]
 ```
 
@@ -148,7 +151,7 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 | Título "Receitas" e botão Nova Receita | Cabeçalho; o botão abre o modal |
 | Card com o total de receitas do mês (ou filtradas) | Bloco lima "Receitas do mês" |
 | Card de média ("Valor médio") | Linha "Média por receita" no bloco lima |
-| Card "Categoria com Maior Receita" | Primeiro item do bloco "De onde vem" |
+| Card "Categoria com Maior Receita" | Primeiro item do bloco "Receitas por categoria" |
 | Busca por descrição ou observação (sem acento, até 200 caracteres) | Campo de busca na barra de filtros |
 | Filtro de categoria ("Todas as categorias" + lista) | Seleção na barra de filtros |
 | Filtro de status: todos, Recebido, Pendente, Cancelado | Botões lado a lado, cada um com a contagem |
@@ -163,10 +166,12 @@ Mockup: [`receitas.html`](receitas.html), com duas abas: a tela e o modal de nov
 | Bloco | Conteúdo | Situação |
 |---|---|---|
 | Receitas do mês | Total do período; barra "já recebido × ainda a receber"; quantidade de receitas; média por receita | Total e média já existem; a barra é nova |
-| De onde vem | Categorias de receita em barras, da maior para a menor, com o valor. Clicar numa categoria filtra a lista por ela | Novo |
-| Contra o mês anterior | Diferença em reais e em percentual contra o mês anterior, e barras com o total de receitas dos últimos 6 meses (mês atual destacado) | Novo |
+| Receitas por categoria | As 5 maiores categorias de receita em barras, da maior para a menor, com o valor, sem nota embaixo (decidido em 04/12/2026, para a lista não crescer com muitas categorias; as outras ficam no filtro de categoria). Clicar numa categoria filtra a lista por ela | Novo |
+| Comparação com o mês anterior | Diferença em reais e em percentual do recebido contra o mês anterior, e barras com o recebido dos últimos 6 meses (mês atual destacado) | Novo |
 
 - **Já recebido** = soma das receitas do período com status `pago`. **Ainda a receber** = soma das com status `pendente`.
+- **Canceladas não contam** em nenhum total, subtotal ou contagem; aparecem na lista, com o ícone cinza.
+- **Enquanto carrega** (troca de filtro, busca, período), os blocos e a lista mantêm a altura que tinham e mostram o Skeleton do shadcn no formato do conteúdo (barra no lugar dos valores, linhas no lugar da lista), para a tela não piscar.
 - Um bloco fixo de "Atrasadas" no topo foi descartado: quem nunca tem atrasadas ficaria com um bloco sempre vazio. Atrasadas aparecem como aviso acima da lista.
 
 ### Seletor de período
@@ -201,12 +206,15 @@ Fica num bloco próprio, acima da lista, nesta ordem: busca, status, categoria, 
   3. **Anteriores**: datas passadas, da mais recente para a mais antiga.
 - Cada bloco tem um título com a quantidade de receitas e o total. Assim, um mês com muitas receitas futuras nunca esconde o dia de hoje.
 - **Dentro de cada bloco, um cartão por dia**, com espaço entre os cartões. O cabeçalho do cartão mostra o dia ("Hoje", "Ontem" ou a data), um complemento ("15 dez · 5 receitas", "em 5 dias") e o subtotal do dia à direita.
-- **Cada linha mostra:** ícone, descrição, selo "parcela 2/3" quando for parcelada, selo da categoria, observação na linha de baixo quando houver, status, valor e ações. As linhas de um mesmo dia são separadas por tracejado.
-- **Status em pílula:** Recebido (lima), Pendente (amarelo `#fff1a8`), Atrasada (coral), Cancelado.
+- **Cada linha mostra:** ícone, descrição, selo "parcela 2/3" quando for parcelada, selo da categoria, observação sempre na linha de baixo do nome quando houver (cortada com reticências em até `800px`, texto inteiro no `title`), status, valor e ações. As linhas de um mesmo dia são separadas por tracejado.
+- **Status em pílula:** Recebido (lima), Pendente (amarelo `#fff1a8`), Atrasada (âmbar `#ffd75e`; quando é de outro mês, "Atrasada · nov"), Cancelado.
 - **Atrasada** é só um jeito de exibir: receita com status `pendente` e data anterior a hoje. No banco ela continua `pendente`.
-- **Ações por linha:** editar e excluir (como hoje), mais o botão **Recebi** nas linhas pendentes ou atrasadas, que marca a receita como recebida em um clique, sem abrir o modal. O botão é uma pílula lima, da mesma altura dos outros ícones.
-- **Aviso de atrasadas:** faixa amarela em formato pílula acima da lista, com a quantidade, o total e o botão "Ver atrasadas", que filtra a lista. Só aparece quando existe alguma atrasada.
+- **Ações por linha:** editar e excluir (como hoje), mais o botão **Recebi** nas linhas pendentes ou atrasadas. O botão é uma pílula lima, da mesma altura dos outros ícones.
+- **Recebi** abre a mesma confirmação do celular ("Marcar como recebida?", com a data do recebimento, que pode ser trocada); ao confirmar, aparece o aviso com "Desfazer", que devolve status e data como estavam.
+- **Excluir** abre o modal de exclusão (ver "Modal de exclusão").
+- **Aviso de atrasadas:** faixa amarela em formato pílula acima da lista, com a quantidade, os meses, o total e o botão "Ver atrasadas", que filtra a lista. Conta todas as pendentes com data anterior a hoje, de qualquer mês, não só as do período. Só aparece quando existe alguma atrasada.
 - **Paginação:** 10 por página por padrão. A contagem segue a ordem em que as linhas aparecem (Hoje, Próximas, Anteriores).
+- **Rodapé:** "N receitas encontradas · R$ total" com os filtros aplicados, a página e os botões Anterior e Próxima.
 
 Descartados na lista: botão de duplicar receita; faixa recolhida "Datas futuras"; lista única sem separação entre os dias.
 
@@ -253,12 +261,12 @@ A estrutura é a mesma de Receitas, com tudo o que está descrito lá: seletor d
 |---|---|---|
 | Cor da tela | Lima | Coral (`#ffd3c4` nos blocos, `#ff9f85` nas barras) |
 | Ícone da linha | Seta para cima, quadrado lima | Seta para baixo, quadrado coral |
-| Sinal do valor | `+ R$` | `− R$` |
+| Sinal do valor | Nenhum: `R$` (decidido em 04/12/2026, nas linhas, subtotais, confirmação de baixa e exclusão; a seta do ícone já diz o tipo) | Nenhum: `R$` |
 | Status | Recebido, Pendente, Cancelado | Pago, Pendente, Cancelado |
 | Pendente com data passada | "Atrasada" | "Vencida" |
 | Botão de um clique | "Recebi" | "Paguei" |
 | Bloco do total | "Receitas do mês": já recebido × ainda a receber | "Despesas do mês": já pago × ainda a pagar |
-| Bloco de categorias | "De onde vem" | "Para onde vai" |
+| Bloco de categorias | "Receitas por categoria" | "Despesas por categoria" |
 | Botão do cabeçalho e do modal | Nova receita / Adicionar receita | Nova despesa / Adicionar despesa |
 | Bloco do valor no modal | Lima | Coral |
 | Texto de ajuda das observações | "Informações adicionais (opcional)" | "Informações adicionais sobre a despesa..." |
@@ -270,7 +278,7 @@ O selo "Pago" continua em lima e o botão "Paguei" também: lima é a cor de "re
 | Hoje | Na tela nova |
 |---|---|
 | Título "Despesas" e botão Nova Despesa | Cabeçalho; o botão abre o modal |
-| Card "Categoria com Maior Despesa" | Primeiro item do bloco "Para onde vai" |
+| Card "Categoria com Maior Despesa" | Primeiro item do bloco "Despesas por categoria" |
 | Card com o total de despesas do mês (ou filtradas) | Bloco coral "Despesas do mês" |
 | Card de média por transação | Linha "Média por despesa" no bloco coral |
 | Busca, filtro de categoria, filtro de status (todos, pago, pendente, cancelado), itens por página (5, 10, 20, 50), mês e ano | Iguais aos de Receitas |
@@ -279,13 +287,11 @@ O selo "Pago" continua em lima e o botão "Paguei" também: lima é a cor de "re
 
 ### O que é novo só em Despesas
 
-- **Seta por categoria:** no bloco "Para onde vai", cada categoria mostra a variação contra o mês anterior: ▲ em coral quando subiu, ▼ em lima quando caiu, "igual" quando não mudou. Serve para perceber um custo saindo do controle.
-- **Aviso com os próximos 7 dias:** a faixa amarela acima da lista mostra as vencidas (quantidade e total) e, na sequência, quantas despesas vencem nos próximos 7 dias e quanto somam. O botão é "Ver vencidas". As regras são as do Calendário (`src/app/calendario/useCalendario.ts`): vencida = pendente com `diasRestantes < 0`; próximos 7 dias = pendente com `diasRestantes` de 0 a 7.
-- **Contra o mês anterior:** quando as despesas sobem, o selo de percentual fica em coral (em Receitas, subir é lima).
+- **Seta por categoria** no bloco "Despesas por categoria". A seta compara o total da categoria (pago + pendente, a mesma base das barras) com o do período anterior de mesmo tamanho. Mostra ▲ em coral quando sobe e ▼ em lima quando cai. Se o percentual arredondado der 0%, mostra "igual". Se o valor anterior for zero, mostra "—".
+- **Aviso de vencidas** acima da lista, só quando há despesas vencidas. No computador, mostra a quantidade, os meses, o total e o botão "Ver vencidas". As que vencem nos próximos 7 dias não entram no aviso (decidido em 04/12/2026). No celular, mostra apenas a quantidade de vencidas e o botão "Ver". Vencida é a despesa pendente com data anterior a hoje, de qualquer mês.
+- **Comparação com o mês anterior** ("Comparação com o período anterior" quando são vários meses). Compara só o valor pago com o do período anterior de mesmo tamanho e mostra as barras dos últimos 6 meses de pagamentos, com o último mês do período destacado. O selo de percentual fica em coral quando o valor pago sobe e em lima quando cai. Se o valor pago no período anterior for zero, o bloco mostra "—" no lugar da diferença.
 
-Descartados em Despesas: faixa fixa "ainda não lançadas este mês" acima da lista (virou uma dica, ver abaixo); "73% das entradas do mês" dentro do bloco do total (virou uma dica).
-
-Ideia levantada e não desenhada: marcar várias despesas pendentes e pagar todas de uma vez.
+Descartados em Despesas: faixa fixa "ainda não lançadas este mês" acima da lista (virou uma dica, ver abaixo), "73% das entradas do mês" dentro do bloco do total (virou uma dica) e marcar várias despesas pendentes para pagar todas de uma vez.
 
 ## Calendário
 
@@ -294,7 +300,7 @@ Mockup: [`calendario.html`](calendario.html). É a tela que os usuários mais us
 No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para selecionar um dia cheio, clique no número do dia.
 
 ```
-┌────────┐  Calendário [‹ Dezembro 2026 ›] [Hoje] [Mês|Semana|Dia|Lista]   [ Buscar em tudo… ]
+┌────────┐  Calendário [‹ Dezembro 2026 ›] [Hoje] [Mês|Semana|Lista]   [ Buscar em tudo… ]
 │ menu   │  ┌ VENCIDAS ┐┌ PRÓXIMAS (7 DIAS) ┐┌ TOTAL DO MÊS ┐┌ A RECEBER NO MÊS ┐
 │        │  └──────────┘└───────────────────┘└──────────────┘└──────────────────┘
 │        │  ┌ dom seg ter qua qui sex sáb ─────────────┐┌ [Dia selecionado|Todas as pendentes] ┐
@@ -302,7 +308,7 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 │        │  │  6   7   8   9  10  11  12               ││ [A pagar R$] [A receber R$]           │
 │        │  │ 13  14 (15) 16  17  18  19               ││ • conta ............ − R$   [Paguei]  │
 │        │  │ 20  21  22  23  24  25  26               ││ • conta ............ + R$   [Recebi]  │
-│        │  │ 27  28  29  30  31   1   2               ││ [+ Despesa neste dia][+ Receita…]     │
+│        │  │ 27  28  29  30  31   1   2               ││ [+ Adicionar despesa][+ Adicionar…]   │
 └────────┘  └──────────────────────────────────────────┘└───────────────────────────────────────┘
 ```
 
@@ -315,7 +321,7 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 | Card Próximas (7 dias) | Bloco amarelo no topo |
 | Card Total de Despesas do Mês (pendentes do mês atual) | Bloco neutro no topo |
 | Calendário com despesas pendentes e receitas pendentes | Mesmos dados: despesa em coral, receita em lima |
-| Visões Mês, Semana, Dia e Lista | Botões lado a lado ao lado do título |
+| Visões Mês, Semana, Dia e Lista | Mês, Semana e Lista, em botões lado a lado ao lado do título. A visão Dia saiu (decisão de 07/12/2026): o dia é visto no painel "Dia selecionado" |
 | Setas de anterior e próximo, botão Hoje | Pílula com setas e botão "Hoje" |
 | "+ mais" quando o dia tem muitas contas | Resumo por tipo (ver "Dia cheio") |
 | Clicar numa conta abre uma caixa com tipo, título, data, categoria, status, valor e observações | Abre a visualização (ver abaixo), com os mesmos dados |
@@ -327,18 +333,17 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 - **Bloco "A receber no mês"** no topo: total e quantidade de receitas pendentes, e quantas estão atrasadas.
 - **Painel do dia selecionado**, ao lado do calendário: data, dia da semana, total a pagar e a receber do dia, e as contas do dia.
 - **"Paguei" e "Recebi"** em cada conta, para dar baixa sem sair do Calendário, com confirmação (ver "Dar baixa").
-- **"Despesa neste dia" e "Receita neste dia"**: abrem o modal de cadastro com a data já preenchida com o dia selecionado. No mockup o campo de data fica destacado e com o selo "já preenchida".
+- **"Adicionar despesa" e "Adicionar receita"** (no mockup, "Despesa neste dia" e "Receita neste dia"; renomeados em 07/12/2026): abrem o modal de cadastro com a data já preenchida com o dia selecionado. No mockup o campo de data fica destacado e com o selo "já preenchida".
 - **"Editar"** a partir da visualização da conta.
 
 ### Cabeçalho
 
-Título, pílula de período com setas, botão "Hoje", botões das quatro visões e a busca global.
+Título, pílula de período com setas, botão "Hoje", botões das visões (Mês, Semana e Lista) e a busca global.
 
 | Visão | Texto do período | O que as setas fazem |
 |---|---|---|
 | Mês | "Dezembro 2026" | Mês anterior e seguinte |
 | Semana | "13 – 19 dez 2026" | Uma semana |
-| Dia | "15 de dezembro de 2026" | Um dia |
 | Lista | "Dezembro 2026" | Mês anterior e seguinte |
 
 "Hoje" volta para o dia atual em qualquer visão. No mockup, as setas não trocam de mês (só há dados de dezembro).
@@ -346,13 +351,13 @@ Título, pílula de período com setas, botão "Hoje", botões das quatro visõe
 ### Visão Mês
 
 - Grade de 7 colunas, de domingo a sábado, com os dias do mês anterior e do seguinte esmaecidos.
-- **Todos os dias têm a mesma altura (`98px`), com ou sem contas.** O calendário nunca muda de tamanho.
+- **Todos os dias têm a mesma altura, com ou sem contas.** O calendário nunca muda de tamanho. Decisão de 07/12/2026: de 1280px para cima, o calendário vai até o pé da tela e fica nessa altura; as semanas dividem a altura (mínimo de `84px` por dia, e o que não cabe rola dentro do calendário). Na Semana, as colunas esticam até o pé; na Lista, a lista rola dentro do calendário. Abaixo de 1280px, os dias têm `98px` e a Semana `430px`, como no mockup.
 - Cada conta é uma etiqueta: o valor primeiro, em negrito, e depois o nome, cortado com reticências.
 - **Entrada e saída têm o mesmo tamanho de texto.** Só a cor distingue: coral para despesa, lima para receita.
 - Hoje: número do dia numa pílula escura. Dia selecionado: contorno escuro.
 - Clicar no dia seleciona e atualiza o painel lateral. Clicar numa etiqueta abre a visualização da conta.
 
-**Dia cheio:** com até 2 contas, o dia mostra as etiquetas. Com 3 ou mais, mostra um resumo por tipo no lugar: uma etiqueta coral "4.495 6 despesas" e uma lima "1.140 2 receitas", com o total e a quantidade. As contas aparecem uma a uma no painel lateral.
+**Dia cheio:** o tipo com até 2 contas mostra as etiquetas de cada conta; o tipo com 3 ou mais vira um resumo, como a etiqueta coral "4.495 6 despesas" ou a lima "1.140 3 receitas", com o total e a quantidade. A célula mostra no máximo 3 etiquetas: com 2 de cada tipo, o tipo com mais contas (no empate, as despesas) também vira resumo (decisão de 07/12/2026). Clicar num resumo abre uma caixa, igual à da conta, com as contas daquele tipo no dia; clicar numa delas abre a conta. O resumo de despesas fica em coral forte (`#ff8f73`) quando alguma do dia está vencida, e o de receitas em âmbar (`#ffd75e`) quando alguma está atrasada (decisão de 07/12/2026).
 
 ### Visão Semana
 
@@ -366,17 +371,13 @@ Título, pílula de período com setas, botão "Hoje", botões das quatro visõe
 
 ### Visão Dia
 
-- O dia ocupa a área principal: título com a data ("· hoje" quando for o caso) e o dia da semana, os totais a pagar e a receber, e as contas em linhas largas.
-- Cada linha: ícone do tipo, nome, categoria e prazo, valor e botão "Paguei" ou "Recebi".
-- Embaixo, "Despesa neste dia" e "Receita neste dia".
-- No lugar do painel lateral fica um mês pequeno, com um ponto nos dias que têm conta (coral, lima, ou metade de cada), para pular de dia. Hoje tem contorno; o dia aberto fica preenchido.
-- Dia cheio: a página rola.
+Saiu (decisão de 07/12/2026). O mockup tem uma visão Dia, com o dia na área principal e um mês pequeno no lugar do painel; o painel "Dia selecionado" já mostra o mesmo conteúdo ao lado do Mês, da Semana e da Lista.
 
 ### Visão Lista
 
 - Todas as pendentes do mês em sequência, agrupadas por dia.
 - Cabeçalho de cada dia: data, dia da semana ("· hoje" quando for o caso) e o total do dia à direita.
-- As linhas são as mesmas da visão Dia.
+- Cada linha: ícone do tipo, nome, categoria e prazo, valor e botão "Paguei" ou "Recebi".
 - O painel lateral é o mesmo da visão Mês.
 
 ### Painel lateral
@@ -399,7 +400,7 @@ Despesa pendente com data passada é "Vencida"; receita é "Atrasada". O atraso 
 
 - Embaixo da grade do mês há uma legenda com as quatro cores.
 - Na visão Semana, o item em atraso mostra também a palavra "vencida" ou "atrasada" embaixo do valor.
-- Nas linhas (Dia, Lista, painel), o prazo vira "Vencida · 1 dia de atraso" em vermelho-tijolo (`#c2412d`).
+- Nas linhas (Lista e painel), o prazo vira "Vencida · 1 dia de atraso" em vermelho-tijolo (`#c2412d`).
 - A receita atrasada é âmbar, e não um verde mais forte, porque verde forte passaria a ideia de "tudo certo".
 - Descartados: faixa lateral vermelha na etiqueta; selo "!" em círculo escuro antes do nome.
 
@@ -411,17 +412,24 @@ Clicar numa conta em qualquer visão abre primeiro uma caixa só de leitura (lar
 - nome da conta;
 - valor em destaque, em bloco coral ou lima, com o sinal;
 - Data (com o prazo: "1 dia de atraso", "hoje", "em 2 dias"), Categoria, Status e Observações, uma por linha;
-- rodapé com três botões: "Fechar" à esquerda; "Editar" (neutro, com ícone de lápis) e "Paguei" ou "Recebi" (verde, com ícone de confirmação) à direita.
+- rodapé com três botões: "Fechar" à esquerda; "Editar" (neutro, com ícone de lápis) e "Paguei" ou "Recebi" (verde, com ícone de confirmação) à direita. "Paguei" e "Recebi" fecham a visualização e abrem a confirmação de baixa (ver "Dar baixa").
 
 "Editar" fecha a visualização e abre o modal de edição preenchido. Abrir a edição direto no clique foi descartado.
 
 ### Dar baixa
 
-- "Paguei" (despesa) ou "Recebi" (receita) troca o rodapé da visualização por uma confirmação: "Confirmar que pagou R$ 189,90?" e, embaixo, "A despesa «Internet» passa para Pago e sai da lista de pendentes." Botões "Voltar" e "Sim, paguei" (ou "Sim, recebi").
-- Ao confirmar: a caixa fecha, a conta sai do calendário (ele só mostra pendentes) e aparece por cerca de 2 segundos um aviso na base da tela: "Despesa marcada como paga" ou "Receita marcada como recebida".
-- "Voltar" retorna aos três botões.
-- Os botões "Paguei" e "Recebi" das linhas (painel lateral, visão Dia, visão Lista) abrem a mesma caixa já na etapa de confirmação.
-- A baixa muda só o status (`pago`); a data do lançamento não muda.
+Decisão de 07/12/2026: a baixa é a mesma de Receitas e Despesas, no lugar da confirmação dentro da visualização que o mockup mostra.
+
+- "Paguei" ou "Recebi" (na visualização ou nas linhas do painel e da Lista) abre o modal "Marcar como paga?" ou "Marcar como recebida?", com a conta, a data da baixa (hoje, e dá para trocar) e "Cancelar" / "Sim, paguei" (ou "Sim, recebi").
+- A data escolhida fica gravada no lançamento.
+- Ao confirmar, a conta sai do calendário (ele só mostra pendentes), os blocos do topo se atualizam e aparece o aviso "Internet marcada como paga" com "Desfazer". "Desfazer" devolve a conta para Pendente, com a data de antes.
+
+### Carregando, erro e vazio
+
+- **Carregando:** Skeleton do shadcn nos blocos do topo e, no lugar do calendário, uma grade de células em skeleton, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", linhas em skeleton na lista.
+- **Erro:** o aviso de erro com "Tentar de novo" e, no lugar do calendário, "Não foi possível carregar" com o botão "Tentar de novo".
+- **Mês sem pendências:** a grade normal, os blocos em R$ 0,00 e, no painel, "Nada pendente neste dia.". Na Lista, "Nada pendente neste mês.".
+- **Filtro de "Todas as pendentes" sem resultado:** "Nenhuma despesa pendente com esse filtro."
 
 ### Modais
 
@@ -466,17 +474,27 @@ Mockup: [`relatorios.html`](relatorios.html), com cinco abas: a tela, o calendá
 - **"De cada R$ 100 que entraram"**: barra dividida em imposto, custo dos serviços, despesas operacionais, despesas financeiras e lucro.
 - **Lucro no tooltip** do gráfico, além de receitas e despesas.
 
+### Comparação, casos sem base e erros
+
+- **Período anterior:** tem o mesmo tamanho do período escolhido, como em Receitas e Despesas. Um mês inteiro compara com o mês anterior inteiro (dezembro com 01/11 a 30/11); o trimestre e o ano, com os meses inteiros de antes; o personalizado, com os mesmos dias imediatamente antes (05/12 a 12/12 compara com 27/11 a 04/12). O personalizado que começa no dia 1 e termina no último dia de um mês conta como meses inteiros, igual aos botões de período (01/03 a 31/03 compara com fevereiro inteiro). A `/api/relatorio` calcula o DRE desse período com o mesmo `calcularDre` e devolve a receita líquida dele em `comparacao`.
+- **Texto da comparação:** no mês atual, "▲ 12% contra novembro"; nos outros períodos, "▲ 12% contra o período anterior", com as datas do período anterior no `title`. Subir fica em lima e cair em coral.
+- **Sem base:** quando a receita líquida anterior é zero ou negativa, aparece "Sem base para comparar". Sem receita líquida no período, as margens e a coluna "% rec. líq." mostram "—", e os Indicadores ficam sem classificação e sem barra.
+- **"De cada R$ 100":** a parte sem gasto no período não aparece. A fatia abaixo de R$ 5 fica sem rótulo dentro da barra, e o valor dela vai no fim da última legenda ("Lucro · e R$ 2,60 de despesas financeiras"). Com lucro negativo, a barra mostra só os gastos, proporcionais entre si e na largura toda, e embaixo aparece "Prejuízo de R$ X a cada R$ 100", em coral. Sem receita bruta, o bloco mostra "Sem receita recebida neste período.".
+- **Avisos:** cada geração confirma com "Relatório gerado com sucesso!". Se falhar, o aviso "Não deu para gerar o relatório" traz "Tentar de novo", que repete a última geração, e no lugar do conteúdo aparece "Não foi possível carregar o relatório." com o mesmo botão. Se o PDF falhar, o aviso é "Não deu para gerar o PDF"; quando dá certo, o próprio download confirma.
+
 ### Ordem da tela
 
 1. Cabeçalho: título e subtítulo, botões de período, busca global, Exportar PDF.
 2. Os quatro blocos de totais.
-3. Duas colunas: à esquerda o DRE; à direita Indicadores de Performance, Evolução Financeira e Evolução Mensal.
+3. Duas colunas: à esquerda o DRE; à direita Indicadores de Performance, Evolução Financeira e Evolução Mensal. De 1280 a 1535px as duas dividem a largura ao meio, para os valores da Evolução Mensal caberem; a partir de 1536px o DRE fica mais largo (7 de 12 partes). Abaixo de 1280px a coluna da direita vai para baixo do DRE.
 4. "De cada R$ 100 que entraram", por último, porque é o dado menos importante.
 
 ### DRE
 
 - Três colunas: descrição, Valor e "% rec. líq.".
-- **Linhas com respiro**: `13px` de padding vertical em cada linha e margem maior em torno dos totais. No mockup, o DRE e a coluna da direita terminam na mesma altura, sem espaço em branco sobrando.
+- **Descrição do bloco**: "Estrutura completa do resultado financeiro. Clique num grupo para abrir ou fechar.", seguida de um ícone "?" com tooltip (o do shadcn) que abre ao passar o mouse ou focar: "A coluna “% rec. líq.” mostra quanto cada linha representa da receita líquida."
+- **Linhas com respiro**: `13px` de padding vertical em cada linha e margem maior em torno dos totais.
+- **Coluna da direita com um DRE longo**: os três blocos da direita ficam do tamanho do conteúdo, sem esticar para acompanhar a altura do DRE. Em telas com 920px de altura ou mais, a coluna gruda no topo e acompanha a rolagem até o fim do DRE; em telas mais baixas ela não gruda, para a Evolução Mensal não ficar escondida, e o espaço que sobra fica abaixo dos blocos, no fundo da página.
 - **Totais** (Receita Líquida, Lucro Bruto, Resultado Operacional) em faixa arredondada cinza-gelo. O **Lucro** final em faixa lima, maior.
 - **Grupos**, com título, quantidade de linhas, subtotal e percentual. Clicar abre ou fecha.
 
@@ -513,13 +531,13 @@ O mesmo visual deve valer para os campos de data dos modais de receita e despesa
 
 ### PDF
 
-Página A4, uma folha, papel branco (sem o fundo gelo pontilhado, para não gastar tinta).
+Página A4, papel branco (sem o fundo gelo pontilhado, para não gastar tinta). Cabe numa folha no caso comum; com um DRE longo (muitas categorias soltas), continua na página seguinte, sem cortar linha, e o rodapé numera "Página 2 de 2".
 
 1. Topo: nome do sistema à esquerda e "Gerado em 15/12/2026 às 14:32" à direita.
 2. Título "Relatório financeiro", subtítulo "Demonstrativo de Resultado do Exercício (DRE)" e uma pílula com o período e as datas ("Mês atual · 01/12/2026 até 31/12/2026").
 3. Resumo com os quatro totais e as margens, o Lucro em lima. É novo.
 4. DRE completo, com todos os grupos abertos, colunas Valor e "% rec. líq.", totais em faixa cinza-gelo e Lucro em faixa lima.
-5. Rodapé: "Relatório gerado automaticamente pelo Sistema de Fluxo de Caixa" e "Página 1 de 1".
+5. Rodapé: "Relatório gerado automaticamente pelo Mabi Finanças" e "Página 1 de 1".
 
 Ficam fora do PDF: indicadores, gráficos e "de cada R$ 100". As fontes do sistema precisam ser registradas no `@react-pdf/renderer`.
 
@@ -540,7 +558,7 @@ Descartados: esqueleto com blocos cinzas pulsando; cartão com etapas e barra de
 
 ## Configurações
 
-Mockup: [`configuracoes.html`](configuracoes.html), com quatro abas: a tela, o modal de nova categoria, a seção de grupos do relatório e o modal de novo grupo.
+Mockup: [`configuracoes.html`](configuracoes.html), com quatro abas: a tela, o modal de nova categoria, a seção de grupos do relatório e o modal de novo grupo. As duas últimas abas **não foram aplicadas**: não há criação de grupos (ver [Ideias adiadas em Configurações](#ideias-adiadas-em-configurações)); cada categoria de despesa escolhe uma das quatro partes do relatório.
 
 Na barra lateral do sistema, quando a tela aberta é Configurações, o bloco do usuário no rodapé fica destacado em lima.
 
@@ -552,10 +570,9 @@ Um menu interno à esquerda (largura `250px`) e uma seção por vez à direita.
 |---|---|---|
 | Categorias | Despesas (com a quantidade) | Tabela de categorias de despesa |
 | Categorias | Receitas (com a quantidade) | Tabela de categorias de receita |
-| Relatório | Grupos do relatório (com a quantidade) | Grupos do DRE. Seção nova |
 | Conta | Segurança | Troca de senha |
 
-O item ativo fica em pílula escura. O formato deixa espaço para novas seções de configuração no futuro.
+O menu tem três itens: Categorias de despesa, Categorias de receita e Segurança. O item ativo fica em pílula escura.
 
 ### O que já existe hoje e continua
 
@@ -578,7 +595,7 @@ Acima da tabela: busca por nome (nova), filtro Todas / Ativas / Inativas com con
 | Coluna | Conteúdo |
 |---|---|
 | Nome | Nome da categoria |
-| Onde aparece no relatório | Seleção com o grupo do DRE da categoria. Nova |
+| Onde aparece no relatório | Seleção com a parte do DRE da categoria (só despesa; receita é sempre Receita bruta). Nova |
 | Em uso | Quantos lançamentos usam a categoria, ou "sem uso". Nova |
 | Ativa | Interruptor |
 | (ações) | Editar e excluir |
@@ -593,13 +610,46 @@ Largura `480px`.
 |---|---|---|
 | Tipo | Dois botões: Despesa e Receita | Já vem marcado conforme a seção de onde o modal foi aberto |
 | Nome * | Campo de texto, com o exemplo "Ex: Pix, Fornecedores..." | Obrigatório. Não pode repetir um nome do mesmo tipo (regra do banco) |
-| Onde aparece no relatório | Botões com os grupos do DRE, inclusive os criados pelo usuário | Só para despesa. Começa em "Despesas operacionais". Dica: "Define em que parte do DRE os lançamentos desta categoria entram. Dá para mudar depois." |
+| Onde aparece no relatório | Botões com as quatro partes do DRE | Só para despesa. Começa em "Antes do Resultado Operacional". Dica: "Define em que parte do DRE os lançamentos desta categoria entram. Dá para mudar depois." |
 
-Para receita, os grupos somem e a dica vira "Categorias de receita entram sempre em Receita bruta."
+Para receita, as partes somem e a dica vira "Categorias de receita entram sempre em Receita bruta."
 
 Rodapé: "Cancelar" e "Adicionar categoria".
 
-### Grupos do relatório
+### Partes do relatório
+
+Cada categoria de despesa escolhe uma de quatro partes do DRE. Os rótulos são os de `ROTULOS_PARTE` (`src/lib/types/dre.types.ts`):
+
+| Parte | Rótulo | Junto com |
+|---|---|---|
+| `IMPOSTO_SOBRE_RECEITA` | Antes da Receita Líquida | o imposto sobre receita |
+| `CUSTO_PRODUTO_SERVICO` | Antes do Lucro Bruto | o custo dos serviços |
+| `DESPESA_OPERACIONAL` | Antes do Resultado Operacional | as despesas operacionais |
+| `DESPESA_FINANCEIRA` | Antes do Lucro | as despesas financeiras |
+
+- Categoria sem parte definida entra em Despesas operacionais, como hoje.
+- Categoria de receita entra sempre em Receita bruta.
+- Não há criação de grupos: as quatro partes são fixas.
+
+**Excluir categoria em uso é bloqueado.** O modal avisa que ela não pode ser excluída e, se ainda está ativa, oferece "Desativar". Categoria sem uso exclui normalmente.
+
+**Renomear categoria em uso** leva o nome novo para os lançamentos (`categoriaApi/[id]`, PATCH).
+
+**No celular**, a barra de navegação some em Configurações e o botão fixo do pé é "+ Nova categoria". Há folhas de nova categoria, de edição e de exclusão, e "Sair da conta" pede confirmação. Na folha de edição, nome, parte e "Ativa" só gravam em "Salvar"; o interruptor da linha grava na hora.
+
+### Ideias descartadas em Configurações
+
+| Ideia | Por que saiu |
+|---|---|
+| Dois lados (receitas em lima, despesas em coral, cada categoria uma etiqueta) | Bonita, mas com muitas categorias vira uma nuvem difícil de ler |
+| Quadro com as categorias em colunas por grupo do DRE, arrastando para mudar | Larga demais e arrastar é trabalhoso de construir |
+| Campo de adicionar categoria direto na tela | Trocado pelo modal, que também pede o grupo do relatório |
+
+### Ideias adiadas em Configurações
+
+Desenhadas no mockup e não aplicadas: não há criação de grupos. O que está abaixo fica como referência caso a ideia volte.
+
+#### Grupos do relatório e modal de novo grupo
 
 Seção nova. Serve para o usuário criar um grupo de despesa próprio, que vira uma seção no DRE.
 
@@ -642,14 +692,6 @@ Receita Bruta
 
 Excluir um grupo usa o modal de exclusão, com a nota de que as categorias voltam para Despesas operacionais.
 
-### Ideias descartadas em Configurações
-
-| Ideia | Por que saiu |
-|---|---|
-| Dois lados (receitas em lima, despesas em coral, cada categoria uma etiqueta) | Bonita, mas com muitas categorias vira uma nuvem difícil de ler |
-| Quadro com as categorias em colunas por grupo do DRE, arrastando para mudar | Larga demais e arrastar é trabalhoso de construir |
-| Campo de adicionar categoria direto na tela | Trocado pelo modal, que também pede o grupo do relatório |
-
 ## Modal de exclusão
 
 Mockup: [`modais-de-exclusao.html`](modais-de-exclusao.html), com quatro exemplos em abas.
@@ -668,13 +710,15 @@ Largura `440px`, sobre o fundo escurecido e desfocado.
 
 O botão "Excluir" é vermelho-coral (`#e2543a`) com texto branco. É a única cor de perigo do sistema.
 
+Lançamento cancelado: o quadrado do ícone fica neutro (cinza), como na linha da lista.
+
 | O que se exclui | Linha de detalhes | Nota | Botão extra |
 |---|---|---|---|
 | Despesa ou receita | data · categoria · status | — | — |
 | Lançamento parcelado | data · categoria · status · parcela 2/3 | "Só esta parcela é excluída. As outras parcelas continuam." | — |
-| Categoria sem uso | tipo · grupo do relatório | "Nenhum lançamento usa esta categoria." | — |
-| Categoria em uso | tipo · grupo do relatório | "86 lançamentos usam esta categoria. Eles continuam existindo com o nome «Fornecedores», mas ela deixa de aparecer para novos lançamentos. Se a ideia é só parar de usar, desative." | "Desativar" (só se a categoria estiver ativa) |
-| Grupo do relatório | "Grupo do relatório · antes do Resultado Operacional" | "2 categorias estão neste grupo. Elas voltam para Despesas operacionais; nenhum lançamento é apagado." | — |
+| Categoria sem uso | tipo · parte do relatório | "Nenhum lançamento usa esta categoria." | — |
+| Categoria em uso | tipo · parte do relatório | "86 lançamentos usam esta categoria, por isso ela não pode ser excluída. Se a ideia é parar de usar, desative." Decidido (08/12/2026): excluir categoria em uso é bloqueado | "Desativar" (só se a categoria estiver ativa) |
+| Grupo do relatório (adiado: não há criação de grupos) | "Grupo do relatório · antes do Resultado Operacional" | "2 categorias estão neste grupo. Elas voltam para Despesas operacionais; nenhum lançamento é apagado." | — |
 
 - **Fechar sem excluir:** botão ✕, "Cancelar", `Esc` ou clique fora.
 - **Ao confirmar:** o modal fecha e aparece por cerca de 2 segundos um aviso na base da tela.
@@ -722,10 +766,8 @@ Quando a tela abre, a planta **cresce**, uma vez só:
 |---|---|---|
 | Título | "Bem-vindo" | "Criar conta" |
 | Campos | Email, Senha | Nome completo, Email, Senha, Confirmar senha |
-| Link | "Esqueceu sua senha?", alinhado à direita | — |
 | Botão | "Entrar" | "Criar conta" |
 | Troca | "Não tem uma conta? Criar conta" | "Já tem uma conta? Fazer login" |
-| Rodapé | "Ao continuar, você concorda com nossos Termos de Uso e Política de Privacidade" | igual |
 
 - **Rótulos:** maiúsculas, `11.5px`, peso 800, espaçamento `.07em`, cor `#55607a`.
 - **Campos:** fundo `#eaeef3`, sem borda, raio `14px`, respiro `12px 14px`; em foco, contorno de `2px` em `#9fd43c`.
@@ -736,13 +778,17 @@ Quando a tela abre, a planta **cresce**, uma vez só:
 ### O que já existe hoje e continua
 
 - Login e cadastro na mesma tela, com troca sem recarregar.
-- Todos os campos, os textos dos títulos, subtítulos e exemplos, mostrar/ocultar senha, o link "Esqueceu sua senha?" e o texto dos termos.
-- Mensagens de erro e o estado de carregando do botão: continuam, mas **não foram desenhados** (ver pendências).
+- Todos os campos, os textos dos títulos e exemplos e mostrar/ocultar senha.
+- Mensagens de erro no campo e o estado de carregando do botão: continuam e agora têm texto definido. Campo obrigatório vazio: "Preencha este campo". Email sem `@`: "Informe um email válido.". Criar conta, senha com menos de 6 caracteres: "A senha deve ter pelo menos 6 caracteres." e confirmação diferente: "As senhas não são iguais.". Entrar com dados errados: "Email ou senha incorretos." no campo da senha. Criar conta com email já cadastrado: "Já existe uma conta com esse email." no campo do email.
+- Falha ao entrar ou ao criar: aviso de erro, "Não deu para entrar · Tente de novo." ou "Não deu para criar a conta · Tente de novo.". Conta criada: aviso de ok, "Conta criada · Entre com seu email e senha", e a tela volta para Entrar. Entrar com sucesso não mostra aviso.
+- Botão em espera: "Entrando…" ou "Criando conta…", desabilitado.
+- Escala entre 1024 e 1376px: o login do computador inteiro encolhe com `zoom` em degraus (`.73` a partir de 1024px, `.83` a partir de 1152px, `.92` a partir de 1280px e `1` a partir de 1376px), para a frase, a planta e o formulário caberem lado a lado. O cartão do formulário só estreita: o texto e os campos dele ficam no tamanho normal. Abaixo de 1024px vale o layout do celular (o tablet em pé recebe o zoom de 1,25 do sistema).
 
 ### O que muda
 
 - O título do login passa de "Bem-vindo de volta" para "Bem-vindo", e os subtítulos ("Entre com suas credenciais…" e "Crie sua conta…") saem.
-- A lista de três recursos do painel lateral de hoje ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados") sai; no lugar entram a frase e a planta. **É a única coisa removida; confirmar** (está nas pendências).
+- A lista de três recursos do painel lateral de hoje ("Gestão de Receitas", "Controle de Despesas", "Relatórios Detalhados") sai; no lugar entram a frase e a planta.
+- Saem também o link "Esqueceu sua senha?", o rodapé dos termos ("Ao continuar, você concorda…"), o "ou" separador e o nome "FluxoCaixa" na tela de login (o logo da Mabi Finanças ocupa o lugar). Decidido por Larissa (08/12/2026): as páginas desses links nunca existiram, então a regra "Nada é removido" não os mantém.
 - A frase "Cuidar do caixa não precisa ser chato." é nova.
 
 ### Ideias descartadas no Login
@@ -786,6 +832,7 @@ A barra lateral do computador vira uma ilha flutuante no pé da tela, solta das 
 - **Receitas e Despesas viram uma tela só**, "Lançamentos", com um seletor Despesas / Receitas no topo.
 - **Configurações e sair** ficam no círculo escuro com as iniciais, no topo da Tela inicial.
 - **O +** abre uma folha de baixo, "O que você quer lançar?", com "Nova despesa" (coral) e "Nova receita" (lima).
+- **"Lançamentos"** abre `/despesa` e fica ativo nos dois lados. Ao trocar entre Despesas e Receitas pelo seletor, o período escolhido vai junto na URL.
 
 ### Tela inicial
 
@@ -820,6 +867,7 @@ Receitas e Despesas numa tela só. De cima para baixo:
 | Linha do período | À esquerda o botão do período ("Dezembro 2026"); à direita "Dicas · 3" |
 | Bloco do total | "Saídas do mês" (ou "Entradas do mês"; "do período" quando são vários meses), o valor em `28px`, a barra de pago × a pagar e os dois valores embaixo. Nas despesas, uma última linha: "Maior impacto: Peças e insumos · R$ 23.480,00" |
 | Status | Fileira com Todos, Pendente e Pago (ou Recebido), cada um com a contagem. A categoria filtrada aparece aqui com um ✕ |
+| Aviso de atrasadas | Faixa amarela só com a quantidade ("23 receitas atrasadas") e o botão "Ver", que filtra a lista; sem os meses nem o total, que ficam no computador |
 | Lista | Um bloco por dia, com o título do dia ("Hoje, 01/12", "Qui, 03/12") e a quantidade de lançamentos |
 
 **Linha da lista:** um círculo à esquerda, o nome, a categoria e o valor à direita.
@@ -837,7 +885,7 @@ Receitas e Despesas numa tela só. De cima para baixo:
 
 **Filtrar e ordenar** (botão ao lado da lupa): folha com a Ordem (Hoje primeiro, Mais novas, Mais antigas) e a Categoria, com um campo de busca e as categorias em pílulas. Botões "Limpar" e "Ver lançamentos". Com filtro ligado, o botão mostra um número.
 
-**Dicas:** folha com o título "Dicas do mês atual (dezembro)" e uma dica por cartão, com os botões de ação de cada uma.
+**Dicas:** folha com o título "Dicas do mês atual (dezembro)" e uma dica por cartão, com os botões de ação de cada uma. No tablet em pé (a partir de 768px) abre a mesma caixa do computador, ancorada no botão, no lugar da folha.
 
 **Sem resultado:** "Nenhum lançamento com esses filtros." e o botão "Limpar filtros".
 
@@ -854,26 +902,26 @@ Receitas e Despesas numa tela só. De cima para baixo:
 
 ### Agenda
 
-No celular a Agenda tem **só a visão do mês**. As visões Semana, Dia e Lista do computador não existem aqui: o dia é visto na folha que abre ao tocar, e a lista corrida é a tela de Lançamentos.
+No celular a Agenda tem **só a visão do mês**. As visões Semana e Lista do computador não existem aqui: o dia é visto na folha que abre ao tocar, e a lista corrida é a tela de Lançamentos. Próximas (7 dias), Total de despesas do mês e a lista filtrada de "Todas as pendentes" também ficam só no computador (decisão de 07/12/2026).
 
 | Parte | Conteúdo |
 |---|---|
 | Título | "Agenda" e a lupa |
 | Mês | "Dezembro 2026" centralizado, com uma seta de cada lado |
 | Totais | Três blocos lado a lado, com valores sem centavos: "A pagar" (coral claro), "A receber" (lima) e "Em atraso · 2" (neutro, só aparece se houver atraso) |
-| Grade | Sete colunas (Dom a Sáb), dias com `72px` de altura. Dentro do dia: o número e, embaixo, uma etiqueta com o total a pagar (coral claro) e outra com o total a receber (lima) |
+| Grade | Sete colunas (Dom a Sáb), dias com `84px` de altura (o mockup tinha `72px`; aumentado em 07/12/2026). Dentro do dia: o número e, embaixo, uma etiqueta com o total a pagar (coral claro) e outra com o total a receber (lima) |
 | Legenda | A pagar, A receber, Vencida, Atrasada |
 
-- **Valor abreviado na etiqueta:** a partir de mil, "2,9 mil", "18,6 mil"; abaixo disso, o número inteiro ("980").
+- **Valor abreviado na etiqueta** (decisão de 07/12/2026): abaixo de mil, o número inteiro ("980"); de mil a 99,9 mil, uma casa ("2,9 mil"); de 100 mil a 999 mil, sem casa ("125 mil"); a partir de 1 milhão, uma casa ("1,2 mi").
 - **Hoje:** o número do dia num círculo escuro.
 - **Dias de outro mês:** número em cinza claro, mas as etiquetas aparecem normalmente.
 - **Atraso:** o dia não ganha fundo nem contorno. Só a etiqueta muda de cor: coral forte (`#ff8f73`) para despesa vencida e âmbar (`#ffd75e`) para receita atrasada.
 
 **Tocar num dia** abre uma folha por cima da tela: quantidade de contas, o dia no título ("Ter, 15/12"), os totais a pagar e a receber do dia e as contas, cada uma com o círculo de baixa (contorno coral para despesa, verde para receita; preenchido em coral forte ou âmbar quando está em atraso). Botões "Fechar" e "+ Lançar neste dia". Dia sem conta mostra "Nenhuma conta a pagar ou a receber neste dia."
 
-**Tocar em "Em atraso"** abre a lista das atrasadas, cada uma com o botão "Paguei" ou "Recebi".
+**Tocar em "Em atraso"** abre a lista das atrasadas, das mais antigas para as mais novas, cada uma com o botão "Paguei" ou "Recebi". A lista carrega quando a folha abre, 20 por vez, com "Ver mais" no fim (decidido em 07/12/2026: com anos de pendências velhas, a lista inteira pesaria a cada troca de mês).
 
-Dar baixa e abrir uma conta funcionam como em Lançamentos. Depois da baixa, a conta some da Agenda e os totais e as etiquetas se atualizam.
+Dar baixa e abrir uma conta funcionam como em Lançamentos: o detalhe da conta tem a lixeira, o "Editar" e o "Paguei" ou "Recebi". Depois da baixa, a conta some da Agenda e os totais e as etiquetas se atualizam. "A pagar" e "A receber" somam os dias do mês exibido; "Em atraso" junta despesas e receitas atrasadas de qualquer mês.
 
 ### Relatórios
 
@@ -913,7 +961,6 @@ Abre pelo círculo com as iniciais, no topo da Tela inicial. **Dentro de Configu
 |---|---|---|
 | Categorias de despesa | seta de saída, fundo coral | Lista de categorias |
 | Categorias de receita | seta de entrada, fundo lima | Lista de categorias |
-| Grupos do relatório | gráfico, fundo amarelo | Grupos do DRE |
 | Segurança | cadeado, fundo neutro | Troca de senha |
 
 Cada seção é uma tela própria, com a seta para voltar à lista e o nome da seção no título.
@@ -921,15 +968,13 @@ Cada seção é uma tela própria, com a seta para voltar à lista e o nome da s
 **Categorias:**
 
 - **Topo:** busca por nome e o filtro Todas / Ativas / Inativas, com contagem.
-- **Linha:** o nome; embaixo, o grupo do relatório e o uso ("Custo dos serviços · 86 lançamentos" ou "sem uso"); à direita o interruptor de ativa. A linha inativa fica esmaecida.
+- **Linha:** o nome; embaixo, a parte do relatório e o uso ("Custo dos serviços · 86 lançamentos" ou "sem uso"); à direita o interruptor de ativa. A linha inativa fica esmaecida.
 - **Tocar no interruptor** ativa ou desativa na hora, com um aviso ("✓ Marketing desativada").
-- **Tocar no resto da linha** abre "Editar categoria" numa folha: o campo Nome, "Onde aparece no relatório" (os grupos em pílulas; nas receitas, a nota "Categorias de receita entram sempre em Receita bruta."), o interruptor Ativa, a linha "Em uso" e os botões de excluir (lixeira), "Cancelar" e "Salvar".
+- **Tocar no resto da linha** abre "Editar categoria" numa folha: o campo Nome, "Onde aparece no relatório" (as quatro partes em pílulas; nas receitas, a nota "Categorias de receita entram sempre em Receita bruta."), o interruptor Ativa, a linha "Em uso" e os botões de excluir (lixeira), "Cancelar" e "Salvar". Nome, parte e Ativa só gravam em "Salvar"; o interruptor da linha grava na hora.
 - **Botão fixo no pé da tela:** "+ Nova categoria", largo, escuro, a `16px` das laterais e `22px` do pé. Abre a folha "Nova categoria" com Tipo (Despesa / Receita), Nome e "Onde aparece no relatório", iguais ao modal do computador.
 - **Sem resultado:** "Nenhuma categoria encontrada."
 
 **Excluir** abre o modal de exclusão do sistema em forma de folha: título, "Esta ação é permanente e não pode ser desfeita.", o cartão do item, a nota (com a quantidade de lançamentos em uso), o botão "Desativar" quando a categoria está em uso e ativa, e "Cancelar" / "Excluir" em vermelho-coral.
-
-**Grupos do relatório:** a dica no topo e o DRE na ordem em que é montado, como no computador: totais em faixa cinza-gelo, Lucro em lima, cada grupo com a quantidade de categorias e "padrão" ou "criado por você". O grupo criado pela pessoa fica em lima claro, com um lápis; tocar nele abre a edição, que também tem a lixeira. O botão fixo do pé é "+ Novo grupo", que abre a folha com o Nome e as três posições em cartões.
 
 **Segurança:** Senha atual, Nova senha, Confirmar nova senha, a dica "A nova senha deve ter pelo menos 6 caracteres." e o botão "Alterar senha". Sem botão fixo no pé.
 
@@ -938,9 +983,9 @@ Cada seção é uma tela própria, com a seta para voltar à lista e o nome da s
 | No computador | No celular |
 |---|---|
 | Menu interno à esquerda | Lista de seções, e cada seção numa tela |
-| Tabela com as colunas grupo, uso, ativa e ações | Lista; o grupo e o uso viram a segunda linha, e editar e excluir ficam dentro da categoria |
+| Tabela com as colunas parte, uso, ativa e ações | Lista; a parte e o uso viram a segunda linha, e editar e excluir ficam dentro da categoria |
 | O lápis transforma o nome em campo na própria linha | Tocar na linha abre a folha de edição |
-| Seleção de grupo direto na tabela | Dentro da folha de edição |
+| Seleção da parte direto na tabela | Dentro da folha de edição |
 | Botão "Nova categoria" acima da tabela | Botão fixo no pé |
 
 ### Login e cadastro
@@ -959,7 +1004,7 @@ De cima para baixo:
 
 - **Título centralizado, sem subtítulo:** "Bem-vindo" no login e "Criar conta" no cadastro.
 - **Campos:** os mesmos do computador (Email e Senha; no cadastro, Nome completo, Email, Senha e Confirmar senha), com `14px` de respiro e texto de `15.5px`.
-- **"Esqueceu sua senha?"**, o botão principal, a troca entre login e cadastro e o texto dos termos continuam.
+- O botão principal e a troca entre login e cadastro continuam. "Esqueceu sua senha?" e o texto dos termos saem, como no computador.
 
 **Em "Criar conta"** a planta some e a faixa verde fica só com o logo, para os quatro campos caberem sem rolar.
 
@@ -1005,8 +1050,8 @@ As regras são as do modal do computador. O que muda: tela cheia em vez de modal
 A lupa abre a busca em tela cheia, com o campo em foco e uma seta para voltar.
 
 - **Campo:** pílula com contorno lima de `2px`, texto "Buscar em tudo…" e um ✕ para limpar.
-- **Antes de digitar:** "Buscas rápidas" (Vencidas, Pendentes, Aluguel, Fornecedor, Serviços) e "Ir para", com as cinco telas.
-- **Digitando:** resultado na hora, em grupos (Telas, Despesas, Receitas) com a contagem; o trecho encontrado fica marcado em amarelo. Procura no nome, na categoria e no status, sem depender de acento.
+- **Antes de digitar:** "Buscas rápidas" (Vencidas e Pendentes; decidido em 02/12/2026) e "Ir para", com as cinco telas.
+- **Digitando:** resultado na hora, em grupos (Telas, Despesas, Receitas) com a contagem; o trecho encontrado fica marcado em amarelo. Procura na descrição e na observação, sem depender de acento (a categoria ficou de fora por decisão de 02/12/2026).
 - **Sem resultado:** "Nada encontrado para «termo»."
 
 É a mesma busca global do computador, com outro formato.
@@ -1019,7 +1064,6 @@ A lupa abre a busca em tela cheia, com o campo em foco e uma seta para voltar.
 
 **A data escolhida na confirmação é a que fica gravada** como data do pagamento ou do recebimento. Ela vem preenchida com o dia de hoje.
 
-A data na confirmação e o "Desfazer" não existem no computador; são acréscimos do celular.
 
 ### Ideias descartadas no Celular
 
@@ -1120,15 +1164,24 @@ Vale para Receitas e Despesas. Mockup dentro de [`receitas.html`](receitas.html)
 - **Subtítulo:** "O que o sistema percebeu olhando suas despesas." (ou "suas receitas.").
 - **Fechar:** botão ✕ ou clique fora.
 - **Por que é um botão:** as análises não ocupam a tela nem precisam ser dispensadas uma a uma. Avisos fixos na tela foram descartados por isso.
+- **Sem dicas:** o botão fica, sem o número, e a caixa diz "Nenhuma dica para dezembro ainda.".
 
 Cada dica é um cartão com um ícone colorido e uma frase curta, com o dado principal em negrito.
 
 | Dica | Despesas | Receitas |
 |---|---|---|
-| Ainda não lançadas | "Em novembro você lançou Contador, Seguro do galpão e Água, que ainda não aparecem em dezembro." Um botão "+ nome" para lançar cada uma | Mesma lógica com as receitas |
-| Categoria que mais mudou | "Peças e insumos subiu 18% contra novembro: de R$ 19.900 para R$ 23.480." Atalho "Ver essas despesas" | "Venda de peças caiu 10% contra novembro…" Atalho "Ver essas receitas" |
-| Proporção | "As despesas já consomem 73% das entradas de dezembro. Em novembro, nesta altura do mês, eram 68%." | "Você já recebeu 85% do que lançou em dezembro. Faltam R$ 12.400,00." |
-| Maior lançamento | "Seu maior gasto do mês foi a Folha de pagamento, R$ 18.600,00 no dia 10." | "Sua maior receita do mês foi …" |
+| Ainda não lançadas | "Todo mês você lança em Contador, Seguro do galpão e Água, que ainda não têm nada em dezembro." Um botão "+ categoria" para cada uma | Mesma lógica com as receitas |
+| Categoria que mais mudou | "Peças e insumos subiu 18% contra novembro até o dia 14: de R$ 19.900 para R$ 23.480." Atalho "Ver essas despesas" | "Venda de peças caiu 10% contra novembro até o dia 14…" Atalho "Ver essas receitas" |
+| Proporção | "As despesas pagas já consomem 73% das entradas de dezembro. Em novembro, nesta altura do mês, eram 68%." | "Você já recebeu 85% do que lançou em dezembro. Faltam R$ 12.400,00." |
+| Maior lançamento | "Seu maior gasto do mês foi Folha de pagamento, R$ 18.600,00 no dia 10." | "Sua maior receita do mês foi …" |
+
+Como cada dica é calculada (cancelados ficam fora de todas; "corte" é o mesmo dia de hoje no mês anterior, ou o último dia dele):
+
+- **Ainda não lançadas:** categoria com lançamento fora parcela em cada um dos 3 meses anteriores e nenhum lançamento no mês atual. O "+ categoria" abre o modal preenchido com categoria, descrição e valor do lançamento mais recente dela no mês passado, no mesmo dia deste mês.
+- **Categoria que mais mudou:** lançado (pago e pendente) no mês até hoje contra o mês anterior até o corte; vence a maior diferença em reais entre as categorias que têm valor nos dois lados. "Ver essas …" abre o mês atual filtrado pela categoria.
+- **Proporção (Despesas):** despesas pagas ÷ receitas recebidas, até hoje, contra o mesmo cálculo até o corte. Some sem recebimento no mês; a comparação some sem recebimento no mês anterior.
+- **Proporção (Receitas):** recebido ÷ lançado no mês inteiro; sem o "Faltam" quando não falta nada.
+- **Maior lançamento:** o de maior valor no mês inteiro; no empate, o mais antigo.
 
 ## Busca global
 
@@ -1137,7 +1190,7 @@ Vale para o sistema inteiro, em todas as telas.
 - **Onde fica:** campo em formato pílula no canto superior direito, com o texto "Buscar em tudo…" e a indicação `Ctrl K`.
 - **Como abre:** clique no campo ou `Ctrl+K`. Abre uma caixa centralizada na tela (largura `640px`), com o fundo escurecido e desfocado.
 - **Resultados em tempo real:** atualizam a cada tecla, sem botão de buscar.
-- **Onde procura:** receitas e despesas (descrição, observação e categoria), páginas do sistema e ações.
+- **Onde procura:** receitas e despesas do ano corrente (descrição e observação, como a busca das telas de lista; a categoria ficou de fora e o corte no ano corrente faz a contagem bater com o "Ver todas", as duas por decisão de 02/12/2026), páginas do sistema e ações.
 - **Sem acento:** "pecas" encontra "Peças", como a busca atual das telas de lista. Limite de 200 caracteres, também como hoje.
 - **Grupos de resultado, nesta ordem:** Despesas (com contagem), Receitas (com contagem), Ir para, Ações. Até 4 lançamentos por grupo.
 - **Ir para:** "Ver todas as despesas com «termo»" e "Ver todas as receitas com «termo»", que abrem a tela de lista já filtrada, mais as páginas cujo nome casa com o termo.
@@ -1148,6 +1201,25 @@ Vale para o sistema inteiro, em todas as telas.
 - **Sem resultado:** "Nada encontrado para «termo»."
 
 A busca que já existe dentro de Receitas e de Despesas continua lá.
+
+## Avisos de ok e erro
+
+Mockup: [`avisos.html`](avisos.html). Vale para o sistema todo. Das três opções do mockup, ficou a **A, pílula escura** (decidido em 03/12/2026).
+
+- **Visual:** pílula `#2b3648` com texto branco, um círculo de `26px` na cor do tipo à esquerda e, quando houver, um botão de ação em texto lima. Sombra `0 14px 30px rgba(43,54,72,.28)`.
+- **Onde aparece:** no computador, na base da tela, centralizado; no celular, acima da ilha de navegação.
+
+| Tipo | Círculo | Quanto tempo fica | Exemplos |
+|---|---|---|---|
+| Deu certo | lima `#d9f99d`, com visto | 4 s; com "Desfazer", 6 s | "Receita adicionada", "4 parcelas adicionadas", "Alterações salvas", "Receita excluída", "Serviço Transportes Silva marcada como recebida · Desfazer" |
+| Neutro | gelo `#dbe2ea` | 4 s | "Baixa desfeita · A receita voltou para Pendente", "Nada para exportar neste período" |
+| Erro do sistema | coral `#ff8f73`, com ✕ | até a pessoa fechar no ✕ ou usar o botão | "Não deu para salvar a receita · Nada foi salvo. Tente de novo." com "Tentar de novo"; "Sem conexão com a internet"; "3 de 4 parcelas salvas"; "Sua sessão expirou" com "Entrar" |
+| Carregando | lima, girando | enquanto a ação corre; depois vira "deu certo" ou erro | "Gerando o PDF…", "Salvando 12 parcelas…" |
+
+- **Textos:** curtos, sem "com sucesso!" e sem termo técnico ("Erro interno do servidor" vira "Não deu para salvar a categoria · Nada foi alterado."). O erro sempre diz se algo foi salvo. A lista completa, com o texto de hoje ao lado, está no mockup.
+- **Login com sucesso não mostra aviso:** abrir a Tela inicial já confirma.
+- **Erro de preenchimento não vira aviso.** Fica no próprio campo, como o formulário de lançamento já faz: contorno `#e2543a` e a frase embaixo em `#c2412d` (Figtree 600, `12px`), que some quando a pessoa corrige. Exemplos: "Informe a descrição.", "As senhas não são iguais.", "Já existe uma categoria com esse nome.", "Email ou senha incorretos.".
+- **Ordem de aplicação:** o visual muda para o sistema todo no PR de Receitas; os textos e os erros no campo de cada tela entram no PR dela.
 
 ## Pendências
 

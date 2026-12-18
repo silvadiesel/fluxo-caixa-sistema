@@ -1,146 +1,151 @@
-import { useState, useMemo, useEffect } from "react";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getQueryClient } from "@/lib/config/queryClient";
+import dayjs from "@/lib/config/dayjs.config";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { useFinancialData } from "@/lib/hooks/useFinancialData";
+import { useLancamento } from "@/lib/hooks/useLancamento";
+import { useLancamentoAcoes } from "@/lib/hooks/lancamento/useLancamentoAcoes";
+import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
+import type { ContaCalendario } from "@/lib/types/calendario.types";
+import type { TipoLancamento } from "@/lib/types/lancamento.types";
+import { avisoErro } from "@/lib/utils/avisos";
+import { consultaCalendario, urlDoCalendario } from "@/lib/utils/consultas";
+import { itemParaLancamento } from "@/lib/utils/listaLancamentos";
+import {
+    contaParaItem,
+    diaCalendario,
+    diasDaLista,
+    diasDaSemana,
+    diasDoCalendario,
+    intervaloDaVisao,
+    moverReferencia,
+    textoDoPeriodo,
+    type ContaNaTela,
+    type Visao,
+} from "./calendarioUtils";
 
 export function useCalendario() {
-  const { user } = useAuth();
-  const [filtroStatus, setFiltroStatus] = useState("todas");
-  const [page, setPage] = useState(1);
-  const pageSize = 5;
+    const { user, isLoading } = useAuth();
+    const { abrirNovo, abrirEdicao, versao } = useLancamento();
+    // Recalculado a cada render, como em Lançamentos: com a página aberta na virada do dia, a baixa não sugere ontem.
+    const hoje = dayjs().format("YYYY-MM-DD");
+    const [visaoEscolhida, setVisao] = useState<Visao>("mes");
+    // Abaixo de 1024px a Agenda só tem o mês; a escolha volta quando a tela alarga.
+    const visao: Visao = useTelaLarga() ? visaoEscolhida : "mes";
+    const [referencia, setReferencia] = useState(hoje);
+    const [recarga, setRecarga] = useState(0);
+    const [contaAberta, abrirConta] = useState<ContaNaTela | null>(null);
+    const [lista, abrirLista] = useState<{ data: string; tipo: TipoLancamento } | null>(null);
+    const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
+    const [paraExcluir, pedirExclusao] = useState<ContaCalendario | null>(null);
+    const [aba, setAba] = useState<"dia" | "pendentes">("dia");
 
-  const { despesasReceitas, loading, error, refreshData } = useFinancialData(
-    user?.id || 0
-  );
+    const { inicio, fim } = intervaloDaVisao(visao, referencia);
+    const url = urlDoCalendario(inicio, fim, hoje);
+    const client = getQueryClient();
 
-  const dadosProcessados = useMemo(() => {
-    const hoje = new Date();
+    // `recarga` muda o painel "Todas as pendentes" e a folha "Em atraso", que ficam fora do cache.
+    const recarregar = () => setRecarga((n) => n + 1);
 
-    return despesasReceitas
-      .filter(
-        (item) =>
-          item.tipo === "despesa" && item.status.toLowerCase() === "pendente"
-      )
-      .map((item) => {
-        const dataVencimento = new Date(item.data);
-        const diasRestantes = Math.ceil(
-          (dataVencimento.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24)
+    // Sem sessão o pedido daria 401 e o aviso de erro apareceria na tela de login.
+    const consulta = useQuery(consultaCalendario(isLoading ? undefined : user?.id, url), client);
+    // Totais e atrasadas de outro intervalo seguem na tela enquanto o novo carrega.
+    const [ultimosDados, setUltimosDados] = useState(consulta.data);
+    if (consulta.data && consulta.data !== ultimosDados) setUltimosDados(consulta.data);
+    // Só erro de uma busca desta montagem: um erro antigo do cache não volta a avisar.
+    const falhou = consulta.isError && consulta.isFetchedAfterMount;
+    const { refetch } = consulta;
+    useEffect(() => {
+        if (!falhou) return;
+        avisoErro("Não foi possível carregar o calendário", {
+            id: "calendario-erro",
+            acao: { rotulo: "Tentar de novo", onClick: () => void refetch() },
+        });
+    }, [falhou, consulta.errorUpdatedAt, refetch]);
+
+    // Na recarga do mesmo intervalo os dados anteriores continuam na tela; se ela falhar, vale o erro.
+    const estado: "pronto" | "erro" | "carregando" =
+        consulta.isError && !consulta.isFetching ? "erro" : consulta.data ? "pronto" : "carregando";
+    // Totais e atrasadas não dependem do intervalo; as contas, sim: outro intervalo só mostra as dele.
+    const dados = consulta.data ?? ultimosDados ?? null;
+    const contasDoIntervalo = estado === "pronto" ? dados?.contas : undefined;
+    const dias = useMemo(() => diasDoCalendario(contasDoIntervalo ?? [], hoje), [contasDoIntervalo, hoje]);
+    const diaDe = (data: string) => dias.get(data) ?? diaCalendario(data);
+    // A lista sai dos dados de agora. Se o dia recarrega sem contas daquele tipo, ela fecha de vez, para não voltar
+    // sozinha quando os dados mudarem de novo.
+    const diaDaLista = lista && diaDe(lista.data);
+    const contasDaLista = lista && diaDaLista ? diaDaLista.contas.filter((c) => c.tipo === lista.tipo) : [];
+    if (lista && estado === "pronto" && contasDaLista.length === 0) abrirLista(null);
+
+    const acoesReceita = useLancamentoAcoes("receita", recarregar);
+    const acoesDespesa = useLancamentoAcoes("despesa", recarregar);
+
+    async function baixar(data: string): Promise<boolean> {
+        if (!paraBaixar) return false;
+        const conta = paraBaixar;
+        const acoes = conta.tipo === "receita" ? acoesReceita : acoesDespesa;
+        return acoes.baixar(contaParaItem(conta), data, () =>
+            pedirBaixa((atual) => (atual?.id === conta.id && atual.tipo === conta.tipo ? null : atual)),
         );
+    }
 
-        return {
-          ...item,
-          valor: item.valor,
-          dataVencimento: item.data,
-          diasRestantes,
-        };
-      })
-      .sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
-  }, [despesasReceitas]);
+    async function excluir(): Promise<boolean> {
+        if (!paraExcluir) return false;
+        const conta = paraExcluir;
+        const acoes = conta.tipo === "receita" ? acoesReceita : acoesDespesa;
+        const fechar = () =>
+            pedirExclusao((atual) => (atual?.id === conta.id && atual.tipo === conta.tipo ? null : atual));
+        const excluiu = await acoes.excluir(contaParaItem(conta), fechar);
+        if (excluiu) fechar();
+        return excluiu;
+    }
 
-  const dadosFiltrados = useMemo(() => {
-    return dadosProcessados.filter((item) => {
-      if (filtroStatus === "todas") return true;
-      if (filtroStatus === "vencidas") return item.diasRestantes < 0;
-      if (filtroStatus === "proximas")
-        return item.diasRestantes >= 0 && item.diasRestantes <= 7;
-      if (filtroStatus === "futuras") return item.diasRestantes > 7;
+    return {
+        hoje,
+        visao,
+        setVisao,
+        referencia,
+        selecionarDia(data: string) {
+            setReferencia(data);
+            setAba("dia");
+        },
+        mover: (passo: -1 | 1) => setReferencia((r) => moverReferencia(visao, r, passo)),
+        irParaHoje: () => setReferencia(hoje),
+        textoPeriodo: textoDoPeriodo(visao, referencia),
+        aba,
+        setAba,
+        // Muda sempre que o calendário recarrega, para o painel "Todas as pendentes" recarregar junto.
+        versaoDados: versao + recarga,
 
-      return true;
-    });
-  }, [dadosProcessados, filtroStatus]);
+        estado,
+        dados,
+        diaDe,
+        diaSelecionado: diaDe(referencia),
+        semana: diasDaSemana(referencia, diaDe),
+        lista: diasDaLista(referencia, dias),
+        tentarDeNovo() {
+            void consulta.refetch();
+            recarregar();
+        },
 
-  const totalItems = dadosFiltrados.length;
-  const totalPages = Math.ceil(totalItems / pageSize);
-  const startIndex = (page - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const dadosPaginados = dadosFiltrados.slice(startIndex, endIndex);
-
-  useEffect(() => {
-    setPage(1);
-  }, [filtroStatus]);
-
-  const getStatusColor = (
-    status: string,
-    diasRestantes: number,
-    tipo: string
-  ) => {
-    if (diasRestantes < 0) return "bg-red-100 text-red-800 border-red-200";
-    if (diasRestantes <= 3)
-      return "bg-orange-100 text-orange-800 border-orange-200";
-    if (diasRestantes <= 7)
-      return "bg-yellow-100 text-yellow-800 border-yellow-200";
-    if (tipo === "receita")
-      return "bg-green-100 text-green-800 border-green-200";
-    return "bg-blue-100 text-blue-800 border-blue-200";
-  };
-
-  const getStatusIcon = (
-    status: string,
-    diasRestantes: number,
-    tipo: string
-  ) => {
-    if (diasRestantes < 0) return "AlertTriangle";
-    if (diasRestantes <= 3) return "AlertTriangle";
-    if (tipo === "receita") return "TrendingUp";
-    return "Clock";
-  };
-
-  const totalVencidas = useMemo(() => {
-    return dadosProcessados
-      .filter((d) => d.diasRestantes < 0)
-      .reduce((acc, d) => acc + d.valor, 0);
-  }, [dadosProcessados]);
-
-  const totalProximas = useMemo(() => {
-    return dadosProcessados
-      .filter((d) => d.diasRestantes >= 0 && d.diasRestantes <= 7)
-      .reduce((acc, d) => acc + d.valor, 0);
-  }, [dadosProcessados]);
-
-  const totalDespesasMes = useMemo(() => {
-    return dadosProcessados
-      .filter((d) => {
-        const dataItem = new Date(d.data);
-        const hoje = new Date();
-        return (
-          dataItem.getMonth() === hoje.getMonth() &&
-          dataItem.getFullYear() === hoje.getFullYear()
-        );
-      })
-      .reduce((acc, d) => acc + d.valor, 0);
-  }, [dadosProcessados]);
-
-  const handleStatusChange = (value: string) => {
-    setFiltroStatus(value);
-  };
-
-  const handlePreviousPage = () => {
-    setPage((p) => Math.max(1, p - 1));
-  };
-
-  const handleNextPage = () => {
-    setPage((p) => Math.min(totalPages, p + 1));
-  };
-
-  return {
-    user,
-    filtroStatus,
-    page,
-    pageSize,
-    loading,
-    error,
-    refreshData,
-    dadosPaginados,
-    totalItems,
-    totalPages,
-    startIndex,
-    endIndex,
-    totalVencidas,
-    totalProximas,
-    totalDespesasMes,
-    getStatusColor,
-    getStatusIcon,
-    handleStatusChange,
-    handlePreviousPage,
-    handleNextPage,
-  };
+        contaAberta,
+        abrirConta,
+        listaAberta: lista && diaDaLista && contasDaLista.length > 0
+            ? { ...lista, contas: contasDaLista, total: lista.tipo === "receita" ? diaDaLista.totais.aReceber : diaDaLista.totais.aPagar }
+            : null,
+        abrirLista,
+        paraBaixar,
+        pedirBaixa,
+        baixar,
+        paraExcluir,
+        pedirExclusao,
+        excluir,
+        editar(conta: ContaCalendario) {
+            abrirConta(null);
+            abrirEdicao(itemParaLancamento(contaParaItem(conta), conta.tipo));
+        },
+        novo: (tipo: TipoLancamento) => abrirNovo(tipo, referencia),
+    };
 }

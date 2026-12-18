@@ -1,171 +1,125 @@
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import dayjs from "@/lib/config/dayjs.config";
+import { getQueryClient } from "@/lib/config/queryClient";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { useRelatorio as useRelatorioHook } from "@/lib/hooks/useRelatorio";
-import { gerarPDFRelatorio } from "@/components/createPDF";
-import { toast } from "sonner";
-import type { DREDetalhado } from "@/lib/types/relatorio.types";
+import type { PeriodoPreset, RelatorioPayload } from "@/lib/types/relatorio.types";
+import { avisoErro, avisoOk } from "@/lib/utils/avisos";
+import { consultaRelatorio, mesAtualDoRelatorio } from "@/lib/utils/consultas";
+import { formatDateBR } from "@/lib/utils/dateUtils";
+import { cemReais, comparacaoReceita, montarDre, rotuloComparacao, rotuloPeriodo } from "./relatorioUtils";
+
+type Consulta = { tipo: PeriodoPreset; dataInicial: string; dataFinal: string };
+type EstadoRelatorio = "carregando" | "erro" | "pronto";
+type Animacao = "barras" | "bolinhas";
+
+function consultaDoPreset(tipo: Exclude<PeriodoPreset, "personalizado">): Consulta {
+    if (tipo === "mes-atual") return mesAtualDoRelatorio();
+    const hoje = dayjs();
+    const inicio = tipo === "ano"
+        ? hoje.startOf("year")
+        : hoje.subtract(tipo === "trimestre" ? 2 : 0, "month").startOf("month");
+    const fim = tipo === "ano" ? hoje.endOf("year") : hoje.endOf("month");
+    return { tipo, dataInicial: inicio.format("YYYY-MM-DD"), dataFinal: fim.format("YYYY-MM-DD") };
+}
+
+const sortearAnimacao = (): Animacao => (Math.random() < 0.5 ? "barras" : "bolinhas");
 
 export function useRelatorio() {
-  const { user } = useAuth();
-  const { loading, dados, error, gerarRelatorio } = useRelatorioHook();
+    const { user, isLoading } = useAuth();
+    const [hoje] = useState(() => dayjs().format("YYYY-MM-DD"));
+    const [consulta, setConsulta] = useState<Consulta>(() => consultaDoPreset("mes-atual"));
+    const [calendarioAberto, setCalendarioAberto] = useState(false);
+    const [animacao, setAnimacao] = useState<Animacao>(sortearAnimacao);
 
-  const [periodo, setPeriodo] = useState<
-    "mes-atual" | "trimestre" | "ano" | "personalizado"
-  >("mes-atual");
+    // Sem sessão o pedido daria 401 e o aviso de erro apareceria na tela de login.
+    const { dataInicial, dataFinal } = consulta;
+    const resposta = useQuery(consultaRelatorio(isLoading ? undefined : user?.id, dataInicial, dataFinal), getQueryClient());
+    // Com o relatório no cache a tela mostra na hora e atualiza por baixo; o carregando é só de quando não há o que mostrar.
+    const estado: EstadoRelatorio =
+        resposta.isError && !resposta.isFetching ? "erro" : resposta.data ? "pronto" : "carregando";
+    const dados: RelatorioPayload | null = resposta.data ? { ...resposta.data, periodo: consulta } : null;
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const lastPeriodoRef = useRef<string | null>(null);
-  const lastUserIdRef = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    if (
-      user?.id &&
-      periodo !== "personalizado" &&
-      (lastPeriodoRef.current !== periodo || lastUserIdRef.current !== user.id)
-    ) {
-      lastPeriodoRef.current = periodo;
-      lastUserIdRef.current = user.id;
-      gerarRelatorio(user.id, periodo);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, periodo]);
-
-  const handlePeriodoChange = (value: string) => {
-    const novoPeriodo = value as typeof periodo;
-    setPeriodo(novoPeriodo);
-
-    if (novoPeriodo === "personalizado") {
-      setModalOpen(true);
-    }
-  };
-
-  const handleConfirmarDatasPersonalizadas = (
-    dataInicial: string,
-    dataFinal: string
-  ) => {
-    if (user?.id) {
-      gerarRelatorio(user.id, "personalizado", dataInicial, dataFinal);
-    }
-    setModalOpen(false);
-  };
-
-  const dadosDRE = useMemo((): DREDetalhado => {
-    return (
-      dados?.dre ?? {
-        receitaBruta: 0,
-        deducoes: {
-          imposto: 0,
-        },
-        receitaLiquida: 0,
-        custoServicos: {
-          fornecedores: 0,
-          servicosTerceiros: 0,
-          fretes: 0,
-          total: 0,
-        },
-        lucroBruto: 0,
-        despesasOperacionais: {
-          salarios: 0,
-          impostoSalarios: 0,
-          despesasPessoal: 0,
-          contadorOutros: 0,
-          aguaLuz: 0,
-          internetTelefone: 0,
-          despesasOficina: 0,
-          despesasPessoais: 0,
-          proLabore: 0,
-          outros: [],
-          total: 0,
-        },
-        resultadoOperacional: 0,
-        despesasFinanceiras: {
-          emprestimos: 0,
-          jurosTaxas: 0,
-          total: 0,
-        },
-        jurosPagos: 0,
-        lucro: 0,
-      }
-    );
-  }, [dados?.dre]);
-
-  const totalReceitasRecebidasPeriodo = useMemo(() => {
-    return (dados?.detalhamento?.receitas ?? []).reduce(
-      (total, receita) => total + (receita.total ?? 0),
-      0
-    );
-  }, [dados?.detalhamento?.receitas]);
-
-  const receitaBrutaPeriodo = useMemo(() => {
-    return totalReceitasRecebidasPeriodo > 0
-      ? totalReceitasRecebidasPeriodo
-      : dadosDRE.receitaBruta;
-  }, [totalReceitasRecebidasPeriodo, dadosDRE.receitaBruta]);
-
-  const comparativoMensal = useMemo(() => {
-    return dados?.evolucaoMensal || [];
-  }, [dados?.evolucaoMensal]);
-
-  const dadosGrafico = useMemo(() => {
-    return comparativoMensal.slice(-6);
-  }, [comparativoMensal]);
-
-  const dadosTabela = useMemo(() => {
-    return comparativoMensal.slice(-3);
-  }, [comparativoMensal]);
-
-  const indicadores = useMemo(() => {
-    return (
-      dados?.indicadores || {
-        margemBruta: 0,
-        margemOperacional: 0,
-        margemLiquida: 0,
-      }
-    );
-  }, [dados?.indicadores]);
-
-  const classificarMargem = (valor: number) => {
-    if (valor >= 30)
-      return { texto: "Excelente", cor: "text-green-600 border-green-300" };
-    if (valor >= 20)
-      return { texto: "Muito Bom", cor: "text-blue-600 border-blue-300" };
-    if (valor >= 10)
-      return { texto: "Bom", cor: "text-purple-600 border-purple-300" };
-    if (valor >= 0)
-      return { texto: "Regular", cor: "text-orange-600 border-orange-300" };
-    return { texto: "Negativo", cor: "text-red-600 border-red-300" };
-  };
-
-  const handleExportarPDF = async () => {
-    if (!dados) {
-      toast.error("Nenhum relatório disponível para exportar");
-      return;
+    // A animação do primeiro carregamento vem do useState; as seguintes são sorteadas quando o período muda.
+    const pedido = `${consulta.tipo}|${dataInicial}|${dataFinal}`;
+    const [pedidoSorteado, setPedidoSorteado] = useState(pedido);
+    if (pedidoSorteado !== pedido) {
+        setPedidoSorteado(pedido);
+        setAnimacao(sortearAnimacao());
     }
 
-    try {
-      await gerarPDFRelatorio(dados);
-      toast.success("PDF gerado com sucesso!");
-    } catch (error) {
-      console.error("Erro ao gerar PDF:", error);
-      toast.error("Erro ao gerar PDF");
-    }
-  };
+    // O aviso de sucesso vem depois de uma espera na tela, não quando o relatório já estava no cache.
+    // Também vem quando a busca dá certo depois de um aviso de erro: com o relatório antigo na tela não há
+    // espera, e sem ele o aviso de erro (que não some sozinho) ficaria aberto.
+    const [esperou, setEsperou] = useState(false);
+    const [avisouErro, setAvisouErro] = useState(false);
+    if (estado === "carregando" && !esperou) setEsperou(true);
+    const recuperou = avisouErro && resposta.isSuccess && !resposta.isFetching;
+    useEffect(() => {
+        if (estado !== "pronto" || !(esperou || recuperou)) return;
+        setEsperou(false);
+        setAvisouErro(false);
+        // Mesmo id do aviso de erro: depois de um "Tentar de novo" que deu certo, o erro sai da tela.
+        avisoOk("Relatório gerado com sucesso!", { id: "gerar-relatorio" });
+    }, [estado, esperou, recuperou]);
 
-  return {
-    loading,
-    error,
-    dados,
-    periodo,
-    modalOpen,
-    setModalOpen,
-    dadosDRE,
-    receitaBrutaPeriodo,
-    dadosGrafico,
-    dadosTabela,
-    indicadores,
-    classificarMargem,
-    handlePeriodoChange,
-    handleConfirmarDatasPersonalizadas,
-    handleExportarPDF,
-  };
+    // Só erro de uma busca desta montagem: um erro antigo do cache não volta a avisar.
+    const falhou = resposta.isError && resposta.isFetchedAfterMount;
+    const { refetch } = resposta;
+    useEffect(() => {
+        if (!falhou) return;
+        setAvisouErro(true);
+        avisoErro("Não deu para gerar o relatório", {
+            id: "gerar-relatorio",
+            acao: { rotulo: "Tentar de novo", onClick: () => void refetch() },
+        });
+    }, [falhou, resposta.errorUpdatedAt, refetch]);
+
+    function escolherPeriodo(tipo: PeriodoPreset) {
+        if (tipo === "personalizado") {
+            setCalendarioAberto(true);
+            return;
+        }
+        if (tipo !== consulta.tipo) setConsulta(consultaDoPreset(tipo));
+    }
+
+    function gerarPersonalizado(dataInicial: string, dataFinal: string) {
+        setConsulta({ tipo: "personalizado", dataInicial, dataFinal });
+        setCalendarioAberto(false);
+    }
+
+    async function exportarPdf() {
+        if (!dados) return;
+        try {
+            // O @react-pdf/renderer só carrega quando alguém pede o PDF.
+            const { baixarRelatorioPdf } = await import("./_components/RelatorioPdf");
+            await baixarRelatorioPdf(dados);
+        } catch {
+            avisoErro("Não deu para gerar o PDF");
+        }
+    }
+
+    const comparacao = dados && {
+        variacao: comparacaoReceita(dados.dre.receitaLiquida, dados.comparacao.receitaLiquidaAnterior),
+        rotulo: rotuloComparacao(dados.periodo.tipo, dados.comparacao.dataInicial),
+        titleDatas: `${formatDateBR(dados.comparacao.dataInicial)} a ${formatDateBR(dados.comparacao.dataFinal)}`,
+    };
+
+    return {
+        estado,
+        dados,
+        itensDre: dados ? montarDre(dados.dre) : [],
+        cem: dados ? cemReais(dados.dre) : null,
+        comparacao,
+        hoje,
+        periodo: consulta.tipo,
+        rotulos: rotuloPeriodo(consulta.tipo, consulta.dataInicial, consulta.dataFinal),
+        escolherPeriodo,
+        calendarioAberto,
+        setCalendarioAberto,
+        gerarPersonalizado,
+        tentarDeNovo: () => void refetch(),
+        exportarPdf,
+        animacao,
+    };
 }

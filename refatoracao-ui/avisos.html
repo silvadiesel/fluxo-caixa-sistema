@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avisos de ok e erro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#eaeef3;--bloco:#f4f7fa;--borda:#dbe2ea;--tinta:#2b3648;--sec:#6b7688;--lima:#d9f99d;--lima-f:#9fd43c;--coral:#ffd3c4;--coral-f:#ff8f73;--amarelo:#fff1a8;--gelo:#dbe2ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:Figtree,sans-serif;color:var(--tinta);background:var(--fundo);background-image:radial-gradient(#c3ccd8 1.1px,transparent 1.1px);background-size:22px 22px}
+.barra{position:sticky;top:0;z-index:50;background:#111827;color:#fff;display:flex;gap:8px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.barra b{font-weight:800;margin-right:8px}
+.aba{border:0;border-radius:99px;padding:8px 14px;font:700 13px Figtree;background:#1f2937;color:#cbd5e1;cursor:pointer}
+.aba.on{background:var(--lima);color:var(--tinta)}
+.barra .dica{margin-left:auto;font-size:12.5px;color:#9ca3af}
+.wrap{padding:22px;max-width:1500px;margin:0 auto}
+h1{font:800 30px "Bricolage Grotesque";letter-spacing:-.02em;margin:4px 0 4px}
+.sub{color:var(--sec);font-weight:600;margin:0 0 16px}
+.sim{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.sim button{border:1px solid var(--borda);background:var(--bloco);border-radius:99px;padding:8px 14px;font:700 13px Figtree;color:var(--tinta);cursor:pointer}
+.sim button:hover{background:#fff}
+.palco{display:grid;grid-template-columns:1fr 410px;gap:18px;align-items:start}
+.tela{position:relative;height:620px;border-radius:26px;overflow:hidden;border:1px solid var(--borda);background:var(--fundo);background-image:radial-gradient(#c3ccd8 1.1px,transparent 1.1px);background-size:22px 22px;display:flex;gap:14px;padding:14px}
+.lat{width:200px;background:var(--bloco);border:1px solid var(--borda);border-radius:26px;padding:18px 14px;flex-shrink:0}
+.lat .logo{font:800 18px Figtree;margin-bottom:18px}.lat .logo span{font-weight:700;color:var(--sec)}
+.lat .it{padding:10px 14px;border-radius:99px;font-weight:700;font-size:14px;color:var(--sec);margin-bottom:4px}
+.lat .it.on{background:var(--lima);color:var(--tinta)}
+.miolo{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.cab{display:flex;align-items:center;gap:12px}
+.cab h2{font:800 28px "Bricolage Grotesque";letter-spacing:-.02em;margin:0}
+.pil{border-radius:99px;background:var(--bloco);border:1px solid var(--borda);padding:8px 14px;font-weight:700;font-size:13px}
+.blocos{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}
+.b{border-radius:26px;padding:20px 22px;background:var(--bloco);border:1px solid var(--borda);height:150px}
+.b.lima{background:var(--lima);border:0}
+.rot{font:800 11.5px Figtree;text-transform:uppercase;letter-spacing:.07em;opacity:.7}
+.num{font:800 34px "Bricolage Grotesque";letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.lista{flex:1;border-radius:26px;background:var(--bloco);border:1px solid var(--borda);padding:16px 20px}
+.ln{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dashed #dfe4ea;font-weight:700;font-size:14px}
+.ln .q{width:36px;height:36px;border-radius:12px;background:var(--lima)}
+.ln .v{margin-left:auto;font-variant-numeric:tabular-nums}
+.cel{position:relative;width:390px;height:760px;border-radius:44px;border:10px solid #1f2937;overflow:hidden;background:var(--fundo);background-image:radial-gradient(#c3ccd8 1.1px,transparent 1.1px);background-size:22px 22px;padding:54px 16px 0}
+.cel h3{font:800 26px "Bricolage Grotesque";letter-spacing:-.02em;margin:0 0 12px}
+.cel .seg{display:flex;background:var(--bloco);border:1px solid var(--borda);border-radius:99px;padding:4px;margin-bottom:12px}
+.cel .seg span{flex:1;text-align:center;padding:8px;border-radius:99px;font-weight:800;font-size:13px;color:var(--sec)}
+.cel .seg span.on{background:var(--tinta);color:#fff}
+.cel .tot{background:var(--lima);border-radius:24px;padding:16px 18px;margin-bottom:12px}
+.cel .tot .num{font-size:28px}
+.cel .ln{background:var(--bloco);border:1px solid var(--borda);border-radius:18px;padding:12px 14px;margin-bottom:8px;border-bottom:1px solid var(--borda)}
+.cel .ln .c{width:24px;height:24px;border-radius:50%;border:2px solid #b8c2cf}
+.ilha{position:absolute;left:14px;right:14px;bottom:18px;display:flex;align-items:center;gap:10px}
+.ilha .i{flex:1;height:62px;background:var(--bloco);border:1px solid var(--borda);border-radius:99px;box-shadow:0 14px 30px rgba(43,54,72,.22);display:flex;align-items:center;padding:7px;gap:4px}
+.ilha .i span{width:48px;height:48px;border-radius:99px}
+.ilha .i span.on{flex:1;background:var(--tinta)}
+.ilha .mais{width:62px;height:62px;border-radius:50%;background:var(--lima);display:grid;place-items:center;font:800 30px Figtree;box-shadow:0 14px 30px rgba(43,54,72,.22)}
+.area{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:20}
+.tela .area{bottom:22px}
+.cel .area{bottom:96px;padding:0 14px}
+.op-c .tela .area{top:22px;bottom:auto}
+.op-c .cel .area{top:52px;bottom:auto}
+.t{pointer-events:auto;animation:entra .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.op-c .t{animation-name:entraC}
+@keyframes entraC{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+.t.sai{opacity:0;transform:translateY(8px);transition:.2s}
+/* ícones */
+.ic{flex-shrink:0;display:grid;place-items:center;font-weight:800;color:var(--tinta)}
+.ic svg{width:14px;height:14px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.spin{width:14px;height:14px;border:2.5px solid rgba(43,54,72,.25);border-top-color:var(--tinta);border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* A: pílula escura */
+.A{display:flex;align-items:center;gap:10px;background:var(--tinta);color:#fff;border-radius:99px;padding:8px 10px 8px 8px;box-shadow:0 14px 30px rgba(43,54,72,.28);font-weight:700;font-size:14px;max-width:100%}
+.A .ic{width:26px;height:26px;border-radius:50%}
+.A .tx{padding-right:4px}
+.A .tx small{display:block;font-weight:600;font-size:12.5px;color:#b8c2cf}
+.A .ac{border:0;background:rgba(255,255,255,.1);color:var(--lima);font:800 13px Figtree;border-radius:99px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.A .x{border:0;background:none;color:#b8c2cf;font:700 16px Figtree;cursor:pointer;padding:0 6px}
+/* B: cartão claro */
+.B{display:flex;align-items:center;gap:12px;background:var(--bloco);border:1px solid var(--borda);border-radius:20px;padding:12px 12px 12px 12px;box-shadow:0 12px 28px rgba(43,54,72,.16);width:400px;max-width:100%}
+.B .ic{width:36px;height:36px;border-radius:12px}
+.B .ic svg{width:16px;height:16px}
+.B .tx{flex:1;min-width:0;font-weight:800;font-size:14px}
+.B .tx small{display:block;font-weight:600;font-size:13px;color:var(--sec);margin-top:1px}
+.B .ac{border:0;background:var(--tinta);color:#fff;font:800 13px Figtree;border-radius:99px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.B .x{border:0;background:none;color:var(--sec);font:700 16px Figtree;cursor:pointer;padding:0 4px}
+/* C: faixa colorida */
+.C{display:flex;align-items:center;gap:10px;border-radius:99px;padding:9px 10px 9px 12px;box-shadow:0 10px 24px rgba(43,54,72,.18);font-weight:800;font-size:14px;color:var(--tinta);max-width:100%}
+.C .ic{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.65)}
+.C .tx small{display:block;font-weight:600;font-size:12.5px;opacity:.75}
+.C .ac{border:0;background:var(--tinta);color:#fff;font:800 13px Figtree;border-radius:99px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.C .x{border:0;background:none;color:var(--tinta);opacity:.6;font:700 16px Figtree;cursor:pointer;padding:0 6px}
+/* catálogo */
+.cat{margin-top:26px;background:var(--bloco);border:1px solid var(--borda);border-radius:26px;padding:22px}
+.cat h2{font:800 22px "Bricolage Grotesque";letter-spacing:-.02em;margin:0 0 4px}
+.cat .leg{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 18px;font-weight:700;font-size:13px;color:var(--sec)}
+.cat .leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.grupo{margin-bottom:22px}
+.grupo h3{font:800 11.5px Figtree;text-transform:uppercase;letter-spacing:.07em;color:var(--sec);margin:0 0 4px}
+.grupo p.r{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--sec)}
+.casos{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px 16px}
+.caso{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.caso .onde{font-size:12px;font-weight:700;color:var(--sec)}
+.caso .antes{font-size:12px;font-weight:600;color:#9aa4b4}
+.fcampo{width:100%;max-width:420px}
+.fcampo label{display:block;font:800 10.5px Figtree;text-transform:uppercase;letter-spacing:.07em;color:#55607a;margin-bottom:5px}
+.finp{border-radius:14px;background:#fff;padding:12px 14px;font-weight:600;font-size:15px;box-shadow:0 0 0 2px #e2543a;color:var(--tinta)}
+.ferr{margin:5px 0 0;font-size:12px;font-weight:600;color:#c2412d}
+.escolher{margin:6px 0 18px;border:0;border-radius:99px;padding:10px 18px;font:800 14px Figtree;background:var(--tinta);color:#fff;cursor:pointer}
+.escolher.selected{background:var(--lima-f);color:var(--tinta)}
+.opc{display:none}.opc.on{display:block}
+</style>
+</head>
+<body>
+<div class="barra"><b>Avisos de ok e erro</b>
+<button class="aba on" data-aba="a">A · Pílula escura</button>
+<button class="aba" data-aba="b">B · Cartão claro</button>
+<button class="aba" data-aba="c">C · Faixa colorida no topo</button>
+<span class="dica">Use os botões "Simular" para ver o aviso aparecer na tela</span></div>
+
+<div class="wrap" id="wrap"></div>
+
+<script>
+const IC={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',at:'<span style="font-size:15px">!</span>',er:'<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',ne:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>',ld:'<span class="spin"></span>'};
+const COR={ok:'var(--lima)',at:'var(--amarelo)',er:'var(--coral-f)',ne:'var(--gelo)',ld:'var(--lima)'};
+const FUNDO_C={ok:'var(--lima)',at:'var(--amarelo)',er:'var(--coral)',ne:'var(--gelo)',ld:'var(--bloco)'};
+const TIPOS=[
+ {k:'ok',nome:'Deu certo',cor:'#d9f99d',regra:'Some sozinho em 4 s. Com "Desfazer", fica 6 s.'},
+ {k:'ne',nome:'Neutro (informação ou desfeito)',cor:'#dbe2ea',regra:'Some sozinho em 4 s.'},
+ {k:'er',nome:'Erro (o sistema falhou)',cor:'#ff8f73',regra:'Fica até a pessoa fechar no ✕ ou usar o botão. Sempre diz se algo foi salvo ou não.'},
+ {k:'ld',nome:'Carregando (ação demorada)',cor:'#9fd43c',regra:'Fica enquanto a ação corre e vira o aviso de "deu certo" ou de erro.'}];
+const CASOS={
+ ok:[
+  ['Receita adicionada','','','Lançamento novo','"Receita adicionada com sucesso!"'],
+  ['4 parcelas adicionadas','','','Lançamento parcelado','"4 receitas parceladas adicionadas com sucesso!"'],
+  ['Alterações salvas','','','Editar lançamento','"Receita atualizada com sucesso!"'],
+  ['Receita excluída','','','Excluir lançamento','"Receita excluída com sucesso!"'],
+  ['Serviço Transportes Silva marcada como recebida','','Desfazer','Recebi (novo)',''],
+  ['Aluguel do galpão marcada como paga','','Desfazer','Paguei (novo)',''],
+  ['Categoria criada','','','Configurações','"Categoria criada com sucesso!"'],
+  ['Categoria renomeada','','','Configurações','"Categoria renomeada com sucesso!"'],
+  ['Marketing desativada','','Desfazer','Configurações','"Categoria desativada com sucesso!"'],
+  ['Marketing reativada','','','Configurações','"Categoria reativada com sucesso!"'],
+  ['Categoria excluída','','','Configurações','"Categoria apagada com sucesso!"'],
+  ['Senha alterada','','','Configurações › Segurança','"Senha alterada com sucesso"'],
+  ['PDF baixado','Relatório de dezembro de 2026','','Relatórios','"PDF gerado com sucesso!"'],
+  ['Conta criada. Boas-vindas à Mabi!','','','Cadastro','"Conta criada com sucesso!"']],
+ ne:[
+  ['Baixa desfeita','A receita voltou para Pendente','','Depois do "Desfazer"',''],
+  ['Nada para exportar neste período','','','Relatórios sem dados','"Nenhum relatório disponível para exportar"']],
+ er:[
+  ['Não deu para salvar a receita','Nada foi salvo. Tente de novo.','Tentar de novo','Lançamento: erro do servidor','"Erro ao salvar receita." + "Verifique os dados…"'],
+  ['Sem conexão com a internet','A receita não foi salva.','Tentar de novo','Lançamento: sem rede','"Erro de rede ao salvar a receita."'],
+  ['3 de 4 parcelas salvas','A parcela 4/4 ficou de fora.','Ver','Parcelas: falha parcial','"3 de 4 parcelas salvas"'],
+  ['Não deu para carregar as receitas','','Recarregar','Abrir uma tela','"Não foi possível carregar o resumo"'],
+  ['Não deu para excluir a receita','Ela continua na lista.','Tentar de novo','Excluir','"Erro ao excluir receita"'],
+  ['Não deu para marcar como recebida','A receita continua pendente.','Tentar de novo','Recebi (novo)',''],
+  ['Não deu para gerar o PDF','','Tentar de novo','Relatórios','"Erro ao gerar PDF"'],
+  ['Não deu para salvar a categoria','Nada foi alterado.','Tentar de novo','Configurações','"Erro interno do servidor" / "Erro ao criar categoria (500)"'],
+  ['Sua sessão expirou','Entre de novo para continuar.','Entrar','Qualquer tela','"Usuário não autenticado"']],
+ ld:[
+  ['Gerando o PDF…','','','Relatórios',''],
+  ['Salvando 12 parcelas…','','','Lançamento com muitas parcelas','']]
+};
+// Erros de preenchimento: ficam no campo, nunca viram toast. [tela, campo, valor digitado, mensagem, texto de hoje]
+const CAMPO=[
+ ['Lançamento','Valor *','','Informe um valor maior que zero.','(já é assim)'],
+ ['Lançamento','Descrição *','','Informe a descrição.','(já é assim)'],
+ ['Lançamento','Categoria *','Selecione…','Escolha uma categoria.','(já é assim)'],
+ ['Lançamento','Data *','Selecione…','Escolha a data.','(já é assim)'],
+ ['Lançamento › Parcelas','Valor da parcela 2/3','0,00','Cada parcela precisa de um valor maior que zero.','(já é assim)'],
+ ['Cadastro e Segurança','Nova senha','•••','A senha precisa ter pelo menos 6 caracteres.','toast "A senha deve ter pelo menos 6 caracteres"'],
+ ['Cadastro e Segurança','Confirmar senha','••••••••','As senhas não são iguais.','toast "As senhas não coincidem"'],
+ ['Segurança','Senha atual','','Preencha este campo.','toast "Todos os campos são obrigatórios"'],
+ ['Login','Senha','••••••••','Email ou senha incorretos.','toast "Email ou senha incorretos"'],
+ ['Cadastro','Email','joao@oficina.com','Esse email já tem uma conta. Entrar?','toast "Email já está em uso"'],
+ ['Configurações › Categoria','Nome *','','Dê um nome para a categoria.','toast "Nome da categoria não pode estar vazio"'],
+ ['Configurações › Categoria','Nome *','Peças e insumos','Já existe uma categoria com esse nome.','toast "Categoria já existe"']];
+const SIM=[['Sucesso','ok',0],['Recebi + Desfazer','ok',4],['Desfeito','ne',0],['Erro','er',1],['Sessão expirou','er',8],['Carregando → pronto','ld',0]];
+
+function toast(op,k,c,vivo){
+ const [t,d,a]=c;const ic=`<span class="ic" style="background:${op==='C'?'rgba(255,255,255,.65)':COR[k]}">${IC[k]}</span>`;
+ const x=(k==='er')?`<button class="x" title="Fechar">✕</button>`:'';
+ const ac=a?`<button class="ac">${a}</button>`:'';
+ const st=op==='C'?` style="background:${FUNDO_C[k]};${k==='ld'?'border:1px solid var(--borda)':''}"`:'';
+ return `<div class="t ${op}"${st} role="status">${ic}<span class="tx">${t}${d?`<small>${d}</small>`:''}</span>${ac}${x}</div>`;
+}
+function pagina(op,id){
+ const sim=SIM.map(([n,k,i])=>`<button data-sim="${k}|${i}">Simular: ${n}</button>`).join('');
+ const cat=TIPOS.map(T=>`<div class="grupo"><h3><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${T.cor};vertical-align:-1px;margin-right:6px"></i>${T.nome}</h3><p class="r">${T.regra}</p><div class="casos">${CASOS[T.k].map(c=>`<div class="caso"><span class="onde">${c[3]}</span>${toast(op,T.k,c)}${c[4]?`<span class="antes">Hoje: ${c[4]}</span>`:''}</div>`).join('')}</div></div>`).join('');
+ const desc={A:'Fundo escuro (#2b3648) com texto branco e um círculo colorido pelo tipo. Base da tela no computador; acima da ilha no celular. É o aviso que os mockups do celular e do Calendário já mostram.',
+  B:'Bloco claro (#f4f7fa) com contorno, ícone em quadrado colorido de 36px (como as linhas das listas) e título + detalhe. Mesma posição. A versão mais sóbria, no estilo dos blocos da tela.',
+  C:'Pílula inteira na cor do tipo (lima, amarelo, coral, gelo) com texto escuro, no topo, centralizada. A mais chamativa; a cor diz o tipo antes de ler.'}[op];
+ return `<div class="opc ${op==='A'?'on':''} op-${op.toLowerCase()}" id="${id}">
+ <h1>Opção ${op}</h1><p class="sub">${desc}</p>
+ <button class="escolher" data-choice="${op.toLowerCase()}" onclick="toggleSelect(this)">Escolher a opção ${op}</button>
+ <div class="sim">${sim}</div>
+ <div class="palco">
+  <div class="tela"><div class="lat"><div class="logo">mabi <span>finanças</span></div><div class="it">Início</div><div class="it on">Receitas</div><div class="it">Despesas</div><div class="it">Relatórios</div><div class="it">Calendário</div></div>
+   <div class="miolo"><div class="cab"><h2>Receitas</h2><span class="pil">‹ Dezembro 2026 ▾ ›</span></div>
+    <div class="blocos"><div class="b lima"><div class="rot">Receitas do mês</div><div class="num">R$ 86.320,00</div></div><div class="b"><div class="rot">De onde vem</div></div><div class="b"><div class="rot">Contra o mês anterior</div></div></div>
+    <div class="lista"><div class="ln"><span class="q"></span>Serviço Transportes Silva<span class="v">+ R$ 4.800,00</span></div><div class="ln"><span class="q"></span>Revisão caminhão Volvo<span class="v">+ R$ 2.350,00</span></div><div class="ln"><span class="q"></span>Venda de peças<span class="v">+ R$ 1.120,00</span></div></div></div>
+   <div class="area"></div></div>
+  <div class="cel"><h3>Lançamentos</h3><div class="seg"><span>Despesas</span><span class="on">Receitas</span></div>
+   <div class="tot"><div class="rot">Entradas do mês</div><div class="num">R$ 86.320,00</div></div>
+   <div class="ln"><span class="c"></span>Serviço Transportes Silva<span class="v">R$ 4.800,00</span></div>
+   <div class="ln"><span class="c"></span>Revisão caminhão Volvo<span class="v">R$ 2.350,00</span></div>
+   <div class="ln"><span class="c"></span>Venda de peças<span class="v">R$ 1.120,00</span></div>
+   <div class="area"></div>
+   <div class="ilha"><div class="i"><span></span><span class="on"></span><span></span><span></span></div><div class="mais">+</div></div></div>
+ </div>
+ <div class="cat"><h2>Todos os casos</h2><p class="sub" style="margin:0">Textos novos propostos. Embaixo de cada um, em cinza, o texto de hoje. Login com sucesso não mostra aviso: abrir a Tela inicial já confirma.</p>
+  <div class="leg">${TIPOS.map(T=>`<span><i style="background:${T.cor}"></i>${T.nome.split(' (')[0]}</span>`).join('')}</div>${cat}</div>
+ <div class="cat"><h2>Erros de preenchimento: no campo, não em aviso</h2><p class="sub" style="margin:0 0 16px">Igual para as três opções. É o padrão que o formulário de lançamento já usa: o campo ganha contorno <b>#e2543a</b> e a frase aparece embaixo em <b>#c2412d</b>. Some quando a pessoa corrige o campo. O período do relatório deixa de ter erro: o calendário novo troca a data inicial quando a final vem antes.</p>
+  <div class="casos">${CAMPO.map(c=>`<div class="caso" style="width:100%"><span class="onde">${c[0]}</span><div class="fcampo"><label>${c[1]}</label><div class="finp">${c[2]||'&nbsp;'}</div><p class="ferr">${c[3]}</p></div><span class="antes">Hoje: ${c[4]}</span></div>`).join('')}</div></div>
+ </div>`;
+}
+const W=document.getElementById('wrap');
+W.innerHTML=pagina('A','a')+pagina('B','b')+pagina('C','c');
+document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.opc').forEach(o=>o.classList.toggle('on',o.id===b.dataset.aba));});
+function mostra(sec,k,i){
+ const op=sec.id.toUpperCase();
+ sec.querySelectorAll('.area').forEach(area=>{
+  area.innerHTML=toast(op,k,CASOS[k][i]);
+  const el=area.firstChild;
+  if(k==='ld'){setTimeout(()=>{area.innerHTML=toast(op,'ok',['PDF baixado','Relatório de dezembro de 2026','']);agenda(area,4000)},2200);return}
+  if(k==='er'){el.querySelectorAll('button').forEach(b=>b.onclick=()=>fecha(area));return}
+  el.querySelectorAll('.ac').forEach(b=>b.onclick=()=>{area.innerHTML=toast(op,'ne',CASOS.ne[0]);agenda(area,4000)});
+  agenda(area,k==='at'?6000:(CASOS[k][i][2]?6000:4000));
+ });
+}
+function fecha(area){const e=area.firstChild;if(!e)return;e.classList.add('sai');setTimeout(()=>{if(area.firstChild===e)area.innerHTML=''},200)}
+function agenda(area,ms){const e=area.firstChild;setTimeout(()=>{if(area.firstChild===e)fecha(area)},ms)}
+document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.sim.split('|');mostra(b.closest('.opc'),k,+i)});
+</script>
+</body>
+</html>

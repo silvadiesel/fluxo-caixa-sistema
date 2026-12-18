@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getQueryClient, invalidarCache } from "@/lib/config/queryClient";
+import type { DreGrupo } from "@/lib/types/dre.types";
+import { consultaCategorias, type OpcoesCategorias } from "@/lib/utils/consultas";
 
 export interface Categoria {
   id: number;
@@ -8,71 +11,20 @@ export interface Categoria {
   natureza: "despesa" | "receita";
   nome: string;
   ativo: boolean;
+  dreGrupo: DreGrupo;
+  emUso?: number;
 }
 
-interface UseCategoriasOptions {
-  natureza?: "despesa" | "receita";
-  usuarioId?: number;
-  incluirInativas?: boolean;
-}
-
-export function useCategorias({
-  natureza,
-  usuarioId,
-  incluirInativas = false,
-}: UseCategoriasOptions = {}) {
-  const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchCategorias = async () => {
-    if (!usuarioId) {
-      setCategorias([]);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const params = new URLSearchParams({
-        usuarioId: String(usuarioId),
-      });
-
-      if (natureza) {
-        params.append("natureza", natureza);
-      }
-
-      if (incluirInativas) {
-        params.append("incluirInativas", "true");
-      }
-
-      const response = await fetch(`/api/categoriaApi?${params.toString()}`);
-
-      if (!response.ok) {
-        throw new Error("Erro ao carregar categorias");
-      }
-
-      const json = await response.json();
-      setCategorias(json.data || []);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Erro desconhecido";
-      setError(message);
-      setCategorias([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCategorias();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usuarioId, natureza, incluirInativas]);
+export function useCategorias(opcoes: OpcoesCategorias = {}) {
+  const client = getQueryClient();
+  const consulta = useQuery(consultaCategorias(opcoes), client);
 
   return {
-    categorias,
-    loading,
-    error,
-    refetch: fetchCategorias,
+    categorias: consulta.isError ? [] : consulta.data ?? [],
+    /** Ainda sem nenhuma lista: a primeira carga, ou sem usuário. */
+    carregando: consulta.isPending,
+    error: consulta.error ? consulta.error.message : null,
+    // Renomear ou excluir uma categoria muda lançamentos, totais e relatório: o cache inteiro fica velho.
+    refetch: invalidarCache,
   };
 }
