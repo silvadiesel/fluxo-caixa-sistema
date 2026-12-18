@@ -11,7 +11,7 @@ let proximoId = 1;
 function conta(dados: Partial<ContaCalendario>): ContaCalendario {
     return {
         id: proximoId++, tipo: "despesa", descricao: "Conta", categoria: "Geral", valor: 100,
-        data: hoje, observacoes: "", ...dados,
+        data: hoje, status: "pendente", observacoes: "", ...dados,
     };
 }
 
@@ -19,7 +19,7 @@ const internet = conta({ descricao: "Internet", categoria: "Contas fixas", valor
 const retifica = conta({ tipo: "receita", descricao: "Retífica de cabeçote (3/3)", categoria: "Serviços", valor: 4340 });
 
 const vencida = contaNaTela(
-    { id: 90, tipo: "despesa", descricao: "Internet", categoria: "Contas fixas", valor: 189.9, data: "2026-12-14", observacoes: "" },
+    { id: 90, tipo: "despesa", descricao: "Internet", categoria: "Contas fixas", valor: 189.9, data: "2026-12-14", status: "pendente", observacoes: "" },
     hoje,
 );
 
@@ -42,13 +42,24 @@ function renderizar(props: Partial<Parameters<typeof PainelLateral>[0]> = {}) {
 }
 
 describe("PainelLateral › Dia selecionado", () => {
+    it("should list the paid accounts after the pending ones, faded, without counting them in what is left", () => {
+        const oleo = conta({ descricao: "Óleo do motor", valor: 350, status: "pago" });
+        renderizar({ dia: dia([internet, oleo, retifica]) });
+
+        expect(screen.getByText("Falta pagar").parentElement).toHaveTextContent("R$ 189,90");
+        const linhas = screen.getAllByRole("listitem");
+        expect(linhas.at(-1)).toHaveTextContent("Óleo do motor");
+        expect(within(linhas.at(-1)!).getByText("Paga", { selector: "span" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Paguei Óleo do motor" })).not.toBeInTheDocument();
+    });
+
     it("should show the date, the weekday, the totals and the accounts", () => {
         renderizar();
 
         expect(screen.getByRole("heading", { name: "15 de dezembro · hoje" })).toBeInTheDocument();
         expect(screen.getByText("terça-feira")).toBeInTheDocument();
-        expect(screen.getByText("A pagar").parentElement).toHaveTextContent("R$ 189,90");
-        expect(screen.getByText("A receber").parentElement).toHaveTextContent("R$ 4.340,00");
+        expect(screen.getByText("Falta pagar").parentElement).toHaveTextContent("R$ 189,90");
+        expect(screen.getByText("Falta receber").parentElement).toHaveTextContent("R$ 4.340,00");
         expect(screen.getByText("Internet")).toBeInTheDocument();
         expect(screen.getByText("− R$ 189,90")).toBeInTheDocument();
         expect(screen.getByText("+ R$ 4.340,00")).toBeInTheDocument();

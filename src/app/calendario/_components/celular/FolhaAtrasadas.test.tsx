@@ -8,11 +8,11 @@ const hoje = "2026-12-15";
 
 const internet: ContaCalendario = {
     id: 1, tipo: "despesa", descricao: "Internet", categoria: "Contas fixas", valor: 189.9,
-    data: "2026-12-10", observacoes: "",
+    data: "2026-12-10", status: "pendente", observacoes: "",
 };
 const garantia: ContaCalendario = {
     id: 2, tipo: "receita", descricao: "Garantia", categoria: "Serviços", valor: 1500,
-    data: "2026-11-20", observacoes: "",
+    data: "2026-11-20", status: "pendente", observacoes: "",
 };
 
 function renderizar(props: Partial<Parameters<typeof FolhaAtrasadas>[0]> = {}) {

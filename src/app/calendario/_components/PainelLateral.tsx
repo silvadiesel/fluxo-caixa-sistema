@@ -89,7 +89,7 @@ function DiaSelecionado({ estado, hoje, referencia, dia: { contas: contasDoDia, 
 function TotaisDoDia({ aPagar, aReceber }: { aPagar: ReactNode; aReceber: ReactNode }) {
     return (
         <div className="mt-2.5 mb-1.5 flex gap-2">
-            {([["A pagar", aPagar, "bg-coral"], ["A receber", aReceber, "bg-lima"]] as const).map(([rotulo, valor, cor]) => (
+            {([["Falta pagar", aPagar, "bg-coral"], ["Falta receber", aReceber, "bg-lima"]] as const).map(([rotulo, valor, cor]) => (
                 <div key={rotulo} className={cn("flex-1 rounded-[14px] px-3 py-2.25 text-[11.5px] font-bold", cor)}>
                     <span>{rotulo}</span>
                     <b className="block font-titulo text-base font-extrabold whitespace-nowrap tabular-nums">{valor}</b>

@@ -11,6 +11,8 @@ type EntryDetailsSheetProps = {
     campos: { rotulo: string; valor: string; classeValor?: string }[];
     observacao?: string | null;
     rotuloBaixa?: string;
+    /** Só o botão Fechar no rodapé: a conta paga da Agenda. */
+    somenteLeitura?: boolean;
     onBaixar?(): void;
     onFechar(): void;
     onEditar(): void;
@@ -20,7 +22,7 @@ type EntryDetailsSheetProps = {
 const detalhe = "flex items-start justify-between gap-3 border-t border-divisoria py-2.5";
 
 export function EntryDetailsSheet({
-    rotuloTipo, titulo, valor, status, campos, observacao, rotuloBaixa, onBaixar, onFechar, onEditar, onExcluir,
+    rotuloTipo, titulo, valor, status, campos, observacao, rotuloBaixa, somenteLeitura = false, onBaixar, onFechar, onEditar, onExcluir,
 }: EntryDetailsSheetProps) {
     return (
         <Folha open onOpenChange={(aberto) => { if (!aberto) onFechar(); }} titulo={titulo}>
@@ -46,20 +48,26 @@ export function EntryDetailsSheet({
                     </div>
                 </dl>
             </div>
-            <div className="mt-3 flex shrink-0 gap-2">
-                <button type="button" aria-label="Excluir" onClick={onExcluir}
-                    className={cn(botaoFolhaCls, "grid w-12 flex-none place-items-center text-destructive")}>
-                    <Trash2 aria-hidden className="size-4.5" />
-                </button>
-                <button type="button" onClick={onEditar} className={cn(botaoFolhaCls, "flex items-center justify-center gap-1.5")}>
-                    <Pencil aria-hidden className="size-4.5" /> Editar
-                </button>
-                {rotuloBaixa && onBaixar && (
-                    <button type="button" onClick={onBaixar} className={cn(botaoFolhaCls, "flex-[1.5] bg-primary text-primary-foreground")}>
-                        {rotuloBaixa}
+            {somenteLeitura ? (
+                <div className="mt-3 flex shrink-0">
+                    <button type="button" onClick={onFechar} className={cn(botaoFolhaCls, "flex-1")}>Fechar</button>
+                </div>
+            ) : (
+                <div className="mt-3 flex shrink-0 gap-2">
+                    <button type="button" aria-label="Excluir" onClick={onExcluir}
+                        className={cn(botaoFolhaCls, "grid w-12 flex-none place-items-center text-destructive")}>
+                        <Trash2 aria-hidden className="size-4.5" />
                     </button>
-                )}
-            </div>
+                    <button type="button" onClick={onEditar} className={cn(botaoFolhaCls, "flex items-center justify-center gap-1.5")}>
+                        <Pencil aria-hidden className="size-4.5" /> Editar
+                    </button>
+                    {rotuloBaixa && onBaixar && (
+                        <button type="button" onClick={onBaixar} className={cn(botaoFolhaCls, "flex-[1.5] bg-primary text-primary-foreground")}>
+                            {rotuloBaixa}
+                        </button>
+                    )}
+                </div>
+            )}
         </Folha>
     );
 }

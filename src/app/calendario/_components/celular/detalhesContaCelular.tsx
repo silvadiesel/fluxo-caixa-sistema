@@ -14,9 +14,12 @@ export function detalhesContaCelular(conta: ContaNaTela) {
         observacao: conta.observacoes,
         campos: [
             { rotulo: "Categoria", valor: conta.categoria },
-            { rotulo: receita ? "Data" : "Vencimento", valor: formatDateBR(conta.data), classeValor: "tabular-nums" },
+            // Na conta paga, a data é a do pagamento, não o vencimento.
+            { rotulo: receita || conta.pago ? "Data" : "Vencimento", valor: formatDateBR(conta.data), classeValor: "tabular-nums" },
         ],
         status: <dd><StatusPill className={cor}>{status}</StatusPill></dd>,
-        rotuloBaixa: receita ? "Recebi" : "Paguei",
+        // Paga ou recebida: só leitura.
+        somenteLeitura: conta.pago,
+        rotuloBaixa: conta.pago ? undefined : receita ? "Recebi" : "Paguei",
     };
 }

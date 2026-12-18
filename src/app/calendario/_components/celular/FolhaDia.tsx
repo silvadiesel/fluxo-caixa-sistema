@@ -18,16 +18,20 @@ const valorTotal = "block font-titulo text-[15px] font-extrabold text-foreground
 
 function linhaDaConta(conta: ContaNaTela) {
     const receita = conta.tipo === "receita";
-    const { emAtraso } = conta;
+    const { emAtraso, pago } = conta;
     return {
         circulo: {
-            estado: emAtraso ? "atrasada" as const : "pendente" as const,
+            estado: pago ? "pago" as const : emAtraso ? "atrasada" as const : "pendente" as const,
             classeAtrasada: receita ? "bg-atrasada" : "bg-vencida",
             classePendente: cn("border-2", receita ? "border-lima-forte" : "border-coral-forte"),
-            rotulo: `${receita ? "Receber" : "Pagar"} ${conta.descricao}`,
+            className: "bg-lima-forte",
+            rotulo: pago ? (receita ? "Recebida" : "Paga") : `${receita ? "Receber" : "Pagar"} ${conta.descricao}`,
         },
-        detalhe: emAtraso ? `${conta.categoria} · ${receita ? "atrasada" : "vencida"}` : conta.categoria,
+        detalhe: pago
+            ? `${conta.categoria} · ${receita ? "recebida" : "paga"}`
+            : emAtraso ? `${conta.categoria} · ${receita ? "atrasada" : "vencida"}` : conta.categoria,
         classeDetalhe: emAtraso ? "text-[#c2412d]" : undefined,
+        apagada: pago,
     };
 }
 
@@ -44,20 +48,20 @@ export function FolhaDia({ dia: { data, contas, totais: { aPagar, aReceber } }, 
                     </p>
                 ) : (
                     <>
-                        <div className="mb-1.5 flex gap-2">
+                        {(aPagar > 0 || aReceber > 0) && <div className="mb-1.5 flex gap-2">
                             {aPagar > 0 && (
-                                <p className={cn(total, "bg-coral")}><span>A pagar</span>{" "}<b className={valorTotal}>{moeda(aPagar)}</b></p>
+                                <p className={cn(total, "bg-coral")}><span>Falta pagar</span>{" "}<b className={valorTotal}>{moeda(aPagar)}</b></p>
                             )}
                             {aReceber > 0 && (
-                                <p className={cn(total, "bg-lima")}><span>A receber</span>{" "}<b className={valorTotal}>{moeda(aReceber)}</b></p>
+                                <p className={cn(total, "bg-lima")}><span>Falta receber</span>{" "}<b className={valorTotal}>{moeda(aReceber)}</b></p>
                             )}
-                        </div>
+                        </div>}
                         <ul>
                             {contas.map((conta) => {
                                 const { circulo, ...linha } = linhaDaConta(conta);
                                 return (
                                     <MobileEntryRow key={`${conta.tipo}-${conta.id}`} {...linha}
-                                        circulo={{ ...circulo, onBaixar: () => onBaixar(conta) }}
+                                        circulo={{ ...circulo, onBaixar: conta.pago ? undefined : () => onBaixar(conta) }}
                                         titulo={conta.descricao} valor={dinheiroDaConta(conta)}
                                         onAbrir={() => onAbrirConta(conta)} />
                                 );

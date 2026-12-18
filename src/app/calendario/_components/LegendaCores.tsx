@@ -6,6 +6,8 @@ const TEXTOS: Record<Situacao, string> = {
     aReceber: "receita a receber",
     vencida: "despesa vencida",
     atrasada: "receita atrasada",
+    paga: "despesa paga",
+    recebida: "receita recebida",
 };
 
 /** No celular, os textos curtos do mockup ("A pagar", "Vencida"). */
@@ -14,6 +16,8 @@ const TEXTOS_CURTOS: Record<Situacao, string> = {
     aReceber: "A receber",
     vencida: "Vencida",
     atrasada: "Atrasada",
+    paga: "Paga",
+    recebida: "Recebida",
 };
 
 export function LegendaCores({ curta = false }: { curta?: boolean }) {

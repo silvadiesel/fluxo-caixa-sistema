@@ -11,7 +11,7 @@ let proximoId = 1;
 function conta(dados: Partial<ContaCalendario>): ContaCalendario {
     return {
         id: proximoId++, tipo: "despesa", descricao: "Conta", categoria: "Geral", valor: 100,
-        data: "2026-12-22", observacoes: "", ...dados,
+        data: "2026-12-22", status: "pendente", observacoes: "", ...dados,
     };
 }
 
@@ -38,6 +38,45 @@ function renderizar(contas: ContaCalendario[], referencia = hoje) {
 const celula = (data: string) => document.querySelector(`[data-day="${data}"]`) as HTMLElement;
 
 describe("VisaoMes", () => {
+    it("should show the paid and the received apart, one by one up to 2, after the pending ones", async () => {
+        const { onAbrirConta } = renderizar([
+            conta({ descricao: "Aluguel", valor: 300, data: "2026-12-10" }),
+            conta({ descricao: "Óleo", valor: 80, data: "2026-12-10", status: "pago" }),
+            conta({ tipo: "receita", descricao: "Frota", valor: 640, data: "2026-12-10", status: "pago" }),
+        ]);
+
+        const dia = within(celula("2026-12-10"));
+        const etiquetas = dia.getAllByRole("button").filter((b) => !b.hasAttribute("data-day-button"));
+        expect(etiquetas.map((b) => b.textContent)).toEqual(["300 Aluguel", "paga 80 Óleo", "recebida 640 Frota"]);
+        await userEvent.click(dia.getByRole("button", { name: "paga 80 Óleo" }));
+        expect(onAbrirConta).toHaveBeenCalledWith(expect.objectContaining({ descricao: "Óleo", pago: true }));
+    });
+
+    it("should summarize the paid from 3 on and leave out of the cell what does not fit, pending ones first", async () => {
+        const { onAbrirLista } = renderizar([
+            conta({ valor: 300, data: "2026-12-11" }),
+            ...[1, 2, 3].map(() => conta({ data: "2026-12-11", status: "pago" })),
+            ...[1, 2].map(() => conta({ tipo: "receita", data: "2026-12-11", status: "pago" })),
+            conta({ data: "2026-12-12" }),
+            conta({ tipo: "receita", data: "2026-12-12" }),
+            conta({ tipo: "receita", data: "2026-12-12" }),
+            conta({ data: "2026-12-12", status: "pago" }),
+            conta({ valor: 50, data: "2026-12-13" }),
+            conta({ tipo: "receita", valor: 70, data: "2026-12-13" }),
+            ...[1, 2].map(() => conta({ data: "2026-12-13", status: "pago" })),
+            conta({ tipo: "receita", data: "2026-12-13", status: "pago" }),
+        ]);
+
+        const textos = (data: string) => within(celula(data)).getAllByRole("button")
+            .filter((b) => !b.hasAttribute("data-day-button")).map((b) => b.textContent);
+        expect(textos("2026-12-11")).toEqual(["300 Conta", "3 pagas", "2 recebidas"]);
+        expect(textos("2026-12-12")).toEqual(["100 Conta", "100 Conta", "100 Conta"]);
+        // Sobra uma vaga: as pagas viram resumo nela e as recebidas ficam só no painel.
+        expect(textos("2026-12-13")).toEqual(["50 Conta", "70 Conta", "2 pagas"]);
+        await userEvent.click(within(celula("2026-12-11")).getByRole("button", { name: "3 pagas" }));
+        expect(onAbrirLista).toHaveBeenCalledWith({ data: "2026-12-11", tipo: "pagas" });
+    });
+
     it("should show one label per account when the day has up to 2", () => {
         renderizar([internet, aluguel]);
 

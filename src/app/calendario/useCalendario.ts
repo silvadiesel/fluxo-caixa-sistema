@@ -13,16 +13,19 @@ import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { avisoErro } from "@/lib/utils/avisos";
 import { consultaCalendario, urlDoCalendario } from "@/lib/utils/consultas";
 import { itemParaLancamento } from "@/lib/utils/listaLancamentos";
+import { centavos } from "@/lib/utils/resumoUtils";
 import {
     contaParaItem,
     diaCalendario,
     diasDaLista,
     diasDaSemana,
     diasDoCalendario,
+    grupoDaConta,
     intervaloDaVisao,
     moverReferencia,
     textoDoPeriodo,
     type ContaNaTela,
+    type TipoDaLista,
     type Visao,
 } from "./calendarioUtils";
 
@@ -37,7 +40,7 @@ export function useCalendario() {
     const [referencia, setReferencia] = useState(hoje);
     const [recarga, setRecarga] = useState(0);
     const [contaAberta, abrirConta] = useState<ContaNaTela | null>(null);
-    const [lista, abrirLista] = useState<{ data: string; tipo: TipoLancamento } | null>(null);
+    const [lista, abrirLista] = useState<{ data: string; tipo: TipoDaLista } | null>(null);
     const [paraBaixar, pedirBaixa] = useState<ContaCalendario | null>(null);
     const [paraExcluir, pedirExclusao] = useState<ContaCalendario | null>(null);
     const [aba, setAba] = useState<"dia" | "pendentes">("dia");
@@ -73,10 +76,10 @@ export function useCalendario() {
     const contasDoIntervalo = estado === "pronto" ? dados?.contas : undefined;
     const dias = useMemo(() => diasDoCalendario(contasDoIntervalo ?? [], hoje), [contasDoIntervalo, hoje]);
     const diaDe = (data: string) => dias.get(data) ?? diaCalendario(data);
-    // A lista sai dos dados de agora. Se o dia recarrega sem contas daquele tipo, ela fecha de vez, para não voltar
-    // sozinha quando os dados mudarem de novo.
+    // A lista sai dos dados de agora: as pendentes de um tipo, as pagas ou as recebidas do dia. Se o dia recarrega sem
+    // contas desse grupo, ela fecha de vez, para não voltar sozinha quando os dados mudarem de novo.
     const diaDaLista = lista && diaDe(lista.data);
-    const contasDaLista = lista && diaDaLista ? diaDaLista.contas.filter((c) => c.tipo === lista.tipo) : [];
+    const contasDaLista = lista && diaDaLista ? diaDaLista.contas.filter((c) => grupoDaConta(c) === lista.tipo) : [];
     if (lista && estado === "pronto" && contasDaLista.length === 0) abrirLista(null);
 
     const acoesReceita = useLancamentoAcoes("receita", recarregar);
@@ -133,7 +136,7 @@ export function useCalendario() {
         contaAberta,
         abrirConta,
         listaAberta: lista && diaDaLista && contasDaLista.length > 0
-            ? { ...lista, contas: contasDaLista, total: lista.tipo === "receita" ? diaDaLista.totais.aReceber : diaDaLista.totais.aPagar }
+            ? { ...lista, contas: contasDaLista, total: centavos(contasDaLista.reduce((soma, c) => soma + c.valor, 0)) }
             : null,
         abrirLista,
         paraBaixar,

@@ -1,16 +1,16 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, type MouseEvent } from "react";
+import { Check } from "lucide-react";
 import type { DayButtonProps, DayProps } from "react-day-picker";
-import type { TipoLancamento } from "@/lib/types/lancamento.types";
 import { cn } from "@/lib/utils";
 import { plural } from "@/lib/utils/resumoUtils";
-import { CORES, tiposResumidos, valorCurto, type ContaNaTela, type DiaCalendario, type Situacao } from "../calendarioUtils";
+import { CORES, etiquetasDoDia, valorCurto, type ContaNaTela, type DiaCalendario, type Situacao, type TipoDaLista } from "../calendarioUtils";
 
 type ContextoMes = {
     diaDe(data: string): DiaCalendario;
     onAbrirConta(conta: ContaNaTela): void;
-    onAbrirLista(lista: { data: string; tipo: TipoLancamento }): void;
+    onAbrirLista(lista: { data: string; tipo: TipoDaLista }): void;
 };
 
 // O react-day-picker monta a célula; as contas e os cliques chegam por aqui.
@@ -24,12 +24,24 @@ function useContextoMes() {
 
 const etiqueta = "block w-full cursor-pointer truncate rounded-[7px] px-1.75 py-0.75 text-left text-[11px] font-bold hover:brightness-[.96]";
 
+const NOMES: Record<TipoDaLista, readonly [string, string]> = {
+    despesa: ["despesa", "despesas"],
+    receita: ["receita", "receitas"],
+    pagas: ["paga", "pagas"],
+    recebidas: ["recebida", "recebidas"],
+};
+
 function Etiqueta({ situacao: s, titulo, valor, texto, onClick }: {
-    situacao: Situacao; titulo?: string; valor: number; texto: string; onClick(): void;
+    situacao: Situacao; titulo?: string; valor?: number; texto: string; onClick(): void;
 }) {
+    const pago = s === "paga" || s === "recebida";
     return (
         <button type="button" title={titulo} data-situacao={s} onClick={onClick} className={cn(etiqueta, CORES[s].etiqueta)}>
-            <b className="font-titulo font-extrabold tabular-nums">{valorCurto(valor)}</b> {texto}
+            {pago && <Check aria-hidden className="mr-0.75 inline size-3 stroke-3 align-[-2px]" />}
+            {/* A conta paga diz o status ao leitor de tela; o resumo ("3 pagas") já diz. */}
+            {pago && valor !== undefined && <><span className="sr-only">{s}</span>{" "}</>}
+            {valor !== undefined && <><b className="font-titulo font-extrabold tabular-nums">{valorCurto(valor)}</b> </>}
+            {texto}
         </button>
     );
 }
@@ -38,12 +50,7 @@ function Etiqueta({ situacao: s, titulo, valor, texto, onClick }: {
 export function CelulaDia({ day, modifiers, children, className, ...props }: DayProps) {
     const { diaDe, onAbrirConta, onAbrirLista } = useContextoMes();
     const data = day.isoDate;
-    const { contas, totais } = diaDe(data);
-    const resumidos = tiposResumidos(totais.despesas.quantidade, totais.receitas.quantidade);
-    const etiquetaDaConta = (conta: ContaNaTela) => (
-        <Etiqueta key={`${conta.tipo}-${conta.id}`} situacao={conta.situacao} titulo={conta.descricao}
-            valor={conta.valor} texto={conta.descricao} onClick={() => onAbrirConta(conta)} />
-    );
+    const etiquetas = etiquetasDoDia(diaDe(data).contas);
 
     // Clicar em qualquer ponto livre da célula vale como clicar no número; as etiquetas têm o próprio clique.
     function selecionarPelaCelula(e: MouseEvent<HTMLTableCellElement>) {
@@ -58,20 +65,22 @@ export function CelulaDia({ day, modifiers, children, className, ...props }: Day
                 dividem a altura do calendário, e a célula de tabela usa o `h-21` como mínimo. */}
             <div className="flex h-21 min-w-0 flex-col gap-0.75 overflow-hidden xl:h-auto">
                 {children}
-                {!resumidos.despesa && !resumidos.receita
-                    ? contas.map(etiquetaDaConta)
-                    : (
-                        <>
-                            {resumidos.despesa ? (
-                                <Etiqueta situacao={totais.despesas.emAtraso ? "vencida" : "aPagar"} valor={totais.aPagar}
-                                    texto={plural(totais.despesas.quantidade, "despesa", "despesas")} onClick={() => onAbrirLista({ data, tipo: "despesa" })} />
-                            ) : contas.filter((c) => c.tipo === "despesa").map(etiquetaDaConta)}
-                            {resumidos.receita ? (
-                                <Etiqueta situacao={totais.receitas.emAtraso ? "atrasada" : "aReceber"} valor={totais.aReceber}
-                                    texto={plural(totais.receitas.quantidade, "receita", "receitas")} onClick={() => onAbrirLista({ data, tipo: "receita" })} />
-                            ) : contas.filter((c) => c.tipo === "receita").map(etiquetaDaConta)}
-                        </>
-                    )}
+                {etiquetas.map((e) => {
+                    if (e.tipo === "conta") {
+                        const { conta } = e;
+                        return (
+                            <Etiqueta key={`${conta.tipo}-${conta.id}`} situacao={conta.situacao} titulo={conta.descricao}
+                                valor={conta.valor} texto={conta.descricao} onClick={() => onAbrirConta(conta)} />
+                        );
+                    }
+                    const pago = e.grupo === "pagas" || e.grupo === "recebidas";
+                    const texto = plural(e.quantidade, ...NOMES[e.grupo]);
+                    // O resumo das pagas e recebidas mostra só a quantidade: o valor delas não é o que falta.
+                    return (
+                        <Etiqueta key={e.grupo} situacao={e.situacao} titulo={texto} valor={pago ? undefined : e.valor}
+                            texto={texto} onClick={() => onAbrirLista({ data, tipo: e.grupo })} />
+                    );
+                })}
             </div>
         </td>
     );
