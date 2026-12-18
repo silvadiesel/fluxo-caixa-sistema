@@ -7,7 +7,7 @@ const hoje = "2026-12-15";
 
 const contas: ContaCalendario[] = Array.from({ length: 45 }, (_, i) => ({
     id: i + 1, tipo: "despesa", descricao: `Conta ${i + 1}`, categoria: "Geral", valor: 100,
-    data: "2026-11-01", observacoes: "",
+    data: "2026-11-01", status: "pendente", observacoes: "",
 }));
 
 const resposta = (url: string) => {

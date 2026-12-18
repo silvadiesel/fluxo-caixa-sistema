@@ -320,7 +320,7 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 | Card Despesas Vencidas ("Requer atenção imediata") | Bloco coral no topo |
 | Card Próximas (7 dias) | Bloco amarelo no topo |
 | Card Total de Despesas do Mês (pendentes do mês atual) | Bloco neutro no topo |
-| Calendário com despesas pendentes e receitas pendentes | Mesmos dados: despesa em coral, receita em lima |
+| Calendário com despesas pendentes e receitas pendentes | Mesmos dados: despesa em coral, receita em lima. As pagas e recebidas também aparecem, apagadas (ver "Contas pagas e recebidas") |
 | Visões Mês, Semana, Dia e Lista | Mês, Semana e Lista, em botões lado a lado ao lado do título. A visão Dia saiu (decisão de 07/12/2026): o dia é visto no painel "Dia selecionado" |
 | Setas de anterior e próximo, botão Hoje | Pílula com setas e botão "Hoje" |
 | "+ mais" quando o dia tem muitas contas | Resumo por tipo (ver "Dia cheio") |
@@ -330,8 +330,8 @@ No mockup, o dia 22 tem 6 despesas e 2 receitas, para testar um dia cheio. Para 
 
 ### O que é novo
 
-- **Bloco "A receber no mês"** no topo: total e quantidade de receitas pendentes, e quantas estão atrasadas.
-- **Painel do dia selecionado**, ao lado do calendário: data, dia da semana, total a pagar e a receber do dia, e as contas do dia.
+- **Bloco "Falta receber no mês"** no topo: total e quantidade de receitas pendentes, e quantas estão atrasadas. O bloco neutro se chama "Falta pagar no mês" (decisão de 17/12/2026: os totais dizem que somam só o que falta).
+- **Painel do dia selecionado**, ao lado do calendário: data, dia da semana, o que falta pagar e receber no dia, e as contas do dia.
 - **"Paguei" e "Recebi"** em cada conta, para dar baixa sem sair do Calendário, com confirmação (ver "Dar baixa").
 - **"Adicionar despesa" e "Adicionar receita"** (no mockup, "Despesa neste dia" e "Receita neste dia"; renomeados em 07/12/2026): abrem o modal de cadastro com a data já preenchida com o dia selecionado. No mockup o campo de data fica destacado e com o selo "já preenchida".
 - **"Editar"** a partir da visualização da conta.
@@ -357,14 +357,14 @@ Título, pílula de período com setas, botão "Hoje", botões das visões (Mês
 - Hoje: número do dia numa pílula escura. Dia selecionado: contorno escuro.
 - Clicar no dia seleciona e atualiza o painel lateral. Clicar numa etiqueta abre a visualização da conta.
 
-**Dia cheio:** o tipo com até 2 contas mostra as etiquetas de cada conta; o tipo com 3 ou mais vira um resumo, como a etiqueta coral "4.495 6 despesas" ou a lima "1.140 3 receitas", com o total e a quantidade. A célula mostra no máximo 3 etiquetas: com 2 de cada tipo, o tipo com mais contas (no empate, as despesas) também vira resumo (decisão de 07/12/2026). Clicar num resumo abre uma caixa, igual à da conta, com as contas daquele tipo no dia; clicar numa delas abre a conta. O resumo de despesas fica em coral forte (`#ff8f73`) quando alguma do dia está vencida, e o de receitas em âmbar (`#ffd75e`) quando alguma está atrasada (decisão de 07/12/2026).
+**Dia cheio:** o tipo com até 2 contas mostra as etiquetas de cada conta; o tipo com 3 ou mais vira um resumo, como a etiqueta coral "4.495 6 despesas" ou a lima "1.140 3 receitas", com o total e a quantidade. A célula mostra no máximo 3 etiquetas: com 2 de cada tipo, o tipo com mais contas (no empate, as despesas) também vira resumo (decisão de 07/12/2026). Clicar num resumo abre uma caixa, igual à da conta, com as contas daquele tipo no dia; clicar numa delas abre a conta. O resumo de despesas fica em coral forte (`#ff8f73`) quando alguma do dia está vencida, e o de receitas em âmbar (`#ffd75e`) quando alguma está atrasada (decisão de 07/12/2026). As pendentes têm prioridade nas 3 vagas; as que sobram vão para as pagas e recebidas (ver "Contas pagas e recebidas").
 
 ### Visão Semana
 
 - Sete colunas, uma por dia, todas com a mesma altura (`430px`).
 - Topo da coluna: dia da semana e número grande. Hoje fica numa pílula escura; o dia selecionado tem contorno.
 - **Cada conta mostra só o nome e o valor** (sem categoria). O nome fica numa linha, cortado com reticências; o valor embaixo, com sinal e sem "R$".
-- Rodapé fixo da coluna: "a pagar" e "a receber" do dia.
+- Rodapé fixo da coluna: "falta pagar" e "falta receber" do dia.
 - **Dia cheio:** as contas rolam dentro da coluna; o rodapé não sai do lugar. No mockup cabem 5 contas antes de rolar.
 - O painel lateral é o mesmo da visão Mês.
 - Não há grade de horas. Hoje as visões Semana e Dia mostram das 8h às 19h, mas as contas não têm horário e ficam todas na faixa "todo dia".
@@ -375,8 +375,8 @@ Saiu (decisão de 07/12/2026). O mockup tem uma visão Dia, com o dia na área p
 
 ### Visão Lista
 
-- Todas as pendentes do mês em sequência, agrupadas por dia.
-- Cabeçalho de cada dia: data, dia da semana ("· hoje" quando for o caso) e o total do dia à direita.
+- Todas as contas do mês em sequência, agrupadas por dia: as pendentes e, depois delas, as pagas, apagadas.
+- Cabeçalho de cada dia: data, dia da semana ("· hoje" quando for o caso) e, à direita, "falta pagar" e "falta receber" do dia.
 - Cada linha: ícone do tipo, nome, categoria e prazo, valor e botão "Paguei" ou "Recebi".
 - O painel lateral é o mesmo da visão Mês.
 
@@ -384,7 +384,7 @@ Saiu (decisão de 07/12/2026). O mockup tem uma visão Dia, com o dia na área p
 
 Duas abas:
 
-- **Dia selecionado:** data, dia da semana, totais a pagar e a receber, as contas do dia e os dois botões de lançar. Sem contas: "Nada pendente neste dia." Com mais de 3 contas, aparece "8 contas neste dia · role para ver todas", a lista rola por dentro (altura máxima `300px`) e os botões de lançar ficam sempre visíveis.
+- **Dia selecionado:** data, dia da semana, "Falta pagar" e "Falta receber", as contas do dia e os dois botões de lançar. Sem contas: "Nada pendente neste dia." Com mais de 3 contas, aparece "8 contas neste dia · role para ver todas", a lista rola por dentro (altura máxima `300px`) e os botões de lançar ficam sempre visíveis.
 - **Todas as pendentes:** o filtro de hoje (Todas pendentes, Vencidas, Próximas (7 dias), Futuras (+ de 7 dias)) em botões, a lista de despesas pendentes com 5 por página e "Mostrando 1 a 5 de 8 itens".
 
 ### Conta vencida ou atrasada
@@ -404,6 +404,18 @@ Despesa pendente com data passada é "Vencida"; receita é "Atrasada". O atraso 
 - A receita atrasada é âmbar, e não um verde mais forte, porque verde forte passaria a ideia de "tudo certo".
 - Descartados: faixa lateral vermelha na etiqueta; selo "!" em círculo escuro antes do nome.
 
+### Contas pagas e recebidas
+
+Decisão de 17/12/2026: o calendário mostra também as contas já pagas e recebidas, para ver o que aconteceu em cada dia. As canceladas continuam fora.
+
+- Ficam apagadas, na cor do tipo bem clara e com o texto esmaecido, e sempre depois das pendentes do dia.
+- Não entram em nenhum total: os blocos do topo, o painel e os rodapés mostram só o que falta pagar e receber, e dizem isso no rótulo ("Falta pagar", "Falta receber").
+- **Visão Mês:** pagas e recebidas são dois grupos separados, com a regra das pendentes: até 2 aparecem uma a uma, com valor e nome; com 3 ou mais o grupo vira um resumo, como "✓ 7 pagas" ou "✓ 3 recebidas", que abre uma caixa com as contas do grupo. As 3 vagas da célula vão primeiro para as pendentes, depois para as pagas e por último para as recebidas; o que não cabe aparece só no painel do dia (decisão de 17/12/2026).
+- **Semana, Lista e painel do dia:** cada conta paga aparece na sua linha. Na Lista e no painel, com o selo "Paga" ou "Recebida" no lugar do botão de baixa; na Semana, com a palavra "paga" ou "recebida" embaixo do valor.
+- **Visualização:** só leitura. Mostra a data, a categoria, o status "Paga" ou "Recebida" e as observações, sem "Editar" e sem baixa. Para mudar, a pessoa vai em Receitas ou Despesas.
+- **Celular:** a célula da Agenda cabe 2 etiquetas: depois das pendentes, "✓ 7" apagado em coral para as pagas e "✓ 3" apagado em lima para as recebidas, quando sobra vaga. A folha do dia lista as pagas no fim, esmaecidas, e a folha da conta paga só tem "Fechar".
+- A legenda ganha "despesa paga" e "receita recebida".
+
 ### Clicar numa conta: visualização
 
 Clicar numa conta em qualquer visão abre primeiro uma caixa só de leitura (largura `460px`), sobre o fundo desfocado:
@@ -422,13 +434,13 @@ Decisão de 07/12/2026: a baixa é a mesma de Receitas e Despesas, no lugar da c
 
 - "Paguei" ou "Recebi" (na visualização ou nas linhas do painel e da Lista) abre o modal "Marcar como paga?" ou "Marcar como recebida?", com a conta, a data da baixa (hoje, e dá para trocar) e "Cancelar" / "Sim, paguei" (ou "Sim, recebi").
 - A data escolhida fica gravada no lançamento.
-- Ao confirmar, a conta sai do calendário (ele só mostra pendentes), os blocos do topo se atualizam e aparece o aviso "Internet marcada como paga" com "Desfazer". "Desfazer" devolve a conta para Pendente, com a data de antes.
+- Ao confirmar, a conta fica apagada no dia da baixa e vai para o fim da lista do dia, os blocos do topo se atualizam e aparece o aviso "Internet marcada como paga" com "Desfazer". "Desfazer" devolve a conta para Pendente, com a data de antes.
 
 ### Carregando, erro e vazio
 
 - **Carregando:** Skeleton do shadcn nos blocos do topo e, no lugar do calendário, uma grade de células em skeleton, que mantém a altura que tinha, para a tela não piscar ao trocar de mês ou de visão. No painel "Todas as pendentes", linhas em skeleton na lista.
 - **Erro:** o aviso de erro com "Tentar de novo" e, no lugar do calendário, "Não foi possível carregar" com o botão "Tentar de novo".
-- **Mês sem pendências:** a grade normal, os blocos em R$ 0,00 e, no painel, "Nada pendente neste dia.". Na Lista, "Nada pendente neste mês.".
+- **Mês sem pendências:** a grade normal, os blocos em R$ 0,00 e, no painel, "Nada pendente neste dia." no dia sem nenhuma conta. Na Lista, sem nenhuma conta no mês, "Nenhuma conta neste mês.".
 - **Filtro de "Todas as pendentes" sem resultado:** "Nenhuma despesa pendente com esse filtro."
 
 ### Modais

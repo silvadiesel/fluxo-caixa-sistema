@@ -19,7 +19,7 @@ function paramsDoFiltro(filtro: FiltroPendentes, hoje: string): Record<string, s
 }
 
 const despesaDaLista = ({ id, descricao, categoria, valor, data, observacoes }: ItemLista): ContaCalendario =>
-    ({ id, descricao, categoria, valor, data, observacoes, tipo: "despesa" });
+    ({ id, descricao, categoria, valor, data, observacoes, tipo: "despesa", status: "pendente" });
 
 /** Aba "Todas as pendentes": só despesas, como na tela antiga, paginadas no servidor. Só busca com a aba aberta. */
 export function usePendentesPainel(hoje: string, versao: number, aberta: boolean) {

@@ -1,10 +1,11 @@
 import type { TipoLancamento } from "./lancamento.types";
 import type { TotalQtd } from "./lancamentoLista.types";
 
-// status é sempre "pendente"; observacoes vazia quando nula.
+// Cancelada não entra no calendário; observacoes vazia quando nula.
 export interface ContaCalendario {
     id: number;
     tipo: TipoLancamento;
+    status: "pendente" | "pago";
     descricao: string;
     categoria: string;
     valor: number;

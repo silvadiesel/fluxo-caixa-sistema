@@ -16,10 +16,12 @@ type MobileEntryRowProps = {
     detalhe: string;
     classeDetalhe?: string;
     valor: string;
+    /** Conta já baixada mostrada junto das pendentes (Agenda): a linha inteira fica esmaecida. */
+    apagada?: boolean;
     onAbrir(): void;
 };
 
-export function MobileEntryRow({ circulo, titulo, observacao, detalhe, classeDetalhe, valor, onAbrir }: MobileEntryRowProps) {
+export function MobileEntryRow({ circulo, titulo, observacao, detalhe, classeDetalhe, valor, apagada = false, onAbrir }: MobileEntryRowProps) {
     const pago = circulo.estado === "pago";
     const indicadorBaixa = <span aria-hidden className={cn("size-7.5 rounded-full",
         circulo.estado === "atrasada" ? circulo.classeAtrasada : circulo.classePendente ?? "border-2 border-muted-foreground/45")} />;
@@ -30,7 +32,7 @@ export function MobileEntryRow({ circulo, titulo, observacao, detalhe, classeDet
     );
 
     return (
-        <li className="flex items-center gap-1 border-t border-divisoria first:border-t-0">
+        <li className={cn("flex items-center gap-1 border-t border-divisoria first:border-t-0", apagada && "opacity-55")}>
             {circulo.onBaixar ? (
                 <button type="button" aria-label={circulo.rotulo} onClick={circulo.onBaixar}
                     className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">

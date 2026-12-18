@@ -8,7 +8,7 @@ import { VisualizacaoConta } from "./VisualizacaoConta";
 const hoje = "2026-12-15";
 
 const internet: ContaCalendario = {
-    id: 1, tipo: "despesa", descricao: "Internet", categoria: "Contas fixas", valor: 189.9,
+    id: 1, tipo: "despesa", status: "pendente", descricao: "Internet", categoria: "Contas fixas", valor: 189.9,
     data: "2026-12-14", observacoes: "Boleto chega por e-mail",
 };
 
@@ -21,6 +21,16 @@ function renderizar(conta: ContaCalendario) {
 const caixa = () => within(screen.getByRole("dialog"));
 
 describe("VisualizacaoConta", () => {
+    it("should show a paid account read-only, with its date and the Paga status", () => {
+        renderizar({ ...internet, status: "pago" });
+
+        expect(caixa().getByText("14 de dezembro de 2026")).toBeInTheDocument();
+        expect(caixa().getByText("Paga")).toBeInTheDocument();
+        for (const nome of ["Editar", "Paguei"]) {
+            expect(caixa().queryByRole("button", { name: nome })).not.toBeInTheDocument();
+        }
+    });
+
     it("should show every field of the account", () => {
         renderizar(internet);
 

@@ -11,7 +11,7 @@ let proximoId = 1;
 function conta(dados: Partial<ContaCalendario>): ContaCalendario {
     return {
         id: proximoId++, tipo: "despesa", descricao: "Conta", categoria: "Geral", valor: 100,
-        data: hoje, observacoes: "", ...dados,
+        data: hoje, status: "pendente", observacoes: "", ...dados,
     };
 }
 
@@ -62,8 +62,8 @@ describe("VisaoSemana", () => {
         renderizar([retifica, frete]);
 
         const terca = coluna(/15 de dezembro/);
-        expect(within(terca).getByText("a pagar").parentElement).toHaveTextContent("a pagar 340");
-        expect(within(terca).getByText("a receber").parentElement).toHaveTextContent("a receber 4.340");
+        expect(within(terca).getByText("falta pagar").parentElement).toHaveTextContent("falta pagar 340");
+        expect(within(terca).getByText("falta receber").parentElement).toHaveTextContent("falta receber 4.340");
     });
 
     it("should open the account and select the day", async () => {

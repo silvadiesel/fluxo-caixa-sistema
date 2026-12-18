@@ -10,7 +10,7 @@ const totais: CalendarioResposta["totais"] = {
     aReceberNoMes: { valor: 15200, quantidade: 4, atrasadas: 2 },
 };
 
-const titulos = ["Despesas vencidas", "Próximas (7 dias)", "Total de despesas do mês", "A receber no mês"];
+const titulos = ["Despesas vencidas", "Próximas (7 dias)", "Falta pagar no mês", "Falta receber no mês"];
 
 describe("BlocosCalendario", () => {
     it("should show each block with its value and text", () => {
@@ -20,9 +20,9 @@ describe("BlocosCalendario", () => {
         expect(screen.getByText("Requer atenção imediata")).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "Próximas (7 dias)" }).parentElement).toHaveTextContent("R$ 980,00");
         expect(screen.getByText("1 despesa")).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: "Total de despesas do mês" }).parentElement).toHaveTextContent("R$ 7.430,25");
-        expect(screen.getByText("Pendentes do mês atual")).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: "A receber no mês" }).parentElement).toHaveTextContent("R$ 15.200,00");
+        expect(screen.getByRole("heading", { name: "Falta pagar no mês" }).parentElement).toHaveTextContent("R$ 7.430,25");
+        expect(screen.getByText("Despesas pendentes do mês atual")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Falta receber no mês" }).parentElement).toHaveTextContent("R$ 15.200,00");
         expect(screen.getByText("4 receitas pendentes · 2 atrasadas")).toBeInTheDocument();
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });

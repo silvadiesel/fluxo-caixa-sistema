@@ -26,7 +26,7 @@ let proximoId = 1;
 function conta(dados: Partial<ContaCalendario>): ContaCalendario {
     return {
         id: proximoId++, tipo: "despesa", descricao: "Conta", categoria: "Geral", valor: 100,
-        data: hoje, observacoes: "", ...dados,
+        data: hoje, status: "pendente", observacoes: "", ...dados,
     };
 }
 
@@ -48,7 +48,7 @@ const dados: CalendarioResposta = {
     totais: { vencidas: totalZero, proximas7Dias: totalZero, despesasDoMes: totalZero, aReceberNoMes: { ...totalZero, atrasadas: 0 } },
 };
 
-function montar(parcial: Partial<Calendario> = {}) {
+function montar(parcial: Partial<Calendario> & { contas?: ContaCalendario[] } = {}) {
     const tela = calendarioFalso({ dados, contas, ...parcial });
     vi.mocked(useCalendario).mockReturnValue(tela);
     const abrirBusca = vi.fn();
@@ -84,8 +84,8 @@ describe("CalendarioPage on the phone (Agenda)", () => {
         montar();
 
         const blocos = within(screen.getByRole("region", { name: "Totais" }));
-        expect(blocos.getByText("A pagar").parentElement).toHaveTextContent("A pagar R$ 7.290");
-        expect(blocos.getByText("A receber").parentElement).toHaveTextContent("A receber R$ 129.340");
+        expect(blocos.getByText("Falta pagar").parentElement).toHaveTextContent("Falta pagar R$ 7.290");
+        expect(blocos.getByText("Falta receber").parentElement).toHaveTextContent("Falta receber R$ 129.340");
         expect(blocos.getByRole("button", { name: /Em atraso · 2/ })).toHaveTextContent("R$ 490");
     });
 
@@ -113,13 +113,41 @@ describe("CalendarioPage on the phone (Agenda)", () => {
         await userEvent.click(dia(/^15 de dezembro/));
         const folha = within(screen.getByRole("dialog", { name: "Ter, 15/12 · hoje" }));
         expect(folha.getByText("2 contas")).toBeInTheDocument();
-        expect(folha.getByText("A pagar").parentElement).toHaveTextContent("R$ 4.200,00");
-        expect(folha.getByText("A receber").parentElement).toHaveTextContent("R$ 4.340,00");
+        expect(folha.getByText("Falta pagar").parentElement).toHaveTextContent("R$ 4.200,00");
+        expect(folha.getByText("Falta receber").parentElement).toHaveTextContent("R$ 4.340,00");
         expect(folha.getByText("Retífica")).toBeInTheDocument();
         expect(folha.getByRole("button", { name: "+ Lançar neste dia" })).toBeInTheDocument();
 
         await userEvent.click(folha.getByRole("button", { name: "Pagar Aluguel do galpão" }));
         expect(tela.pedirBaixa).toHaveBeenCalledWith(expect.objectContaining(aluguel));
+    });
+
+    it("should list the paid accounts faded after the pending ones, without settling them", async () => {
+        const oleo = conta({ descricao: "Óleo do motor", valor: 350, status: "pago" });
+        montar({ contas: [...contas, oleo] });
+
+        await userEvent.click(dia(/^15 de dezembro/));
+        const folha = within(screen.getByRole("dialog", { name: "Ter, 15/12 · hoje" }));
+        expect(folha.getByText("Falta pagar").parentElement).toHaveTextContent("R$ 4.200,00");
+        const linhas = folha.getAllByRole("listitem");
+        expect(linhas.at(-1)).toHaveTextContent("Óleo do motor");
+        expect(linhas.at(-1)).toHaveTextContent("Geral · paga");
+        expect(folha.queryByRole("button", { name: "Pagar Óleo do motor" })).not.toBeInTheDocument();
+    });
+
+    it("should show a paid account read-only", async () => {
+        const oleo = conta({ descricao: "Óleo do motor", valor: 350, status: "pago" });
+        const { tela } = montar({ contaAberta: contaNaTela(oleo, hoje) });
+
+        const folha = within(screen.getByRole("dialog", { name: "Óleo do motor" }));
+        expect(folha.getByText("Paga")).toBeInTheDocument();
+        expect(folha.getByText("Data")).toBeInTheDocument();
+        expect(folha.queryByText("Vencimento")).not.toBeInTheDocument();
+        for (const nome of ["Editar", "Excluir", "Paguei"]) {
+            expect(folha.queryByRole("button", { name: nome })).not.toBeInTheDocument();
+        }
+        await userEvent.click(folha.getByRole("button", { name: "Fechar" }));
+        expect(tela.abrirConta).toHaveBeenCalledWith(null);
     });
 
     it("should open an account from the day sheet", async () => {
@@ -199,8 +227,8 @@ describe("CalendarioPage on the phone (Agenda)", () => {
         montar({ estado });
 
         const blocos = within(screen.getByRole("region", { name: "Totais" }));
-        expect(blocos.getByText("A pagar").parentElement).toHaveTextContent(`A pagar ${texto}`);
-        expect(blocos.getByText("A pagar").parentElement).not.toHaveTextContent("R$");
+        expect(blocos.getByText("Falta pagar").parentElement).toHaveTextContent(`Falta pagar ${texto}`);
+        expect(blocos.getByText("Falta pagar").parentElement).not.toHaveTextContent("R$");
     });
 
     it("should try again after an error", async () => {

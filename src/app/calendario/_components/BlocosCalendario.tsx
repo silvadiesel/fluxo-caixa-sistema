@@ -16,9 +16,9 @@ export function BlocosCalendario({ totais, erro }: BlocosCalendarioProps) {
             titulo: "Próximas (7 dias)", cor: "bg-pendente", valor: totais?.proximas7Dias.valor,
             texto: totais && plural(totais.proximas7Dias.quantidade, "despesa", "despesas"),
         },
-        { titulo: "Total de despesas do mês", cor: "bg-card ring-1 ring-border", valor: totais?.despesasDoMes.valor, texto: "Pendentes do mês atual" },
+        { titulo: "Falta pagar no mês", cor: "bg-card ring-1 ring-border", valor: totais?.despesasDoMes.valor, texto: "Despesas pendentes do mês atual" },
         {
-            titulo: "A receber no mês", cor: "bg-lima", valor: receber?.valor,
+            titulo: "Falta receber no mês", cor: "bg-lima", valor: receber?.valor,
             texto: receber && [
                 plural(receber.quantidade, "receita pendente", "receitas pendentes"),
                 receber.atrasadas > 0 && plural(receber.atrasadas, "atrasada", "atrasadas"),

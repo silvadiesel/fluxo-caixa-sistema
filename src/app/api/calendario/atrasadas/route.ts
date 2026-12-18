@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { lt } from "drizzle-orm";
 import { despesa } from "@/db/schema/despesa";
 import { receita } from "@/db/schema/receita";
-import { contasPendentes, pendentesDe, porDataEId, totalPendente } from "@/lib/api/calendario";
+import { contasDoCalendario, pendentesDe, porDataEId, totalPendente } from "@/lib/api/calendario";
 import { requireUser } from "@/lib/auth/guard";
 import { ok, readQuery } from "@/lib/https";
 import type { AtrasadasResposta } from "@/lib/types/calendario.types";
@@ -21,8 +21,8 @@ export async function GET(req: NextRequest) {
 
     // Cada tabela manda até `limite`: depois de juntar e ordenar, as `limite` primeiras estão certas.
     const [despesas, receitas, totalDespesas, totalReceitas] = await Promise.all([
-        contasPendentes(despesa, "despesa", onde(despesa), limite),
-        contasPendentes(receita, "receita", onde(receita), limite),
+        contasDoCalendario(despesa, "despesa", onde(despesa), limite),
+        contasDoCalendario(receita, "receita", onde(receita), limite),
         totalPendente(despesa, onde(despesa), hoje),
         totalPendente(receita, onde(receita), hoje),
     ]);
