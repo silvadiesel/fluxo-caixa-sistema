@@ -782,7 +782,7 @@ Quando a tela abre, a planta **cresce**, uma vez só:
 - Mensagens de erro no campo e o estado de carregando do botão: continuam e agora têm texto definido. Campo obrigatório vazio: "Preencha este campo". Email sem `@`: "Informe um email válido.". Criar conta, senha com menos de 6 caracteres: "A senha deve ter pelo menos 6 caracteres." e confirmação diferente: "As senhas não são iguais.". Entrar com dados errados: "Email ou senha incorretos." no campo da senha. Criar conta com email já cadastrado: "Já existe uma conta com esse email." no campo do email.
 - Falha ao entrar ou ao criar: aviso de erro, "Não deu para entrar · Tente de novo." ou "Não deu para criar a conta · Tente de novo.". Conta criada: aviso de ok, "Conta criada · Entre com seu email e senha", e a tela volta para Entrar. Entrar com sucesso não mostra aviso.
 - Botão em espera: "Entrando…" ou "Criando conta…", desabilitado.
-- Escala entre 1024 e 1376px: o login do computador inteiro encolhe com `zoom` em degraus (`.73` a partir de 1024px, `.83` a partir de 1152px, `.92` a partir de 1280px e `1` a partir de 1376px), para a frase, a planta e o formulário caberem lado a lado. Abaixo de 1024px vale o layout do celular (o tablet em pé recebe o zoom de 1,25 do sistema).
+- Escala entre 1024 e 1376px: o login do computador inteiro encolhe com `zoom` em degraus (`.73` a partir de 1024px, `.83` a partir de 1152px, `.92` a partir de 1280px e `1` a partir de 1376px), para a frase, a planta e o formulário caberem lado a lado. O cartão do formulário só estreita: o texto e os campos dele ficam no tamanho normal. Abaixo de 1024px vale o layout do celular (o tablet em pé recebe o zoom de 1,25 do sistema).
 
 ### O que muda
 

@@ -59,7 +59,7 @@ describe("receita list", () => {
             quantidade: 3,
             valor: 5600,
             porMes: [{ mes: "2026-10", quantidade: 1 }, { mes: "2026-12", quantidade: 2 }],
-        }, nomesReceita, atrasoReceita)).toBe("3 receitas atrasadas · 1 de outubro, 2 de dezembro");
+        }, nomesReceita, atrasoReceita)).toBe("3 receitas atrasadas · 1 em outubro, 2 em dezembro");
     });
 
     it("should show overdue expenses with the count and month", () => {
@@ -67,7 +67,7 @@ describe("receita list", () => {
             quantidade: 2,
             valor: 300,
             porMes: [{ mes: "2026-11", quantidade: 2 }],
-        }, nomesDespesa, ["vencida", "vencidas"])).toBe("2 despesas vencidas · 2 de novembro");
+        }, nomesDespesa, ["vencida", "vencidas"])).toBe("2 despesas vencidas · 2 em novembro");
     });
 
     it("should prepare an overdue installment row with the month it fell behind", () => {

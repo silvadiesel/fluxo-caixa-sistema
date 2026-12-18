@@ -13,7 +13,7 @@ describe("IncomeOverdueNotice", () => {
         );
 
         expect(screen.getByRole("complementary", { name: "Receitas atrasadas" }))
-            .toHaveTextContent("3 receitas atrasadas · 1 de outubro, 2 de novembro · R$ 4.800,00");
+            .toHaveTextContent("3 receitas atrasadas · 1 em outubro, 2 em novembro · R$ 4.800,00");
         await userEvent.click(screen.getByRole("button", { name: "Ver atrasadas" }));
         expect(onVerAtrasadas).toHaveBeenCalledOnce();
     });

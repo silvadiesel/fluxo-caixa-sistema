@@ -32,8 +32,9 @@ export function IlhaNavegacao() {
                                 aria-current={ativo ? "page" : undefined}
                                 onClick={(e) => escolher(href, e)}
                                 className={cn(
-                                    "flex h-12 min-w-12 grow-0 items-center justify-center gap-1.75 rounded-full text-xs font-extrabold text-muted-foreground outline-none transition-[flex-grow,background-color,color] duration-300 ease-out focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                                    ativo && "grow bg-primary px-4 text-white",
+                                    // Abaixo de 400px os ícones estreitam: com "Lançamentos" aberto, a ilha empurrava o + para fora da tela.
+                                    "flex h-12 min-w-12 max-[400px]:min-w-8.75 grow-0 items-center justify-center gap-1.75 rounded-full text-xs font-extrabold text-muted-foreground outline-none transition-[flex-grow,background-color,color] duration-300 ease-out focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                                    ativo && "grow bg-primary px-4 text-white max-[400px]:px-3",
                                 )}
                             >
                                 <Icone className={cn("size-5.5 shrink-0 transition-colors duration-300 motion-reduce:transition-none", ativo && "text-lima")} />

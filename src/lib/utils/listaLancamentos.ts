@@ -156,7 +156,7 @@ export function contagemAtrasadas(quantidade: number, nomes: [string, string], a
 export function textoAtrasadas(a: ResumoLancamentos["atrasadas"], nomes: [string, string], atraso: [string, string]): string {
   const contagem = contagemAtrasadas(a.quantidade, nomes, atraso);
   const meses = a.porMes.map(({ mes, quantidade }) =>
-    `${quantidade} de ${MESES[Number(mes.slice(5, 7)) - 1].toLowerCase()}`,
+    `${quantidade} em ${MESES[Number(mes.slice(5, 7)) - 1].toLowerCase()}`,
   );
   return meses.length ? `${contagem} · ${meses.join(", ")}` : contagem;
 }

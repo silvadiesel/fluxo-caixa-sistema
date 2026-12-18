@@ -114,7 +114,7 @@ describe("ExpensePage", () => {
     it("should show only the overdue expenses in the notice and toggle the overdue filter", async () => {
         const dados = montarTela();
         const aviso = screen.getByRole("complementary", { name: "Despesas vencidas" });
-        expect(aviso).toHaveTextContent(/^!2 despesas vencidas · 1 de outubro, 1 de dezembro · R\$\s5\.600,00Ver vencidas$/);
+        expect(aviso).toHaveTextContent(/^!2 despesas vencidas · 1 em outubro, 1 em dezembro · R\$\s5\.600,00Ver vencidas$/);
 
         const user = userEvent.setup();
         await user.click(within(aviso).getByRole("button", { name: "Ver vencidas" }));

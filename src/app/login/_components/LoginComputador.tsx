@@ -32,7 +32,10 @@ export function LoginComputador({ login }: { login: Login }) {
             </div>
 
             <div className="relative z-3 mr-14 self-center justify-self-end py-6">
-                <FormularioLogin login={login} variante="computador" />
+                {/* O formulário desfaz o zoom: o cartão ocupa a mesma largura reduzida, com texto e campos no tamanho normal. */}
+                <div className="zoom-[calc(1/var(--zoom-login))]">
+                    <FormularioLogin login={login} variante="computador" />
+                </div>
             </div>
         </div>
     );
