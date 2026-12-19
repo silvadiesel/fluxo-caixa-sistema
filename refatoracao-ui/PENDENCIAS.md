@@ -105,7 +105,7 @@ Marque com `[x]` conforme cada item for resolvido.
 - [x] **O grupo do DRE existe no banco** (`dre_grupo` e `dre_subgrupo` em `categorias`), mas nenhuma tela nem a API de categorias o define: toda categoria criada pela tela nasce como "Outros". Feito (08/12/2026): Configurações escolhe a parte; categoria nova sem parte nasce em Despesas operacionais, e a de receita em Receita bruta.
 - [x] **Para a coluna "Onde aparece no relatório" funcionar**, a API de categorias precisa gravar o grupo e o cálculo precisa usar o grupo em vez do nome. Feito (08/12/2026): a API grava `dreGrupo` no POST e no PATCH.
 - [x] **Para os grupos criados pelo usuário**, falta uma tabela de grupos (nome, posição, usuário) e o cálculo, a tela de Relatórios e o PDF precisam montar os grupos a partir dela. Decidido (08/12/2026): sem criação de grupos; ficam as quatro partes do relatório.
-- [ ] **Migração**: classificar as categorias que já existem no grupo certo, a partir dos nomes que o código reconhece hoje, para o relatório não mudar de um dia para o outro. Script pronto (`scripts/migrar-partes-dre.ts`, rodado no dev); falta rodar em produção antes do merge na `main`.
+- [x] **Migração**: classificar as categorias que já existem no grupo certo, a partir dos nomes que o código reconhece hoje, para o relatório não mudar de um dia para o outro. Feito (17/12/2026): rodou em produção antes do merge na `main`; o script e a regra antiga por nome saíram do repo depois.
 
 ### Dados que as telas novas pedem e o sistema ainda não entrega
 
