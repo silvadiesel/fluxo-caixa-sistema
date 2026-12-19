@@ -31,7 +31,7 @@ Cadastre receitas e despesas, acompanhe os vencimentos no calendário, gere o DR
 | ⚠️ | **Aviso de vencidas** | Quantas contas venceram, em quais meses e quanto somam, com um botão que filtra só elas |
 | 💡 | **Dicas** | Categorias que ainda não foram lançadas no mês, a categoria que mais mudou, quanto das entradas já foi gasto (em Receitas, quanto já foi recebido) e o maior lançamento |
 | 🧾 | **Parcelamento** | Um lançamento vira N parcelas mensais, com valor e vencimento calculados |
-| 📅 | **Calendário** | Visões de mês, semana, dia e lista, painel do dia selecionado, contas atrasadas e lançamento já com a data do dia |
+| 📅 | **Calendário** | Visões de mês, semana e lista, painel do dia selecionado, contas pagas apagadas no fim do dia, contas atrasadas e lançamento já com a data do dia |
 | 📈 | **Relatórios / DRE** | DRE em cascata com grupos que abrem e fecham, % sobre a receita líquida, comparação com o período anterior, "de cada R$ 100 que entraram" e gráfico de evolução |
 | 🎯 | **Indicadores** | Margem bruta, operacional e líquida calculadas no servidor |
 | 📄 | **Exportar PDF** | Relatório do período gerado com `@react-pdf/renderer` |
@@ -55,7 +55,7 @@ Em **Configurações**, cada categoria de despesa escolhe uma de quatro partes (
 | `DESPESA_OPERACIONAL` | antes do resultado operacional |
 | `DESPESA_FINANCEIRA` | antes do lucro |
 
-Com isso o `useCalcDre` monta a cascata, com uma linha por categoria:
+Com isso o `calcularDre` (`src/lib/hooks/useCalcDre.ts`) monta a cascata, com uma linha por categoria:
 
 ```
 🟢 Receita bruta
@@ -163,12 +163,13 @@ Acesse 👉 **http://localhost:3000** e entre com a conta de dev ou crie a sua n
 | `bun db:studio` | 🔍 Abre o Drizzle Studio pra inspecionar os dados |
 | `bun db:pull` | 📥 Faz introspect do banco e gera o schema |
 | `bun db:check` | ✅ Valida consistência das migrations |
+| `bun db:up` | 🔄 Atualiza os snapshots de migration para o formato atual do Drizzle Kit |
 
 ---
 
 ## 📁 Estrutura do projeto
 
-Cada tela tem a `page.tsx`, que só renderiza, um hook ao lado com estado, busca de dados e regras (`useTelaInicial.ts`, `useCalendario.ts`…) e os componentes que só ela usa em `_components/`, com a versão do celular em `_components/celular/`. Os testes ficam ao lado do arquivo testado.
+Cada tela tem a `page.tsx`, que só renderiza, um hook ao lado com estado, busca de dados e regras (`useTelaInicial.ts`, `useCalendario.ts`…) e os componentes que só ela usa em `_components/`, com a versão do celular em `_components/celular/` na maioria das telas. Os testes ficam ao lado do arquivo testado.
 
 ```
 src/
@@ -194,11 +195,13 @@ src/
 │   └── schema/               # 🗃️ usuario · sessao · tentativa_acesso · receita · despesa · categorias
 │
 └── lib/
-    ├── hooks/                # 🪝 Hooks usados em mais de uma tela (useAuth, useCalcDre, useBusca…)
+    ├── hooks/                # 🪝 Hooks usados em mais de uma tela (useAuth, useBusca, useCategorias…) e o cálculo do DRE
     ├── utils/                # 🔧 Datas, períodos, dicas, avisos, resumos
     ├── validator/            # ✅ Schemas Zod das rotas
     ├── types/                # 🏷️ Tipos de DRE, lançamento, dicas
     ├── auth/                 # 🔐 Senha, sessão e limite de tentativas
+    ├── api/                  # 🗄️ Consultas do servidor (lista, resumo, dicas, calendário)
+    ├── config/               # ⚙️ Day.js e TanStack Query
     ├── adapters/             # 🔄 Formatação de dados pra UI
     └── https.ts              # 🌐 Helpers de resposta/parse das rotas
 ```
@@ -218,11 +221,11 @@ Fora as de `/api/auth`, todas as rotas exigem sessão e usam o usuário dela, nu
 | `GET` | `/api/resumo` | Números da Tela inicial |
 | `GET` `POST` | `/api/receitaApi` | Lista paginada com filtros / cria receita |
 | `GET` `PATCH` `DELETE` | `/api/receitaApi/[id]` | Lê / atualiza / remove |
-| `GET` | `/api/receitaApi/resumo` | Totais, contagens, comparação e atrasadas do período |
+| `GET` | `/api/receitaApi/resumo` | Totais, contagens por status, comparação, totais por categoria e atrasadas do período |
 | `GET` | `/api/receitaApi/dicas` | Dicas do mês |
 | `GET` `POST` | `/api/despesaApi` | Mesmo contrato das receitas |
 | `GET` `PATCH` `DELETE` | `/api/despesaApi/[id]` | Lê / atualiza / remove |
-| `GET` | `/api/despesaApi/resumo` | Totais, variação por categoria e vencidas do período |
+| `GET` | `/api/despesaApi/resumo` | Mesmo resumo, para as despesas |
 | `GET` | `/api/despesaApi/dicas` | Dicas do mês |
 | `GET` | `/api/calendario` | Contas do período do calendário |
 | `GET` | `/api/calendario/atrasadas` | Contas vencidas e atrasadas |
