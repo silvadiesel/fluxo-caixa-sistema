@@ -1,4 +1,4 @@
-import { and, asc, count, eq, sql, sum, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, inArray, sql, sum, type SQL } from "drizzle-orm";
 import { db } from "@/db/connection";
 import { despesa } from "@/db/schema/despesa";
 import { receita } from "@/db/schema/receita";
@@ -14,10 +14,14 @@ export type Tabela = typeof receita | typeof despesa;
 export const pendentesDe = (tabela: Tabela, userId: number, ...filtros: SQL[]) =>
     and(eq(tabela.usuarioId, userId), eq(tabela.status, "pendente"), ...filtros);
 
-export const porDataEId = (a: ContaCalendario, b: ContaCalendario) =>
-    a.data.localeCompare(b.data) || a.id - b.id;
+export const pendentesOuPagasDe = (tabela: Tabela, userId: number, ...filtros: SQL[]) =>
+    and(eq(tabela.usuarioId, userId), inArray(tabela.status, ["pendente", "pago"]), ...filtros);
 
-export async function contasPendentes(
+/** Por data; no mesmo dia, as pendentes antes das pagas. */
+export const porDataEId = (a: ContaCalendario, b: ContaCalendario) =>
+    a.data.localeCompare(b.data) || Number(a.status === "pago") - Number(b.status === "pago") || a.id - b.id;
+
+export async function contasDoCalendario(
     tabela: Tabela,
     tipo: TipoLancamento,
     onde: SQL | undefined,
@@ -30,6 +34,7 @@ export async function contasPendentes(
             categoria: tabela.categoria,
             valor: tabela.valor,
             data: tabela.data,
+            status: tabela.status,
             observacoes: tabela.observacoes,
         })
         .from(tabela)
@@ -40,6 +45,7 @@ export async function contasPendentes(
     return linhas.map((l) => ({
         ...l,
         tipo,
+        status: l.status === "pago" ? "pago" as const : "pendente" as const,
         valor: numeroEmCentavos(l.valor),
         observacoes: l.observacoes ?? "",
     }));

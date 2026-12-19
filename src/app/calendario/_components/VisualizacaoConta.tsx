@@ -68,7 +68,7 @@ export function VisualizacaoConta({ conta, onFechar, onEditar, onBaixar }: Visua
     const cor = receita ? "bg-lima" : "bg-coral";
     const [status, corStatus] = STATUS_CONTA[conta.situacao];
     const campos: [string, ReactNode][] = [
-        ["Data", `${dataPorExtenso(conta.data)} · ${conta.prazo.toLowerCase()}`],
+        ["Data", conta.pago ? dataPorExtenso(conta.data) : `${dataPorExtenso(conta.data)} · ${conta.prazo.toLowerCase()}`],
         ["Categoria", conta.categoria],
         ["Status", <span key="status" className={cn("rounded-full px-2.5 py-1 text-[11.5px] font-extrabold whitespace-nowrap", corStatus)}>{status}</span>],
         ["Observações", conta.observacoes || "—"],
@@ -77,7 +77,8 @@ export function VisualizacaoConta({ conta, onFechar, onEditar, onBaixar }: Visua
     return (
         <CaixaCalendario selo={receita ? "Receita" : "Despesa"} cor={cor} titulo={conta.descricao}
             descricao={`Detalhes da ${receita ? "receita" : "despesa"}`} onFechar={onFechar}
-            acoes={<>
+            // Paga ou recebida: só leitura.
+            acoes={conta.pago ? undefined : <>
                 <button type="button" onClick={() => onEditar(conta)} className={cn(botao, "bg-background")}>
                     <Pencil aria-hidden className="size-4.5" /> Editar
                 </button>

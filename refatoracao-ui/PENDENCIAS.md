@@ -52,6 +52,7 @@ Marque com `[x]` conforme cada item for resolvido.
 
 ### Calendário
 
+- [x] **Contas pagas e recebidas no Calendário**: hoje ele só mostra pendentes, e o dia passado fica vazio. Decidido (17/12/2026): mostram apagadas, depois das pendentes, sem entrar nos totais (que passam a dizer "Falta pagar" e "Falta receber"); no Mês, pagas e recebidas são grupos separados com a regra das pendentes (uma a uma até 2, resumo a partir de 3), e as 3 vagas da célula vão primeiro para as pendentes, depois pagas, depois recebidas; a conta paga abre só para leitura; vale para Mês, Semana, Lista e celular.
 - [x] **Baixa no Calendário**: o README do Calendário põe a confirmação dentro da visualização, sem data e sem Desfazer. Decidido (07/12/2026): a mesma baixa de Receitas e Despesas, com a data (gravada no lançamento) e o "Desfazer".
 - [x] **Número da semana**: hoje aparece na lateral da visão Mês; o mockup não tem. Alguém usa? Decidido (07/12/2026): sai, como no mockup.
 - [x] **Grade de horas** nas visões Semana e Dia: hoje existe (8h às 19h); o mockup tirou, porque as contas não têm horário. Confirmar. Decidido (07/12/2026): sai, como no mockup.

@@ -32,7 +32,7 @@ const totalZero = { valor: 0, quantidade: 0 };
 function respostaPara(url: string): CalendarioResposta {
     const inicio = new URL(url, "http://localhost").searchParams.get("inicio")!;
     const conta: ContaCalendario = {
-        id: 1, tipo: "despesa", descricao: "Internet", categoria: "Contas", valor: 189.9, data: inicio, observacoes: "",
+        id: 1, tipo: "despesa", status: "pendente", descricao: "Internet", categoria: "Contas", valor: 189.9, data: inicio, observacoes: "",
     };
     return {
         contas: [conta],

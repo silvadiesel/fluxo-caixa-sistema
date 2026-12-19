@@ -57,8 +57,8 @@ export function AgendaCelular({ tela }: AgendaCelularProps) {
             </div>
 
             <section aria-label="Totais" className="mb-3 flex gap-2">
-                <p className={cn(bloco, "bg-coral")}><span>A pagar</span>{" "}<b className={valorBloco}>{valor(totais?.aPagar)}</b></p>
-                <p className={cn(bloco, "bg-lima")}><span>A receber</span>{" "}<b className={valorBloco}>{valor(totais?.aReceber)}</b></p>
+                <p className={cn(bloco, "bg-coral")}><span>Falta pagar</span>{" "}<b className={valorBloco}>{valor(totais?.aPagar)}</b></p>
+                <p className={cn(bloco, "bg-lima")}><span>Falta receber</span>{" "}<b className={valorBloco}>{valor(totais?.aReceber)}</b></p>
                 {agenda.emAtraso && agenda.emAtraso.quantidade > 0 && (
                     <button type="button" aria-haspopup="dialog" onClick={agenda.abrirAtrasadas}
                         className={cn(bloco, "cursor-pointer bg-card ring-1 ring-border", foco)}>

@@ -11,6 +11,7 @@ import {
     situacao,
     textoDoPeriodo,
     dataPorExtenso,
+    textoPagas,
     textoPrazo,
     tiposResumidos,
     totaisDoDia,
@@ -22,8 +23,8 @@ import {
 const hoje = "2026-12-15";
 
 let proximoId = 1;
-function conta(tipo: ContaCalendario["tipo"], data: string, valor = 100): ContaCalendario {
-    return { id: proximoId++, tipo, data, valor, descricao: "Conta", categoria: "Geral", observacoes: "" };
+function conta(tipo: ContaCalendario["tipo"], data: string, valor = 100, status: ContaCalendario["status"] = "pendente"): ContaCalendario {
+    return { id: proximoId++, tipo, data, valor, descricao: "Conta", categoria: "Geral", status, observacoes: "" };
 }
 
 describe("intervaloDaVisao", () => {
@@ -111,6 +112,20 @@ describe("tiposResumidos", () => {
         expect(tiposResumidos(2, 2)).toEqual({ despesa: true, receita: false });
         expect(tiposResumidos(3, 2)).toEqual({ despesa: true, receita: false });
     });
+
+    it("should leave the last label to the paid ones, summarizing both types when needed", () => {
+        expect(tiposResumidos(1, 1, 2)).toEqual({ despesa: false, receita: false });
+        expect(tiposResumidos(2, 1, 2)).toEqual({ despesa: true, receita: false });
+        expect(tiposResumidos(2, 2, 2)).toEqual({ despesa: true, receita: true });
+    });
+});
+
+describe("textoPagas", () => {
+    it("should name the paid expenses and the received incomes", () => {
+        expect(textoPagas({ despesas: 7, receitas: 0 })).toBe("7 pagas");
+        expect(textoPagas({ despesas: 0, receitas: 1 })).toBe("1 recebida");
+        expect(textoPagas({ despesas: 7, receitas: 3 })).toBe("7 pagas · 3 recebidas");
+    });
 });
 
 describe("totaisDoDia", () => {
@@ -127,6 +142,24 @@ describe("totaisDoDia", () => {
             aReceber: 1140,
             despesas: { quantidade: 6, valor: 4495, emAtraso: true },
             receitas: { quantidade: 2, valor: 1140, emAtraso: false },
+            pagas: { despesas: 0, receitas: 0 },
+        });
+    });
+
+    it("should leave the paid accounts out of what is left to pay and receive, only counting them", () => {
+        const contas = [
+            conta("despesa", "2026-12-15", 300),
+            conta("despesa", "2026-12-15", 1000, "pago"),
+            conta("despesa", "2026-12-15", 50, "pago"),
+            conta("receita", "2026-12-15", 640, "pago"),
+        ];
+
+        expect(totaisDoDia(contas.map((c) => contaNaTela(c, hoje)))).toMatchObject({
+            aPagar: 300,
+            aReceber: 0,
+            despesas: { quantidade: 1 },
+            receitas: { quantidade: 0 },
+            pagas: { despesas: 2, receitas: 1 },
         });
     });
 });
@@ -138,6 +171,12 @@ describe("totaisDoMes", () => {
             conta("despesa", "2026-12-15", 189.9),
             conta("receita", "2027-01-02", 700),
         ];
+
+        expect(totaisDoMes(contas, "2026-12")).toEqual({ aPagar: 189.9, aReceber: 0 });
+    });
+
+    it("should leave the paid accounts out", () => {
+        const contas = [conta("despesa", "2026-12-15", 189.9), conta("despesa", "2026-12-10", 500, "pago"), conta("receita", "2026-12-10", 700, "pago")];
 
         expect(totaisDoMes(contas, "2026-12")).toEqual({ aPagar: 189.9, aReceber: 0 });
     });
@@ -166,6 +205,15 @@ describe("contaNaTela", () => {
         });
         expect(contaNaTela(conta("receita", "2026-12-18"), hoje)).toMatchObject({
             situacao: "aReceber", emAtraso: false, prazo: "em 3 dias", textoPrazo: "em 3 dias",
+        });
+    });
+
+    it("should mark a paid account as paga or recebida, never overdue", () => {
+        expect(contaNaTela(conta("despesa", "2026-12-01", 100, "pago"), hoje)).toMatchObject({
+            situacao: "paga", pago: true, emAtraso: false, textoPrazo: "Paga",
+        });
+        expect(contaNaTela(conta("receita", "2026-12-01", 100, "pago"), hoje)).toMatchObject({
+            situacao: "recebida", pago: true, emAtraso: false, textoPrazo: "Recebida",
         });
     });
 });

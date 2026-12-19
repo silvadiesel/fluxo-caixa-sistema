@@ -45,7 +45,7 @@ export function VisaoSemana({ referencia, hoje, semana, onSelecionarDia, onAbrir
                                         <b className="mt-px block font-titulo text-[clamp(10px,17cqi,13px)] font-extrabold whitespace-nowrap tabular-nums">
                                             {conta.tipo === "receita" ? "+" : "−"} {formatarValor(conta.valor)}
                                         </b>
-                                        {conta.emAtraso && (
+                                        {(conta.emAtraso || conta.pago) && (
                                             <small className="block text-[10.5px] font-extrabold opacity-75">{s}</small>
                                         )}
                                     </button>
@@ -53,8 +53,8 @@ export function VisaoSemana({ referencia, hoje, semana, onSelecionarDia, onAbrir
                             })}
                         </div>
                         <div className="flex flex-col gap-px border-t-2 border-dashed border-[#cfd7e2] pt-1.75 text-[10.5px] font-bold text-muted-foreground">
-                            <span><span>a pagar</span> <b className="font-titulo text-xs font-extrabold text-foreground tabular-nums">{valorCurto(totais.aPagar)}</b></span>
-                            <span><span>a receber</span> <b className="font-titulo text-xs font-extrabold text-foreground tabular-nums">{valorCurto(totais.aReceber)}</b></span>
+                            <span><span>falta pagar</span> <b className="font-titulo text-xs font-extrabold text-foreground tabular-nums">{valorCurto(totais.aPagar)}</b></span>
+                            <span><span>falta receber</span> <b className="font-titulo text-xs font-extrabold text-foreground tabular-nums">{valorCurto(totais.aReceber)}</b></span>
                         </div>
                     </li>
                 );

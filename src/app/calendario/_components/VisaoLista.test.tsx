@@ -10,7 +10,7 @@ let proximoId = 1;
 function conta(dados: Partial<ContaCalendario>): ContaCalendario {
     return {
         id: proximoId++, tipo: "despesa", descricao: "Conta", categoria: "Geral", valor: 100,
-        data: hoje, observacoes: "", ...dados,
+        data: hoje, status: "pendente", observacoes: "", ...dados,
     };
 }
 
@@ -29,8 +29,8 @@ describe("VisaoLista", () => {
 
         const dias = screen.getAllByRole("heading", { level: 3 });
         expect(dias.map((d) => d.textContent)).toEqual(["15 de dezembroterça-feira · hoje", "17 de dezembroquinta-feira"]);
-        expect(dias[0].parentElement).toHaveTextContent("− 189,90 · + 4.340");
-        expect(dias[1].parentElement).toHaveTextContent("− 4.200");
+        expect(dias[0].parentElement).toHaveTextContent("falta pagar 189,90 · falta receber 4.340");
+        expect(dias[1].parentElement).toHaveTextContent("falta pagar 4.200");
         expect(screen.getAllByText(/^(Internet|Retífica|Aluguel)$/).map((nome) => nome.textContent))
             .toEqual(["Internet", "Retífica", "Aluguel"]);
     });
@@ -40,6 +40,6 @@ describe("VisaoLista", () => {
 
         expect(screen.queryByText("Novembro")).not.toBeInTheDocument();
         expect(screen.queryByText("Janeiro")).not.toBeInTheDocument();
-        expect(screen.getByText("Nada pendente neste mês.")).toBeInTheDocument();
+        expect(screen.getByText("Nenhuma conta neste mês.")).toBeInTheDocument();
     });
 });

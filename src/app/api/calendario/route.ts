@@ -3,7 +3,7 @@ import { gte, lt, lte } from "drizzle-orm";
 import dayjs from "@/lib/config/dayjs.config";
 import { despesa } from "@/db/schema/despesa";
 import { receita } from "@/db/schema/receita";
-import { contasPendentes, pendentesDe, porDataEId, totalPendente, type Tabela } from "@/lib/api/calendario";
+import { contasDoCalendario, pendentesDe, pendentesOuPagasDe, porDataEId, totalPendente, type Tabela } from "@/lib/api/calendario";
 import { requireUser } from "@/lib/auth/guard";
 import { ok, readQuery } from "@/lib/https";
 import type { CalendarioResposta } from "@/lib/types/calendario.types";
@@ -36,8 +36,8 @@ export async function GET(req: NextRequest) {
         despesasDoMes,
         aReceberNoMes,
     ] = await Promise.all([
-        contasPendentes(despesa, "despesa", pendentesDe(despesa, userId, ...noIntervalo(despesa))),
-        contasPendentes(receita, "receita", pendentesDe(receita, userId, ...noIntervalo(receita))),
+        contasDoCalendario(despesa, "despesa", pendentesOuPagasDe(despesa, userId, ...noIntervalo(despesa))),
+        contasDoCalendario(receita, "receita", pendentesOuPagasDe(receita, userId, ...noIntervalo(receita))),
         totalPendente(receita, pendentesDe(receita, userId, lt(receita.data, hoje)), hoje),
         totalPendente(despesa, pendentesDe(despesa, userId, lt(despesa.data, hoje)), hoje),
         totalPendente(despesa, pendentesDe(despesa, userId, gte(despesa.data, hoje), lte(despesa.data, daquiA7Dias)), hoje),

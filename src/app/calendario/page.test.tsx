@@ -48,7 +48,7 @@ const totalZero = { valor: 0, quantidade: 0 };
 
 const aluguel: ContaCalendario = {
     id: 7, tipo: "despesa", descricao: "Aluguel do galpão", categoria: "Contas fixas", valor: 4200,
-    data: hoje, observacoes: "",
+    data: hoje, status: "pendente", observacoes: "",
 };
 
 const dados: CalendarioResposta = {
@@ -119,8 +119,8 @@ describe("CalendarioPage", () => {
         for (const texto of [
             "Despesas vencidas", "Requer atenção imediata", "R$ 189,90",
             "Próximas (7 dias)", "4 despesas", "R$ 12.800,00",
-            "Total de despesas do mês", "Pendentes do mês atual", "R$ 23.719,90",
-            "A receber no mês", "5 receitas pendentes · 2 atrasadas", "R$ 16.040,00",
+            "Falta pagar no mês", "Despesas pendentes do mês atual", "R$ 23.719,90",
+            "Falta receber no mês", "5 receitas pendentes · 2 atrasadas", "R$ 16.040,00",
         ]) {
             expect(blocos.getByText(texto)).toBeInTheDocument();
         }
@@ -209,7 +209,7 @@ describe("CalendarioPage › baixa e Desfazer (Foco 4)", () => {
 
     it("should settle the account, take it off the calendar and bring it back on undo", async () => {
         renderizar();
-        const totalDoMes = () => screen.getByText("Total de despesas do mês").parentElement!;
+        const totalDoMes = () => screen.getByText("Falta pagar no mês").parentElement!;
         const painel = () => within(screen.getByRole("tabpanel"));
 
         await waitFor(() => expect(totalDoMes()).toHaveTextContent("R$ 4.200,00"));

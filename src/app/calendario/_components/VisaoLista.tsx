@@ -10,12 +10,12 @@ type VisaoListaProps = {
 };
 
 const totalDoDia = ({ aPagar, aReceber }: DiaCalendario["totais"]) =>
-    [aPagar > 0 && `− ${valorCurto(aPagar)}`, aReceber > 0 && `+ ${valorCurto(aReceber)}`].filter(Boolean).join(" · ");
+    [aPagar > 0 && `falta pagar ${valorCurto(aPagar)}`, aReceber > 0 && `falta receber ${valorCurto(aReceber)}`].filter(Boolean).join(" · ");
 
-/** As pendentes do mês da referência, agrupadas por dia. */
+/** As contas do mês da referência, agrupadas por dia: as pendentes e, depois delas, as pagas, apagadas. */
 export function VisaoLista({ hoje, dias, onAbrirConta, onBaixar }: VisaoListaProps) {
     if (dias.length === 0) {
-        return <p className="px-2 py-6.5 text-sm font-semibold text-muted-foreground">Nada pendente neste mês.</p>;
+        return <p className="px-2 py-6.5 text-sm font-semibold text-muted-foreground">Nenhuma conta neste mês.</p>;
     }
 
     return (

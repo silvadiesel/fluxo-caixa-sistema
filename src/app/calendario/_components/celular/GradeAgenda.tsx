@@ -7,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar";
 import dayjs from "@/lib/config/dayjs.config";
 import { cn } from "@/lib/utils";
 import { moeda } from "@/lib/utils/resumoUtils";
-import { diaCalendario, tituloDoDia, valorAbreviado, type DiaCalendario } from "../../calendarioUtils";
+import { CORES, diaCalendario, textoPagas, tituloDoDia, valorAbreviado, type DiaCalendario } from "../../calendarioUtils";
 import { LegendaCores } from "../LegendaCores";
 
 const DIAS_DA_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -74,7 +74,12 @@ const etiqueta = "w-full rounded-md py-0.5 text-center text-[10.5px] font-extrab
 
 function DiaAgenda({ day, modifiers, className, children, ...props }: DayButtonProps) {
     const { hoje, diaDe } = useContext(ContextoAgenda);
-    const { despesas, receitas } = diaDe(day.isoDate).totais;
+    const { despesas, receitas, pagas } = diaDe(day.isoDate).totais;
+    // A célula cabe duas etiquetas: as pendentes primeiro, depois as pagas e as recebidas, cada grupo na sua. O que
+    // não cabe fica só na folha do dia.
+    const vagas = 2 - Number(despesas.quantidade > 0) - Number(receitas.quantidade > 0);
+    const mostraPagas = pagas.despesas > 0 && vagas >= 1;
+    const mostraRecebidas = pagas.receitas > 0 && vagas - Number(mostraPagas) >= 1;
     const ref = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         if (modifiers.focused) ref.current?.focus();
@@ -82,8 +87,9 @@ function DiaAgenda({ day, modifiers, className, children, ...props }: DayButtonP
 
     const nome = [
         tituloDoDia(day.isoDate, hoje),
-        despesas.quantidade > 0 && `a pagar ${moeda(despesas.valor)}`,
-        receitas.quantidade > 0 && `a receber ${moeda(receitas.valor)}`,
+        despesas.quantidade > 0 && `falta pagar ${moeda(despesas.valor)}`,
+        receitas.quantidade > 0 && `falta receber ${moeda(receitas.valor)}`,
+        pagas.despesas + pagas.receitas > 0 && textoPagas(pagas),
     ].filter(Boolean).join(", ");
 
     return (
@@ -104,6 +110,8 @@ function DiaAgenda({ day, modifiers, className, children, ...props }: DayButtonP
                     {valorAbreviado(receitas.valor)}
                 </span>
             )}
+            {mostraPagas && <span aria-hidden className={cn(etiqueta, CORES.paga.etiqueta)}>✓ {pagas.despesas}</span>}
+            {mostraRecebidas && <span aria-hidden className={cn(etiqueta, CORES.recebida.etiqueta)}>✓ {pagas.receitas}</span>}
         </button>
     );
 }
