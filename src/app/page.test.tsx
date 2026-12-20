@@ -21,6 +21,14 @@ vi.mock("@/lib/hooks/useAuth", () => ({
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const inv = vi.hoisted(() => ({ ativo: false, investimentos: [] as import("@/lib/types/investimento.types").Investimento[] }));
+vi.mock("@/lib/hooks/useInvestimentos", () => ({
+    useInvestimentos: () => ({
+        ...inv, carregando: false, erro: false, definirAtivo: vi.fn(), criar: vi.fn(), editar: vi.fn(), excluir: vi.fn(),
+        anotarValor: vi.fn(), corrigirValor: vi.fn(), excluirValor: vi.fn(),
+    }),
+}));
+
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -76,6 +84,8 @@ beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 15, 10, 0));
     resposta = resumo;
+    inv.ativo = false;
+    inv.investimentos = [];
     abrirNovo.mockClear();
     vi.stubGlobal(
         "fetch",
@@ -207,6 +217,29 @@ describe("Tela inicial", () => {
 
         expect(screen.getByPlaceholderText("Buscar em tudo…")).toHaveFocus();
         expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
+    });
+});
+
+describe("HomePage with the Guardado area", () => {
+    const cofrinho = { id: 1, nome: "Cofrinho Nubank", tipo: "cofrinho" as const, valores: [{ id: 1, valor: 3240, data: "2026-12-10" }] };
+
+    it("should not show Guardado while the area is off", async () => {
+        inv.investimentos = [cofrinho];
+        render(<HomePage />, { wrapper: BuscaProvider });
+
+        await screen.findAllByRole("heading", { name: "Olá, Larissa" });
+        expect(screen.queryByText("Guardado")).not.toBeInTheDocument();
+    });
+
+    it("should show the strip with the total and open the panel when the area is on", async () => {
+        definirTelaLarga(true);
+        inv.ativo = true;
+        inv.investimentos = [cofrinho];
+        render(<HomePage />, { wrapper: BuscaProvider });
+
+        expect(screen.getByRole("heading", { name: "Guardado" })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Abrir" }));
+        expect(screen.getByRole("dialog", { name: "Guardado" })).toBeVisible();
     });
 });
 
