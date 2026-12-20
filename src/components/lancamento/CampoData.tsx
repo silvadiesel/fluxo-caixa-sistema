@@ -14,9 +14,11 @@ type CampoDataProps = {
     rotulo: string;
     id?: string;
     className?: string;
+    /** Último dia que dá para escolher (YYYY-MM-DD). */
+    ate?: string;
 };
 
-export function CampoData({ value, onChange, rotulo, id, className }: CampoDataProps) {
+export function CampoData({ value, onChange, rotulo, id, className, ate }: CampoDataProps) {
     const [aberto, setAberto] = useState(false);
     const selecionada = value ? dayjs(value).toDate() : undefined;
 
@@ -47,6 +49,7 @@ export function CampoData({ value, onChange, rotulo, id, className }: CampoDataP
                     locale={ptBR}
                     selected={selecionada}
                     defaultMonth={selecionada}
+                    disabled={ate ? { after: dayjs(ate).toDate() } : undefined}
                     onSelect={(dia) => {
                         if (!dia) return;
                         onChange(dayjs(dia).format("YYYY-MM-DD"));
