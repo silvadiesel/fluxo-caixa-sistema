@@ -8,6 +8,7 @@ import { ConfiguracaoCelular } from "./_components/celular/ConfiguracaoCelular";
 import { ExcluirCategoriaModal } from "./_components/ExcluirCategoriaModal";
 import { MenuConfiguracao } from "./_components/MenuConfiguracao";
 import { NovaCategoriaModal } from "./_components/NovaCategoriaModal";
+import { SecaoInvestimentos } from "./_components/SecaoInvestimentos";
 import { SecaoSeguranca } from "./_components/SecaoSeguranca";
 import { TabelaCategorias } from "./_components/TabelaCategorias";
 import { useTelaConfiguracao } from "./useTelaConfiguracao";
@@ -27,7 +28,7 @@ function ConfiguracaoConteudo() {
     const telaLarga = useTelaLarga();
     if (!telaLarga) return <ConfiguracaoCelular tela={tela} />;
 
-    const { secao, categorias, senha } = tela;
+    const { secao, categorias, senha, investimentos } = tela;
     return (
         <main className="space-y-3.5">
             <header className="flex flex-wrap items-center gap-3.5 px-1.5 pt-0.5">
@@ -41,11 +42,15 @@ function ConfiguracaoConteudo() {
             </header>
 
             {/* Abaixo de 1280px a tabela não cabe ao lado do menu: o menu sobe e fica em linha. */}
-            <div className="grid items-start gap-3.5 xl:grid-cols-[250px_minmax(0,1fr)]">
-                <MenuConfiguracao secao={secao} onAbrir={tela.abrirSecao}
+            {/* 270px: "Investimentos" com a pílula "Desligado" não cabe em menos. */}
+            <div className="grid items-start gap-3.5 xl:grid-cols-[270px_minmax(0,1fr)]">
+                <MenuConfiguracao secao={secao} onAbrir={tela.abrirSecao} investimentosAtivo={investimentos.ativo}
                     quantidades={{ despesa: categorias.despesa.contagens?.todas, receita: categorias.receita.contagens?.todas }} />
                 <div className="min-w-0 rounded-bloco bg-card px-5.5 py-5 ring-1 ring-border">
-                    {secao === "seguranca" ? (
+                    {secao === "investimentos" ? (
+                        <SecaoInvestimentos ativo={investimentos.ativo ?? false} desabilitado={investimentos.ativo === undefined}
+                            quantidade={investimentos.quantidade} onMudar={investimentos.definirAtivo} />
+                    ) : secao === "seguranca" ? (
                         <SecaoSeguranca valores={senha.valores} erros={senha.erros} enviando={senha.enviando}
                             onMudar={senha.mudar} onEnviar={() => void senha.enviar()} />
                     ) : (

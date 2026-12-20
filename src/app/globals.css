@@ -101,6 +101,8 @@
     --color-pendente: #fff1a8;
     --color-destaque: #fde68a;
     --color-divisoria: #dfe4ea;
+    --color-guardado: #dbe6ff;
+    --color-guardado-forte: #8ea7f0;
     --radius-bloco: 26px;
     --font-sans: var(--font-figtree);
     --font-titulo: var(--font-bricolage);

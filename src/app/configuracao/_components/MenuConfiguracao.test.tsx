@@ -26,6 +26,22 @@ describe("MenuConfiguracao", () => {
         expect(screen.getByRole("button", { name: "Receitas" })).toBeInTheDocument();
     });
 
+    it("should say whether investments are on next to their item", () => {
+        const { rerender } = render(<MenuConfiguracao secao="despesa" quantidades={{}} investimentosAtivo onAbrir={vi.fn()} />);
+        expect(screen.getByRole("button", { name: "Investimentos Ligado" })).toBeInTheDocument();
+
+        rerender(<MenuConfiguracao secao="despesa" quantidades={{}} investimentosAtivo={false} onAbrir={vi.fn()} />);
+        expect(screen.getByRole("button", { name: "Investimentos Desligado" })).toBeInTheDocument();
+    });
+
+    it("should open the investments section", async () => {
+        const onAbrir = vi.fn();
+        render(<MenuConfiguracao secao="despesa" quantidades={{}} onAbrir={onAbrir} />);
+
+        await userEvent.click(screen.getByRole("button", { name: "Investimentos" }));
+        expect(onAbrir).toHaveBeenLastCalledWith("investimentos");
+    });
+
     it("should open the clicked section", async () => {
         const onAbrir = vi.fn();
         render(<MenuConfiguracao secao="despesa" quantidades={{}} onAbrir={onAbrir} />);

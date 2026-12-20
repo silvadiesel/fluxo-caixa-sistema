@@ -24,6 +24,10 @@ vi.mock("./useCategoriasConfig", () => ({
     useCategoriasConfig: (natureza: "despesa" | "receita") => (natureza === "despesa" ? h.despesa : h.receita),
 }));
 vi.mock("./useSenha", () => ({ useSenha: () => h.senha }));
+const inv = vi.hoisted(() => ({ ativo: false, definirAtivo: vi.fn(async () => true) }));
+vi.mock("@/lib/hooks/useInvestimentos", () => ({
+    useInvestimentos: () => ({ ativo: inv.ativo, investimentos: [], carregando: false, erro: false, definirAtivo: inv.definirAtivo }),
+}));
 vi.mock("./useConfiguracao", () => ({ useConfiguracao: () => h.configuracao }));
 vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => false, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({
@@ -113,6 +117,18 @@ describe("ConfiguracaoPage no celular", () => {
         await userEvent.click(screen.getByRole("button", { name: "Buscar em tudo" }));
         expect(h.abrirBusca).toHaveBeenCalled();
         expect(screen.getByRole("link", { name: "Voltar para a tela inicial" })).toHaveAttribute("href", "/");
+    });
+
+    it("should turn investments on from the list, without opening another screen", async () => {
+        montarTela();
+        renderizar();
+
+        const interruptor = screen.getByRole("switch", { name: "Investimentos" });
+        expect(interruptor).not.toBeChecked();
+        expect(screen.getByText("Acompanhar investimentos e dinheiro guardado")).toBeVisible();
+        await userEvent.click(interruptor);
+        expect(inv.definirAtivo).toHaveBeenCalledWith(true);
+        expect(h.configuracao.abrir).not.toHaveBeenCalled();
     });
 
     it("should open a section and go back to the list", async () => {

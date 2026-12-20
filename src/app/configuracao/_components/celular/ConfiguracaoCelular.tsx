@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Lock, Search } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Lock, PiggyBank, Search } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { botaoFolhaCls } from "@/components/lancamento/Folha";
 import { useBusca } from "@/lib/hooks/useBusca";
 import { cn } from "@/lib/utils";
 import { iniciais } from "@/lib/utils/resumoUtils";
 import type { Secao } from "../../useConfiguracao";
 import type { TelaConfiguracao } from "../../useTelaConfiguracao";
+import { interruptorGuardadoCls, NOME_INTERRUPTOR } from "../SecaoInvestimentos";
 import { CategoriasCelular } from "./CategoriasCelular";
 import { FolhaEditarCategoria, FolhaNovaCategoria } from "./FolhaCategoria";
 import { FolhaExcluirCategoria } from "./FolhaExcluirCategoria";
 import { FolhaSair } from "./FolhaSair";
 import { SegurancaCelular } from "./SegurancaCelular";
 
-const SECOES: { valor: Secao; nome: string; Icone: LucideIcon; fundo: string }[] = [
+const SECOES: { valor: Exclude<Secao, "investimentos">; nome: string; Icone: LucideIcon; fundo: string }[] = [
     { valor: "despesa", nome: "Categorias de despesa", Icone: ArrowDownRight, fundo: "bg-coral" },
     { valor: "receita", nome: "Categorias de receita", Icone: ArrowUpRight, fundo: "bg-lima" },
     { valor: "seguranca", nome: "Segurança", Icone: Lock, fundo: "bg-divisoria" },
@@ -29,7 +31,7 @@ export function ConfiguracaoCelular({ tela }: { tela: TelaConfiguracao }) {
     const { abrir: abrirBusca } = useBusca();
     const aberta = SECOES.find((s) => s.valor === tela.secaoCelular);
     const natureza = aberta && aberta.valor !== "seguranca" ? aberta.valor : null;
-    const { categorias, pessoa } = tela;
+    const { categorias, pessoa, investimentos } = tela;
     const quantidades: Partial<Record<Secao, number>> = {
         despesa: categorias.despesa.contagens?.todas,
         receita: categorias.receita.contagens?.todas,
@@ -94,6 +96,19 @@ export function ConfiguracaoCelular({ tela }: { tela: TelaConfiguracao }) {
                             </li>
                         ))}
                     </ul>
+
+                    <p className="px-1.5 pb-2 text-[11px] font-extrabold tracking-[0.07em] text-[#55607a] uppercase">Recursos</p>
+                    <div className={cn(cartao, "mb-3 flex min-h-14 items-center gap-2.5 px-4 py-2.75")}>
+                        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-guardado text-primary">
+                            <PiggyBank className="size-4.5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                            <span id="investimentos-nome" className="block text-[14.5px] font-bold">Investimentos</span>
+                            <span className="block text-[12px] font-semibold text-muted-foreground">{NOME_INTERRUPTOR}</span>
+                        </span>
+                        <Switch checked={investimentos.ativo ?? false} disabled={investimentos.ativo === undefined}
+                            onCheckedChange={investimentos.definirAtivo} aria-labelledby="investimentos-nome" className={interruptorGuardadoCls} />
+                    </div>
 
                     <button type="button" onClick={() => tela.setSairAberto(true)}
                         className={cn(botaoFolhaCls, "block w-full text-[#c8401f]")}>
