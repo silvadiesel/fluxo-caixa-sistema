@@ -5,10 +5,13 @@ import { CampoBusca } from "@/components/busca-global/CampoBusca";
 import { ConfirmSettlementSheet } from "@/components/lancamento/lista/celular/ConfirmSettlementSheet";
 import { opcoesBaixa } from "@/components/lancamento/lista/opcoesBaixa";
 import { Calendar } from "lucide-react";
+import { useTelaLarga } from "@/lib/hooks/useTelaLarga";
 import { Balanca } from "./_components/Balanca";
 import { BarraPendentes } from "./_components/BarraPendentes";
 import { BlocoTotal } from "./_components/BlocoTotal";
+import { CamadasGuardado } from "./_components/CamadasGuardado";
 import { ContraMesAnterior } from "./_components/ContraMesAnterior";
+import { CartaoGuardado, FaixaGuardado } from "./_components/FaixaGuardado";
 import { ProximosVencimentos } from "./_components/ProximosVencimentos";
 import { SeisMeses } from "./_components/SeisMeses";
 import { EntrouSaiu } from "./_components/celular/EntrouSaiu";
@@ -16,11 +19,14 @@ import { FileiraTotais } from "./_components/celular/FileiraTotais";
 import { TopoSaldo } from "./_components/celular/TopoSaldo";
 import { UltimasAtividades } from "./_components/celular/UltimasAtividades";
 import { VencimentosCelular } from "./_components/celular/VencimentosCelular";
+import { useGuardado } from "./useGuardado";
 import { useTelaInicial } from "./useTelaInicial";
 
 export default function HomePage() {
     const t = useTelaInicial();
     const { resumo, erro, totais, itemBaixa } = t;
+    const guardado = useGuardado(t.hoje);
+    const larga = useTelaLarga();
 
     return (
         <ProtectedRoute>
@@ -52,6 +58,10 @@ export default function HomePage() {
 
                     <ProximosVencimentos itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} carregando={t.carregando} />
                     <SeisMeses meses={resumo?.seisMeses} erro={erro} carregando={t.carregando} />
+                    {guardado.visivel && (
+                        <FaixaGuardado total={guardado.resumo.total} destaque={guardado.resumo.destaque}
+                            investimentos={guardado.investimentos} onAbrir={guardado.painel.abrir} />
+                    )}
                 </div>
 
                 <div className="lg:hidden">
@@ -88,6 +98,9 @@ export default function HomePage() {
                         />
                         <VencimentosCelular itens={resumo?.proximosVencimentos} hoje={t.hoje} erro={erro} carregando={t.carregando} onBaixar={t.abrirBaixa} />
                         <UltimasAtividades itens={resumo?.ultimasAtividades} hoje={t.hoje} erro={erro} carregando={t.carregando} />
+                        {guardado.visivel && (
+                            <CartaoGuardado total={guardado.resumo.total} destaque={guardado.resumo.destaque} onAbrir={guardado.painel.abrir} />
+                        )}
                     </div>
                     {itemBaixa && (
                         <ConfirmSettlementSheet
@@ -99,6 +112,7 @@ export default function HomePage() {
                         />
                     )}
                 </div>
+                {guardado.visivel && <CamadasGuardado guardado={guardado} larga={larga} />}
             </main>
         </ProtectedRoute>
     );

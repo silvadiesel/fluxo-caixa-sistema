@@ -11,12 +11,14 @@ type FolhaProps = {
     titulo: string;
     /** Linha pequena acima do título ("2 contas"). */
     sobretitulo?: string;
+    /** Botão na linha do título, à direita. */
+    acao?: ReactNode;
     children: ReactNode;
 };
 
 // Folha que sobe de baixo no celular. Monta o Content direto do vaul porque o DrawerContent
 // do shadcn fixa a sobreposição preta e a alça larga, e o mockup pede outras.
-export function Folha({ open, onOpenChange, titulo, sobretitulo, children }: FolhaProps) {
+export function Folha({ open, onOpenChange, titulo, sobretitulo, acao, children }: FolhaProps) {
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>
             <DrawerPortal>
@@ -30,9 +32,12 @@ export function Folha({ open, onOpenChange, titulo, sobretitulo, children }: Fol
                     {sobretitulo && (
                         <p className="text-[11px] font-extrabold tracking-[0.07em] text-muted-foreground uppercase">{sobretitulo}</p>
                     )}
-                    <DrawerTitle className="mb-3 font-titulo text-xl font-extrabold tracking-[-0.01em]">
-                        {titulo}
-                    </DrawerTitle>
+                    <div className="mb-3 flex items-center gap-2.5">
+                        <DrawerTitle className="font-titulo text-xl font-extrabold tracking-[-0.01em]">
+                            {titulo}
+                        </DrawerTitle>
+                        {acao}
+                    </div>
                     {children}
                 </DrawerPrimitive.Content>
             </DrawerPortal>

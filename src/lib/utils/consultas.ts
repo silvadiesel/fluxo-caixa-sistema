@@ -4,6 +4,7 @@ import { getQueryClient } from "@/lib/config/queryClient";
 import type { Categoria } from "@/lib/hooks/useCategorias";
 import type { CalendarioResposta } from "@/lib/types/calendario.types";
 import type { DicasResposta } from "@/lib/types/dicas.types";
+import type { InvestimentosResposta } from "@/lib/types/investimento.types";
 import type { StatusLancamento, TipoLancamento } from "@/lib/types/lancamento.types";
 import type { ListaLancamentosResposta, OrdemLista, ResumoLancamentos } from "@/lib/types/lancamentoLista.types";
 import type { RelatorioPayload } from "@/lib/types/relatorio.types";
@@ -29,6 +30,14 @@ export const consultaResumoInicio = (usuarioId: number | undefined, hoje: string
         queryKey: ["resumo", usuarioId, hoje],
         queryFn: async () =>
             (await lerJson<{ data: ResumoTelaInicial }>(await fetch(`/api/resumo?hoje=${hoje}`), "/api/resumo")).data,
+        enabled: Boolean(usuarioId),
+    });
+
+export const consultaInvestimentos = (usuarioId: number | undefined) =>
+    queryOptions({
+        queryKey: ["investimentos", usuarioId],
+        queryFn: async () =>
+            (await lerJson<{ data: InvestimentosResposta }>(await fetch("/api/investimentoApi", { cache: "no-store" }), "/api/investimentoApi")).data,
         enabled: Boolean(usuarioId),
     });
 

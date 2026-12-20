@@ -3,12 +3,14 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql/node";
 import { categorias } from "@/db/schema/categorias";
 import { despesa } from "@/db/schema/despesa";
+import { investimento, investimentoValor } from "@/db/schema/investimento";
 import { receita } from "@/db/schema/receita";
 import { sessao } from "@/db/schema/sessao";
 import { tentativaAcesso } from "@/db/schema/tentativaAcesso";
 import { user } from "@/db/schema/user";
 import { hashPassword } from "@/lib/auth/password";
 import type { DreGrupo, DreSubgrupo } from "@/lib/types/dre.types";
+import type { TipoInvestimento } from "@/lib/types/investimento.types";
 
 // O seed apaga todas as tabelas: só roda num arquivo local ou numa database desta lista.
 const DATABASES_DE_DEV = ["libsql://controle-fluxo-caixa-dev-larialves.aws-us-east-1.turso.io"];
@@ -235,9 +237,32 @@ async function emLotes(rows: Lancamento[], usuarioId: number, inserir: (lote: (L
   }
 }
 
+// Investimentos da conta principal: um valor anotado por mês, com depósitos e uma retirada na poupança.
+type InvestimentoSeed = { nome: string; tipo: TipoInvestimento; meses: number; inicial: number; passo: number; dia: number };
+const investimentosSeed: InvestimentoSeed[] = [
+  { nome: "Cofrinho Nubank", tipo: "cofrinho", meses: 5, inicial: 1800, passo: 360, dia: 14 },
+  { nome: "CDB Inter 120% CDI", tipo: "renda_fixa", meses: 4, inicial: 8000, passo: 1500, dia: 10 },
+  { nome: "Poupança Caixa", tipo: "poupanca", meses: 3, inicial: 2155.1, passo: -142.27, dia: 2 },
+  { nome: "Tesouro Selic 2029", tipo: "renda_fixa", meses: 3, inicial: 7462, passo: 276.65, dia: 28 },
+];
+
+async function inserirInvestimentos(usuarioId: number) {
+  for (const s of investimentosSeed) {
+    const [inv] = await db.insert(investimento).values({ usuarioId, nome: s.nome, tipo: s.tipo }).returning();
+    const valores = Array.from({ length: s.meses }, (_, i) => {
+      const mes = addMonths(hoje, i - (s.meses - 1));
+      const dia = new Date(mes.getFullYear(), mes.getMonth(), Math.min(s.dia, hoje.getDate()));
+      return { investimentoId: inv.id, valor: Math.round((s.inicial + s.passo * i) * 100) / 100, data: ymd(dia) };
+    });
+    await db.insert(investimentoValor).values(valores);
+  }
+}
+
 async function main() {
   console.log(`Seed em ${url}`);
 
+  await db.delete(investimentoValor);
+  await db.delete(investimento);
   await db.delete(receita);
   await db.delete(despesa);
   await db.delete(categorias);
@@ -246,8 +271,8 @@ async function main() {
   await db.delete(user);
 
   const senha = await hashPassword("dev12345");
-  const [principal] = await db.insert(user).values({ nome: "Mabi Dev", email: "dev@mabi.local", senha }).returning();
-  const [outra] = await db.insert(user).values({ nome: "Outra Conta", email: "outra@mabi.local", senha }).returning();
+  const [principal] = await db.insert(user).values({ nome: "Mabi Dev", email: "dev@mabi.local", senha, investimentosAtivo: true }).returning();
+  const [outra] = await db.insert(user).values({ nome: "Outra Conta", email: "outra@mabi.local", senha, investimentosAtivo: true }).returning();
 
   const cats = (usuarioId: number, natureza: Natureza, lista: CategoriaSeed[]) =>
     lista.map((c) => ({ usuarioId, natureza, nome: c.nome, dreGrupo: c.grupo, dreSubgrupo: c.subgrupo, ativo: c.ativo ?? true }));
@@ -267,8 +292,13 @@ async function main() {
   await db.insert(despesa).values({ usuarioId: outra.id, descricao: "OUTRA CONTA - aluguel", categoria: categoriasDespesa[0].nome, valor: 999, data: ymd(hoje), status: "pendente" });
   await db.insert(receita).values({ usuarioId: outra.id, descricao: "OUTRA CONTA - venda", categoria: categoriasReceita[0].nome, valor: 999, data: ymd(hoje), status: "pago" });
 
+  await inserirInvestimentos(principal.id);
+  const [daOutra] = await db.insert(investimento).values({ usuarioId: outra.id, nome: "OUTRA CONTA - cofrinho", tipo: "cofrinho" }).returning();
+  await db.insert(investimentoValor).values({ investimentoId: daOutra.id, valor: 999, data: ymd(hoje) });
+
   console.log(`Usuários: dev@mabi.local e outra@mabi.local (senha dev12345)`);
   console.log(`Despesas: ${despesas.length} | Receitas: ${receitas.length} | Mês vazio: ${mesVazio}`);
+  console.log(`Investimentos: ${investimentosSeed.length} na conta principal, 1 na outra`);
 }
 
 main().catch((err) => {

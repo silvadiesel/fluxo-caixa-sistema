@@ -38,6 +38,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# mockups do visual companion (brainstorming)
+.superpowers/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

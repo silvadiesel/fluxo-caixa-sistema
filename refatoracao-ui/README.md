@@ -19,6 +19,7 @@ Registro das decisões de design tomadas para o novo visual do sistema. Cada tel
 | Modal de sair | [`modal-de-sair.html`](modal-de-sair.html) | Aplicado no computador (PR `feat/tela-inicial`) |
 | Celular: login e cadastro | [`celular-login.html`](celular-login.html) | Aplicada (PR `feat/login`, computador, tablet e celular) |
 | Marca (nome, ícone e logo) | [`marca.html`](marca.html) | Ícone e as três versões do logo aprovados |
+| Investimentos (dinheiro guardado: faixa no Início, painel, modais e Configurações) | [`investimentos.html`](investimentos.html) | Aprovado em mockup, computador e celular (19/12/2026) |
 
 O que ficou em aberto está em [`PENDENCIAS.md`](PENDENCIAS.md). O estilo de desenho da planta do login e do ícone está em [`ILUSTRACAO.md`](ILUSTRACAO.md).
 
@@ -1232,6 +1233,39 @@ Mockup: [`avisos.html`](avisos.html). Vale para o sistema todo. Das três opçõ
 - **Login com sucesso não mostra aviso:** abrir a Tela inicial já confirma.
 - **Erro de preenchimento não vira aviso.** Fica no próprio campo, como o formulário de lançamento já faz: contorno `#e2543a` e a frase embaixo em `#c2412d` (Figtree 600, `12px`), que some quando a pessoa corrige. Exemplos: "Informe a descrição.", "As senhas não são iguais.", "Já existe uma categoria com esse nome.", "Email ou senha incorretos.".
 - **Ordem de aplicação:** o visual muda para o sistema todo no PR de Receitas; os textos e os erros no campo de cada tela entram no PR dela.
+
+## Investimentos (dinheiro guardado)
+
+Mockup: [`investimentos.html`](investimentos.html). No computador, duas abas clicáveis: Tela inicial com o painel e os modais, e Configurações. No celular, quatro abas: Tela inicial com o cartão, painel em folha, Configurações e as folhas de novo, editar e excluir. Funcionalidade nova, aprovada em 19/12/2026.
+
+**Para que serve:** anotar o que a pessoa tem guardado (cofrinho, poupança, aplicações) e ver quanto cresceu. É uma parte separada: **não entra em nenhum total** de receitas, despesas, saldo, Dicas ou relatórios.
+
+- **Liga e desliga por conta, em Configurações.** Grupo novo "Recursos" no menu, abaixo de "Conta", com o item "Investimentos" e a pílula "Ligado"/"Desligado". A seção tem o interruptor "Acompanhar investimentos e dinheiro guardado" e três textos: "Tudo o que você tem, num lugar só", "Veja quanto o dinheiro cresceu" e "Seu caixa continua igual". No celular, uma linha "Investimentos" sob o rótulo "Recursos", com o interruptor na própria linha.
+- **Desligar não apaga nada:** a faixa some da Tela inicial e os investimentos voltam iguais ao ligar de novo.
+- **Sem tela nova nem item na barra lateral.** Ligado, a Tela inicial ganha uma faixa "Guardado" no fim, abaixo de "Últimos 6 meses", com o total, a variação desde o mês anterior, uma pílula por investimento e o botão "Abrir". No celular, um cartão no fim da Tela inicial; a ilha de navegação não muda.
+- **Painel lateral** (`600px`, abre pela direita; no celular, folha que sobe de baixo quase em tela cheia): total guardado, gráfico "Como cresceu" dos últimos 6 meses, lista "Investimentos" e o botão "+ Novo investimento". Clicar num investimento abre, na própria lista, o histórico de valores anotados e as ações "Atualizar valor" (campo de valor e data ali mesmo, sem modal), "Editar" e a lixeira. Fecha com ✕, `Esc` ou clique fora.
+- **Com um investimento só,** o total do painel vira o próprio investimento e o histórico já vem aberto.
+- **Valor com histórico:** a pessoa anota o valor de hoje quando olha o banco; cada anotação fica gravada com a data. A diferença entre dois valores junta depósito e rendimento, por isso o texto diz "cresceu", nunca "rendeu", e o painel tem a nota "A diferença entre um valor e outro junta o que você depositou e o que rendeu."
+- **Cor:** azul `#dbe6ff` (barras e destaque `#8ea7f0`), para não confundir com lima (entra) e coral (sai).
+- **Ícones** (lucide, os mesmos do sistema): `PiggyBank` para a área.
+
+| Tipo | Ícone | Exemplos |
+|---|---|---|
+| Cofrinho | `PiggyBank` | caixinhas, cofrinho do app |
+| Poupança | `Landmark` | |
+| Renda fixa | `TrendingUp` | CDB, Tesouro, LCI, LCA |
+| Ações e fundos | `ChartCandlestick` | ações, FIIs, ETFs |
+| Previdência | `Umbrella` | PGBL, VGBL |
+| Outro | `Wallet` | espécie, cripto |
+
+**Modais** (no padrão de `NovaCategoriaModal` e do modal de exclusão; no celular, folhas como as de categoria):
+
+| Modal | Conteúdo |
+|---|---|
+| Novo investimento | Nome * ("Ex: Cofrinho Nubank, CDB Inter..."), Tipo (grade 3×2), "Quanto tem hoje" * no bloco azul grande, Data (hoje). Botão "Adicionar investimento". Aviso "Investimento adicionado" |
+| Editar investimento | Nome, Tipo e a lista "Valores anotados", cada um com lápis (corrige ali mesmo) e lixeira. No celular, a lixeira do investimento fica à esquerda dos botões, como em "Editar categoria" |
+| Excluir investimento? | Modal de exclusão do sistema, quadrado azul com o ícone do tipo, linha "tipo · atualizado em", valor à direita. Nota: "Os N valores anotados dele também são apagados. O total guardado passa a ser R$ X. Receitas, despesas e relatórios não mudam." |
+| Excluir valor anotado? | Aberto pela lixeira de um valor em "Editar". Se for o mais recente, a nota diz qual valor passa a valer |
 
 ## Pendências
 

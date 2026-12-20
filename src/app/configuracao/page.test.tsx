@@ -21,6 +21,10 @@ vi.mock("./useCategoriasConfig", () => ({
     useCategoriasConfig: (natureza: "despesa" | "receita") => (natureza === "despesa" ? h.despesa : h.receita),
 }));
 vi.mock("./useSenha", () => ({ useSenha: () => h.senha }));
+const inv = vi.hoisted(() => ({ ativo: false, definirAtivo: vi.fn(async () => true) }));
+vi.mock("@/lib/hooks/useInvestimentos", () => ({
+    useInvestimentos: () => ({ ativo: inv.ativo, investimentos: [], carregando: false, erro: false, definirAtivo: inv.definirAtivo }),
+}));
 vi.mock("./useConfiguracao", () => ({ useConfiguracao: () => h.configuracao }));
 vi.mock("@/lib/hooks/useTelaLarga", () => ({ useTelaLarga: () => true, useTelaMedida: () => true }));
 vi.mock("@/lib/hooks/useAuth", () => ({

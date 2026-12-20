@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export type Secao = "despesa" | "receita" | "seguranca";
+export type Secao = "despesa" | "receita" | "seguranca" | "investimentos";
 
-const SECOES: Secao[] = ["despesa", "receita", "seguranca"];
+const SECOES: Secao[] = ["despesa", "receita", "seguranca", "investimentos"];
 
 /** A seção aberta mora na URL (`?secao=`), para o voltar do aparelho funcionar. */
 export function useConfiguracao() {

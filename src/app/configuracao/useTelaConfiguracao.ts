@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hooks/useAuth";
 import type { Categoria } from "@/lib/hooks/useCategorias";
+import { useInvestimentos } from "@/lib/hooks/useInvestimentos";
 import { parteDaDespesa, type ParteDespesa } from "@/lib/types/dre.types";
 import { decidirExclusao } from "./textosCategoria";
 import { useCategoriasConfig, type MudancaCategoria } from "./useCategoriasConfig";
@@ -35,6 +36,7 @@ export function useTelaConfiguracao() {
     const despesa = useCategoriasConfig("despesa");
     const receita = useCategoriasConfig("receita");
     const senha = useSenha();
+    const { ativo, investimentos: listaInvestimentos, carregando: carregandoInvestimentos, definirAtivo } = useInvestimentos();
     const categorias = { despesa, receita };
     const router = useRouter();
     const { user, logout } = useAuth();
@@ -97,6 +99,12 @@ export function useTelaConfiguracao() {
         voltarSecao: navegacao.voltar,
         categorias,
         senha,
+        investimentos: {
+            // Antes da primeira resposta o interruptor não tem estado para mostrar.
+            ativo: carregandoInvestimentos ? undefined : ativo,
+            quantidade: listaInvestimentos.length,
+            definirAtivo: (v: boolean) => void definirAtivo(v),
+        },
         edicao,
         editar: (c: Categoria) => setEdicao({ id: c.id, nome: c.nome }),
         mudarNomeEdicao: (nome: string) => setEdicao((atual) => atual && { id: atual.id, nome }),

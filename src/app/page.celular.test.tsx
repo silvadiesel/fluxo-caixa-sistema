@@ -19,6 +19,14 @@ vi.mock("@/lib/hooks/useAuth", () => ({
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const inv = vi.hoisted(() => ({ ativo: false, investimentos: [] as import("@/lib/types/investimento.types").Investimento[] }));
+vi.mock("@/lib/hooks/useInvestimentos", () => ({
+    useInvestimentos: () => ({
+        ...inv, carregando: false, erro: false, definirAtivo: vi.fn(), criar: vi.fn(), editar: vi.fn(), excluir: vi.fn(),
+        anotarValor: vi.fn(), corrigirValor: vi.fn(), excluirValor: vi.fn(),
+    }),
+}));
+
 
 const item = (dados: Partial<ItemResumo>): ItemResumo => ({
     id: 1,
